@@ -33,6 +33,15 @@ jobs:
             curl -sSL -o fuente/pymupdf-2.1.tar.gz "$url"
           fi
           ls -la fuente
+      - name: Código fuente de MuPDF 1.28.6, ajustado para Android
+        # MuPDF's C++ wrapper generator only adds a size_t workaround on
+        # "Linux"; inside the Android build platform.system() says "Android"
+        # and the generated code does not compile. Android is Linux here.
+        run: |
+          curl -sSL -o mupdf.tgz https://mupdf.com/downloads/archive/mupdf-1.28.6-source.tar.gz
+          tar xzf mupdf.tgz
+          sed -i "s/self.os_name = platform.system()/self.os_name = 'Linux' if platform.system() == 'Android' else platform.system()/" mupdf-1.28.6-source/scripts/wrap/state.py
+          grep -n "self.os_name =" mupdf-1.28.6-source/scripts/wrap/state.py
       - name: El shell de Android, en el ordenador que compila
         # Inside the build, Python believes it is on Android (sys.platform ==
         # "android"), so subprocess(shell=True) looks for /system/bin/sh.
@@ -60,7 +69,7 @@ jobs:
           CIBW_BUILD_FRONTEND: build
           CIBW_BUILD_VERBOSITY: 1
           # MuPDF writes its errors to the Android log: link liblog.
-          CIBW_ENVIRONMENT: XLIBS=-llog
+          CIBW_ENVIRONMENT: XLIBS=-llog PYMUPDF_SETUP_MUPDF_BUILD=$GITHUB_WORKSPACE/mupdf-1.28.6-source
           CIBW_TEST_SOURCES: pruebas
           CIBW_TEST_COMMAND: python -m comprobar_motor
           PYMUPDF_SETUP_MUPDF_TESSERACT: "0"
