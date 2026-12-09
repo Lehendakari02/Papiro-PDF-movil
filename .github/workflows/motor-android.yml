@@ -10,6 +10,26 @@ on:
   workflow_dispatch:
 
 jobs:
+  gestos:
+    # Quick: the reading screen with real touch events, on the computer.
+    name: Gestos en el ordenador
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Probar los gestos
+        run: |
+          sudo apt-get install -y -qq libegl1 libxkbcommon0 > /dev/null
+          pip install -q PySide6==6.12.0 PyMuPDF==2.1
+          QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py capturas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gestos-ordenador
+          path: capturas/
+
   pymupdf:
     name: PyMuPDF para Android (${{ matrix.arch }})
     runs-on: ubuntu-24.04
