@@ -59,3 +59,9 @@ emulador.
 - El `.apk` pesaba 187 MB → `pyside6-android-deploy` mete la rueda de PySide6 entera dos veces (todas las librerías de Qt
   en las librerías de la app y otra vez en el paquete de Python, con todos los módulos de QML y FFmpeg) → receta
   `adelgazar`.
+- `sendevent: Permission denied` al mandar los dos dedos al emulador → el usuario `shell` no puede escribir en la
+  pantalla táctil → `adb root` antes (las imágenes `google_apis` lo dejan).
+- El doble toque a veces no salía en el emulador → cada `adb shell input tap` arranca un programa y entre los dos toques
+  pasaba demasiado tiempo → toques escritos también con `sendevent`, en una sola orden.
+- La primera página empezaba tapada por la barra de arriba → la altura de la barra de estado llega cuando la ventana ya
+  está en pantalla y la lista no se mueve sola → volver al principio cuando llega.
