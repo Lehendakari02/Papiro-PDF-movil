@@ -1,9 +1,12 @@
 name: Motor en Android
 
 on:
+  # Notes only (*.md) don't need 40 minutes of Android.
   pull_request:
+    paths-ignore: ["**.md"]
   push:
     branches: [main]
+    paths-ignore: ["**.md"]
   workflow_dispatch:
 
 jobs:
