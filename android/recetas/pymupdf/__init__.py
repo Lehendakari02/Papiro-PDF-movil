@@ -12,6 +12,10 @@ from pythonforandroid.logger import info
 from pythonforandroid.recipe import PythonRecipe
 
 
+# Headers and static library for building against MuPDF: not needed on a phone.
+SKIP = ("pymupdf/mupdf-devel/",)
+
+
 class PyMuPDFRecipe(PythonRecipe):
     version = "2.1"
     call_hostpython_via_targetpython = False
@@ -23,6 +27,8 @@ class PyMuPDFRecipe(PythonRecipe):
         info(f"Installing {wheel.name} into {target}")
         with zipfile.ZipFile(wheel) as archive:
             for member in archive.infolist():
+                if member.filename.startswith(SKIP):
+                    continue
                 path = (target / member.filename).resolve()
                 if not path.is_relative_to(target):
                     raise RuntimeError(f"Refusing to extract {member.filename}")
