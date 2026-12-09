@@ -33,6 +33,10 @@ jobs:
             curl -sSL -o fuente/pymupdf-2.1.tar.gz "$url"
           fi
           ls -la fuente
+      - name: El shell de Android, en el ordenador que compila
+        # Inside the build, Python believes it is on Android (sys.platform ==
+        # "android"), so subprocess(shell=True) looks for /system/bin/sh.
+        run: sudo mkdir -p /system/bin && sudo ln -sf /bin/sh /system/bin/sh
       - name: Compilar (y probar en el emulador)
         env:
           CIBW_PLATFORM: android
