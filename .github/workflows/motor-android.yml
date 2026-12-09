@@ -75,9 +75,11 @@ jobs:
           CIBW_BUILD: cp314-*  # the Python that pyside6-android-deploy puts in the app
           CIBW_BUILD_FRONTEND: build
           CIBW_BUILD_VERBOSITY: 1
-          # MuPDF writes its errors to the Android log: link liblog.
+          # MuPDF writes its errors to the Android log: link liblog. Libraries
+          # without version in their name (libmupdf.so), as Android wants.
           CIBW_ENVIRONMENT: >-
             XLIBS=-llog
+            USE_SONAME=no
             PYMUPDF_SETUP_MUPDF_BUILD=$GITHUB_WORKSPACE/mupdf-1.28.6-source
             PIPCL_PYTHON_CONFIG=$GITHUB_WORKSPACE/android/python-config-android
           CIBW_TEST_SOURCES: pruebas
