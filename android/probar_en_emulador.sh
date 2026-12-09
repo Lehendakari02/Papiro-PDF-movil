@@ -47,11 +47,18 @@ device=$(adb shell getevent -pl 2>/dev/null | awk '/^add device/ {d=$4} /ABS_MT_
 max_x=$(adb shell getevent -pl "$device" | awk '/ABS_MT_POSITION_X/ {for (i=1;i<=NF;i++) if ($i=="max") print $(i+1)}' | tr -d ',\r')
 max_y=$(adb shell getevent -pl "$device" | awk '/ABS_MT_POSITION_Y/ {for (i=1;i<=NF;i++) if ($i=="max") print $(i+1)}' | tr -d ',\r')
 echo "Pantalla ${width}x${height}; tacto en $device (0-$max_x, 0-$max_y)"
+adb shell getevent -pl "$device"
+# Android takes a touch with no pressure as a finger hovering, not touching.
+has() { adb shell getevent -pl "$device" | grep -q "$1"; }
+pressure=""; has ABS_MT_PRESSURE && pressure=yes
+major=""; has ABS_MT_TOUCH_MAJOR && major=yes
 ev() { script+="sendevent $device $1 $2 $3;"; }
 finger() {  # finger SLOT X Y [new]: puts a finger (screen pixels) on the touch slot
   ev 3 47 "$1"
   [ "${4:-}" = new ] && ev 3 57 $(( $1 + 1 ))
   ev 3 53 $(( $2 * max_x / width )); ev 3 54 $(( $3 * max_y / height ))
+  [ -n "$pressure" ] && ev 3 58 60
+  [ -n "$major" ] && ev 3 48 6
 }
 lift() { ev 3 47 "$1"; ev 3 57 -1; }
 pinch() {  # pinch CX CY FROM TO: two fingers, horizontally, from FROM to TO px apart
