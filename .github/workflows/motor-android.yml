@@ -143,6 +143,7 @@ jobs:
       - name: Herramientas
         run: |
           pip install PySide6==6.12.0 buildozer cython
+          pip install -r "$(python -c 'import PySide6, pathlib; print(pathlib.Path(PySide6.__file__).parent / "scripts" / "requirements-android.txt")')"
           python android/preparar_pyside.py
       - name: Crear el .apk
         run: |
