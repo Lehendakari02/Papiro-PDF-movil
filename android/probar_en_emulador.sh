@@ -8,6 +8,8 @@ apk=$(ls "$1"/*.apk | head -1)
 aapt=$(ls "$ANDROID_HOME"/build-tools/*/aapt | tail -1)
 package=$("$aapt" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
 echo "Paquete: $package; tamaño: $(du -h "$apk" | cut -f1)"
+# Root, to write touches straight to the touchscreen (see pinch below).
+adb root > /dev/null; sleep 2; adb wait-for-device
 adb install -r "$apk"
 adb logcat -c
 start=$(date +%s.%N)
@@ -40,23 +42,33 @@ device=$(adb shell getevent -pl 2>/dev/null | awk '/^add device/ {d=$4} /ABS_MT_
 max_x=$(adb shell getevent -pl "$device" | awk '/ABS_MT_POSITION_X/ {for (i=1;i<=NF;i++) if ($i=="max") print $(i+1)}' | tr -d ',\r')
 max_y=$(adb shell getevent -pl "$device" | awk '/ABS_MT_POSITION_Y/ {for (i=1;i<=NF;i++) if ($i=="max") print $(i+1)}' | tr -d ',\r')
 echo "Pantalla ${width}x${height}; tacto en $device (0-$max_x, 0-$max_y)"
+ev() { script+="sendevent $device $1 $2 $3;"; }
+finger() {  # finger SLOT X Y [new]: puts a finger (screen pixels) on the touch slot
+  ev 3 47 "$1"
+  [ "${4:-}" = new ] && ev 3 57 $(( $1 + 1 ))
+  ev 3 53 $(( $2 * max_x / width )); ev 3 54 $(( $3 * max_y / height ))
+}
+lift() { ev 3 47 "$1"; ev 3 57 -1; }
 pinch() {  # pinch CX CY FROM TO: two fingers, horizontally, from FROM to TO px apart
-  local cx=$1 cy=$2 from=$3 to=$4 steps=12 script="" i d x0 x1 sy
-  sy=$((cy * max_y / height))
+  local cx=$1 cy=$2 from=$3 to=$4 steps=12 i d new
+  script=""
   for i in $(seq 0 $steps); do
     d=$(( (from + (to - from) * i / steps) / 2 ))
-    x0=$(( (cx - d) * max_x / width )); x1=$(( (cx + d) * max_x / width ))
-    script+="sendevent $device 3 47 0;"
-    [ "$i" = 0 ] && script+="sendevent $device 3 57 1;"
-    script+="sendevent $device 3 53 $x0;sendevent $device 3 54 $sy;"
-    script+="sendevent $device 3 47 1;"
-    [ "$i" = 0 ] && script+="sendevent $device 3 57 2;"
-    script+="sendevent $device 3 53 $x1;sendevent $device 3 54 $sy;"
-    [ "$i" = 0 ] && script+="sendevent $device 1 330 1;"
-    script+="sendevent $device 0 0 0;sleep 0.03;"
+    new=""; [ "$i" = 0 ] && new=new
+    finger 0 $((cx - d)) "$cy" $new; finger 1 $((cx + d)) "$cy" $new
+    [ "$i" = 0 ] && ev 1 330 1
+    ev 0 0 0; script+="sleep 0.03;"
   done
-  script+="sendevent $device 3 47 0;sendevent $device 3 57 -1;sendevent $device 3 47 1;sendevent $device 3 57 -1;"
-  script+="sendevent $device 1 330 0;sendevent $device 0 0 0"
+  lift 0; lift 1; ev 1 330 0; ev 0 0 0
+  adb shell "$script"
+}
+taps() {  # taps X Y N: N quick taps (a double tap needs them close in time)
+  local i
+  script=""
+  for i in $(seq 1 "$3"); do
+    finger 0 "$1" "$2" new; ev 1 330 1; ev 0 0 0; script+="sleep 0.05;"
+    lift 0; ev 1 330 0; ev 0 0 0; script+="sleep 0.12;"
+  done
   adb shell "$script"
 }
 cx=$((width / 2)); cy=$((height / 2))
@@ -70,16 +82,18 @@ sleep 1
 wait_for "Trozo" 30 > /dev/null
 sleep 3
 shot mover-ampliado
-pinch $cx $cy 900 250
+pinch $cx $cy 900 150
 desc="pellizcar al revés vuelve a la página entera"; check wait_for "Pellizco: zoom 1.00" 20
 sleep 2
 shot pellizco-al-reves
-adb shell input tap $cx $cy; adb shell input tap $cx $cy
+taps $cx $cy 2
 desc="el doble toque amplía"; check wait_for "Doble toque: zoom 2.50" 20
 sleep 4
 shot doble-toque
-adb shell input tap $cx $cy; sleep 2
+taps $cx $cy 1; sleep 2
 shot barras-ocultas
+taps $cx $cy 1; sleep 2
+shot barras-otra-vez
 
 echo "=== registro ==="
 log

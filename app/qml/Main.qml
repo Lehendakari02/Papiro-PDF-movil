@@ -33,6 +33,20 @@ ApplicationWindow {
     // Space taken by the system bars (status bar, gesture bar, notch).
     readonly property real safeTop: safe.SafeArea.margins.top
     readonly property real safeBottom: safe.SafeArea.margins.bottom
+    // The status bar's height, remembered while it is hidden (reading with
+    // the whole screen), so the page does not jump when it hides.
+    property real statusBar: 0
+    onSafeTopChanged: if (safeTop > statusBar) {
+        var atStart = pages.contentY <= pages.originY + 1
+        statusBar = safeTop
+        // Known only once the window is on the screen: the first page must
+        // not start under the bar.
+        if (atStart) Qt.callLater(pages.positionViewAtBeginning)
+    }
+    // Hiding the bars also hides Android's (swiping from the edge brings them
+    // back for a moment), like reading apps do. Only on the phone.
+    onBarsShownChanged: if (Qt.platform.os === "android")
+        visibility = barsShown ? Window.Windowed : Window.FullScreen
     // Grows each time the view stops moving: pages then draw their sharp piece.
     property int settled: 0
 
@@ -209,7 +223,7 @@ ApplicationWindow {
     Rectangle {
         id: topBar
         width: parent.width
-        height: 56 + window.safeTop
+        height: 56 + window.statusBar
         y: window.barsShown ? 0 : -height
         Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         color: "#F7F5F2"
@@ -240,7 +254,7 @@ ApplicationWindow {
         id: fastScroll
         width: window.touch
         anchors { right: parent.right; top: parent.top; bottom: parent.bottom
-                  topMargin: window.barsShown ? topBar.height : window.safeTop
+                  topMargin: window.barsShown ? topBar.height : window.safeTop + 8
                   bottomMargin: 8 + window.safeBottom }
         readonly property bool shown: pages.moving || drag.active || bubbleTimer.running
         opacity: shown ? 1 : 0

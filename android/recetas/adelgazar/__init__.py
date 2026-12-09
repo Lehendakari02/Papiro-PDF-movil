@@ -26,12 +26,16 @@ QML_KEEP = {"QML", "QtQml", "QtQuick"}
 # Inside QtQuick: what the app does not use.
 QTQUICK_DROP = {
     "Particles", "Dialogs", "VirtualKeyboard", "Pdf", "Scene2D", "Scene3D", "Timeline",
-    "LocalStorage", "NativeStyle", "VectorImage", "Studio", "tooling",
+    "LocalStorage", "NativeStyle", "VectorImage", "Studio", "tooling", "Shapes/DesignHelpers",
 }
+# Inside QtQml: what the app does not use.
+QTQML_DROP = {"StateMachine", "XmlListModel"}
 # Controls styles: Material (Android's) and Basic (what the others build on).
 STYLES_DROP = {"Fusion", "Imagine", "Universal", "FluentWinUI3", "iOS", "macOS", "Windows"}
-# Qt plugins kept inside the bundle (the platform plugin is in the libraries).
-PLUGINS_KEEP = {"imageformats", "iconengines"}
+# Qt plugins kept inside the bundle. None: the platform plugin is in the
+# libraries, and pages come as images already drawn (no JPEG, SVG... readers,
+# which would also bring QtPdf and QtSvg).
+PLUGINS_KEEP = set()
 # Only for building against Qt.
 PYSIDE_DROP = ("include", "typesystems", "glue", "scripts", "doc", "examples",
                "Qt/lib", "Qt/modules", "Qt/metatypes", "Qt/mkspecs", "Qt/libexec", "Qt/sbom")
@@ -81,6 +85,7 @@ class ThinRecipe(PythonRecipe):
             drop(stub)
         for part in PYSIDE_DROP:
             drop(pyside / part)
+        drop(site / "shiboken6" / "include")
 
         qml = pyside / "Qt" / "qml"
         for folder in qml.iterdir():
@@ -88,6 +93,8 @@ class ThinRecipe(PythonRecipe):
                 drop(folder)
         for name in QTQUICK_DROP:
             drop(qml / "QtQuick" / name)
+        for name in QTQML_DROP:
+            drop(qml / "QtQml" / name)
         for name in STYLES_DROP:
             drop(qml / "QtQuick" / "Controls" / name)
         for pattern in ("*.qmltypes", "*.metainfo", "designer"):
