@@ -1,0 +1,34 @@
+"""Teaches pyside6-android-deploy about Papiro's extra pieces.
+
+The tool writes buildozer.spec itself and runs buildozer at once, with no
+place for other packages. This adds, in the installed tool:
+- our PyMuPDF recipe next to its PySide6 recipes, and pymupdf in the
+  requirements;
+- .pdf among the files copied into the app (the sample document).
+Run once after `pip install PySide6`.
+"""
+
+import sys
+from pathlib import Path
+
+import PySide6
+
+RECIPES = Path(__file__).resolve().parent / "recetas"
+
+tool = Path(PySide6.__file__).parent / "scripts" / "deploy_lib" / "android" / "buildozer.py"
+text = tool.read_text(encoding="utf-8")
+changes = {
+    '"python3,shiboken6,PySide6"': '"python3,shiboken6,PySide6,pymupdf"',
+    'f"{include_exts},qml,js"': 'f"{include_exts},qml,js,pdf"',
+    "        self.set_value('app', \"p4a.local_recipes\", str(pysidedeploy_config.recipe_dir))\n":
+        "        self.set_value('app', \"p4a.local_recipes\", str(pysidedeploy_config.recipe_dir))\n"
+        "        import shutil\n"
+        f"        shutil.copytree({str(RECIPES)!r}, pysidedeploy_config.recipe_dir,"
+        " dirs_exist_ok=True)\n",
+}
+for old, new in changes.items():
+    if old not in text:
+        sys.exit(f"pyside6-android-deploy changed: {old!r} not found in {tool}")
+    text = text.replace(old, new, 1)
+tool.write_text(text, encoding="utf-8")
+print(f"Ajustado {tool}")

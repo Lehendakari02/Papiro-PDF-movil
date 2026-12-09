@@ -67,7 +67,11 @@ class Reader(QObject):
 
 
 def main(argv):
-    path = Path(argv[1]) if len(argv) > 1 else HERE.parent / "pruebas" / "boe.pdf"
+    if len(argv) > 1:
+        path = Path(argv[1])
+    else:  # the sample: next to this file in the app, in pruebas/ when developing
+        path = next(p for p in (HERE / "boe.pdf", HERE.parent / "pruebas" / "boe.pdf")
+                    if p.exists())
     app = QGuiApplication(argv)
     document = pymupdf.open(path)
     engine = QQmlApplicationEngine()
