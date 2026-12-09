@@ -11,14 +11,19 @@ echo "Paquete: $package; tamaño: $(du -h "$apk" | cut -f1)"
 # Root, to write touches straight to the touchscreen (see pinch below).
 adb root > /dev/null; sleep 2; adb wait-for-device
 adb install -r "$apk"
+adb logcat -G 16M > /dev/null 2>&1 || true
 adb logcat -c
+# Everything the phone logs, from now on, in a file (the log buffer is small
+# and the system writes a lot).
+adb logcat -v time > /tmp/todo.txt 2>&1 &
+logger=$!
 start=$(date +%s.%N)
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
 shot() {
   adb exec-out screencap -p > "/tmp/$1.png"
   echo "=== screenshot $1 ==="; base64 -w0 "/tmp/$1.png"; echo; echo "=== end $1 ==="
 }
-log() { adb logcat -d > /tmp/registro.txt; }
+log() { cp /tmp/todo.txt /tmp/registro.txt; }
 wait_for() {  # wait_for TEXT SECONDS: until the app writes TEXT in its log
   for i in $(seq 1 "$2"); do
     log; grep -q "$1" /tmp/registro.txt && return 0
@@ -96,9 +101,14 @@ taps $cx $cy 1; sleep 2
 shot barras-otra-vez
 
 echo "=== registro ==="
+kill $logger 2>/dev/null
 log
 grep -E "Trozo|Pellizco|Doble toque|Primera página" /tmp/registro.txt
+echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
-  | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|libc" | tail -200
+  | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \
+  | grep -vE "AppsFilter|WindowManager" | tail -250
+echo "--- Fallos guardados por Android ---"
+adb logcat -d -b crash | tail -80
 echo "$fails comprobaciones fallan"
 [ "$fails" = 0 ]

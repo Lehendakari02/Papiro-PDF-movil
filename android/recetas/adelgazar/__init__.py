@@ -32,10 +32,8 @@ QTQUICK_DROP = {
 QTQML_DROP = {"StateMachine", "XmlListModel"}
 # Controls styles: Material (Android's) and Basic (what the others build on).
 STYLES_DROP = {"Fusion", "Imagine", "Universal", "FluentWinUI3", "iOS", "macOS", "Windows"}
-# Qt plugins kept inside the bundle. None: the platform plugin is in the
-# libraries, and pages come as images already drawn (no JPEG, SVG... readers,
-# which would also bring QtPdf and QtSvg).
-PLUGINS_KEEP = set()
+# Qt plugins kept inside the bundle (the platform plugin is in the libraries).
+PLUGINS_KEEP = {"imageformats", "iconengines"}
 # Only for building against Qt.
 PYSIDE_DROP = ("include", "typesystems", "glue", "scripts", "doc", "examples",
                "Qt/lib", "Qt/modules", "Qt/metatypes", "Qt/mkspecs", "Qt/libexec", "Qt/sbom")
