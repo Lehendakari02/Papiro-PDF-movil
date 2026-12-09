@@ -59,6 +59,8 @@ jobs:
           CIBW_BUILD: cp313-*
           CIBW_BUILD_FRONTEND: build
           CIBW_BUILD_VERBOSITY: 1
+          # MuPDF writes its errors to the Android log: link liblog.
+          CIBW_ENVIRONMENT: XLIBS=-llog
           CIBW_TEST_SOURCES: pruebas
           CIBW_TEST_COMMAND: python -m comprobar_motor
           PYMUPDF_SETUP_MUPDF_TESSERACT: "0"
