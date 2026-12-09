@@ -87,7 +87,10 @@ jobs:
           PYMUPDF_SETUP_MUPDF_TESSERACT: "0"
         run: |
           pip install cibuildwheel==4.3.5
-          cibuildwheel --output-dir piezas fuente/pymupdf-2.1.tar.gz
+          # The emulator test's files must be inside the project being built.
+          tar xzf fuente/pymupdf-2.1.tar.gz -C fuente
+          cp -r pruebas fuente/pymupdf-2.1/
+          cibuildwheel --output-dir piezas fuente/pymupdf-2.1
       - name: Tamaño
         if: always()
         run: ls -la piezas || true
