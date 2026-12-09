@@ -16,7 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [x86_64]  # the emulator; arm64_v8a (real phones) once this works
+        # x86_64 for the emulator, arm64_v8a for real phones.
+        arch: [x86_64, arm64_v8a]
     steps:
       - uses: actions/checkout@v4
       - name: Motor ya compilado (si no ha cambiado su receta)
@@ -123,7 +124,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [x86_64]
+        include:
+          - arch: x86_64
+            qt: x86_64       # Qt names the processors its own way
+          - arch: arm64_v8a
+            qt: aarch64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -153,7 +158,7 @@ jobs:
           base=https://download.qt.io/official_releases/QtForPython
           mkdir -p qt
           for p in pyside6 shiboken6; do
-            name=$(curl -sL "$base/$p/" | grep -oiE "[a-z0-9_.-]*6\.12\.0[a-z0-9_.-]*android[a-z0-9_.-]*\.whl" | grep -i "${{ matrix.arch }}" | sort -u | head -1)
+            name=$(curl -sL "$base/$p/" | grep -oiE "[a-z0-9_.-]*6\.12\.0[a-z0-9_.-]*android[a-z0-9_.-]*\.whl" | grep -i "android_${{ matrix.qt }}" | sort -u | head -1)
             if [ -z "$name" ]; then
               echo "No encuentro la rueda de $p para Android. Lo que hay:"
               curl -sL "$base/$p/" | grep -oiE "[a-z0-9_.-]*android[a-z0-9_.-]*\.whl" | sort -u
@@ -182,6 +187,9 @@ jobs:
             --sdk-path="$ANDROID_HOME"
           ls -la *.apk
           mkdir -p ../salida && cp *.apk ../salida/
+      - name: Qué pesa dentro del .apk
+        if: always()
+        run: bash android/peso_apk.sh salida app
       - uses: actions/upload-artifact@v4
         with:
           name: papiro-movil-${{ matrix.arch }}-apk
@@ -191,6 +199,8 @@ jobs:
     # Its own machine: building the .apk leaves too little disk for the emulator.
     name: App de prueba en el emulador (${{ matrix.arch }})
     needs: apk
+    # The phone build (arm64) failing must not hide the emulator test.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
