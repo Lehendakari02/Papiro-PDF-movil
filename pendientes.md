@@ -6,3 +6,6 @@
 - Probar el pellizco con dos dedos en el emulador (hace falta mandar dos dedos a la vez; `adb input` solo manda uno).
 - Probar en un móvil de verdad.
 - Textos de la app en los cinco idiomas, como en el programa de ordenador.
+- Ampliar dibuja la página entera a mucha resolución y en el emulador tarda casi un minuto: dibujar por trozos
+  (solo lo que se ve) en M.2.
+- La barra de arriba debe dejar sitio a la barra de estado de Android (Android 15 dibuja la app por debajo).
