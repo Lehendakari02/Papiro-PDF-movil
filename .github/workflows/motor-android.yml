@@ -47,17 +47,24 @@ jobs:
         # "android"), so subprocess(shell=True) looks for /system/bin/sh.
         run: sudo mkdir -p /system/bin && sudo ln -sf /bin/sh /system/bin/sh
       - name: Enlazador que sabe para qué procesador es
-        # MuPDF turns its fonts into objects with `ld -r -b binary`; the NDK's
-        # lld needs to be told the target (-m), or it stops. cibuildwheel sets
-        # LD to the NDK's `ld` itself, so that file becomes a small wrapper.
+        # cibuildwheel sets LD to the NDK's raw `ld`. MuPDF uses it for
+        # `ld -r -b binary` (its fonts), where lld needs the target (-m);
+        # PyMuPDF's own build uses $LD as a compiler driver (with -D, -MD...).
+        # So that file becomes a small wrapper that does each.
         run: |
           case "${{ matrix.arch }}" in
-            x86_64) target=elf_x86_64 ;;
-            arm64_v8a) target=aarch64linux ;;
+            x86_64) target=elf_x86_64; triple=x86_64-linux-android24 ;;
+            arm64_v8a) target=aarch64linux; triple=aarch64-linux-android24 ;;
           esac
           for bin in /usr/local/lib/android/sdk/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin; do
             sudo rm -f "$bin/ld"
-            printf '#!/bin/sh\nexec "%s/ld.lld" -m %s "$@"\n' "$bin" "$target" | sudo tee "$bin/ld" > /dev/null
+            sudo tee "$bin/ld" > /dev/null <<WRAPPER
+          #!/bin/sh
+          case " \$* " in
+            *" -b binary "*) exec "$bin/ld.lld" -m $target "\$@" ;;
+            *) exec "$bin/$triple-clang++" "\$@" ;;
+          esac
+          WRAPPER
             sudo chmod +x "$bin/ld"
             cat "$bin/ld"
           done
