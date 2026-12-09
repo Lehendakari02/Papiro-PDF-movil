@@ -4,7 +4,9 @@ The tool writes buildozer.spec itself and runs buildozer at once, with no
 place for other packages. This adds, in the installed tool:
 - our PyMuPDF recipe next to its PySide6 recipes, and pymupdf in the
   requirements;
-- .pdf among the files copied into the app (the sample document).
+- .pdf among the files copied into the app (the sample document);
+- no SDK updates: the workflow installs what is needed (buildozer would
+  otherwise try to fetch the newest build-tools, even a test one).
 Run once after `pip install PySide6`.
 """
 
@@ -19,7 +21,9 @@ tool = Path(PySide6.__file__).parent / "scripts" / "deploy_lib" / "android" / "b
 text = tool.read_text(encoding="utf-8")
 changes = {
     '"python3,shiboken6,PySide6"': '"python3,shiboken6,PySide6,pymupdf"',
-    'f"{include_exts},qml,js"': 'f"{include_exts},qml,js,pdf"',
+    'f"{include_exts},qml,js"': 'f"{include_exts},qml,js,pdf"\n'
+        '        self.set_value("app", "android.skip_update", "True", raise_warning=False)\n'
+        '        self.set_value("app", "android.accept_sdk_license", "True", raise_warning=False)',
     "        self.set_value('app', \"p4a.local_recipes\", str(pysidedeploy_config.recipe_dir))\n":
         "        self.set_value('app', \"p4a.local_recipes\", str(pysidedeploy_config.recipe_dir))\n"
         "        import shutil\n"
