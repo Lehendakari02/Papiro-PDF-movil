@@ -16,14 +16,23 @@ jobs:
         arch: [x86_64]  # the emulator; arm64_v8a (real phones) once this works
     steps:
       - uses: actions/checkout@v4
+      - name: Motor ya compilado (si no ha cambiado su receta)
+        id: hecho
+        uses: actions/cache@v4
+        with:
+          path: piezas
+          key: pymupdf-android-${{ matrix.arch }}-${{ hashFiles('android/motor/**') }}
       - uses: actions/setup-python@v5
+        if: steps.hecho.outputs.cache-hit != 'true'
         with:
           python-version: "3.14"
       - uses: actions/setup-java@v4
+        if: steps.hecho.outputs.cache-hit != 'true'
         with:
           distribution: temurin
           java-version: "17"
       - name: Código fuente de PyMuPDF 2.1
+        if: steps.hecho.outputs.cache-hit != 'true'
         run: |
           pip download --no-binary :all: --no-deps --no-build-isolation PyMuPDF==2.1 -d fuente || true
           ls fuente || true
@@ -34,6 +43,7 @@ jobs:
           fi
           ls -la fuente
       - name: Código fuente de MuPDF 1.28.6, ajustado para Android
+        if: steps.hecho.outputs.cache-hit != 'true'
         # MuPDF's C++ wrapper generator only adds a size_t workaround on
         # "Linux"; inside the Android build platform.system() says "Android"
         # and the generated code does not compile. Android is Linux here.
@@ -43,10 +53,12 @@ jobs:
           sed -i "s/self.os_name = platform.system()/self.os_name = 'Linux' if platform.system() == 'Android' else platform.system()/" mupdf-1.28.6-source/scripts/wrap/state.py
           grep -n "self.os_name =" mupdf-1.28.6-source/scripts/wrap/state.py
       - name: El shell de Android, en el ordenador que compila
+        if: steps.hecho.outputs.cache-hit != 'true'
         # Inside the build, Python believes it is on Android (sys.platform ==
         # "android"), so subprocess(shell=True) looks for /system/bin/sh.
         run: sudo mkdir -p /system/bin && sudo ln -sf /bin/sh /system/bin/sh
       - name: Enlazador que sabe para qué procesador es
+        if: steps.hecho.outputs.cache-hit != 'true'
         # cibuildwheel sets LD to the NDK's raw `ld`. MuPDF uses it for
         # `ld -r -b binary` (its fonts), where lld needs the target (-m);
         # PyMuPDF's own build uses $LD as a compiler driver (with -D, -MD...).
@@ -68,7 +80,8 @@ jobs:
             sudo chmod +x "$bin/ld"
             cat "$bin/ld"
           done
-      - name: Compilar (y probar en el emulador)
+      - name: Compilar
+        if: steps.hecho.outputs.cache-hit != 'true'
         env:
           CIBW_PLATFORM: android
           CIBW_ARCHS: ${{ matrix.arch }}
@@ -81,7 +94,7 @@ jobs:
             XLIBS=-llog
             USE_SONAME=no
             PYMUPDF_SETUP_MUPDF_BUILD=$GITHUB_WORKSPACE/mupdf-1.28.6-source
-            PIPCL_PYTHON_CONFIG=$GITHUB_WORKSPACE/android/python-config-android
+            PIPCL_PYTHON_CONFIG=$GITHUB_WORKSPACE/android/motor/python-config-android
           PYMUPDF_SETUP_MUPDF_TESSERACT: "0"
         run: |
           pip install cibuildwheel==4.3.5
