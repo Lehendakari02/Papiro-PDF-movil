@@ -65,3 +65,8 @@ emulador.
   pasaba demasiado tiempo → toques escritos también con `sendevent`, en una sola orden.
 - La primera página empezaba tapada por la barra de arriba → la altura de la barra de estado llega cuando la ventana ya
   está en pantalla y la lista no se mueve sola → volver al principio cuando llega.
+- La app se cerraba al abrirla sin decir nada → `adelgazar` quitaba también los complementos de Qt que leen imágenes e
+  iconos (`imageformats`, `iconengines`) → se quedan. Y el registro del emulador se perdía (el sistema escribe mucho y
+  el búfer es pequeño) → se guarda entero desde el principio con `adb logcat` en segundo plano.
+- Los dos dedos escritos con `sendevent` no hacían nada → la pantalla táctil del emulador mide la presión y Android toma un
+  toque sin presión por un dedo en el aire → mandar también `ABS_MT_PRESSURE`.
