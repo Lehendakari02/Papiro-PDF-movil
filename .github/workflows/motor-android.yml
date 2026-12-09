@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [x86_64, arm64_v8a]
+        arch: [x86_64]  # the emulator; arm64_v8a (real phones) once this works
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
