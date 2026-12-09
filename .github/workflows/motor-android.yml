@@ -37,6 +37,19 @@ jobs:
         # Inside the build, Python believes it is on Android (sys.platform ==
         # "android"), so subprocess(shell=True) looks for /system/bin/sh.
         run: sudo mkdir -p /system/bin && sudo ln -sf /bin/sh /system/bin/sh
+      - name: Enlazador que sabe para qué procesador es
+        # MuPDF turns its fonts into objects with `ld -r -b binary`; the NDK's
+        # lld needs to be told the target (-m), or it stops.
+        run: |
+          case "${{ matrix.arch }}" in
+            x86_64) target=elf_x86_64 ;;
+            arm64_v8a) target=aarch64linux ;;
+          esac
+          lld=$(ls -d /usr/local/lib/android/sdk/ndk/27.*/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld | head -1)
+          printf '#!/bin/sh\nexec "%s" -m %s "$@"\n' "$lld" "$target" > "$RUNNER_TEMP/ld-android"
+          chmod +x "$RUNNER_TEMP/ld-android"
+          cat "$RUNNER_TEMP/ld-android"
+          echo "CIBW_ENVIRONMENT_ANDROID=LD=$RUNNER_TEMP/ld-android" >> "$GITHUB_ENV"
       - name: Compilar (y probar en el emulador)
         env:
           CIBW_PLATFORM: android
