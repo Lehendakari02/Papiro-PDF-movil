@@ -16,7 +16,7 @@ shot() {
   echo "=== screenshot $1 ==="; base64 -w0 "/tmp/$1.png"; echo; echo "=== end $1 ==="
 }
 for i in $(seq 1 60); do
-  if adb logcat -d | grep -q "Primera página"; then break; fi
+  if grep -q "Primera página" /tmp/registro.txt; then break; fi
   sleep 1
 done
 echo "Abierta en unos $(echo "$(date +%s.%N) - $start" | bc) s (desde que se pulsa el icono)"
@@ -30,5 +30,7 @@ adb shell input swipe 540 1800 540 600 300
 sleep 2
 shot deslizar
 echo "=== registro ==="
-adb logcat -d | grep -iE "python|qt|papiro|mupdf|fatal|crash" | tail -200
-adb logcat -d | grep -q "Primera página"
+adb logcat -d > /tmp/registro.txt
+grep -v "extracting" /tmp/registro.txt \
+  | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|libc" | tail -300
+grep -q "Primera página" /tmp/registro.txt
