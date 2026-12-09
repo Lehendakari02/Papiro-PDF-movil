@@ -1,0 +1,12 @@
+#!/bin/sh
+# python-config for the Android Python that cibuildwheel builds against.
+# pipcl (PyMuPDF's build) otherwise asks the computer's own Python, which
+# gives Linux libraries (-lpthread -lutil) and no libpython: Android
+# extension modules must be linked with libpython.
+lib=$(echo "$LDFLAGS" | tr ' ' '\n' | sed -n 's|^-L\(.*/prefix/lib\)$|\1|p' | head -1)
+version=$(python -c "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')")
+case "$1" in
+  --includes) echo "-I${lib%/lib}/include/python$version" ;;
+  --ldflags) echo "-L$lib -lpython$version" ;;
+  *) echo "python-config-android: $1 not supported" >&2; exit 1 ;;
+esac
