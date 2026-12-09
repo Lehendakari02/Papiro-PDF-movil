@@ -212,4 +212,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
+          # swiftshader leaves triangles on the screen with Qt Quick; ANGLE on
+          # the CPU draws it right.
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash android/probar_en_emulador.sh salida
