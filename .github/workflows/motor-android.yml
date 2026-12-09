@@ -164,7 +164,7 @@ jobs:
           # What python-for-android needs to build Python's own pieces (libffi...).
           sudo apt-get update -qq
           sudo apt-get install -y -qq autoconf automake libtool libltdl-dev autopoint pkg-config gettext zip unzip > /dev/null
-          pip install PySide6==6.12.0 buildozer cython
+          pip install PySide6==6.12.0 buildozer cython patchelf
           pip install -r "$(python -c 'import PySide6, pathlib; print(pathlib.Path(PySide6.__file__).parent / "scripts" / "requirements-android.txt")')"
           python android/preparar_pyside.py
       - name: Crear el .apk

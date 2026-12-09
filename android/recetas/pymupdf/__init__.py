@@ -5,6 +5,8 @@ path comes in PAPIRO_PYMUPDF_WHEEL. Same idea as PySide6's own recipe.
 """
 
 import os
+import shutil
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -16,8 +18,15 @@ from pythonforandroid.recipe import PythonRecipe
 SKIP = ("pymupdf/mupdf-devel/",)
 
 
+# The wheel was linked against the OpenSSL of cibuildwheel's Android Python,
+# called libcrypto_python.so; in the app the OpenSSL that python-for-android
+# builds (3.x as well) is called libcrypto.so.
+OPENSSL_NAMES = {"libcrypto_python.so": "libcrypto.so", "libssl_python.so": "libssl.so"}
+
+
 class PyMuPDFRecipe(PythonRecipe):
     version = "2.1"
+    depends = ["openssl"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
 
@@ -33,6 +42,14 @@ class PyMuPDFRecipe(PythonRecipe):
                 if not path.is_relative_to(target):
                     raise RuntimeError(f"Refusing to extract {member.filename}")
                 archive.extract(member, target)
+        patchelf = shutil.which("patchelf")
+        for library in (target / "pymupdf").glob("*.so"):
+            needed = subprocess.run([patchelf, "--print-needed", library], check=True,
+                                    capture_output=True, text=True).stdout.split()
+            for old, new in OPENSSL_NAMES.items():
+                if old in needed:
+                    info(f"{library.name}: {old} -> {new}")
+                    subprocess.run([patchelf, "--replace-needed", old, new, library], check=True)
 
 
 recipe = PyMuPDFRecipe()
