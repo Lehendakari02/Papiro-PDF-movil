@@ -17,6 +17,10 @@ ApplicationWindow {
     width: 412; height: 915          // a common phone, in dp
     visible: true
     title: reader.name
+    // Read from Python once (see `ratio` in the pages): the screen never waits
+    // for Python while it draws.
+    readonly property int pageCount: reader.pageCount
+    readonly property var ratios: reader.ratios()
     color: "#E9E6E1"
     flags: Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint
     // Our own items keep clear of the system bars (see `safe`).
@@ -98,7 +102,7 @@ ApplicationWindow {
         objectName: "pages"  // for the gesture test
         anchors.fill: parent
         clip: true
-        model: window.reader.pageCount
+        model: window.pageCount
         spacing: window.gap
         cacheBuffer: height
         boundsBehavior: Flickable.StopAtBounds
@@ -117,8 +121,11 @@ ApplicationWindow {
         delegate: Rectangle {
             id: pageItem
             required property int index
+            // Not asked to Python here: while Python draws a page, a call from
+            // the screen would wait for it, and the fingers would feel stuck.
+            readonly property real ratio: window.ratios[index]
             width: pages.width * window.zoom
-            height: width * window.reader.ratio(index)
+            height: width * ratio
             color: "white"
 
             // The whole page, as wide as the screen: always there, drawn once.
@@ -246,7 +253,7 @@ ApplicationWindow {
             Label {
                 id: pageLabel
                 anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                text: (pages.currentPage + 1) + " / " + window.reader.pageCount
+                text: (pages.currentPage + 1) + " / " + window.pageCount
                 font.pixelSize: 16
                 color: "#555"
             }
@@ -265,7 +272,7 @@ ApplicationWindow {
         readonly property bool shown: pages.moving || drag.active || bubbleTimer.running
         opacity: shown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 200 } }
-        visible: window.reader.pageCount > 3
+        visible: window.pageCount > 3
 
         readonly property real travel: height - thumb.height
         property real dragFraction: 0
@@ -287,7 +294,7 @@ ApplicationWindow {
             onCentroidChanged: if (active) {
                 var f = Math.max(0, Math.min(1, (centroid.position.y - thumb.height / 2) / fastScroll.travel))
                 fastScroll.dragFraction = f
-                pages.positionViewAtIndex(Math.round(f * (window.reader.pageCount - 1)), ListView.Beginning)
+                pages.positionViewAtIndex(Math.round(f * (window.pageCount - 1)), ListView.Beginning)
             }
             onActiveChanged: bubbleTimer.restart()
         }

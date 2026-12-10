@@ -75,11 +75,11 @@ class Reader(QObject):
     def pageCount(self):
         return self.document.page_count
 
-    @Slot(int, result=float)
-    def ratio(self, number):
-        """Height divided by width, to size each page before it is drawn."""
-        rect = self.document[number].rect
-        return rect.height / rect.width
+    @Slot(result="QVariantList")
+    def ratios(self):
+        """Height divided by width of every page, to size them before they are
+        drawn. Asked once at the start: the screen never waits for Python."""
+        return [page.rect.height / page.rect.width for page in self.document]
 
     @Slot(str)
     def log(self, message):

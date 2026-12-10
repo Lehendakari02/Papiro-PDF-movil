@@ -36,7 +36,8 @@ check() { if "$@"; then echo "OK   $desc"; else echo "FALLA $desc"; fails=$((fai
 
 desc="se abre y enseña la primera página"; check wait_for "Primera página" 90
 echo "Abierta en unos $(echo "$(date +%s.%N) - $start" | bc) s (desde que se pulsa el icono)"
-sleep 2
+# Let the first pages finish drawing before touching (a slow emulator).
+sleep 8
 shot inicio
 
 # Two fingers: adb input only sends one, so the touches are written straight
