@@ -93,6 +93,8 @@ def main_test(folder):
     check(abs(pages.property("contentX") - expected) < 5,
           f"amplía alrededor de los dedos (contentX {pages.property('contentX'):.0f}, esperado {expected:.0f})")
     check(wait(15, lambda: len(tiles) > 0), "al soltar se dibuja el trozo nítido")
+    wait(1)  # a single tap waits a moment before it counts
+    check(window.property("barsShown"), "el pellizco no oculta las barras (no cuenta como toque)")
     wait(1)
     for image_id, width, height in tiles:
         check(width * height < 4 * 412 * 915 * window.property("dpr") ** 2,

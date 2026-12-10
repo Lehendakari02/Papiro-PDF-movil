@@ -191,9 +191,11 @@ ApplicationWindow {
             id: pinch
             target: null
             property real startZoom: 1
+            property real endedAt: 0
             onActiveChanged: {
                 if (active) startZoom = window.zoom
                 else {
+                    endedAt = Date.now()
                     window.reader.log("Pellizco: zoom " + window.zoom.toFixed(2))
                     settleTimer.restart()
                 }
@@ -208,7 +210,11 @@ ApplicationWindow {
 
         TapHandler {
             // A single tap waits a moment, in case it is the first of a double tap.
-            onSingleTapped: window.barsShown = !window.barsShown
+            // The last finger of a pinch leaving the screen is not a tap.
+            onSingleTapped: if (Date.now() - pinch.endedAt > 600) {
+                window.barsShown = !window.barsShown
+                window.reader.log(window.barsShown ? "Barras: se ven" : "Barras: ocultas")
+            }
             onDoubleTapped: (eventPoint) => {
                 var c = pages.mapFromItem(null, eventPoint.scenePosition)
                 window.animateZoomTo(window.zoom > 1.01 ? 1 : 2.5, c.x, c.y)

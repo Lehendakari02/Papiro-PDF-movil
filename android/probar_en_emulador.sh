@@ -75,13 +75,13 @@ pinch() {  # pinch CX CY FROM TO: two fingers, horizontally, from FROM to TO px 
   adb shell "$script"
 }
 taps() {  # taps X Y N: N quick taps (a double tap needs them close in time)
-  local i
-  script=""
+  local i cmd=""
+  python3 "$(dirname "$0")/toques.py" /tmp/toques "$1" "$2" "$max_x" "$max_y" "$width" "$height"
+  adb push /tmp/toques/abajo /tmp/toques/arriba /data/local/tmp/ > /dev/null
   for i in $(seq 1 "$3"); do
-    finger 0 "$1" "$2" new; ev 1 330 1; ev 0 0 0; script+="sleep 0.05;"
-    lift 0; ev 1 330 0; ev 0 0 0; script+="sleep 0.12;"
+    cmd+="cat /data/local/tmp/abajo > $device; sleep 0.05; cat /data/local/tmp/arriba > $device; sleep 0.1;"
   done
-  adb shell "$script"
+  adb shell "$cmd"
 }
 cx=$((width / 2)); cy=$((height / 2))
 pinch $cx $cy 200 900
@@ -102,9 +102,13 @@ taps $cx $cy 2
 desc="el doble toque amplía"; check wait_for "Doble toque: zoom 2.50" 20
 sleep 4
 shot doble-toque
-taps $cx $cy 1; sleep 2
+taps $cx $cy 1
+desc="un toque oculta las barras (pantalla completa)"; check wait_for "Barras: ocultas" 15
+sleep 2
 shot barras-ocultas
-taps $cx $cy 1; sleep 2
+taps $cx $cy 1
+desc="otro toque las vuelve a enseñar"; check wait_for "Barras: se ven" 15
+sleep 2
 shot barras-otra-vez
 
 echo "=== registro ==="

@@ -70,3 +70,5 @@ emulador.
   el búfer es pequeño) → se guarda entero desde el principio con `adb logcat` en segundo plano.
 - Los dos dedos escritos con `sendevent` no hacían nada → la pantalla táctil del emulador mide la presión y Android toma un
   toque sin presión por un dedo en el aire → mandar también `ABS_MT_PRESSURE`.
+- El doble toque no salía en el emulador con `sendevent` → arranca un programa por cada dato del toque y los dos toques
+  quedaban demasiado separados → `android/toques.py` escribe el toque en bruto y se manda con `cat`, de una vez.
