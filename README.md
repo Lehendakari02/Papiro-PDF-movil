@@ -71,7 +71,7 @@ emulador.
 - Los dos dedos escritos con `sendevent` no hacían nada → la pantalla táctil del emulador mide la presión y Android toma un
   toque sin presión por un dedo en el aire → mandar también `ABS_MT_PRESSURE`.
 - El doble toque no salía en el emulador con `sendevent` → arranca un programa por cada dato del toque y los dos toques
-  quedaban demasiado separados → `android/toques.py` escribe el toque en bruto y se manda con `cat`, de una vez.
+  quedaban demasiado separados → `android/toques.py` escribe los dos toques en bruto y se mandan con un solo `cat`.
 - Los gestos fallaban a ratos en el emulador → la pantalla preguntaba a Python el tamaño de cada página mientras Python
   dibujaba otra (solo puede hacer una cosa a la vez) y se quedaba esperando → tamaños y número de páginas se piden una
   sola vez al abrir.

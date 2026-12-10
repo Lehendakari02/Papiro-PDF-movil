@@ -5,7 +5,8 @@ a double tap (Qt wants both taps within a few hundred ms). These files are
 copied to the phone and written to the touchscreen with `cat`, at once.
 
     python toques.py CARPETA X Y MAX_X MAX_Y ANCHO ALTO
-writes CARPETA/abajo (finger down at X, Y screen pixels) and CARPETA/arriba.
+writes CARPETA/abajo (finger down at X, Y screen pixels), CARPETA/arriba and
+CARPETA/doble (a double tap).
 """
 
 import struct
@@ -44,6 +45,9 @@ def main(folder, x, y, max_x, max_y, width, height):
     ])
     (folder / "abajo").write_bytes(down)
     (folder / "arriba").write_bytes(up)
+    # Two taps in one write: on a busy emulator, starting `cat` four times
+    # takes longer than a double tap may last.
+    (folder / "doble").write_bytes(down + up + down + up)
 
 
 if __name__ == "__main__":

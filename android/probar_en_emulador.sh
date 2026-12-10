@@ -75,14 +75,14 @@ pinch() {  # pinch CX CY FROM TO: two fingers, horizontally, from FROM to TO px 
   lift 0; lift 1; ev 1 330 0; ev 0 0 0
   adb shell "$script"
 }
-taps() {  # taps X Y N: N quick taps (a double tap needs them close in time)
-  local i cmd=""
+taps() {  # taps X Y N: one tap (N=1) or a double tap (N=2)
   python3 "$(dirname "$0")/toques.py" /tmp/toques "$1" "$2" "$max_x" "$max_y" "$width" "$height"
-  adb push /tmp/toques/abajo /tmp/toques/arriba /data/local/tmp/ > /dev/null
-  for i in $(seq 1 "$3"); do
-    cmd+="cat /data/local/tmp/abajo > $device; sleep 0.05; cat /data/local/tmp/arriba > $device; sleep 0.1;"
-  done
-  adb shell "$cmd"
+  adb push /tmp/toques/abajo /tmp/toques/arriba /tmp/toques/doble /data/local/tmp/ > /dev/null
+  if [ "$3" = 2 ]; then
+    adb shell "cat /data/local/tmp/doble > $device"
+  else
+    adb shell "cat /data/local/tmp/abajo > $device; sleep 0.05; cat /data/local/tmp/arriba > $device"
+  fi
 }
 cx=$((width / 2)); cy=$((height / 2))
 pinch $cx $cy 200 900
