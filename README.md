@@ -3,22 +3,33 @@
 La app de Android (y, más adelante, iPhone) de [Papiro PDF](https://github.com/Lehendakari02/Papiro-PDF): leer,
 estudiar, rellenar y firmar PDF sin cuentas, sin nube y sin anuncios. Software libre (AGPL-3.0).
 
-Estado: prueba de concepto (M.0). El motor de PDF (PyMuPDF) ya funciona en Android y la app abre un PDF en el
+Estado: M.0 hecho; M.1 y M.2 en marcha (ver `PLAN.md`). El motor de PDF (PyMuPDF) ya funciona en Android y la app abre un PDF en el
 emulador.
 
 ## Cómo funciona
 
 - `app/`: la app. `main.py` (Python) abre el PDF con PyMuPDF y le pasa las páginas dibujadas a la pantalla, que está
   hecha con Qt Quick (`app/qml/`), pensada para el dedo.
+  - Cada página se dibuja una vez al ancho de la pantalla. Al ampliar, cuando el dedo se para, se dibuja nítido solo el
+    trozo que se ve (y un cuarto de pantalla alrededor): dibujar la página entera a 6 aumentos tardaba casi un minuto.
+  - La app ocupa toda la pantalla: la barra de arriba crece lo que mide la barra de estado de Android (mismo color hasta
+    el borde) y nada que se toque queda debajo de las barras del sistema (`SafeArea`).
 - En el ordenador se prueba con `python app/main.py [archivo.pdf]` (PySide6 6.12 y PyMuPDF 2.1).
+- `pruebas/probar_gestos.py`: prueba los gestos en el ordenador con toques de verdad (pellizco con dos dedos, mover,
+  doble toque) y guarda capturas. `QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py [carpeta]`.
 - `.github/workflows/motor-android.yml`, en cada PR:
-  1. **PyMuPDF para Android**: compila PyMuPDF 2.1 (y MuPDF) para Android con cibuildwheel. Los apaños para que
+  0. **Gestos en el ordenador**: `pruebas/probar_gestos.py` (un minuto).
+  1. **PyMuPDF para Android**, para `x86_64` (el emulador) y `arm64-v8a` (los móviles de verdad): compila PyMuPDF 2.1 (y MuPDF) para Android con cibuildwheel. Los apaños para que
      compile están comentados en el propio flujo y en `android/motor/`. La rueda se guarda en la caché de GitHub
      mientras no cambie `android/motor/` (ver su `LEEME.md`).
   2. **App de prueba, .apk**: monta el `.apk` con `pyside6-android-deploy` (ruedas de Qt para Android) y la receta
-     propia `android/recetas/pymupdf`; `android/preparar_pyside.py` ajusta la herramienta.
+     propia `android/recetas/pymupdf`; `android/preparar_pyside.py` ajusta la herramienta. La receta
+     `android/recetas/adelgazar` quita lo que la app no usa (la herramienta mete PySide6 entero dos veces); para usar
+     otro módulo de QML o de Qt hay que añadirlo a sus listas. `android/peso_apk.sh` enseña qué pesa el `.apk`.
   3. **App de prueba en el emulador**: instala el `.apk` en un emulador de Android, abre el BOE de ejemplo, prueba el
-     doble toque y deslizar, y saca capturas (`android/probar_en_emulador.sh`). Las capturas van en base64 en el
+     pellizco con dos dedos (escribiendo los toques en bruto directamente en la pantalla táctil del emulador con
+     `android/toques.py`, porque `adb input` solo manda un dedo), mover, el doble toque y ocultar las barras, y saca capturas
+     (`android/probar_en_emulador.sh`). Las capturas van en base64 en el
      registro del trabajo, entre `=== screenshot NOMBRE ===` y `=== end NOMBRE ===`.
 
 ## Fallos conocidos (síntoma → causa → arreglo)
@@ -43,3 +54,32 @@ emulador.
   cambia el nombre a `libcrypto.so` (el OpenSSL 3 de python-for-android) con patchelf.
 - Triángulos y huecos en las capturas → el modo `swiftshader` del emulador dibuja mal Qt Quick →
   `-gpu swangle_indirect`.
+- El pellizco ampliaba hacia un lado y no alrededor de los dedos → los gestos puestos dentro de una `ListView` viven en su
+  contenido, que se mueve, y `centroid.position` cambia al ampliar → usar `scenePosition` pasado a la lista.
+- El `.apk` pesaba 187 MB → `pyside6-android-deploy` mete la rueda de PySide6 entera dos veces (todas las librerías de Qt
+  en las librerías de la app y otra vez en el paquete de Python, con todos los módulos de QML y FFmpeg) → receta
+  `adelgazar`.
+- `sendevent: Permission denied` al mandar los dos dedos al emulador → el usuario `shell` no puede escribir en la
+  pantalla táctil → `adb root` antes (las imágenes `google_apis` lo dejan).
+- El doble toque a veces no salía en el emulador → cada `adb shell input tap` arranca un programa y entre los dos toques
+  pasaba demasiado tiempo → toques escritos también con `sendevent`, en una sola orden.
+- La primera página empezaba tapada por la barra de arriba → la altura de la barra de estado llega cuando la ventana ya
+  está en pantalla y la lista no se mueve sola → volver al principio cuando llega.
+- El registro del emulador se perdía (el sistema escribe mucho y el búfer es pequeño) → se guarda entero desde el
+  principio con `adb logcat` en segundo plano.
+- Los dos dedos escritos con `sendevent` no hacían nada → la pantalla táctil del emulador mide la presión y Android toma un
+  toque sin presión por un dedo en el aire → mandar también `ABS_MT_PRESSURE`.
+- El doble toque y, a veces, el pellizco no salían en el emulador con `sendevent` → arranca un programa por cada dato
+  del toque y en el emulador lento de GitHub los toques llegaban demasiado separados → `android/toques.py` escribe los
+  toques en bruto y se mandan con `cat` (el doble toque, de una sola vez).
+- Los gestos fallaban a ratos en el emulador → la pantalla preguntaba a Python el tamaño de cada página mientras Python
+  dibujaba otra (solo puede hacer una cosa a la vez) y se quedaba esperando → tamaños y número de páginas se piden una
+  sola vez al abrir.
+- A veces la app se cerraba sola al abrirla, sin error en Python (`SIGSEGV` en `QJniEnvironment::getJniEnv`, desde el
+  `JNI_OnLoad` de QtQuick) → `pyside6-android-deploy` guarda en un conjunto las librerías que Android carga al empezar y
+  su orden sale al azar en cada `.apk`; si QtQuick va antes que QtCore, se rompe → `preparar_pyside.py` las ordena,
+  QtCore primero.
+- Un doble toque también ocultaba las barras → Qt avisa del primer toque de un doble toque como toque suelto → el toque
+  suelto espera el tiempo de un doble toque antes de contar.
+- `Received status code 429 from server: Too Many Requests` al crear el `.apk` → Maven Central limita a las máquinas de
+  GitHub → las piezas de Gradle se guardan en la caché de GitHub; si aun así pasa, volver a lanzar el trabajo.

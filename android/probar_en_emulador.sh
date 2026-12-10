@@ -1,36 +1,114 @@
 #!/bin/bash
-# Installs the .apk in the running emulator, opens it and prints screenshots
-# (base64 between "=== screenshot NAME ===" and "=== end NAME ===") and the
-# app's log, so they can be read from the job's log.
+# Installs the .apk in the running emulator, opens it, tries the gestures
+# (two-finger pinch, moving, double tap) and prints screenshots (base64
+# between "=== screenshot NAME ===" and "=== end NAME ===") and the app's
+# log, so they can be read from the job's log.
 set -u
 apk=$(ls "$1"/*.apk | head -1)
 aapt=$(ls "$ANDROID_HOME"/build-tools/*/aapt | tail -1)
 package=$("$aapt" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
 echo "Paquete: $package; tamaño: $(du -h "$apk" | cut -f1)"
+# Root, to write touches straight to the touchscreen (see pinch below).
+adb root > /dev/null; sleep 2; adb wait-for-device
 adb install -r "$apk"
+adb logcat -G 16M > /dev/null 2>&1 || true
 adb logcat -c
+# Everything the phone logs, from now on, in a file (the log buffer is small
+# and the system writes a lot).
+adb logcat -v time > /tmp/todo.txt 2>&1 &
+logger=$!
 start=$(date +%s.%N)
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
 shot() {
   adb exec-out screencap -p > "/tmp/$1.png"
   echo "=== screenshot $1 ==="; base64 -w0 "/tmp/$1.png"; echo; echo "=== end $1 ==="
 }
-for i in $(seq 1 60); do
-  if grep -q "Primera página" /tmp/registro.txt; then break; fi
-  sleep 1
-done
+log() { cp /tmp/todo.txt /tmp/registro.txt; }
+wait_for() {  # wait_for TEXT SECONDS: until the app writes TEXT in its log
+  for i in $(seq 1 "$2"); do
+    log; grep -q "$1" /tmp/registro.txt && return 0
+    sleep 1
+  done
+  return 1
+}
+fails=0
+check() { if "$@"; then echo "OK   $desc"; else echo "FALLA $desc"; fails=$((fails + 1)); fi; }
+
+desc="se abre y enseña la primera página"; check wait_for "Primera página" 90
 echo "Abierta en unos $(echo "$(date +%s.%N) - $start" | bc) s (desde que se pulsa el icono)"
-sleep 2
+# Let the first pages finish drawing before touching (a slow emulator).
+sleep 8
 shot inicio
-# Two fingers can't be done with adb input; a double tap zooms in.
-adb shell input tap 540 1200; adb shell input tap 540 1200
+
+# Two fingers: adb input only sends one, so the touches are written straight
+# to the emulator's touchscreen (Linux multi-touch protocol B).
+size=$(adb shell wm size | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)
+read -r width height <<< "$size"
+device=$(adb shell getevent -pl 2>/dev/null | awk '/^add device/ {d=$4} /ABS_MT_POSITION_X/ {print d; exit}')
+max_x=$(adb shell getevent -pl "$device" | awk '/ABS_MT_POSITION_X/ {for (i=1;i<=NF;i++) if ($i=="max") print $(i+1)}' | tr -d ',\r')
+max_y=$(adb shell getevent -pl "$device" | awk '/ABS_MT_POSITION_Y/ {for (i=1;i<=NF;i++) if ($i=="max") print $(i+1)}' | tr -d ',\r')
+echo "Pantalla ${width}x${height}; tacto en $device (0-$max_x, 0-$max_y)"
+adb shell getevent -pl "$device"
+here=$(dirname "$0")
+pinch() {  # pinch CX CY FROM TO: two fingers, horizontally, from FROM to TO px apart
+  local cmd="" f
+  rm -rf /tmp/pellizco
+  python3 "$here/toques.py" pellizco /tmp/pellizco "$@" "$max_x" "$max_y" "$width" "$height"
+  adb shell "rm -rf /data/local/tmp/pellizco"; adb push /tmp/pellizco /data/local/tmp/ > /dev/null
+  for f in /tmp/pellizco/pellizco-*; do
+    cmd+="cat /data/local/tmp/pellizco/$(basename "$f") > $device; sleep 0.03;"
+  done
+  adb shell "$cmd"
+}
+taps() {  # taps X Y N: one tap (N=1) or a double tap (N=2)
+  python3 "$here/toques.py" toque /tmp/toques "$1" "$2" "$max_x" "$max_y" "$width" "$height"
+  adb push /tmp/toques/abajo /tmp/toques/arriba /tmp/toques/doble /data/local/tmp/ > /dev/null
+  if [ "$3" = 2 ]; then
+    adb shell "cat /data/local/tmp/doble > $device"
+  else
+    adb shell "cat /data/local/tmp/abajo > $device; sleep 0.05; cat /data/local/tmp/arriba > $device"
+  fi
+}
+cx=$((width / 2)); cy=$((height / 2))
+pinch $cx $cy 200 900
+desc="el pellizco con dos dedos amplía"; check wait_for "Pellizco: zoom [2-6]" 20
+desc="al ampliar se dibuja solo el trozo que se ve"; check wait_for "Trozo de la página" 60
 sleep 2
+shot pellizco
+adb shell input swipe $cx $((height * 3 / 4)) $((cx - 300)) $((height / 4)) 400
+sleep 1
+wait_for "Trozo" 30 > /dev/null
+sleep 3
+shot mover-ampliado
+pinch $cx $cy 900 150
+desc="pellizcar al revés vuelve a la página entera"; check wait_for "Pellizco: zoom 1.00" 20
+sleep 2
+shot pellizco-al-reves
+taps $cx $cy 2
+desc="el doble toque amplía"; check wait_for "Doble toque: zoom 2.50" 20
+sleep 2
+no_bars() { log; ! grep -q "Barras:" /tmp/registro.txt; }
+desc="el doble toque no oculta las barras"; check no_bars
+sleep 4
 shot doble-toque
-adb shell input swipe 540 1800 540 600 300
+taps $cx $cy 1
+desc="un toque oculta las barras (pantalla completa)"; check wait_for "Barras: ocultas" 15
 sleep 2
-shot deslizar
+shot barras-ocultas
+taps $cx $cy 1
+desc="otro toque las vuelve a enseñar"; check wait_for "Barras: se ven" 15
+sleep 2
+shot barras-otra-vez
+
 echo "=== registro ==="
-adb logcat -d > /tmp/registro.txt
+kill $logger 2>/dev/null
+log
+grep -E "Trozo|Pellizco|Doble toque|Primera página" /tmp/registro.txt
+echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
-  | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|libc" | tail -300
-grep -q "Primera página" /tmp/registro.txt
+  | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \
+  | grep -vE "AppsFilter|WindowManager" | tail -250
+echo "--- Fallos guardados por Android ---"
+adb logcat -d -b crash | tail -80
+echo "$fails comprobaciones fallan"
+[ "$fails" = 0 ]
