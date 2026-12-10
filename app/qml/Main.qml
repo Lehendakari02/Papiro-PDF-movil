@@ -216,15 +216,22 @@ ApplicationWindow {
         }
 
         TapHandler {
-            // A single tap waits a moment, in case it is the first of a double tap.
+            // Qt reports the first tap of a double tap as a single tap too, so a
+            // single tap waits a moment (singleTap) in case a second one comes.
             // The last finger of a pinch leaving the screen is not a tap.
-            onSingleTapped: if (Date.now() - pinch.endedAt > 600) {
-                window.barsShown = !window.barsShown
-                window.reader.log(window.barsShown ? "Barras: se ven" : "Barras: ocultas")
-            }
+            onSingleTapped: if (Date.now() - pinch.endedAt > 600) singleTap.restart()
             onDoubleTapped: (eventPoint) => {
+                singleTap.stop()
                 var c = pages.mapFromItem(null, eventPoint.scenePosition)
                 window.animateZoomTo(window.zoom > 1.01 ? 1 : 2.5, c.x, c.y)
+            }
+        }
+        Timer {
+            id: singleTap
+            interval: Qt.styleHints.mouseDoubleClickInterval
+            onTriggered: {
+                window.barsShown = !window.barsShown
+                window.reader.log(window.barsShown ? "Barras: se ven" : "Barras: ocultas")
             }
         }
 

@@ -78,3 +78,5 @@ emulador.
   `JNI_OnLoad` de QtQuick) → `pyside6-android-deploy` guarda en un conjunto las librerías que Android carga al empezar y
   su orden sale al azar en cada `.apk`; si QtQuick va antes que QtCore, se rompe → `preparar_pyside.py` las ordena,
   QtCore primero.
+- Un doble toque también ocultaba las barras → Qt avisa del primer toque de un doble toque como toque suelto → el toque
+  suelto espera el tiempo de un doble toque antes de contar.

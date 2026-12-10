@@ -101,6 +101,9 @@ sleep 2
 shot pellizco-al-reves
 taps $cx $cy 2
 desc="el doble toque amplía"; check wait_for "Doble toque: zoom 2.50" 20
+sleep 2
+no_bars() { log; ! grep -q "Barras:" /tmp/registro.txt; }
+desc="el doble toque no oculta las barras"; check no_bars
 sleep 4
 shot doble-toque
 taps $cx $cy 1

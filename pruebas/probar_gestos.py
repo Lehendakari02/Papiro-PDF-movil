@@ -118,6 +118,7 @@ def main_test(folder):
         wait(0.08)
     wait(1)
     check(abs(window.property("zoom") - 1) < 0.01, "el doble toque vuelve al ancho de la página")
+    check(window.property("barsShown"), "el doble toque no oculta las barras")
     # Another double tap zooms in.
     for _ in range(2):
         touch([(0, "press", QPoint(cx, cy))])
@@ -126,6 +127,16 @@ def main_test(folder):
     wait(1)
     check(abs(window.property("zoom") - 2.5) < 0.01, "otro doble toque amplía a 2,5")
     shot("4-doble-toque")
+
+    # One tap hides the bars (after a moment, in case it was a double tap).
+    touch([(0, "press", QPoint(cx, cy))])
+    touch([(0, "release", QPoint(cx, cy))])
+    check(wait(2, lambda: not window.property("barsShown")), "un toque oculta las barras")
+    wait(0.5)
+    shot("5-barras-ocultas")
+    touch([(0, "press", QPoint(cx, cy))])
+    touch([(0, "release", QPoint(cx, cy))])
+    check(wait(2, lambda: window.property("barsShown")), "otro toque las vuelve a enseñar")
 
     if FAILS:
         print(f"{len(FAILS)} pruebas fallan")
