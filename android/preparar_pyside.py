@@ -4,7 +4,10 @@ The tool writes buildozer.spec itself and runs buildozer at once, with no
 place for other packages. This adds, in the installed tool:
 - our recipes next to its PySide6 recipes: pymupdf (the PDF engine) and
   adelgazar (takes out what the app does not use), in the requirements;
-- the Qt libraries the app loads at start, in PAPIRO_QT_LIBS for adelgazar;
+- the Qt libraries the app loads at start in a fixed order, Core first: the
+  tool takes them from a set (random order) and Android crashes when QtQuick
+  loads before QtCore (QJniEnvironment::getJniEnv in JNI_OnLoad); and the
+  list in PAPIRO_QT_LIBS for adelgazar;
 - .pdf among the files copied into the app (the sample document);
 - no SDK updates: the workflow installs what is needed (buildozer would
   otherwise try to fetch the newest build-tools, even a test one).
@@ -23,6 +26,9 @@ text = tool.read_text(encoding="utf-8")
 changes = {
     '"python3,shiboken6,PySide6"': '"python3,shiboken6,PySide6,pymupdf,adelgazar"',
     '        modules = ",".join(qt_libs_modules)\n':
+        '        order = ["Core", "Gui", "Network", "OpenGL", "Qml", "QmlModels", "Quick"]\n'
+        '        qt_libs_modules = sorted(qt_libs_modules,\n'
+        '                                 key=lambda m: order.index(m) if m in order else len(order))\n'
         '        modules = ",".join(qt_libs_modules)\n'
         '        os.environ["PAPIRO_QT_LIBS"] = modules\n',
     'f"{include_exts},qml,js"': 'f"{include_exts},qml,js,pdf"\n'

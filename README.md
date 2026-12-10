@@ -74,6 +74,7 @@ emulador.
 - Los gestos fallaban a ratos en el emulador → la pantalla preguntaba a Python el tamaño de cada página mientras Python
   dibujaba otra (solo puede hacer una cosa a la vez) y se quedaba esperando → tamaños y número de páginas se piden una
   sola vez al abrir.
-- A veces la app se cerraba sola al abrirla en el emulador, sin ningún error → Android aún estaba terminando de instalar
-  el paquete («ApplicationInfo updating») y cerró la app recién abierta → esperar 10 s tras instalar y, si se cierra,
-  abrirla otra vez.
+- A veces la app se cerraba sola al abrirla, sin error en Python (`SIGSEGV` en `QJniEnvironment::getJniEnv`, desde el
+  `JNI_OnLoad` de QtQuick) → `pyside6-android-deploy` guarda en un conjunto las librerías que Android carga al empezar y
+  su orden sale al azar en cada `.apk`; si QtQuick va antes que QtCore, se rompe → `preparar_pyside.py` las ordena,
+  QtCore primero.
