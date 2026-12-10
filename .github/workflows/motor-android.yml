@@ -195,6 +195,16 @@ jobs:
           pip install PySide6==6.12.0 buildozer cython patchelf
           pip install -r "$(python -c 'import PySide6, pathlib; print(pathlib.Path(PySide6.__file__).parent / "scripts" / "requirements-android.txt")')"
           python android/preparar_pyside.py
+      - name: Piezas de Gradle de otras veces
+        # Maven Central sometimes answers "429 Too Many Requests" to GitHub's
+        # machines and the .apk fails; with this cache it is rarely asked.
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ matrix.arch }}-${{ hashFiles('android/preparar_pyside.py') }}
+          restore-keys: gradle-${{ matrix.arch }}-
       - name: Crear el .apk
         run: |
           cp pruebas/boe.pdf app/

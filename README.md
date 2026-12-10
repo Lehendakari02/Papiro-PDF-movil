@@ -81,3 +81,5 @@ emulador.
   QtCore primero.
 - Un doble toque también ocultaba las barras → Qt avisa del primer toque de un doble toque como toque suelto → el toque
   suelto espera el tiempo de un doble toque antes de contar.
+- `Received status code 429 from server: Too Many Requests` al crear el `.apk` → Maven Central limita a las máquinas de
+  GitHub → las piezas de Gradle se guardan en la caché de GitHub; si aun así pasa, volver a lanzar el trabajo.
