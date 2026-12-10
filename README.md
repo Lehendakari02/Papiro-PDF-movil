@@ -27,8 +27,8 @@ emulador.
      `android/recetas/adelgazar` quita lo que la app no usa (la herramienta mete PySide6 entero dos veces); para usar
      otro módulo de QML o de Qt hay que añadirlo a sus listas. `android/peso_apk.sh` enseña qué pesa el `.apk`.
   3. **App de prueba en el emulador**: instala el `.apk` en un emulador de Android, abre el BOE de ejemplo, prueba el
-     pellizco con dos dedos (escribiendo los toques directamente en la pantalla táctil del emulador con `sendevent`,
-     porque `adb input` solo manda un dedo), mover, el doble toque y ocultar las barras, y saca capturas
+     pellizco con dos dedos (escribiendo los toques en bruto directamente en la pantalla táctil del emulador con
+     `android/toques.py`, porque `adb input` solo manda un dedo), mover, el doble toque y ocultar las barras, y saca capturas
      (`android/probar_en_emulador.sh`). Las capturas van en base64 en el
      registro del trabajo, entre `=== screenshot NOMBRE ===` y `=== end NOMBRE ===`.
 
@@ -69,8 +69,9 @@ emulador.
   principio con `adb logcat` en segundo plano.
 - Los dos dedos escritos con `sendevent` no hacían nada → la pantalla táctil del emulador mide la presión y Android toma un
   toque sin presión por un dedo en el aire → mandar también `ABS_MT_PRESSURE`.
-- El doble toque no salía en el emulador con `sendevent` → arranca un programa por cada dato del toque y los dos toques
-  quedaban demasiado separados → `android/toques.py` escribe los dos toques en bruto y se mandan con un solo `cat`.
+- El doble toque y, a veces, el pellizco no salían en el emulador con `sendevent` → arranca un programa por cada dato
+  del toque y en el emulador lento de GitHub los toques llegaban demasiado separados → `android/toques.py` escribe los
+  toques en bruto y se mandan con `cat` (el doble toque, de una sola vez).
 - Los gestos fallaban a ratos en el emulador → la pantalla preguntaba a Python el tamaño de cada página mientras Python
   dibujaba otra (solo puede hacer una cosa a la vez) y se quedaba esperando → tamaños y número de páginas se piden una
   sola vez al abrir.

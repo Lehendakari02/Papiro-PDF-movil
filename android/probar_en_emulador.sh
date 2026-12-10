@@ -49,34 +49,19 @@ max_x=$(adb shell getevent -pl "$device" | awk '/ABS_MT_POSITION_X/ {for (i=1;i<
 max_y=$(adb shell getevent -pl "$device" | awk '/ABS_MT_POSITION_Y/ {for (i=1;i<=NF;i++) if ($i=="max") print $(i+1)}' | tr -d ',\r')
 echo "Pantalla ${width}x${height}; tacto en $device (0-$max_x, 0-$max_y)"
 adb shell getevent -pl "$device"
-# Android takes a touch with no pressure as a finger hovering, not touching.
-has() { adb shell getevent -pl "$device" | grep -q "$1"; }
-pressure=""; has ABS_MT_PRESSURE && pressure=yes
-major=""; has ABS_MT_TOUCH_MAJOR && major=yes
-ev() { script+="sendevent $device $1 $2 $3;"; }
-finger() {  # finger SLOT X Y [new]: puts a finger (screen pixels) on the touch slot
-  ev 3 47 "$1"
-  [ "${4:-}" = new ] && ev 3 57 $(( $1 + 1 ))
-  ev 3 53 $(( $2 * max_x / width )); ev 3 54 $(( $3 * max_y / height ))
-  [ -n "$pressure" ] && ev 3 58 60
-  [ -n "$major" ] && ev 3 48 6
-}
-lift() { ev 3 47 "$1"; ev 3 57 -1; }
+here=$(dirname "$0")
 pinch() {  # pinch CX CY FROM TO: two fingers, horizontally, from FROM to TO px apart
-  local cx=$1 cy=$2 from=$3 to=$4 steps=12 i d new
-  script=""
-  for i in $(seq 0 $steps); do
-    d=$(( (from + (to - from) * i / steps) / 2 ))
-    new=""; [ "$i" = 0 ] && new=new
-    finger 0 $((cx - d)) "$cy" $new; finger 1 $((cx + d)) "$cy" $new
-    [ "$i" = 0 ] && ev 1 330 1
-    ev 0 0 0; script+="sleep 0.03;"
+  local cmd="" f
+  rm -rf /tmp/pellizco
+  python3 "$here/toques.py" pellizco /tmp/pellizco "$@" "$max_x" "$max_y" "$width" "$height"
+  adb shell "rm -rf /data/local/tmp/pellizco"; adb push /tmp/pellizco /data/local/tmp/ > /dev/null
+  for f in /tmp/pellizco/pellizco-*; do
+    cmd+="cat /data/local/tmp/pellizco/$(basename "$f") > $device; sleep 0.03;"
   done
-  lift 0; lift 1; ev 1 330 0; ev 0 0 0
-  adb shell "$script"
+  adb shell "$cmd"
 }
 taps() {  # taps X Y N: one tap (N=1) or a double tap (N=2)
-  python3 "$(dirname "$0")/toques.py" /tmp/toques "$1" "$2" "$max_x" "$max_y" "$width" "$height"
+  python3 "$here/toques.py" toque /tmp/toques "$1" "$2" "$max_x" "$max_y" "$width" "$height"
   adb push /tmp/toques/abajo /tmp/toques/arriba /tmp/toques/doble /data/local/tmp/ > /dev/null
   if [ "$3" = 2 ]; then
     adb shell "cat /data/local/tmp/doble > $device"

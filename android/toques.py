@@ -1,12 +1,16 @@
-"""Writes a finger touching or leaving the screen as raw Linux input events.
+"""Writes touches as raw Linux input events, for the emulator test.
 
-For the emulator test: `sendevent` starts a program per event, too slow for
-a double tap (Qt wants both taps within a few hundred ms). These files are
-copied to the phone and written to the touchscreen with `cat`, at once.
+`sendevent` starts a program per value, too slow for a double tap (Qt wants
+both taps within a few hundred ms) and for a steady pinch on GitHub's slow
+emulator. These files are copied to the phone and written to the
+touchscreen with `cat`.
 
-    python toques.py CARPETA X Y MAX_X MAX_Y ANCHO ALTO
-writes CARPETA/abajo (finger down at X, Y screen pixels), CARPETA/arriba and
-CARPETA/doble (a double tap).
+    python toques.py toque CARPETA X Y MAX_X MAX_Y ANCHO ALTO
+        CARPETA/abajo, CARPETA/arriba (one finger at X, Y screen pixels) and
+        CARPETA/doble (a double tap, in one write).
+    python toques.py pellizco CARPETA CX CY DESDE HASTA MAX_X MAX_Y ANCHO ALTO
+        CARPETA/pellizco-NN: two fingers around CX, CY going from DESDE to
+        HASTA pixels apart, one file per step (the last one lifts them).
 """
 
 import struct
@@ -17,6 +21,7 @@ EV_SYN, EV_KEY, EV_ABS = 0, 1, 3
 BTN_TOUCH = 330
 ABS_MT_SLOT, ABS_MT_TOUCH_MAJOR, ABS_MT_POSITION_X, ABS_MT_POSITION_Y = 47, 48, 53, 54
 ABS_MT_TRACKING_ID, ABS_MT_PRESSURE = 57, 58
+STEPS = 12
 
 
 def event(kind, code, value):
@@ -24,31 +29,53 @@ def event(kind, code, value):
     return struct.pack("<qqHHi", 0, 0, kind, code, value)
 
 
-def main(folder, x, y, max_x, max_y, width, height):
-    folder = Path(folder)
-    folder.mkdir(parents=True, exist_ok=True)
-    down = b"".join([
-        event(EV_ABS, ABS_MT_SLOT, 0),
-        event(EV_ABS, ABS_MT_TRACKING_ID, 7),
-        event(EV_ABS, ABS_MT_POSITION_X, x * max_x // width),
-        event(EV_ABS, ABS_MT_POSITION_Y, y * max_y // height),
-        event(EV_ABS, ABS_MT_PRESSURE, 60),
-        event(EV_ABS, ABS_MT_TOUCH_MAJOR, 6),
-        event(EV_KEY, BTN_TOUCH, 1),
-        event(EV_SYN, 0, 0),
-    ])
-    up = b"".join([
-        event(EV_ABS, ABS_MT_SLOT, 0),
-        event(EV_ABS, ABS_MT_TRACKING_ID, -1),
-        event(EV_KEY, BTN_TOUCH, 0),
-        event(EV_SYN, 0, 0),
-    ])
+class Screen:
+    def __init__(self, max_x, max_y, width, height):
+        self.max_x, self.max_y, self.width, self.height = max_x, max_y, width, height
+
+    def finger(self, slot, x, y, new=False):
+        out = [event(EV_ABS, ABS_MT_SLOT, slot)]
+        if new:
+            out.append(event(EV_ABS, ABS_MT_TRACKING_ID, 10 + slot))
+        out += [event(EV_ABS, ABS_MT_POSITION_X, x * self.max_x // self.width),
+                event(EV_ABS, ABS_MT_POSITION_Y, y * self.max_y // self.height),
+                event(EV_ABS, ABS_MT_PRESSURE, 60),
+                event(EV_ABS, ABS_MT_TOUCH_MAJOR, 6)]
+        return b"".join(out)
+
+    @staticmethod
+    def lift(slot):
+        return event(EV_ABS, ABS_MT_SLOT, slot) + event(EV_ABS, ABS_MT_TRACKING_ID, -1)
+
+
+SYN = event(EV_SYN, 0, 0)
+
+
+def tap(folder, x, y, *size):
+    screen = Screen(*size)
+    down = screen.finger(0, x, y, new=True) + event(EV_KEY, BTN_TOUCH, 1) + SYN
+    up = screen.lift(0) + event(EV_KEY, BTN_TOUCH, 0) + SYN
     (folder / "abajo").write_bytes(down)
     (folder / "arriba").write_bytes(up)
-    # Two taps in one write: on a busy emulator, starting `cat` four times
-    # takes longer than a double tap may last.
     (folder / "doble").write_bytes(down + up + down + up)
 
 
+def pinch(folder, cx, cy, start, end, *size):
+    screen = Screen(*size)
+    for step in range(STEPS + 1):
+        half = (start + (end - start) * step // STEPS) // 2
+        first = step == 0
+        frame = screen.finger(0, cx - half, cy, first) + screen.finger(1, cx + half, cy, first)
+        if first:
+            frame += event(EV_KEY, BTN_TOUCH, 1)
+        frame += SYN
+        if step == STEPS:
+            frame += screen.lift(0) + screen.lift(1) + event(EV_KEY, BTN_TOUCH, 0) + SYN
+        (folder / f"pellizco-{step:02d}").write_bytes(frame)
+
+
 if __name__ == "__main__":
-    main(sys.argv[1], *(int(a) for a in sys.argv[2:8]))
+    kind, folder, *numbers = sys.argv[1:]
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    {"toque": tap, "pellizco": pinch}[kind](folder, *(int(n) for n in numbers))
