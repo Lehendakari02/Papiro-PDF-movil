@@ -11,6 +11,7 @@ echo "Paquete: $package; tamaño: $(du -h "$apk" | cut -f1)"
 # Root, to write touches straight to the touchscreen (see pinch below).
 adb root > /dev/null; sleep 2; adb wait-for-device
 adb install -r "$apk"
+sleep 10  # let Android finish with the new package before opening it
 adb logcat -G 16M > /dev/null 2>&1 || true
 adb logcat -c
 # Everything the phone logs, from now on, in a file (the log buffer is small
@@ -34,6 +35,12 @@ wait_for() {  # wait_for TEXT SECONDS: until the app writes TEXT in its log
 fails=0
 check() { if "$@"; then echo "OK   $desc"; else echo "FALLA $desc"; fails=$((fails + 1)); fi; }
 
+# Right after installing, Android may still be finishing with the package and
+# close the app it just started; then it is opened once more.
+if ! wait_for "Primera página" 60 && [ -z "$(adb shell pidof "$package" | tr -d '\r')" ]; then
+  echo "Android cerró la app al abrirla (seguía instalándola); se abre otra vez"
+  adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null
+fi
 desc="se abre y enseña la primera página"; check wait_for "Primera página" 90
 echo "Abierta en unos $(echo "$(date +%s.%N) - $start" | bc) s (desde que se pulsa el icono)"
 # Let the first pages finish drawing before touching (a slow emulator).
