@@ -11,5 +11,7 @@ Una línea por PR.
 - PR 4 (14-dic-2026): M.2, segunda parte. Barra de abajo para el pulgar con Buscar (el buscador del ordenador, sin
   tildes), Índice, Página y Aspecto (papel claro, sepia y de noche). El programa de ordenador entra como submódulo
   `papiro/` y su `app/core` se usa sin copiarlo.
+- PR 5 (14-dic-2026): M.2 terminada. Abrir PDF desde otras apps («Abrir con», «Compartir») y con «Abrir»; cada PDF
+  vuelve a su página y al abrir sale el último. La receta `teclas` pasa a llamarse `actividad`.
 - PR 6 (14-dic-2026): revisión mensual de la bitácora. Los dos robots comunes («Limpiar ramas» y «Sin firmas de
   Claude») y el `AGENTS.md` común, como en los demás repositorios.

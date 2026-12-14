@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
+import QtQuick.Dialogs
 import QtQuick.Shapes
 import QtQuick.Window
 
@@ -11,7 +12,8 @@ import QtQuick.Window
 // - the handle on the right edge jumps through long documents, with a
 //   bubble that says the page;
 // - the bar at the bottom, where the thumb reaches, has what is used most:
-//   Buscar, Índice, Página and Aspecto (white, sepia or night paper).
+//   Buscar, Índice, Página and Aspecto (white, sepia or night paper);
+// - "Abrir" (top left) chooses another PDF; each one opens where it was left.
 // The app uses the whole screen, under Android's status bar and gesture
 // bar: the top bar grows by the status bar's height (so its colour goes up
 // to the edge), the bottom bar by the gesture bar's, and nothing that must
@@ -64,7 +66,7 @@ ApplicationWindow {
         statusBar = safeTop
         // Known only once the window is on the screen: the first page must
         // not start under the bar.
-        if (atStart) Qt.callLater(pages.positionViewAtBeginning)
+        if (atStart && !restore.running && reader.startPage === 0) Qt.callLater(pages.positionViewAtBeginning)
     }
     onSafeBottomChanged: if (safeBottom > gestureBar) gestureBar = safeBottom
     // Hiding the bars also hides Android's (swiping from the edge brings them
@@ -75,13 +77,15 @@ ApplicationWindow {
     property int settled: 0
     onToneChanged: settled++
 
-    // Android's back button (or gesture): first closes the search. It comes
-    // as the Back key (to whatever has the focus); if nobody takes it, Qt
-    // closes the window, so both ways are covered.
-    Shortcut {
-        sequences: ["Back"]
-        enabled: window.searching
-        onActivated: window.closeSearch()
+    // Android's back button (or gesture): first closes the search. main.py
+    // (BackKey) takes the Back key whenever backCloses says there is something
+    // to close, and then calls goBack(). Open panels close themselves with it
+    // (Qt's popups do), so they go first. If Back ever reaches the window, Qt
+    // would close it, so that is covered too.
+    readonly property bool backCloses: searching && !results.opened && !outlinePanel.opened
+                                       && !goTo.opened && !tones.opened
+    function goBack() {
+        if (searching) closeSearch()
     }
     onClosing: (close) => {
         if (searching) {
@@ -109,12 +113,30 @@ ApplicationWindow {
             window.report("anterior", previous)
             window.report("listaResultados", resultsButton)
             window.report("volver", backButton)
+            window.report("abrir", openButton)
         }
     }
     onStatusBarChanged: reportBars.restart()
     onGestureBarChanged: reportBars.restart()
     onSearchingChanged: reportBars.restart()
-    Component.onCompleted: reportBars.restart()
+    Component.onCompleted: {
+        reportBars.restart()
+        if (reader.startPage > 0) restore.start()
+    }
+    // Back where this document was left (once the pages are laid out).
+    Timer {
+        id: restore
+        interval: 100
+        onTriggered: {
+            window.showPlace(window.reader.startPage)
+            window.reader.log("Vuelve a la página " + (window.reader.startPage + 1))
+        }
+    }
+    Timer {
+        id: savePage
+        interval: 1000
+        onTriggered: window.reader.savePage(pages.currentPage)
+    }
 
     // Zooms around a point of the view (pinch centre or double tap).
     function zoomTo(newZoom, cx, cy) {
@@ -191,6 +213,7 @@ ApplicationWindow {
         searchField.text = ""
         runSearch("")
         searching = false
+        pages.forceActiveFocus()
         reader.log("Búsqueda cerrada")
     }
     function runSearch(query) {
@@ -273,6 +296,7 @@ ApplicationWindow {
         header: Item { height: topBar.height }
         footer: Item { height: bottomBar.height + window.gap * 2 }
         property int currentPage: Math.max(0, indexAt(contentX + width / 2, contentY + height / 3))
+        onCurrentPageChanged: savePage.restart()
         onContentXChanged: settleTimer.restart()
         onContentYChanged: settleTimer.restart()
         onWidthChanged: settleTimer.restart()
@@ -290,10 +314,13 @@ ApplicationWindow {
             // The whole page, as wide as the screen: always there, drawn once.
             // Zoomed in it looks blurry until the sharp piece arrives.
             Image {
+                // Its own property: sourceSize changes when the image arrives,
+                // and the address must not follow it (a loop).
+                readonly property int pixels: Math.ceil(pages.width * window.dpr)
                 anchors.fill: parent
                 asynchronous: true
-                sourceSize.width: Math.ceil(pages.width * window.dpr)
-                source: "image://pdf/page/" + window.tone + "/" + pageItem.index + "/" + sourceSize.width
+                sourceSize.width: pixels
+                source: "image://pdf/page/" + window.tone + "/" + pageItem.index + "/" + pixels
                 onStatusChanged: if (status === Image.Ready && pageItem.index === 0) window.reader.firstPageShown()
             }
 
@@ -448,6 +475,7 @@ ApplicationWindow {
         tone: "M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16z",
         toneFill: "M12 4a8 8 0 0 1 0 16z",
         back: "M19 12H5 M11 6l-6 6l6 6",
+        open: "M3.5 6.5h6l2 2h9v10.5h-17z",
         close: "M6 6l12 12 M18 6L6 18",
         up: "M6 15l6-6l6 6",
         down: "M6 9l6 6l6-6"
@@ -494,8 +522,15 @@ ApplicationWindow {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 56
             visible: !window.searching
+            IconButton {
+                id: openButton
+                objectName: "abrir"
+                anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                iconPath: window.icons.open
+                onClicked: picker.open()
+            }
             Label {
-                anchors { left: parent.left; leftMargin: 16; right: pageButton.left; rightMargin: 4
+                anchors { left: openButton.right; right: pageButton.left; rightMargin: 4
                           verticalCenter: parent.verticalCenter }
                 text: window.reader.name
                 font.pixelSize: 18
@@ -687,6 +722,14 @@ ApplicationWindow {
         }
     }
     Timer { id: bubbleTimer; interval: 1200 }
+
+    // ---- Abrir: Android's own file chooser (it also reaches Drive and others). ----
+    FileDialog {
+        id: picker
+        title: qsTr("Abrir un PDF")
+        nameFilters: [qsTr("Documentos PDF (*.pdf)")]
+        onAccepted: window.reader.openUrl(selectedFile.toString())
+    }
 
     // ---- Índice: the document's sections, from the left. ----
     // Opened with its button only: the edges belong to Android's back gesture.

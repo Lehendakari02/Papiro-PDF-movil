@@ -25,7 +25,7 @@ from pythonforandroid.recipe import PythonRecipe
 QML_KEEP = {"QML", "QtQml", "QtQuick"}
 # Inside QtQuick: what the app does not use.
 QTQUICK_DROP = {
-    "Particles", "Dialogs", "VirtualKeyboard", "Pdf", "Scene2D", "Scene3D", "Timeline",
+    "Particles", "VirtualKeyboard", "Pdf", "Scene2D", "Scene3D", "Timeline",
     "LocalStorage", "NativeStyle", "VectorImage", "Studio", "tooling", "Shapes/DesignHelpers",
 }
 # Inside QtQml: what the app does not use.

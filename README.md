@@ -18,6 +18,10 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
     **Índice** (panel desde la izquierda, solo con el botón: los bordes son del gesto de volver de Android), **Página**
     (escribir el número; también tocando «12 / 39» arriba) y **Aspecto** (papel claro, sepia o de noche, como en el
     ordenador; se recuerda).
+  - **Abrir** (arriba a la izquierda) usa el selector de archivos de Android. Un PDF enviado desde otra app («Abrir con»
+    en el gestor de archivos, o «Compartir») también se abre: la parte Java lo copia en `documentos/` de la app y deja su
+    ruta en `papiro-abrir.txt`, que `main.py` mira cada 0,7 s. Cada documento vuelve a la página donde se dejó y, al
+    abrir la app, sale el último que se leyó.
 - `papiro/`: el programa de ordenador ([Papiro-PDF](https://github.com/Lehendakari02/Papiro-PDF)) como submódulo de
   git, fijado en un commit. Su `app/core` (la lógica de PDF, sin Qt) se usa tal cual, sin copiarla al repositorio:
   `app/papiro_core.py` la deja importar y el `.apk` la lleva dentro. Para clonar: `git clone --recurse-submodules` (o
@@ -32,8 +36,9 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
      mientras no cambie `android/motor/` (ver su `LEEME.md`).
   2. **App de prueba, .apk**: monta el `.apk` con `pyside6-android-deploy` (ruedas de Qt para Android) y la receta
      propia `android/recetas/pymupdf`; `android/preparar_pyside.py` ajusta la herramienta. La receta
-     `android/recetas/adelgazar` quita lo que la app no usa y `android/recetas/teclas` hace que todas las teclas lleguen a
-     la app (la herramienta mete PySide6 entero dos veces); para usar
+     `android/recetas/adelgazar` quita lo que la app no usa y `android/recetas/actividad` cambia la parte Java de la app:
+     todas las teclas llegan a la app y recibe los PDF de otras apps (`android/abrir_pdf.xml` la pone en «Abrir con» y
+     «Compartir») (la herramienta mete PySide6 entero dos veces); para usar
      otro módulo de QML o de Qt hay que añadirlo a sus listas. `android/peso_apk.sh` enseña qué pesa el `.apk`.
   3. **App de prueba en el emulador**: instala el `.apk` en un emulador de Android, abre el BOE de ejemplo, prueba el
      pellizco con dos dedos (escribiendo los toques en bruto directamente en la pantalla táctil del emulador con
@@ -46,7 +51,17 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
 
 - Se pierde la primera letra que se escribe tras una pausa, sale «Click again to close the app» y el botón de volver no
   cierra la búsqueda → la actividad de python-for-android (arranque «qt») se queda con cualquier tecla que llegue tras
-  dos segundos quietos → la receta `teclas` quita ese método al montar el `.apk`.
+  dos segundos quietos → la receta `actividad` quita ese método al montar el `.apk`.
+- «Abrir» enseña el selector de Android pero, al elegir, no pasa nada → la actividad de python-for-android guardaba el
+  resultado para sus oyentes y no se lo daba a Qt → la receta `actividad` añade `super.onActivityResult`.
+- Tras cerrar la búsqueda con el botón de volver, la app se iba al fondo → Qt manda la app al fondo
+  (`moveTaskToBack`) si nadie se queda con la tecla, y al quitar el teclado con volver a veces nada tiene el foco →
+  `BackKey` (en `app/main.py`) se queda con la pulsación y la suelta en la ventana siempre que haya algo que cerrar
+  (`backCloses` en `Main.qml`).
+- Al probar «Abrir con» desde el emulador, «has no access» o «Permission Denial» → la consola de `adb` no puede prestar
+  una dirección `content://` a otra app (un gestor de archivos sí); un archivo que la consola deja en la carpeta de la
+  app en la tarjeta tampoco es de la app (EACCES) → la prueba lo copia como la app (`run-as`) a su carpeta interna y
+  manda un `file://`.
 - El teclado del emulador abre «Try out your stylus» encima de la app → los toques en bruto le parecen un lápiz →
   `settings put secure stylus_handwriting_enabled 0` en la prueba.
 
