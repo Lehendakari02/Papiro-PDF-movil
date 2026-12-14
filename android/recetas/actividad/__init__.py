@@ -14,6 +14,8 @@ the copy of the bootstrap that goes into the app, before it is packed:
   files/papiro-abrir.txt, which the Python side watches (see main.py). Both
   when the app starts with it and when it was already open (onNewIntent;
   the activity is "singleTask", so a second app never starts).
+- Results of other screens reach Qt: the activity kept them for its own
+  listeners only, so Android's file chooser ("Abrir") came back with nothing.
 """
 
 import re
@@ -28,6 +30,7 @@ DOUBLE_BACK = re.compile(
 
 AFTER_CREATE = "        super.onCreate(savedInstanceState);\n"
 NEW_INTENT = "    protected void onNewIntent(Intent intent) {\n"
+RESULT = "    protected void onActivityResult(int requestCode, int resultCode, Intent intent) {\n"
 
 RECEIVE = r'''
     // Papiro: a PDF from another app ("Abrir con", "Compartir") is copied into
@@ -96,7 +99,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "2"
+    version = "3"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
@@ -113,6 +116,9 @@ class ActivityRecipe(PythonRecipe):
         text = replace_once(text, NEW_INTENT,
                             NEW_INTENT + "        setIntent(intent);\n        papiroReceive(intent);\n",
                             "onNewIntent")
+        text = replace_once(text, RESULT,
+                            RESULT + "        super.onActivityResult(requestCode, resultCode, intent);\n",
+                            "onActivityResult")
         activity.unlink()  # it may be a link to python-for-android's own copy
         activity.write_text(text, encoding="utf-8")
         info("Actividad: todas las teclas a la app y PDF recibidos de otras apps")

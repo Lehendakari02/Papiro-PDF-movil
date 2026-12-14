@@ -197,8 +197,10 @@ adb shell content call --uri content://media --method scan_volume --arg external
 sleep 3
 id=$(adb shell content query --uri content://media/external/file --projection _id \
        --where "_display_name=\'contrato.pdf\'" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
-uri="content://media/external/file/$id"
-echo "El PDF de prueba es $uri"
+# The file manager's own address (the shell may lend it; the media store's
+# address it may not: "has no access").
+uri="content://com.android.externalstorage.documents/document/primary%3ADownload%2Fcontrato.pdf"
+echo "El PDF de prueba es $uri (en el almacén de medios, $id)"
 opened() { log; [ "$(grep -c "Abierto: contrato.pdf" /tmp/registro.txt)" -ge "$1" ]; }
 adb shell am start -a android.intent.action.VIEW -d "$uri" -t application/pdf \
   --grant-read-uri-permission -p "$package" > /dev/null
