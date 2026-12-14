@@ -150,6 +150,7 @@ closed_twice() { log; [ "$(grep -c "Búsqueda cerrada" /tmp/registro.txt)" -ge 2
 desc="el botón de volver de Android cierra la búsqueda"; check closed_twice
 still_open() { [ -n "$(adb shell pidof "$package" | tr -d '\r')" ]; }
 desc="y la app sigue abierta"; check still_open
+closed_twice || press volver  # so a failure here does not spoil the rest
 
 press indice 3
 shot indice

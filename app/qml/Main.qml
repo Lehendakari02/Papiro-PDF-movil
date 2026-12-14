@@ -75,7 +75,14 @@ ApplicationWindow {
     property int settled: 0
     onToneChanged: settled++
 
-    // Android's back button (or gesture): first closes the search.
+    // Android's back button (or gesture): first closes the search. It comes
+    // as the Back key (to whatever has the focus); if nobody takes it, Qt
+    // closes the window, so both ways are covered.
+    Shortcut {
+        sequences: ["Back"]
+        enabled: window.searching
+        onActivated: window.closeSearch()
+    }
     onClosing: (close) => {
         if (searching) {
             close.accepted = false

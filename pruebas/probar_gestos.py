@@ -217,6 +217,13 @@ def main_test(folder):
     check(window.property("hitIndex") == chosen - 1, "la otra flecha vuelve al anterior")
     tap("volver", 0.5)
     check(not window.property("searching") and not hits_now(), "la flecha de volver cierra la búsqueda")
+    # Android's Back button arrives as the Back key.
+    tap("buscar")
+    write("ley")
+    for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+        QGuiApplication.sendEvent(window, QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier))
+    wait(0.5)
+    check(not window.property("searching"), "el botón de volver de Android cierra la búsqueda")
 
     # Índice: the document's sections; touching one goes there.
     tap("indice", 1)
