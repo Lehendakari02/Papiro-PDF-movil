@@ -32,9 +32,13 @@
 - La barra de abajo, al alcance del pulgar, tiene lo que más se usa al leer: Buscar, Índice, Página y Aspecto. Botones
   de 64 dp de alto, con icono y palabra. Arriba queda el nombre y «12 / 39» (tocarlo también lleva a una página).
 - Buscar usa el buscador del programa de ordenador (`app/core/search.py`): «articulo» encuentra los 234 «Artículo»
-  del BOE en 0,3 s en el ordenador, igual que allí. Los resultados llegan página a página (se ve el primero al momento),
+  del BOE, igual que allí: 0,3 s en el ordenador y 2,1 s en el emulador de GitHub (lento, sin tarjeta gráfica). Los resultados llegan página a página (se ve el primero al momento),
   resaltados en amarillo; el actual, en naranja. Flechas para el anterior y el siguiente, y una lista con la frase de
   cada uno. El botón de volver de Android cierra la búsqueda.
 - El índice sale de `app/core/outline.py` y se abre en un panel desde la izquierda, en el apartado donde se está.
 - Papel claro, sepia o de noche con los mismos tonos que el ordenador; las barras cambian con él.
+- En el emulador pasan las 23 comprobaciones (gestos, buscar, lista, botón de volver, índice, ir a página, papeles).
+  `.apk`: 65 MB (lleva `app/core` entero, unos 2 MB más).
+- Arreglado de paso: la actividad de python-for-android se quedaba con las teclas (se perdía la primera letra tras una
+  pausa y el botón de volver salía con un aviso en inglés). Receta `teclas`.
 
