@@ -105,7 +105,7 @@ class ActivityRecipe(PythonRecipe):
         activity = Path(self.ctx.bootstrap.build_dir, "src", "main", "java", "org", "kivy",
                         "android", "PythonActivity.java")
         text = activity.read_text(encoding="utf-8")
-        text, found = DOUBLE_BACK.subn(RECEIVE, text)
+        text, found = DOUBLE_BACK.subn(lambda match: RECEIVE, text)  # as it is: a plain string would turn its \\n into new lines
         if found != 1:
             raise RuntimeError(f"PythonActivity.java changed: no «Click again» in {activity}")
         text = replace_once(text, AFTER_CREATE, AFTER_CREATE + "        papiroReceive(getIntent());\n",
