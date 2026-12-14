@@ -197,9 +197,14 @@ adb shell content call --uri content://media --method scan_volume --arg external
 sleep 3
 id=$(adb shell content query --uri content://media/external/file --projection _id \
        --where "_display_name=\'contrato.pdf\'" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
-# The file manager's own address (the shell may lend it; the media store's
-# address it may not: "has no access").
-uri="content://com.android.externalstorage.documents/document/primary%3ADownload%2Fcontrato.pdf"
+# The shell cannot lend a content:// address to the app ("has no access",
+# "Permission Denial"; a file manager can). So the PDF goes where the app may
+# read it without asking, and is sent as a file:// address: the receiving
+# code is the same.
+own=/sdcard/Android/data/$package/files
+adb shell mkdir -p "$own"
+adb shell cp /sdcard/Download/contrato.pdf "$own/contrato.pdf"
+uri="file://$own/contrato.pdf"
 echo "El PDF de prueba es $uri (en el almacén de medios, $id)"
 opened() { log; [ "$(grep -c "Abierto: contrato.pdf" /tmp/registro.txt)" -ge "$1" ]; }
 adb shell am start -a android.intent.action.VIEW -d "$uri" -t application/pdf \

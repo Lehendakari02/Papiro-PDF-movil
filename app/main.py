@@ -22,7 +22,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 import pymupdf
-from PySide6.QtCore import QFile, QIODevice, QObject, Property, QSettings, QTimer, Signal, Slot, QUrl
+from PySide6.QtCore import QFile, QFileInfo, QIODevice, QObject, Property, QSettings, QTimer, Signal, Slot, QUrl
 from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickImageProvider
@@ -170,7 +170,10 @@ class Reader(QObject):
                 return
             data = bytes(source.readAll().data())
             source.close()
-            path = DOCUMENTS / document_name(url)
+            # Qt asks Android for the file's name (a content:// address may say
+            # only a number).
+            shown = QFileInfo(url).fileName()
+            path = DOCUMENTS / document_name(shown if shown and "/" not in shown else url)
             DOCUMENTS.mkdir(parents=True, exist_ok=True)
             # A new file, then renamed: the PDF on the screen may be this same one.
             partial = path.with_name(path.name + ".parcial")

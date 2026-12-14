@@ -52,6 +52,13 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
 - Se pierde la primera letra que se escribe tras una pausa, sale «Click again to close the app» y el botón de volver no
   cierra la búsqueda → la actividad de python-for-android (arranque «qt») se queda con cualquier tecla que llegue tras
   dos segundos quietos → la receta `actividad` quita ese método al montar el `.apk`.
+- «Abrir» enseña el selector de Android pero, al elegir, no pasa nada → la actividad de python-for-android guardaba el
+  resultado para sus oyentes y no se lo daba a Qt → la receta `actividad` añade `super.onActivityResult`.
+- Tras cerrar la búsqueda con el botón de volver, la app se iba al fondo → Qt atendía la pulsación y la tecla al
+  soltarla seguía hasta Android → se atienden las dos (en la barra de arriba).
+- Al probar «Abrir con» desde el emulador, «has no access» o «Permission Denial» → la consola de `adb` no puede prestar
+  una dirección `content://` a otra app (un gestor de archivos sí) → la prueba manda un `file://` a la carpeta propia de
+  la app.
 - El teclado del emulador abre «Try out your stylus» encima de la app → los toques en bruto le parecen un lápiz →
   `settings put secure stylus_handwriting_enabled 0` en la prueba.
 

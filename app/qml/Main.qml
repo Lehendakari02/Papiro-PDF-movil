@@ -78,13 +78,8 @@ ApplicationWindow {
     onToneChanged: settled++
 
     // Android's back button (or gesture): first closes the search. It comes
-    // as the Back key (to whatever has the focus); if nobody takes it, Qt
-    // closes the window, so both ways are covered.
-    Shortcut {
-        sequences: ["Back"]
-        enabled: window.searching
-        onActivated: window.closeSearch()
-    }
+    // as the Back key to the search box (see topBar); if it ever reaches the
+    // window, Qt would close it, so that is covered too.
     onClosing: (close) => {
         if (searching) {
             close.accepted = false
@@ -211,6 +206,7 @@ ApplicationWindow {
         searchField.text = ""
         runSearch("")
         searching = false
+        pages.forceActiveFocus()
         reader.log("Búsqueda cerrada")
     }
     function runSearch(query) {
@@ -511,6 +507,16 @@ ApplicationWindow {
     Rectangle {
         id: topBar
         width: parent.width
+        // Back, while searching, closes the search. Both the press and the
+        // release are taken: a release left over goes to Android, which then
+        // sends the whole app to the background.
+        Keys.onPressed: (event) => { if (event.key === Qt.Key_Back && window.searching) event.accepted = true }
+        Keys.onReleased: (event) => {
+            if (event.key === Qt.Key_Back && window.searching) {
+                event.accepted = true
+                window.closeSearch()
+            }
+        }
         height: 56 + window.statusBar
         y: window.barsShown ? 0 : -height
         Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
