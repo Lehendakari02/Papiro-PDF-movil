@@ -4,7 +4,7 @@
 |---|---|---|
 | M.0 | Prueba de concepto: PyMuPDF compilado para Android abre el BOE en el emulador; app mínima con PySide6; medir peso y arranque | ✅ Hecho (09/12/2026, PR 1) |
 | M.1 | Repositorio y `.apk` firmado en cada PR | 🔶 `.apk` para móviles reales (arm64) y adelgazado (PR 3); usa `app/core` del programa sin copiarlo (submódulo `papiro/`, PR 4); falta la firma propia |
-| M.2 | Leer (gestos: un dedo mueve, dos dedos amplían, doble toque, inercia) | 🔶 Ampliar por trozos, barras del sistema y gestos probados en el emulador (PR 3). Barra de abajo: buscar sin tildes, índice, ir a página, papel claro/sepia/noche (PR 4). Falta: abrir desde «Compartir» y desde el gestor de archivos |
+| M.2 | Leer (gestos: un dedo mueve, dos dedos amplían, doble toque, inercia) | ✅ Hecho (14/12/2026). Ampliar por trozos, barras del sistema y gestos probados en el emulador (PR 3). Barra de abajo: buscar sin tildes, índice, ir a página, papel claro/sepia/noche (PR 4). Abrir desde «Compartir», desde el gestor de archivos y con «Abrir»; cada PDF vuelve a su página (PR 5) |
 | M.3 | Anotar con el dedo y el lápiz | ⏳ |
 | M.4 | No perder nada (diario, guardar seguro, versiones) | ⏳ |
 | M.5 | Estudiar (repaso, marcadores, ir a artículo) | ⏳ |
@@ -40,5 +40,12 @@
 - En el emulador pasan las 23 comprobaciones (gestos, buscar, lista, botón de volver, índice, ir a página, papeles).
   `.apk`: 65 MB (lleva `app/core` entero, unos 2 MB más).
 - Arreglado de paso: la actividad de python-for-android se quedaba con las teclas (se perdía la primera letra tras una
-  pausa y el botón de volver salía con un aviso en inglés). Receta `teclas`.
+  pausa y el botón de volver salía con un aviso en inglés). Receta `teclas` (desde la PR 5, `actividad`).
+
+## Resultados de M.2, final (14-dic-2026, PR 5)
+
+- Un PDF se abre desde otras apps: «Abrir con» en el gestor de archivos y «Compartir». Se abre en la misma app, aunque
+  ya estuviera abierta. La app guarda una copia en su carpeta: la otra app solo deja leerlo un rato.
+- «Abrir», arriba a la izquierda, usa el selector de archivos de Android (llega también a Drive y a otras apps).
+- Cada documento vuelve a la página donde se dejó, y al abrir la app sale el último que se leyó.
 
