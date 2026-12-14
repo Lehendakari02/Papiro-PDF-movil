@@ -236,11 +236,10 @@ hold $word
 desc="una pulsación larga selecciona la palabra"; check wait_for "Seleccionado:" 15
 sleep 4
 shot seleccionar
-press color-0 3
-desc="un color la resalta"; check wait_for "Resaltado en la página" 15
-sleep 4
-shot resaltado
 undone=$(times "python.*: Deshacer")
+press color-0 1
+desc="un color la resalta"; check wait_for "Resaltado en la página" 15
+shot resaltado  # with the notice and its Deshacer, which lasts a few seconds
 press deshacer-aviso 3
 desc="«Deshacer» del aviso lo quita"; check more_undone
 # shellcheck disable=SC2086

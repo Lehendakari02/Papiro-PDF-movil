@@ -1613,7 +1613,7 @@ ApplicationWindow {
         padding: 4
         leftPadding: 16
         background: Rectangle { color: window.night ? "#e3e4e8" : "#323232"; radius: 8 }
-        Timer { id: noticeTimer; interval: 4000 }
+        Timer { id: noticeTimer; interval: 6000 }  // time to read it and reach Deshacer
         Timer { id: reportNotice; interval: 300; onTriggered: window.report("deshacer-aviso", noticeUndo) }
         Label {
             anchors { left: parent.left; right: noticeUndo.left; verticalCenter: parent.verticalCenter }
