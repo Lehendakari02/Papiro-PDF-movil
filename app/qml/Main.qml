@@ -14,6 +14,14 @@ import QtQuick.Window
 // - the bar at the bottom, where the thumb reaches, has what is used most:
 //   Buscar, Índice, Página and Aspecto (white, sepia or night paper);
 // - "Abrir" (top left) chooses another PDF; each one opens where it was left.
+// Anotar (M.3):
+// - a long press on a word selects it, with two handles to take more or
+//   less, and a menu: five colours to highlight with one touch, Subrayar,
+//   Tachar and Copiar;
+// - a touch on something marked or drawn offers to remove it;
+// - "Anotar" in the bottom bar: one finger draws, two fingers move and zoom;
+//   colour, thickness, eraser, Deshacer, Rehacer. A pen draws always;
+// - after each mark, a notice at the bottom with "Deshacer".
 // The app uses the whole screen, under Android's status bar and gesture
 // bar: the top bar grows by the status bar's height (so its colour goes up
 // to the edge), the bottom bar by the gesture bar's, and nothing that must
@@ -82,10 +90,14 @@ ApplicationWindow {
     // to close, and then calls goBack(). Open panels close themselves with it
     // (Qt's popups do), so they go first. If Back ever reaches the window, Qt
     // would close it, so that is covered too.
-    readonly property bool backCloses: searching && !results.opened && !outlinePanel.opened
-                                       && !goTo.opened && !tones.opened
+    readonly property bool backCloses: (searching || sel !== null || picked !== null || drawing)
+                                       && !results.opened && !outlinePanel.opened && !goTo.opened
+                                       && !tones.opened && !penColours.opened
     function goBack() {
-        if (searching) closeSearch()
+        if (sel !== null) clearSelection()
+        else if (picked !== null) picked = null
+        else if (searching) closeSearch()
+        else if (drawing) stopDrawing()
     }
     onClosing: (close) => {
         if (searching) {
@@ -105,10 +117,21 @@ ApplicationWindow {
     }
     Timer {
         id: reportBars
+        objectName: "reportBars"
         interval: 1500
         onTriggered: {
             for (var i = 0; i < tools.children.length; i++)
                 window.report(tools.children[i].objectName, tools.children[i])
+            for (i = 0; i < drawTools.children.length; i++)
+                window.report(drawTools.children[i].objectName, drawTools.children[i])
+            // A word in the middle of the screen, for a long press.
+            var place = window.placeOf(Qt.point(window.width / 2, window.height / 2))
+            if (place) {
+                var word = window.marks.wordCentre(place.page, place.fx, place.fy)
+                var at = word.length ? window.sceneOf(place.page, word[0], word[1]) : null
+                if (at) window.reader.log("Sitio palabra " + Math.round(at.x * window.dpr) + " "
+                                          + Math.round(at.y * window.dpr))
+            }
             window.report("siguiente", next)
             window.report("anterior", previous)
             window.report("listaResultados", resultsButton)
@@ -139,13 +162,21 @@ ApplicationWindow {
     }
 
     // Zooms around a point of the view (pinch centre or double tap).
+    // The page under the point stays under it: the ListView knows where the
+    // pages near the screen are, not the far ones, so the place is taken from
+    // that page (scaling contentY alone jumps pages when far from the start).
     function zoomTo(newZoom, cx, cy) {
         newZoom = Math.max(minZoom, Math.min(maxZoom, newZoom))
         var factor = newZoom / zoom
         var contentX = (pages.contentX + cx) * factor - cx
         var contentY = (pages.contentY + cy) * factor - cy
+        var index = pages.indexAt(pages.contentX + cx, pages.contentY + cy)
+        var item = index >= 0 ? pages.itemAtIndex(index) : null
+        var fraction = item ? (pages.contentY + cy - item.y) / item.height : 0
         zoom = newZoom
         pages.forceLayout()
+        item = index >= 0 ? pages.itemAtIndex(index) : null
+        if (item) contentY = item.y + fraction * item.height - cy
         pages.contentX = clampX(contentX)
         pages.contentY = clampY(contentY)
     }
@@ -192,6 +223,107 @@ ApplicationWindow {
         showPlace(page)
         reader.log("Ir a la página " + (page + 1))
     }
+
+    // ---- Anotar (app/anotar.py): marks on the text, drawing, removing. ----
+    readonly property QtObject marks: reader.marks
+    readonly property var pointWidths: reader.widths()
+    // How many times each page changed: part of its image's address, so it is
+    // drawn again (the old image stays until the new one is ready).
+    property var revisions: ({})
+    Connections {
+        target: window.marks
+        function onPageChanged(page) {
+            var copy = Object.assign({}, window.revisions)
+            copy[page] = (copy[page] || 0) + 1
+            window.revisions = copy
+            window.settled++
+        }
+    }
+    property var sel: null           // selected text: {page, start, stop}
+    property var selRects: []        // its rectangles, as fractions of the page
+    property bool handleHeld: false  // a handle is being dragged
+    property var picked: null        // something marked touched: {page, name, kind, rects}
+    property bool drawing: false     // "Anotar": one finger draws
+    property bool erasing: false     // the eraser, while drawing
+    property string penColour: marks.penColors[0]
+    property int penWidth: 1         // 0 fine, 1 medium, 2 thick
+    readonly property var penPoints: [1.0, 2.0, 4.0]  // as app/anotar.py WIDTHS
+    readonly property var kindNames: ({ highlight: qsTr("Resaltado"), underline: qsTr("Subrayado"),
+                                        strikeout: qsTr("Tachado"), ink: qsTr("Dibujo") })
+
+    // The page and the place on it (fractions) under a point of the window.
+    function placeOf(scenePoint) {
+        var p = pages.mapFromItem(null, scenePoint.x, scenePoint.y)
+        var index = pages.indexAt(pages.contentX + p.x, pages.contentY + p.y)
+        if (index < 0) return null
+        var item = pages.itemAtIndex(index)
+        if (!item) return null
+        var local = item.mapFromItem(null, scenePoint.x, scenePoint.y)
+        return { page: index, fx: local.x / item.width, fy: local.y / item.height }
+    }
+    // The other way: a place of a page in the window (null if not laid out).
+    function sceneOf(page, fx, fy) {
+        var item = pages.itemAtIndex(page)
+        if (!item) return null
+        return item.mapToItem(null, fx * item.width, fy * item.height)
+    }
+    function select(scenePoint) {
+        var place = placeOf(scenePoint)
+        if (!place) return false
+        var word = marks.wordAt(place.page, place.fx, place.fy)
+        if (!word) return false
+        picked = null
+        setSelection({ page: place.page, start: word.start, stop: word.stop })
+        reader.log("Seleccionado: «" + marks.selectedText(sel.page, sel.start, sel.stop) + "»")
+        return true
+    }
+    function setSelection(selection) {
+        sel = selection
+        selRects = selection ? marks.selectionRects(selection.page, selection.start, selection.stop) : []
+    }
+    function clearSelection() { setSelection(null) }
+    function markSelection(kind, colour) {
+        if (!sel) return
+        var s = sel
+        clearSelection()
+        if (marks.markText(kind, s.page, s.start, s.stop, colour)) notice.show(kindNames[kind])
+    }
+    function copySelection() {
+        if (!sel) return
+        marks.copy(sel.page, sel.start, sel.stop)
+        clearSelection()
+        notice.show(qsTr("Copiado"), false)
+    }
+    // A touch on the page: is something marked or drawn there?
+    function pick(scenePoint) {
+        var place = placeOf(scenePoint)
+        var found = place ? marks.markAt(place.page, place.fx, place.fy) : null
+        if (!found) return false
+        found.page = place.page
+        picked = found
+        reader.log("Elegido: " + kindNames[found.kind])
+        return true
+    }
+    function removePicked() {
+        if (!picked) return
+        var p = picked
+        picked = null
+        if (marks.remove(p.page, p.name)) notice.show(qsTr("Borrado"))
+    }
+    function startDrawing() {
+        clearSelection()
+        picked = null
+        drawing = true
+        erasing = false
+        notice.show(qsTr("Dibuja con un dedo. Con dos, mueve y amplía."), false)
+        reader.log("Anotar: dibujar")
+    }
+    function stopDrawing() {
+        drawing = false
+        erasing = false
+        reader.log("Anotar: listo")
+    }
+    onDrawingChanged: reportBars.restart()
 
     // ---- Search: as in the desktop program, "articulo" finds "Artículo". ----
     property bool searching: false
@@ -290,7 +422,8 @@ ApplicationWindow {
         boundsBehavior: Flickable.StopAtBounds
         flickableDirection: Flickable.HorizontalAndVerticalFlick
         contentWidth: width * window.zoom
-        interactive: !pinch.active
+        // While drawing, one finger draws: two fingers move (see pinch).
+        interactive: !pinch.active && !window.drawing
         // The first page starts below the bar, but scrolls under it; the
         // last one can be scrolled above the bottom bar.
         header: Item { height: topBar.height }
@@ -319,8 +452,10 @@ ApplicationWindow {
                 readonly property int pixels: Math.ceil(pages.width * window.dpr)
                 anchors.fill: parent
                 asynchronous: true
+                retainWhileLoading: true  // after a mark, the old image until the new one
                 sourceSize.width: pixels
                 source: "image://pdf/page/" + window.tone + "/" + pageItem.index + "/" + pixels
+                    + "/" + (window.revisions[pageItem.index] || 0)
                 onStatusChanged: if (status === Image.Ready && pageItem.index === 0) window.reader.firstPageShown()
             }
 
@@ -342,8 +477,9 @@ ApplicationWindow {
                 // Already covered by the piece on the screen?
                 var vx0 = Math.max(0, tl.x) / w, vy0 = Math.max(0, tl.y) / h
                 var vx1 = Math.min(w, tl.x + pages.width) / w, vy1 = Math.min(h, tl.y + pages.height) / h
+                var revision = window.revisions[pageItem.index] || 0
                 if (current.status === Image.Ready && current.pixels === pixels && current.tone === window.tone
-                        && current.x0 <= vx0 && current.y0 <= vy0 && current.x1 >= vx1 && current.y1 >= vy1)
+                        && current.revision === revision && current.x0 <= vx0 && current.y0 <= vy0 && current.x1 >= vx1 && current.y1 >= vy1)
                     return
                 // A quarter of the screen more on each side.
                 var mx = pages.width / 4, my = pages.height / 4
@@ -354,8 +490,10 @@ ApplicationWindow {
                 next.y1 = Math.min(h, tl.y + pages.height + my) / h
                 next.pixels = pixels
                 next.tone = window.tone
+                next.revision = revision
                 next.wanted = "image://pdf/tile/" + window.tone + "/" + pageItem.index + "/" + pixels + "/"
                     + [next.x0, next.y0, next.x1, next.y1].map(function (v) { return v.toFixed(5) }).join("/")
+                    + "/" + revision
             }
             Connections {
                 target: window
@@ -368,6 +506,7 @@ ApplicationWindow {
                 property real x0; property real y0; property real x1; property real y1
                 property int pixels
                 property string tone
+                property int revision
                 property string wanted
                 // The piece keeps its place on the page while a pinch scales it.
                 x: x0 * parent.width; y: y0 * parent.height
@@ -398,6 +537,36 @@ ApplicationWindow {
                     border.color: "#c2410c"
                 }
             }
+            // The selected text, in the system's selection blue.
+            Repeater {
+                model: window.sel !== null && window.sel.page === pageItem.index ? window.selRects : []
+                Rectangle {
+                    required property var modelData
+                    x: modelData[0] * pageItem.width - 1
+                    y: modelData[1] * pageItem.height - 1
+                    width: (modelData[2] - modelData[0]) * pageItem.width + 2
+                    height: (modelData[3] - modelData[1]) * pageItem.height + 2
+                    color: "#3b82f6"
+                    opacity: 0.3
+                }
+            }
+            // What was touched to be removed: a dashed frame around it.
+            Repeater {
+                model: window.picked !== null && window.picked.page === pageItem.index ? window.picked.rects : []
+                Shape {
+                    id: frame
+                    required property var modelData
+                    x: modelData[0] * pageItem.width - 4
+                    y: modelData[1] * pageItem.height - 4
+                    width: (modelData[2] - modelData[0]) * pageItem.width + 8
+                    height: (modelData[3] - modelData[1]) * pageItem.height + 8
+                    ShapePath {
+                        strokeColor: window.accentColor; strokeWidth: 2; fillColor: "#203b82f6"
+                        strokeStyle: ShapePath.DashLine; dashPattern: [3, 2]
+                        PathRectangle { width: frame.width; height: frame.height; radius: 4 }
+                    }
+                }
+            }
         }
 
         PinchHandler {
@@ -405,7 +574,9 @@ ApplicationWindow {
             target: null
             property real startZoom: 1
             property real endedAt: 0
+            property point lastCentre
             onActiveChanged: {
+                if (active) lastCentre = centroid.scenePosition
                 if (active) startZoom = window.zoom
                 else {
                     endedAt = Date.now()
@@ -419,14 +590,28 @@ ApplicationWindow {
                 var c = pages.mapFromItem(null, centroid.scenePosition)
                 window.zoomTo(startZoom * activeScale, c.x, c.y)
             }
+            // While drawing, the page cannot be moved with one finger: two move it.
+            onCentroidChanged: if (active && window.drawing) {
+                var c = centroid.scenePosition
+                pages.contentX = window.clampX(pages.contentX - (c.x - lastCentre.x))
+                pages.contentY = window.clampY(pages.contentY - (c.y - lastCentre.y))
+                lastCentre = c
+            }
         }
 
         TapHandler {
             // Qt reports the first tap of a double tap as a single tap too, so a
             // single tap waits a moment (singleTap) in case a second one comes.
             // The last finger of a pinch leaving the screen is not a tap.
-            onSingleTapped: if (Date.now() - pinch.endedAt > 600) singleTap.restart()
+            onSingleTapped: (eventPoint) => {
+                if (Date.now() - pinch.endedAt <= 600) return
+                singleTap.where = eventPoint.scenePosition
+                singleTap.restart()
+            }
+            // A long press on a word selects it (not while drawing: the finger draws).
+            onLongPressed: if (!window.drawing && !window.searching) window.select(point.scenePosition)
             onDoubleTapped: (eventPoint) => {
+                if (window.drawing) return
                 singleTap.stop()
                 var c = pages.mapFromItem(null, eventPoint.scenePosition)
                 window.animateZoomTo(window.zoom > 1.01 ? 1 : 2.5, c.x, c.y)
@@ -435,18 +620,115 @@ ApplicationWindow {
         Timer {
             id: singleTap
             interval: Qt.styleHints.mouseDoubleClickInterval
+            property point where
             onTriggered: {
                 // While searching the bars stay: a tap only puts the keyboard away.
                 if (window.searching) {
                     Qt.inputMethod.hide()
                     return
                 }
+                if (window.drawing) return
+                // A tap lets go of what is selected or touched; on something
+                // marked, it offers to remove it.
+                if (window.sel !== null || window.picked !== null) {
+                    window.clearSelection()
+                    window.picked = null
+                    return
+                }
+                if (window.pick(where)) return
                 window.barsShown = !window.barsShown
                 window.reader.log(window.barsShown ? "Barras: se ven" : "Barras: ocultas")
             }
         }
 
         onMovingChanged: if (moving) bubbleTimer.restart()
+    }
+
+    // ---- Drawing: one finger in "Anotar", a pen always. ----
+    // Above the pages: what it does not take (a finger while reading, two
+    // fingers while drawing) goes on to them.
+    Item {
+        id: inkLayer
+        objectName: "inkLayer"
+        anchors.fill: parent
+        property var points: []   // the stroke being drawn, in the window
+        property var place: null  // where it started: {page, ...}
+        property real lastErase: 0
+        readonly property real scale: {
+            pages.width; window.zoom
+            var item = place ? pages.itemAtIndex(place.page) : null
+            return item ? item.width / window.pointWidths[place.page] : pages.width * window.zoom / 595
+        }
+        DragHandler {
+            id: pen
+            target: null
+            dragThreshold: 0
+            maximumPointCount: 1
+            acceptedDevices: window.drawing ? PointerDevice.TouchScreen | PointerDevice.Mouse | PointerDevice.Stylus
+                                            : PointerDevice.Stylus
+            onActiveChanged: {
+                if (active) {
+                    window.clearSelection()
+                    window.picked = null
+                    inkLayer.place = window.placeOf(centroid.scenePosition)
+                    inkLayer.points = window.erasing ? [] : [centroid.scenePosition]
+                    clearInk.stop()
+                } else if (!window.erasing) {
+                    // A second finger turns it into a pinch: then nothing is drawn.
+                    commit.restart()
+                }
+            }
+            onCentroidChanged: {
+                if (!active) return
+                var p = centroid.scenePosition
+                if (window.erasing) {
+                    if (Date.now() - inkLayer.lastErase < 60) return
+                    inkLayer.lastErase = Date.now()
+                    var place = window.placeOf(p)
+                    var found = place ? window.marks.markAt(place.page, place.fx, place.fy) : null
+                    if (found && window.marks.remove(place.page, found.name)) {}
+                    return
+                }
+                var copy = inkLayer.points.slice()
+                copy.push(p)
+                inkLayer.points = copy
+            }
+        }
+        Timer {
+            id: commit
+            interval: 80
+            onTriggered: {
+                var points = inkLayer.points
+                if (pinch.active || Date.now() - pinch.endedAt < 300 || points.length < 2 || !inkLayer.place) {
+                    inkLayer.points = []
+                    return
+                }
+                var page = inkLayer.place.page
+                var item = pages.itemAtIndex(page)
+                if (!item) { inkLayer.points = []; return }
+                var fractions = []
+                for (var i = 0; i < points.length; i++) {
+                    var local = item.mapFromItem(null, points[i].x, points[i].y)
+                    fractions.push([Math.max(0, Math.min(1, local.x / item.width)),
+                                    Math.max(0, Math.min(1, local.y / item.height))])
+                }
+                window.marks.draw(page, fractions, window.penColour, window.penWidth, [])
+                clearInk.restart()  // the page shows it once drawn again
+            }
+        }
+        Timer { id: clearInk; interval: 600; onTriggered: inkLayer.points = [] }
+        Shape {
+            anchors.fill: parent
+            visible: inkLayer.points.length > 1
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeColor: window.penColour
+                strokeWidth: Math.max(1, window.penPoints[window.penWidth] * inkLayer.scale)
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
+                PathPolyline { path: inkLayer.points }
+            }
+        }
     }
 
     // A line icon drawn on a 24 x 24 grid (paths in SVG notation), so it is
@@ -478,7 +760,13 @@ ApplicationWindow {
         open: "M3.5 6.5h6l2 2h9v10.5h-17z",
         close: "M6 6l12 12 M18 6L6 18",
         up: "M6 15l6-6l6 6",
-        down: "M6 9l6 6l6-6"
+        down: "M6 9l6 6l6-6",
+        pen: "M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z M14 7l3.5 3.5",
+        eraser: "M8 20h12 M4.5 15.5l9-9l5 5l-8.5 8.5H8.5z M9 11l5 5",
+        undo: "M9 8H15a5 5 0 0 1 0 10H8 M9 4L5 8l4 4",
+        redo: "M15 8H9a5 5 0 0 0 0 10h7 M15 4l4 4l-4 4",
+        done: "M5 12.5l4.5 4.5L19 7.5",
+        trash: "M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10.5 11v5.5 M13.5 11v5.5"
     })
 
     // A button of the bottom bar: icon and word, the whole height for the thumb.
@@ -487,8 +775,16 @@ ApplicationWindow {
         property string iconPath
         property string iconFill: ""
         property string label
-        width: parent.width / 4
+        property bool on: false  // a tool that stays chosen (the eraser)
+        width: parent.width / parent.buttons
         height: 64
+        Rectangle {
+            visible: barButton.on
+            anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 4 }
+            width: 56; height: 32; radius: 16
+            color: window.accentColor
+            opacity: 0.25
+        }
         contentItem: Item {
             Icon {
                 anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }
@@ -604,9 +900,10 @@ ApplicationWindow {
         color: window.barColor
         Row {
             id: tools
+            readonly property int buttons: 5
             width: parent.width
             height: 64
-            visible: !window.searching
+            visible: !window.searching && !window.drawing
             BarButton {
                 objectName: "buscar"
                 iconPath: window.icons.search; label: qsTr("Buscar")
@@ -623,9 +920,76 @@ ApplicationWindow {
                 onClicked: goTo.open()
             }
             BarButton {
+                objectName: "anotar"
+                iconPath: window.icons.pen; label: qsTr("Anotar")
+                onClicked: window.startDrawing()
+            }
+            BarButton {
                 objectName: "aspecto"
                 iconPath: window.icons.tone; iconFill: window.icons.toneFill; label: qsTr("Aspecto")
                 onClicked: tones.open()
+            }
+        }
+        // Anotar: the pen's colour and thickness, the eraser, Deshacer,
+        // Rehacer and Listo (back to reading).
+        Row {
+            id: drawTools
+            readonly property int buttons: 6
+            width: parent.width
+            height: 64
+            visible: window.drawing && !window.searching
+            BarButton {
+                id: colourButton
+                objectName: "lapiz-color"
+                label: qsTr("Color")
+                onClicked: penColours.open()
+                Rectangle {
+                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }
+                    width: 24; height: 24; radius: 12
+                    color: window.penColour
+                    border.width: 1; border.color: window.mutedColor
+                }
+            }
+            BarButton {
+                objectName: "grosor"
+                label: [qsTr("Fino"), qsTr("Medio"), qsTr("Grueso")][window.penWidth]
+                onClicked: {
+                    window.penWidth = (window.penWidth + 1) % 3
+                    window.reader.log("Grosor: " + label)
+                }
+                Rectangle {
+                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 19 }
+                    width: 26; height: [2, 4, 7][window.penWidth]; radius: height / 2
+                    color: window.inkColor
+                }
+            }
+            BarButton {
+                objectName: "goma"
+                iconPath: window.icons.eraser; label: qsTr("Borrar")
+                on: window.erasing
+                onClicked: {
+                    window.erasing = !window.erasing
+                    window.reader.log(window.erasing ? "Goma: sí" : "Goma: no")
+                }
+            }
+            BarButton {
+                objectName: "deshacer"
+                iconPath: window.icons.undo; label: qsTr("Deshacer")
+                enabled: window.marks.canUndo
+                opacity: enabled ? 1 : 0.4
+                onClicked: window.marks.undo()
+            }
+            BarButton {
+                objectName: "rehacer"
+                iconPath: window.icons.redo; label: qsTr("Rehacer")
+                enabled: window.marks.canRedo
+                opacity: enabled ? 1 : 0.4
+                onClicked: window.marks.redo()
+            }
+            BarButton {
+                objectName: "listo"
+                iconPath: window.icons.done; label: qsTr("Listo")
+                onClicked: window.stopDrawing()
             }
         }
         Item {
@@ -991,5 +1355,287 @@ ApplicationWindow {
                 }
             }
         }
+    }
+
+    // ---- Selected text: two handles and the menu. ----
+    component SelectionHandle: Item {
+        id: handle
+        property bool atEnd: false
+        // Where its tip goes: under the first or the last letter; it follows
+        // the page when it moves or zooms.
+        readonly property var tip: {
+            pages.contentX; pages.contentY; window.zoom; pages.contentHeight
+            if (window.sel === null || window.selRects.length === 0) return null
+            var r = atEnd ? window.selRects[window.selRects.length - 1] : window.selRects[0]
+            return window.sceneOf(window.sel.page, atEnd ? r[2] : r[0], r[3])
+        }
+        visible: tip !== null && !window.drawing
+        width: window.touch; height: window.touch
+        x: tip ? tip.x - width / 2 : 0
+        y: tip ? tip.y : 0
+        // A drop: round, with its corner pointing at the text.
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 2
+            width: 22; height: 22; radius: 11
+            color: window.accentColor
+            Rectangle { width: 11; height: 11; color: window.accentColor; x: handle.atEnd ? 0 : 11 }
+        }
+        // Taken at the press, so the page under it does not move instead.
+        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds }
+        DragHandler {
+            target: null
+            dragThreshold: 2
+            grabPermissions: PointerHandler.CanTakeOverFromAnything
+            onActiveChanged: {
+                window.handleHeld = active
+                if (!active && window.sel !== null)
+                    window.reader.log("Seleccionado: «" + window.marks.selectedText(window.sel.page,
+                                      window.sel.start, window.sel.stop) + "»")
+            }
+            onCentroidChanged: if (active && window.sel !== null) {
+                // The finger is below the text: what counts is just above it.
+                var s = centroid.scenePosition
+                var place = window.placeOf(Qt.point(s.x, s.y - handle.height / 2 - 6))
+                if (!place || place.page !== window.sel.page) return
+                var caret = window.marks.caretAt(place.page, place.fx, place.fy)
+                if (caret < 0) return
+                var next = { page: window.sel.page, start: window.sel.start, stop: window.sel.stop }
+                if (handle.atEnd) next.stop = Math.max(caret, next.start + 1)
+                else next.start = Math.min(caret, next.stop - 1)
+                window.setSelection(next)
+            }
+        }
+    }
+    SelectionHandle { id: startHandle; objectName: "asaInicio" }
+    SelectionHandle { id: endHandle; objectName: "asaFin"; atEnd: true }
+
+    // A card near what it is about: above it when there is room, else below.
+    component Card: Pane {
+        id: card
+        property var box: null   // {top, bottom} of what it is about, in the window
+        property real below: 12  // room under it (the handles)
+        visible: box !== null
+        x: (window.width - width) / 2
+        y: box === null ? 0
+            : box.top - height - 12 > topBar.y + topBar.height ? box.top - height - 12
+            : Math.min(box.bottom + below, window.height - bottomBar.height - height - 8)
+        padding: 8
+        background: Rectangle {
+            color: window.barColor
+            radius: 16
+            border.width: 1
+            border.color: window.night ? "#3a3d44" : "#d8d4cc"
+        }
+    }
+
+    Card {
+        id: selMenu
+        objectName: "selMenu"
+        below: window.touch + 8
+        box: {
+            pages.contentX; pages.contentY; window.zoom; pages.contentHeight
+            if (window.sel === null || window.selRects.length === 0 || window.handleHeld
+                    || pages.moving || pinch.active || window.drawing) return null
+            var first = window.selRects[0], last = window.selRects[window.selRects.length - 1]
+            var a = window.sceneOf(window.sel.page, first[0], first[1])
+            var b = window.sceneOf(window.sel.page, last[2], last[3])
+            return a && b ? { top: a.y, bottom: b.y } : null
+        }
+        onVisibleChanged: if (visible) reportMenu.restart()
+        Timer {
+            id: reportMenu
+            interval: 300
+            onTriggered: {
+                for (var i = 0; i < selColours.count; i++)
+                    window.report("color-" + i, selColours.itemAt(i))
+                window.report("subrayar", underlineButton)
+                window.report("tachar", strikeButton)
+                window.report("copiar", copyButton)
+            }
+        }
+        Column {
+            spacing: 4
+            // One touch highlights in that colour.
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                Repeater {
+                    id: selColours
+                    model: window.marks.colors
+                    delegate: ToolButton {
+                        required property string modelData
+                        required property int index
+                        objectName: "color-" + index
+                        width: window.touch + 8; height: window.touch + 8
+                        contentItem: Item {
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: 32; height: 32; radius: 16
+                                color: modelData
+                                border.width: 1; border.color: "#33000000"
+                            }
+                        }
+                        onClicked: window.markSelection("highlight", modelData)
+                    }
+                }
+            }
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                Button {
+                    id: underlineButton
+                    objectName: "subrayar"
+                    flat: true
+                    text: qsTr("Subrayar")
+                    font.capitalization: Font.MixedCase
+                    onClicked: window.markSelection("underline", window.penColour)
+                }
+                Button {
+                    id: strikeButton
+                    objectName: "tachar"
+                    flat: true
+                    text: qsTr("Tachar")
+                    font.capitalization: Font.MixedCase
+                    onClicked: window.markSelection("strikeout", window.penColour)
+                }
+                Button {
+                    id: copyButton
+                    objectName: "copiar"
+                    flat: true
+                    text: qsTr("Copiar")
+                    font.capitalization: Font.MixedCase
+                    onClicked: window.copySelection()
+                }
+            }
+        }
+    }
+
+    // Something marked or drawn, touched: what it is, and Borrar.
+    Card {
+        id: markMenu
+        objectName: "markMenu"
+        box: {
+            pages.contentX; pages.contentY; window.zoom; pages.contentHeight
+            if (window.picked === null || pages.moving || pinch.active) return null
+            var top = 1, bottom = 0
+            for (var i = 0; i < window.picked.rects.length; i++) {
+                top = Math.min(top, window.picked.rects[i][1])
+                bottom = Math.max(bottom, window.picked.rects[i][3])
+            }
+            var a = window.sceneOf(window.picked.page, 0, top)
+            var b = window.sceneOf(window.picked.page, 0, bottom)
+            return a && b ? { top: a.y, bottom: b.y } : null
+        }
+        onVisibleChanged: if (visible) reportPicked.restart()
+        Timer { id: reportPicked; interval: 300; onTriggered: window.report("borrar", removeButton) }
+        Row {
+            spacing: 8
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                leftPadding: 8
+                text: window.picked ? window.kindNames[window.picked.kind] || qsTr("Anotación") : ""
+                color: window.mutedColor
+                font.pixelSize: 15
+            }
+            Button {
+                id: removeButton
+                objectName: "borrar"
+                flat: true
+                text: qsTr("Borrar")
+                font.capitalization: Font.MixedCase
+                icon.source: ""
+                onClicked: window.removePicked()
+            }
+        }
+    }
+
+    // The pen's colours, over the bottom bar.
+    Popup {
+        id: penColours
+        objectName: "penColours"
+        modal: true
+        dim: false
+        x: 8
+        y: window.height - bottomBar.height - height - 8
+        padding: 8
+        background: Rectangle { color: window.barColor; radius: 16; border.width: 1; border.color: "#22000000" }
+        onOpened: reportPen.restart()
+        Timer {
+            id: reportPen
+            interval: 300
+            onTriggered: { for (var i = 0; i < penRow.count; i++) window.report("lapiz-" + i, penRow.itemAt(i)) }
+        }
+        Row {
+            Repeater {
+                id: penRow
+                model: window.marks.penColors
+                delegate: ToolButton {
+                    required property string modelData
+                    required property int index
+                    objectName: "lapiz-" + index
+                    width: window.touch + 8; height: window.touch + 8
+                    contentItem: Item {
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 32; height: 32; radius: 16
+                            color: modelData
+                            border.width: window.penColour === modelData ? 3 : 1
+                            border.color: window.penColour === modelData ? window.accentColor : "#33000000"
+                        }
+                    }
+                    onClicked: {
+                        window.penColour = modelData
+                        window.erasing = false
+                        penColours.close()
+                        window.reader.log("Color del lápiz: " + modelData)
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- A short notice at the bottom, with Deshacer after a change. ----
+    Pane {
+        id: notice
+        objectName: "notice"
+        property string message
+        property bool undoable: true
+        function show(text, canUndo) {
+            message = text
+            undoable = canUndo !== false
+            noticeTimer.restart()
+            window.reader.log("Aviso: " + text)
+            reportNotice.restart()
+        }
+        visible: noticeTimer.running
+        x: 12
+        width: window.width - 24
+        y: window.height - (window.barsShown ? bottomBar.height : window.safeBottom) - height - 12
+        padding: 4
+        leftPadding: 16
+        background: Rectangle { color: window.night ? "#e3e4e8" : "#323232"; radius: 8 }
+        Timer { id: noticeTimer; interval: 4000 }
+        Timer { id: reportNotice; interval: 300; onTriggered: window.report("deshacer-aviso", noticeUndo) }
+        Label {
+            anchors { left: parent.left; right: noticeUndo.left; verticalCenter: parent.verticalCenter }
+            text: notice.message
+            wrapMode: Text.WordWrap
+            color: window.night ? "#1f1f1f" : "#f2f2f2"
+            font.pixelSize: 15
+        }
+        Button {
+            id: noticeUndo
+            objectName: "deshacer-aviso"
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            visible: notice.undoable
+            flat: true
+            text: qsTr("Deshacer")
+            font.capitalization: Font.MixedCase
+            Material.foreground: window.night ? "#3b6ea8" : "#8db4e2"
+            onClicked: {
+                noticeTimer.stop()
+                window.marks.undo()
+            }
+        }
+        implicitHeight: Math.max(window.touch, noticeUndo.implicitHeight) + 8
     }
 }
