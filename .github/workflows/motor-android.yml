@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true  # papiro/: the desktop program's PDF logic
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -151,6 +153,8 @@ jobs:
             qt: aarch64
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true  # papiro/: the desktop program's PDF logic
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -208,6 +212,11 @@ jobs:
       - name: Crear el .apk
         run: |
           cp pruebas/boe.pdf app/
+          # The desktop program's PDF logic (searching, outline...), used as it
+          # is: only its app/core goes in the app (see app/papiro_core.py).
+          mkdir -p app/papiro/app
+          cp papiro/app/__init__.py app/papiro/app/
+          cp -r papiro/app/core app/papiro/app/
           export PAPIRO_PYMUPDF_WHEEL=$(ls "$PWD"/piezas/*.whl | head -1)
           cd app
           pyside6-android-deploy -f --verbose --name PapiroPDF \

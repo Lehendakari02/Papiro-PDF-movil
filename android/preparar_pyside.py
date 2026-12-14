@@ -2,8 +2,9 @@
 
 The tool writes buildozer.spec itself and runs buildozer at once, with no
 place for other packages. This adds, in the installed tool:
-- our recipes next to its PySide6 recipes: pymupdf (the PDF engine) and
-  adelgazar (takes out what the app does not use), in the requirements;
+- our recipes next to its PySide6 recipes: pymupdf (the PDF engine),
+  adelgazar (takes out what the app does not use) and teclas (every key,
+  Back included, goes to the app), in the requirements;
 - the Qt libraries the app loads at start in a fixed order, Core first: the
   tool takes them from a set (random order) and Android crashes when QtQuick
   loads before QtCore (QJniEnvironment::getJniEnv in JNI_OnLoad); and the
@@ -24,7 +25,7 @@ RECIPES = Path(__file__).resolve().parent / "recetas"
 tool = Path(PySide6.__file__).parent / "scripts" / "deploy_lib" / "android" / "buildozer.py"
 text = tool.read_text(encoding="utf-8")
 changes = {
-    '"python3,shiboken6,PySide6"': '"python3,shiboken6,PySide6,pymupdf,adelgazar"',
+    '"python3,shiboken6,PySide6"': '"python3,shiboken6,PySide6,pymupdf,adelgazar,teclas"',
     '        modules = ",".join(qt_libs_modules)\n':
         '        order = ["Core", "Gui", "Network", "OpenGL", "Qml", "QmlModels", "Quick"]\n'
         '        qt_libs_modules = sorted(qt_libs_modules,\n'

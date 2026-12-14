@@ -3,8 +3,10 @@
 Sends real touch events (one and two fingers) to the app and checks what
 the screen does: pinch zooms around the fingers, the sharp piece of the
 page is drawn only for what is on the screen, double tap zooms and goes
-back, the top bar leaves room for the status bar. Saves screenshots in the
-folder given (or pruebas/capturas).
+back, the top bar leaves room for the status bar. Then the bottom bar:
+search without accents (results marked, arrows, list), the outline, going
+to a page and the paper (sepia, night). Saves screenshots in the folder
+given (or pruebas/capturas).
 
     QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py [CARPETA]
 """
@@ -14,14 +16,16 @@ import sys
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, QPointF
-from PySide6.QtGui import QGuiApplication
+import pymupdf
+from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtGui import QGuiApplication, QKeyEvent
 from PySide6.QtQuick import QQuickItem
 from PySide6.QtTest import QTest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app"))
 import main  # noqa: E402
+from app.core.search import search_document  # noqa: E402  (main makes it importable)
 
 FAILS = []
 
@@ -55,6 +59,8 @@ def main_test(folder):
         return image
     main.PageImages.requestImage = counting
     engine = main.load(main.sample())
+    reader = engine.reader
+    reader.setTone("claro")
     main_test.engine = engine  # alive until the end (os._exit)
     window = engine.rootObjects()[0]
     window.resize(412, 915)
@@ -137,6 +143,124 @@ def main_test(folder):
     touch([(0, "press", QPoint(cx, cy))])
     touch([(0, "release", QPoint(cx, cy))])
     check(wait(2, lambda: window.property("barsShown")), "otro toque las vuelve a enseñar")
+
+    # ---- The bottom bar. ----
+    def hits_now():
+        value = window.property("hits")
+        return value.toVariant() if hasattr(value, "toVariant") else value
+
+    def write(text):
+        for char in text:
+            for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+                QGuiApplication.sendEvent(window, QKeyEvent(kind, 0, Qt.KeyboardModifier.NoModifier, char))
+        wait(0.1)
+
+    def items(root=None):
+        root = root or window.contentItem()
+        for child in root.childItems():
+            yield child
+            yield from items(child)
+
+    def item(name):
+        return next((i for i in items() if i.objectName() == name), None)
+
+    def tap(name, pause=0.4):
+        found = item(name)
+        check(found is not None and found.isVisible(), f"se ve «{name}»")
+        if found is None:
+            return
+        centre = found.mapToScene(QPointF(found.width() / 2, found.height() / 2)).toPoint()
+        touch([(0, "press", centre)])
+        touch([(0, "release", centre)])
+        wait(pause)
+
+    for _ in range(2):  # back to the whole width
+        touch([(0, "press", QPoint(cx, cy))])
+        touch([(0, "release", QPoint(cx, cy))])
+        wait(0.08)
+    wait(1)
+    bar = item("bottomBar")
+    check(abs(bar.y() + bar.height() - window.height()) < 1, "la barra de abajo se ve")
+    for name in ("buscar", "indice", "pagina", "aspecto"):
+        found = item(name)
+        check(found.height() >= 48 and found.width() >= 48, f"«{name}» es grande para el dedo")
+    shot("6-barra-de-abajo")
+
+    # Search: "articulo" finds "Artículo", as on the computer.
+    expected_hits = sum(len(h) for _, h in search_document(pymupdf.open(main.sample()), "articulo"))
+    tap("buscar")
+    check(window.property("searching"), "Buscar abre la caja de búsqueda")
+    write("articulo")
+    QTest.keyClick(window, Qt.Key.Key_Return)
+    check(wait(20, lambda: window.property("searchDone") and len(hits_now()) > 0),
+          "la búsqueda termina")
+    hits = hits_now()
+    check(len(hits) == expected_hits, f"encuentra lo mismo que en el ordenador ({len(hits)} de {expected_hits})")
+    check(all(h["match"].lower().startswith("art") for h in hits[:5]), "lo encontrado es «Artículo»")
+    wait(1)
+    first = window.property("hitIndex")
+    check(first >= 0 and pages.property("currentPage") == hits[first]["page"],
+          f"va al primer resultado (página {hits[first]['page'] + 1})")
+    shot("7-buscar")
+    tap("siguiente")
+    check(window.property("hitIndex") == first + 1, "la flecha va al siguiente resultado")
+    tap("listaResultados", 1)
+    shot("8-lista-de-resultados")
+    rows = [i for i in items() if i.objectName().startswith("resultado-") and i.isVisible()
+            and 500 < i.mapToScene(QPointF(0, 0)).y() < 850]
+    check(len(rows) > 3, f"la lista enseña los resultados con su frase ({len(rows)} a la vista)")
+    chosen = rows[2].property("hit")
+    tap(rows[2].objectName(), 1)
+    check(window.property("hitIndex") == chosen, "tocar uno de la lista lleva a él")
+    check(pages.property("currentPage") == hits[chosen]["page"], "y se ve su página")
+    tap("anterior")
+    check(window.property("hitIndex") == chosen - 1, "la otra flecha vuelve al anterior")
+    tap("volver", 0.5)
+    check(not window.property("searching") and not hits_now(), "la flecha de volver cierra la búsqueda")
+    # Android's Back button arrives as the Back key.
+    tap("buscar")
+    write("ley")
+    for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+        QGuiApplication.sendEvent(window, QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier))
+    wait(0.5)
+    check(not window.property("searching"), "el botón de volver de Android cierra la búsqueda")
+
+    # Índice: the document's sections; touching one goes there.
+    tap("indice", 1)
+    shot("9-indice")
+    entries = [i for i in items() if i.objectName().startswith("apartado-") and i.isVisible()
+               and 200 < i.mapToScene(QPointF(0, 0)).y() < 800]
+    check(len(entries) > 5, f"el índice enseña los apartados ({len(entries)} a la vista)")
+    target = entries[len(entries) // 2]
+    wanted_page = target.property("page")
+    tap(target.objectName(), 1)
+    check(pages.property("currentPage") == wanted_page,
+          f"tocar un apartado lleva a su página ({pages.property('currentPage') + 1}, esperada {wanted_page + 1})")
+
+    # Página: write the number.
+    tap("pagina", 0.8)
+    write("20")
+    shot("10-ir-a-pagina")
+    QTest.keyClick(window, Qt.Key.Key_Return)
+    wait(1)
+    check(pages.property("currentPage") == 19, f"va a la página 20 ({pages.property('currentPage') + 1})")
+
+    # Aspecto: sepia and night paper.
+    tap("aspecto", 0.8)
+    tap("papel-sepia", 1.5)
+    check(reader.tone == "sepia", "el papel sepia se elige")
+    shot("11-sepia")
+    tap("papel-noche", 1.5)
+    check(reader.tone == "noche", "el papel de noche se elige")
+    shot("12-noche")
+    touch([(0, "press", QPoint(cx, 300))])  # outside the panel: it closes
+    touch([(0, "release", QPoint(cx, 300))])
+    wait(1.5)
+    check(item("papel-noche") is None or not item("papel-noche").isVisible(),
+          "tocar fuera cierra el panel de aspecto")
+    check(window.property("barsShown"), "y no oculta las barras")
+    shot("13-noche-leyendo")
+    reader.setTone("claro")
 
     if FAILS:
         print(f"{len(FAILS)} pruebas fallan")

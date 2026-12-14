@@ -8,3 +8,6 @@ Una línea por PR.
 - PR 3 (9-dic-2026): M.1 y M.2, primera parte. Se compila para móviles reales (arm64), el `.apk` adelgaza de 187 a unos
   60 MB, al ampliar solo se dibuja el trozo que se ve, la barra de arriba llega bajo la de estado y los gestos (pellizco
   con dos dedos incluido) se prueban en el ordenador y en el emulador con capturas.
+- PR 4 (14-dic-2026): M.2, segunda parte. Barra de abajo para el pulgar con Buscar (el buscador del ordenador, sin
+  tildes), Índice, Página y Aspecto (papel claro, sepia y de noche). El programa de ordenador entra como submódulo
+  `papiro/` y su `app/core` se usa sin copiarlo.
