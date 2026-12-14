@@ -7,6 +7,11 @@ a minute on a slow phone).
 
 Searching and the outline come from the desktop program (its ``app/core``,
 see ``papiro_core.py``): "articulo" finds "Artículo" here exactly as there.
+
+Which PDF: one sent from another app ("Abrir con", "Compartir"; the Java
+side copies it and leaves its path in ``papiro-abrir.txt``, see
+android/recetas/actividad), one chosen with "Abrir", or else the last one
+read, each at the page where it was left.
 """
 
 import os
@@ -14,9 +19,10 @@ import sys
 import threading
 import time
 from pathlib import Path
+from urllib.parse import unquote
 
 import pymupdf
-from PySide6.QtCore import QObject, Property, QSettings, Signal, Slot, QUrl
+from PySide6.QtCore import QFile, QIODevice, QObject, Property, QSettings, QTimer, Signal, Slot, QUrl
 from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickImageProvider
@@ -27,6 +33,15 @@ from app.core.search import search_document
 
 HERE = Path(__file__).resolve().parent
 STARTED = time.perf_counter()
+# The app's own folder: on the phone, its private files (ANDROID_PRIVATE).
+DATA = Path(os.environ.get("PAPIRO_DATOS") or os.environ.get("ANDROID_PRIVATE")
+            or Path.home() / ".papiro-movil")
+INBOX = DATA / "papiro-abrir.txt"   # written by the Java side: path of a PDF received
+DOCUMENTS = DATA / "documentos"     # copies of the PDF received or chosen
+
+
+def settings():
+    return QSettings("Papiro PDF", "Papiro PDF movil")
 
 # The paper, as in the desktop program (its app/ui/theme.py): only the screen
 # changes, never the PDF.
@@ -105,12 +120,16 @@ class Reader(QObject):
     searchFound = Signal(int, int, "QVariantList")
     searchFinished = Signal(int, int)  # search number, how many results
 
-    def __init__(self, document, path):
+    first = True  # the first PDF shown since the app started
+
+    def __init__(self, document, path, opener=None):
         super().__init__()
+        self.created = time.perf_counter()
         self.document = document
         self.path = str(path)
+        self.opener = opener
         self._name = Path(path).stem
-        self.settings = QSettings("Papiro PDF", "Papiro PDF movil")
+        self.settings = settings()
         tone = self.settings.value("papel", "claro")
         self._tone = tone if tone in TONES else "claro"
         self._search = 0  # number of the search in progress; a new one stops the old
@@ -122,6 +141,45 @@ class Reader(QObject):
     @Property(int, notify=changed)
     def pageCount(self):
         return self.document.page_count
+
+    @Property(int, constant=True)
+    def startPage(self):
+        """Where this document was left (from 0)."""
+        page = int(self.settings.value(self._page_key(), 0) or 0)
+        return page if 0 <= page < self.document.page_count else 0
+
+    def _page_key(self):
+        return "paginas/" + self.path.replace("/", "|")
+
+    @Slot(int)
+    def savePage(self, page):
+        self.settings.setValue(self._page_key(), page)
+
+    @Slot(str)
+    def openUrl(self, url):
+        """Opens the PDF chosen with "Abrir". On the phone it comes as a
+        content:// address, which Qt reads; a copy is kept, like the PDF sent
+        from other apps."""
+        address = QUrl(url)
+        if address.isLocalFile():
+            path = Path(address.toLocalFile())
+        else:
+            source = QFile(url)
+            if not source.open(QIODevice.OpenModeFlag.ReadOnly):
+                print(f"No se puede abrir {url}", flush=True)
+                return
+            data = bytes(source.readAll().data())
+            source.close()
+            path = DOCUMENTS / document_name(url)
+            DOCUMENTS.mkdir(parents=True, exist_ok=True)
+            # A new file, then renamed: the PDF on the screen may be this same one.
+            partial = path.with_name(path.name + ".parcial")
+            partial.write_bytes(data)
+            partial.replace(path)
+        print(f"Abrir: {path.name}", flush=True)
+        if self.opener:
+            # After this call returns: the screen that called it goes away.
+            QTimer.singleShot(0, lambda: self.opener.open(path))
 
     @Property(str, notify=toneChanged)
     def tone(self):
@@ -197,7 +255,67 @@ class Reader(QObject):
         if getattr(self, "_shown", False):
             return  # the page drawn again (another paper): not the start
         self._shown = True
-        print(f"Primera página en {time.perf_counter() - STARTED:.2f} s", flush=True)
+        started = STARTED if Reader.first else self.created  # since the app or since this PDF
+        Reader.first = False
+        print(f"Primera página en {time.perf_counter() - started:.2f} s", flush=True)
+
+
+def document_name(url):
+    """A file name for a PDF given as a content:// address."""
+    name = unquote(unquote(url)).rstrip("/").split("/")[-1].split(":")[-1].strip()
+    name = "".join("_" if c in '\\/:*?"<>|' else c for c in name) or "documento"
+    return name if name.lower().endswith(".pdf") else name + ".pdf"
+
+
+class Opener(QObject):
+    """Shows one PDF at a time; opening another replaces the screen."""
+
+    def __init__(self):
+        super().__init__()
+        self.engine = None
+        self.inbox = QTimer(self, interval=700)
+        self.inbox.timeout.connect(self.check_inbox)
+        self.inbox.start()
+
+    def first(self):
+        """At start: a PDF sent from another app, else the last one read,
+        else the sample."""
+        if self.check_inbox():
+            return True
+        last = settings().value("ultimo", "")
+        if last and Path(last).exists() and self.open(Path(last)):
+            return True
+        return self.open(sample())
+
+    def check_inbox(self):
+        if not INBOX.exists():
+            return False
+        try:
+            path = Path(INBOX.read_text(encoding="utf-8").splitlines()[0])
+        except (OSError, IndexError):
+            return False
+        finally:
+            INBOX.unlink(missing_ok=True)
+        print(f"Recibido de otra app: {path.name}", flush=True)
+        return self.open(path)
+
+    def open(self, path):
+        old = self.engine
+        try:
+            engine = load(path, self)
+        except Exception as error:  # a damaged or locked PDF: keep what was open
+            print(f"No se puede abrir {Path(path).name}: {error}", flush=True)
+            return False
+        if not engine.rootObjects():
+            return False
+        self.engine = engine
+        settings().setValue("ultimo", str(path))
+        print(f"Abierto: {Path(path).name}", flush=True)
+        if old is not None:
+            for window in old.rootObjects():
+                window.close()
+            old.deleteLater()
+        return True
 
 
 def sample():
@@ -205,14 +323,14 @@ def sample():
     return next(p for p in (HERE / "boe.pdf", HERE.parent / "pruebas" / "boe.pdf") if p.exists())
 
 
-def load(path):
+def load(path, opener=None):
     """Opens the PDF and the reading screen; returns the QML engine."""
     # Material, Android's own look, also when testing on the computer.
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Material")
     document = pymupdf.open(path)
     engine = QQmlApplicationEngine()
     engine.addImageProvider("pdf", PageImages(document))
-    reader = Reader(document, path)
+    reader = Reader(document, path, opener)
     engine.setInitialProperties({"reader": reader})
     engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
     engine.reader = reader  # keeps it alive as long as the screen
@@ -220,10 +338,9 @@ def load(path):
 
 
 def main(argv):
-    path = Path(argv[1]) if len(argv) > 1 else sample()
     app = QGuiApplication(argv)
-    engine = load(path)
-    if not engine.rootObjects():
+    opener = Opener()
+    if not (opener.open(Path(argv[1])) if len(argv) > 1 else opener.first()):
         return 1
     return app.exec()
 

@@ -185,11 +185,59 @@ taps $cx $((height / 4)) 1
 sleep 4
 shot noche-leyendo
 desc="tocar fuera del panel lo cierra sin ocultar las barras"; check same_bars
+press aspecto 3
+press papel-claro 3
+taps $cx $((height / 4)) 1
+sleep 2
+
+# Opening a PDF from other apps: "Abrir con" (VIEW) and "Compartir" (SEND),
+# with an address of Android's media store, as a file manager sends it.
+adb push "$here/../pruebas/contrato.pdf" /sdcard/Download/contrato.pdf > /dev/null
+adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1
+sleep 3
+id=$(adb shell content query --uri content://media/external/file --projection _id \
+       --where "_display_name=\'contrato.pdf\'" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
+uri="content://media/external/file/$id"
+echo "El PDF de prueba es $uri"
+opened() { log; [ "$(grep -c "Abierto: contrato.pdf" /tmp/registro.txt)" -ge "$1" ]; }
+adb shell am start -a android.intent.action.VIEW -d "$uri" -t application/pdf \
+  --grant-read-uri-permission -p "$package" > /dev/null
+desc="«Abrir con» desde otra app abre el PDF"; check wait_for "Abierto: contrato.pdf" 20
+sleep 4
+shot abierto-con
+opened_twice_soon() { for i in $(seq 1 20); do opened 2 && return 0; sleep 1; done; return 1; }
+one_app() { [ "$(adb shell pidof "$package" | wc -w)" = 1 ]; }
+desc="en la misma app, sin abrir otra"; check one_app
+adb shell am start -a android.intent.action.SEND -t application/pdf --eu android.intent.extra.STREAM "$uri" \
+  --grant-read-uri-permission -p "$package" > /dev/null
+desc="«Compartir» con Papiro también lo abre"; check opened_twice_soon
+sleep 3
+
+# "Abrir": Android's own file chooser; the PDF is found by its name on the
+# screen (uiautomator) and touched.
+press abrir 5
+shot elegir-archivo
+find_text() {  # find_text TEXT: centre of what shows TEXT on the screen, or nothing
+  adb shell uiautomator dump /sdcard/pantalla.xml > /dev/null 2>&1
+  adb shell cat /sdcard/pantalla.xml | tr '>' '\n' | grep -F "text=\"$1\"" | head -1 \
+    | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' \
+    | awk '{print int(($1 + $3) / 2), int(($2 + $4) / 2)}'
+}
+where=$(find_text contrato.pdf)
+if [ -z "$where" ]; then  # not among the recent ones: go to Downloads
+  menu=$(find_text Downloads); [ -n "$menu" ] && adb shell input tap $menu && sleep 3
+  where=$(find_text contrato.pdf)
+fi
+echo "contrato.pdf en el selector: ${where:-no está}"
+[ -n "$where" ] && adb shell input tap $where
+desc="«Abrir» con el selector de Android abre el PDF elegido"; check wait_for "Abrir: contrato.pdf" 20
+sleep 4
+shot abierto-desde-la-app
 
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

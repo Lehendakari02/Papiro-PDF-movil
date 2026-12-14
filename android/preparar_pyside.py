@@ -3,8 +3,11 @@
 The tool writes buildozer.spec itself and runs buildozer at once, with no
 place for other packages. This adds, in the installed tool:
 - our recipes next to its PySide6 recipes: pymupdf (the PDF engine),
-  adelgazar (takes out what the app does not use) and teclas (every key,
-  Back included, goes to the app), in the requirements;
+  adelgazar (takes out what the app does not use) and actividad (every key,
+  Back included, goes to the app; PDF from other apps are received), in the
+  requirements;
+- the app in the "Abrir con" and "Compartir" lists for PDF
+  (android/abrir_pdf.xml) and a single copy of it running (singleTask);
 - the Qt libraries the app loads at start in a fixed order, Core first: the
   tool takes them from a set (random order) and Android crashes when QtQuick
   loads before QtCore (QJniEnvironment::getJniEnv in JNI_OnLoad); and the
@@ -21,11 +24,12 @@ from pathlib import Path
 import PySide6
 
 RECIPES = Path(__file__).resolve().parent / "recetas"
+INTENTS = Path(__file__).resolve().parent / "abrir_pdf.xml"
 
 tool = Path(PySide6.__file__).parent / "scripts" / "deploy_lib" / "android" / "buildozer.py"
 text = tool.read_text(encoding="utf-8")
 changes = {
-    '"python3,shiboken6,PySide6"': '"python3,shiboken6,PySide6,pymupdf,adelgazar,teclas"',
+    '"python3,shiboken6,PySide6"': '"python3,shiboken6,PySide6,pymupdf,adelgazar,actividad"',
     '        modules = ",".join(qt_libs_modules)\n':
         '        order = ["Core", "Gui", "Network", "OpenGL", "Qml", "QmlModels", "Quick"]\n'
         '        qt_libs_modules = sorted(qt_libs_modules,\n'
@@ -34,6 +38,8 @@ changes = {
         '        os.environ["PAPIRO_QT_LIBS"] = modules\n',
     'f"{include_exts},qml,js"': 'f"{include_exts},qml,js,pdf"\n'
         '        self.set_value("app", "android.skip_update", "True", raise_warning=False)\n'
+        f'        self.set_value("app", "android.manifest.intent_filters", {str(INTENTS)!r}, raise_warning=False)\n'
+        '        self.set_value("app", "android.manifest.launch_mode", "singleTask", raise_warning=False)\n'
         '        self.set_value("app", "android.accept_sdk_license", "True", raise_warning=False)',
     "        self.set_value('app', \"p4a.local_recipes\", str(pysidedeploy_config.recipe_dir))\n":
         "        self.set_value('app', \"p4a.local_recipes\", str(pysidedeploy_config.recipe_dir))\n"

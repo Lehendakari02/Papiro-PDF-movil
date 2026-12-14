@@ -10,6 +10,9 @@
 - Firmar el `.apk` con una llave propia (M.1) en lugar de la de depuración: hace falta guardar la llave como secreto.
 - Probar en un móvil de verdad.
 - Textos de la app en los cinco idiomas, como en el programa de ordenador (ya van con `qsTr`, falta el catálogo).
-- M.2: abrir un PDF desde «Compartir» y desde el gestor de archivos (y elegir otro desde la app).
+- Los PDF recibidos o abiertos se copian en `documentos/` de la app y no se borran nunca: hace falta verlos y borrarlos
+  (con la carpeta de documentos de M.5). Uno recibido con el mismo nombre que otro lo sustituye.
+- Guardar (M.4): lo anotado se guarda en la copia; falta poder guardarlo también en el archivo original (pedir permiso
+  de escritura a la otra app o «Guardar como»).
 - Papel de noche: los iconos de la barra de estado de Android siguen oscuros sobre la barra oscura; ponerlos claros.
 - Buscar: opciones de palabra completa y coincidencia exacta (el buscador ya las tiene; falta dónde ponerlas en el móvil).

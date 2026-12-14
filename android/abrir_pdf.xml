@@ -1,0 +1,16 @@
+<!-- Papiro opens PDF from other apps: "Abrir con" in the file manager (VIEW)
+     and "Compartir" (SEND). Added to the app's activity by buildozer
+     (android.manifest.intent_filters, see preparar_pyside.py). -->
+<intent-filter>
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="content" />
+    <data android:scheme="file" />
+    <data android:mimeType="application/pdf" />
+</intent-filter>
+<intent-filter>
+    <action android:name="android.intent.action.SEND" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <data android:mimeType="application/pdf" />
+</intent-filter>

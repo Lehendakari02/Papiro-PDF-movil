@@ -5,25 +5,29 @@ the screen does: pinch zooms around the fingers, the sharp piece of the
 page is drawn only for what is on the screen, double tap zooms and goes
 back, the top bar leaves room for the status bar. Then the bottom bar:
 search without accents (results marked, arrows, list), the outline, going
-to a page and the paper (sepia, night). Saves screenshots in the folder
-given (or pruebas/capturas).
+to a page and the paper (sepia, night); and opening: a PDF sent from
+another app, "Abrir", and each one back at the page where it was left.
+Saves screenshots in the folder given (or pruebas/capturas).
 
     QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py [CARPETA]
 """
 
 import os
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 import pymupdf
-from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtCore import QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QGuiApplication, QKeyEvent
 from PySide6.QtQuick import QQuickItem
 from PySide6.QtTest import QTest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app"))
+DATA = Path(tempfile.mkdtemp(prefix="papiro-movil-"))
+os.environ["PAPIRO_DATOS"] = str(DATA)  # the app's folder, as on the phone
 import main  # noqa: E402
 from app.core.search import search_document  # noqa: E402  (main makes it importable)
 
@@ -58,6 +62,7 @@ def main_test(folder):
             tiles.append((image_id, image.width(), image.height()))
         return image
     main.PageImages.requestImage = counting
+    main.settings().clear()
     engine = main.load(main.sample())
     reader = engine.reader
     reader.setTone("claro")
@@ -261,6 +266,40 @@ def main_test(folder):
     check(window.property("barsShown"), "y no oculta las barras")
     shot("13-noche-leyendo")
     reader.setTone("claro")
+
+    # ---- Opening. ----
+    reader.setTone("claro")
+    check(item("abrir") is not None and item("abrir").isVisible(), "se ve «Abrir» arriba")
+    wait(1.5)  # the page is remembered a second after it stops
+    opener = main.Opener()
+    opener.engine = engine
+    # A PDF sent from another app: the Java side copies it and leaves its path.
+    other = DATA / "documentos" / "Mi contrato.pdf"
+    other.parent.mkdir(parents=True)
+    doc = pymupdf.open()
+    for number in range(3):
+        doc.new_page().insert_text((72, 120), f"Segundo documento, página {number + 1}", fontsize=24)
+    doc.save(other)
+    main.INBOX.write_text(f"{other}\ncontent://prueba/Mi%20contrato.pdf\n", encoding="utf-8")
+    check(wait(5, lambda: opener.engine is not engine), "un PDF de otra app se abre solo")
+    check(not main.INBOX.exists(), "y el aviso se borra")
+    window = opener.engine.rootObjects()[0]
+    window.resize(412, 915)
+    check(opener.engine.reader.name == "Mi contrato" and window.property("pageCount") == 3,
+          "es el documento recibido")
+    wait(1.5)
+    shot("14-recibido-de-otra-app")
+    # "Abrir" with the BOE again: it comes back at page 20, where it was left.
+    second = opener.engine
+    opener.engine.reader.openUrl(QUrl.fromLocalFile(str(main.sample())).toString())
+    check(wait(5, lambda: opener.engine is not second), "«Abrir» abre otro PDF")
+    window = opener.engine.rootObjects()[0]
+    window.resize(412, 915)
+    pages = window.findChild(QQuickItem, "pages")
+    check(wait(5, lambda: pages.property("currentPage") == 19),
+          f"vuelve a la página donde se dejó (20; está en {pages.property('currentPage') + 1})")
+    shot("15-vuelve-donde-estaba")
+    check(main.settings().value("ultimo") == str(main.sample()), "recuerda el último documento")
 
     if FAILS:
         print(f"{len(FAILS)} pruebas fallan")
