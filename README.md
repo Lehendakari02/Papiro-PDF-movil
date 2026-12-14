@@ -3,8 +3,8 @@
 La app de Android (y, más adelante, iPhone) de [Papiro PDF](https://github.com/Lehendakari02/Papiro-PDF): leer,
 estudiar, rellenar y firmar PDF sin cuentas, sin nube y sin anuncios. Software libre (AGPL-3.0).
 
-Estado: M.0 hecho; M.1 y M.2 en marcha (ver `PLAN.md`). El motor de PDF (PyMuPDF) ya funciona en Android y la app abre un PDF en el
-emulador.
+Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado, falta abrir PDF desde otras apps (ver
+`PLAN.md`).
 
 ## Cómo funciona
 
@@ -14,9 +14,17 @@ emulador.
     trozo que se ve (y un cuarto de pantalla alrededor): dibujar la página entera a 6 aumentos tardaba casi un minuto.
   - La app ocupa toda la pantalla: la barra de arriba crece lo que mide la barra de estado de Android (mismo color hasta
     el borde) y nada que se toque queda debajo de las barras del sistema (`SafeArea`).
+  - Abajo, al alcance del pulgar: **Buscar** (sin tildes; resultados resaltados, flechas y lista con la frase),
+    **Índice** (panel desde la izquierda, solo con el botón: los bordes son del gesto de volver de Android), **Página**
+    (escribir el número; también tocando «12 / 39» arriba) y **Aspecto** (papel claro, sepia o de noche, como en el
+    ordenador; se recuerda).
+- `papiro/`: el programa de ordenador ([Papiro-PDF](https://github.com/Lehendakari02/Papiro-PDF)) como submódulo de
+  git, fijado en un commit. Su `app/core` (la lógica de PDF, sin Qt) se usa tal cual, sin copiarla al repositorio:
+  `app/papiro_core.py` la deja importar y el `.apk` la lleva dentro. Para clonar: `git clone --recurse-submodules` (o
+  `git submodule update --init`). Para usar una versión nueva del programa: `cd papiro && git checkout <commit>` y PR.
 - En el ordenador se prueba con `python app/main.py [archivo.pdf]` (PySide6 6.12 y PyMuPDF 2.1).
 - `pruebas/probar_gestos.py`: prueba los gestos en el ordenador con toques de verdad (pellizco con dos dedos, mover,
-  doble toque) y guarda capturas. `QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py [carpeta]`.
+  doble toque) y la barra de abajo (buscar, índice, página, aspecto), y guarda capturas. `QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py [carpeta]`.
 - `.github/workflows/motor-android.yml`, en cada PR:
   0. **Gestos en el ordenador**: `pruebas/probar_gestos.py` (un minuto).
   1. **PyMuPDF para Android**, para `x86_64` (el emulador) y `arm64-v8a` (los móviles de verdad): compila PyMuPDF 2.1 (y MuPDF) para Android con cibuildwheel. Los apaños para que
@@ -28,7 +36,8 @@ emulador.
      otro módulo de QML o de Qt hay que añadirlo a sus listas. `android/peso_apk.sh` enseña qué pesa el `.apk`.
   3. **App de prueba en el emulador**: instala el `.apk` en un emulador de Android, abre el BOE de ejemplo, prueba el
      pellizco con dos dedos (escribiendo los toques en bruto directamente en la pantalla táctil del emulador con
-     `android/toques.py`, porque `adb input` solo manda un dedo), mover, el doble toque y ocultar las barras, y saca capturas
+     `android/toques.py`, porque `adb input` solo manda un dedo), mover, el doble toque, ocultar las barras y la barra de
+     abajo (la app escribe en su registro dónde está cada botón, «Sitio NOMBRE X Y», y la prueba lo toca ahí), y saca capturas
      (`android/probar_en_emulador.sh`). Las capturas van en base64 en el
      registro del trabajo, entre `=== screenshot NOMBRE ===` y `=== end NOMBRE ===`.
 

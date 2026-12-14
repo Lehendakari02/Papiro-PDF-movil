@@ -3,8 +3,8 @@
 | Tarea | Qué | Estado |
 |---|---|---|
 | M.0 | Prueba de concepto: PyMuPDF compilado para Android abre el BOE en el emulador; app mínima con PySide6; medir peso y arranque | ✅ Hecho (09/12/2026, PR 1) |
-| M.1 | Repositorio y `.apk` firmado en cada PR | 🔶 `.apk` para móviles reales (arm64) y adelgazado (PR 3); falta la firma propia |
-| M.2 | Leer (gestos: un dedo mueve, dos dedos amplían, doble toque, inercia) | 🔶 Ampliar por trozos, barras del sistema y gestos probados en el emulador (PR 3) |
+| M.1 | Repositorio y `.apk` firmado en cada PR | 🔶 `.apk` para móviles reales (arm64) y adelgazado (PR 3); usa `app/core` del programa sin copiarlo (submódulo `papiro/`, PR 4); falta la firma propia |
+| M.2 | Leer (gestos: un dedo mueve, dos dedos amplían, doble toque, inercia) | 🔶 Ampliar por trozos, barras del sistema y gestos probados en el emulador (PR 3). Barra de abajo: buscar sin tildes, índice, ir a página, papel claro/sepia/noche (PR 4). Falta: abrir desde «Compartir» y desde el gestor de archivos |
 | M.3 | Anotar con el dedo y el lápiz | ⏳ |
 | M.4 | No perder nada (diario, guardar seguro, versiones) | ⏳ |
 | M.5 | Estudiar (repaso, marcadores, ir a artículo) | ⏳ |
@@ -26,3 +26,15 @@
   sin comprimir; en buena parte, las fuentes de reserva de MuPDF para chino, japonés, coreano y otras escrituras).
 - Ya se compila para `arm64-v8a` (móviles de verdad) en cada PR; el motor tarda 6 minutos la primera vez.
 - Ampliar: el trozo nítido de lo que se ve tarda 0,2 s en el emulador (antes, la página entera, casi un minuto).
+
+## Resultados de M.2, segunda parte (14-dic-2026, PR 4)
+
+- La barra de abajo, al alcance del pulgar, tiene lo que más se usa al leer: Buscar, Índice, Página y Aspecto. Botones
+  de 64 dp de alto, con icono y palabra. Arriba queda el nombre y «12 / 39» (tocarlo también lleva a una página).
+- Buscar usa el buscador del programa de ordenador (`app/core/search.py`): «articulo» encuentra los 234 «Artículo»
+  del BOE en 0,3 s en el ordenador, igual que allí. Los resultados llegan página a página (se ve el primero al momento),
+  resaltados en amarillo; el actual, en naranja. Flechas para el anterior y el siguiente, y una lista con la frase de
+  cada uno. El botón de volver de Android cierra la búsqueda.
+- El índice sale de `app/core/outline.py` y se abre en un panel desde la izquierda, en el apartado donde se está.
+- Papel claro, sepia o de noche con los mismos tonos que el ordenador; las barras cambian con él.
+

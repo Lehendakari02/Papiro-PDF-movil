@@ -1,6 +1,7 @@
 #!/bin/bash
 # Installs the .apk in the running emulator, opens it, tries the gestures
-# (two-finger pinch, moving, double tap) and prints screenshots (base64
+# (two-finger pinch, moving, double tap) and the bottom bar (search,
+# outline, go to page, paper) and prints screenshots (base64
 # between "=== screenshot NAME ===" and "=== end NAME ===") and the app's
 # log, so they can be read from the job's log.
 set -u
@@ -100,10 +101,78 @@ desc="otro toque las vuelve a enseñar"; check wait_for "Barras: se ven" 15
 sleep 2
 shot barras-otra-vez
 
+# The bottom bar. The app writes where each button is ("Sitio NAME X Y", in
+# screen pixels), so the touches land on them wherever the bars end up.
+place() { log; grep -o "Sitio $1 [0-9]* [0-9]*" /tmp/registro.txt | tail -1 | awk '{print $3, $4}'; }
+press() {  # press NAME [SECONDS]: touch a button once its place is known
+  local xy=""
+  for i in $(seq 1 10); do xy=$(place "$1"); [ -n "$xy" ] && break; sleep 1; done
+  if [ -z "$xy" ]; then echo "No sé dónde está «$1»"; return 1; fi
+  # shellcheck disable=SC2086
+  taps $xy 1
+  sleep "${2:-2}"
+}
+taps $cx $cy 2
+desc="doble toque: vuelve al ancho de la página"; check wait_for "Doble toque: zoom 1.00" 20
+sleep 3
+shot barra-de-abajo
+
+press buscar
+adb shell input text articulo
+adb shell input keyevent 66
+desc="Buscar encuentra «Artículo» escribiendo «articulo»"; check wait_for "Buscar «articulo»: [1-9][0-9]* resultados" 60
+desc="y va al primer resultado"; check wait_for "Resultado 1 de" 20
+sleep 4
+shot buscar
+press siguiente
+desc="la flecha va al siguiente resultado"; check wait_for "Resultado 2 de" 15
+press listaResultados 3
+shot lista-de-resultados
+press resultado
+desc="tocar un resultado de la lista lleva a él"; check wait_for "Resultado 3 de" 15
+sleep 3
+shot resultado-elegido
+press volver
+desc="la flecha de volver cierra la búsqueda"; check wait_for "Búsqueda cerrada" 15
+
+press indice 3
+shot indice
+desc="el índice se abre con sus apartados"; check wait_for "Índice: [1-9]" 10
+log; wanted=$(grep -o "Apartado en la página [0-9]*" /tmp/registro.txt | tail -1 | awk '{print $5}')
+press apartado
+desc="tocar un apartado lleva a su página ($wanted)"; check wait_for "Ir a la página $wanted\b" 15
+sleep 3
+shot apartado-elegido
+
+press pagina 3
+adb shell input text 20
+sleep 1
+shot ir-a-pagina
+adb shell input keyevent 66
+desc="Página: escribir 20 lleva a la página 20"; check wait_for "Ir a la página 20" 15
+sleep 3
+
+press aspecto 3
+press papel-sepia
+desc="Aspecto: papel sepia"; check wait_for "Aspecto: sepia" 10
+sleep 5
+shot sepia
+press papel-noche
+desc="Aspecto: papel de noche"; check wait_for "Aspecto: noche" 10
+sleep 5
+shot noche
+hidden() { log; grep -c "Barras: ocultas" /tmp/registro.txt; }
+hidden_before=$(hidden)
+same_bars() { [ "$(hidden)" = "$hidden_before" ]; }
+taps $cx $((height / 4)) 1
+sleep 4
+shot noche-leyendo
+desc="tocar fuera del panel lo cierra sin ocultar las barras"; check same_bars
+
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

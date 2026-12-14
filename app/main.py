@@ -1,32 +1,69 @@
-"""Papiro PDF for phones: minimal reader (proof M.0).
+"""Papiro PDF for phones: the reading screen.
 
 Pages are drawn by PyMuPDF and shown by Qt Quick: one finger scrolls,
 two fingers zoom, a double tap zooms in or back. Zoomed in, only the piece
 of the page on the screen is drawn sharp (a whole page at 6x would take
 a minute on a slow phone).
+
+Searching and the outline come from the desktop program (its ``app/core``,
+see ``papiro_core.py``): "articulo" finds "Artículo" here exactly as there.
 """
 
+import os
 import sys
+import threading
 import time
 from pathlib import Path
 
 import pymupdf
-from PySide6.QtCore import QObject, Property, Signal, Slot, QUrl
-from PySide6.QtGui import QGuiApplication, QImage
+from PySide6.QtCore import QObject, Property, QSettings, Signal, Slot, QUrl
+from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickImageProvider
 
+import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from app.core.outline import read_outline
+from app.core.search import search_document
+
 HERE = Path(__file__).resolve().parent
 STARTED = time.perf_counter()
+
+# The paper, as in the desktop program (its app/ui/theme.py): only the screen
+# changes, never the PDF.
+# Sepia: every colour of the page is multiplied by a warm tone.
+# Night: the page is inverted, then black is lifted to a dark grey and white
+# lowered to a soft grey, so the contrast does not tire the eyes.
+_MODES = QPainter.CompositionMode
+TONES = {
+    "claro": (),
+    "sepia": ((_MODES.CompositionMode_Multiply, "#f6ecd4"),),
+    "noche": ((_MODES.CompositionMode_Difference, "#ffffff"),
+              (_MODES.CompositionMode_Screen, "#1e2025"),
+              (_MODES.CompositionMode_Multiply, "#d9dbe0")),
+}
+
+
+def tinted(image, tone):
+    """The page image with the paper's tone."""
+    steps = TONES.get(tone, ())
+    if not steps:
+        return image
+    image = image.convertToFormat(QImage.Format.Format_RGB32)
+    painter = QPainter(image)
+    for mode, colour in steps:
+        painter.setCompositionMode(mode)
+        painter.fillRect(image.rect(), QColor(colour))
+    painter.end()
+    return image
 
 
 class PageImages(QQuickImageProvider):
     """Draws pages for the screen.
 
-    "page/<number>/<width>": the whole page, <width> pixels wide. Used at
-    the normal size (page as wide as the screen), so it is cheap.
-    "tile/<number>/<width>/<x0>/<y0>/<x1>/<y1>": only a piece of the page,
-    as if the whole page were <width> pixels wide; the piece goes from
+    "page/<tone>/<number>/<width>": the whole page, <width> pixels wide. Used
+    at the normal size (page as wide as the screen), so it is cheap.
+    "tile/<tone>/<number>/<width>/<x0>/<y0>/<x1>/<y1>": only a piece of the
+    page, as if the whole page were <width> pixels wide; the piece goes from
     (x0, y0) to (x1, y1), as fractions of the page (0 to 1). Used when
     zoomed in, so only what is on the screen is drawn.
     """
@@ -37,7 +74,7 @@ class PageImages(QQuickImageProvider):
 
     def requestImage(self, image_id, size, requested_size):
         started = time.perf_counter()
-        kind, number, width, *piece = image_id.split("/")
+        kind, tone, number, width, *piece = image_id.split("/")
         page = self.document[int(number)]
         zoom = max(int(width), 1) / page.rect.width
         clip = None
@@ -49,6 +86,7 @@ class PageImages(QQuickImageProvider):
         pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip, alpha=False)
         image = QImage(pixmap.samples, pixmap.width, pixmap.height,
                        pixmap.stride, QImage.Format.Format_RGB888).copy()
+        image = tinted(image, tone)
         size.setWidth(image.width())
         size.setHeight(image.height())
         if kind == "tile":
@@ -61,11 +99,21 @@ class Reader(QObject):
     """What the QML side needs to know about the open document."""
 
     changed = Signal()
+    toneChanged = Signal()
+    # Search results arrive page by page, so the first ones show at once:
+    # (search number, page, [{"page", "rects", "nextRects", "before", "match", "after"}]).
+    searchFound = Signal(int, int, "QVariantList")
+    searchFinished = Signal(int, int)  # search number, how many results
 
-    def __init__(self, document, name):
+    def __init__(self, document, path):
         super().__init__()
         self.document = document
-        self._name = name
+        self.path = str(path)
+        self._name = Path(path).stem
+        self.settings = QSettings("Papiro PDF", "Papiro PDF movil")
+        tone = self.settings.value("papel", "claro")
+        self._tone = tone if tone in TONES else "claro"
+        self._search = 0  # number of the search in progress; a new one stops the old
 
     @Property(str, notify=changed)
     def name(self):
@@ -75,11 +123,69 @@ class Reader(QObject):
     def pageCount(self):
         return self.document.page_count
 
+    @Property(str, notify=toneChanged)
+    def tone(self):
+        return self._tone
+
+    @Slot(str)
+    def setTone(self, tone):
+        if tone in TONES and tone != self._tone:
+            self._tone = tone
+            self.settings.setValue("papel", tone)
+            self.toneChanged.emit()
+            print(f"Aspecto: {tone}", flush=True)
+
     @Slot(result="QVariantList")
     def ratios(self):
         """Height divided by width of every page, to size them before they are
         drawn. Asked once at the start: the screen never waits for Python."""
         return [page.rect.height / page.rect.width for page in self.document]
+
+    @Slot(result="QVariantList")
+    def outline(self):
+        """The document's sections: [{"level", "title", "page"}], page from 0."""
+        entries = [{"level": e.level, "title": e.title, "page": e.page}
+                   for e in read_outline(self.document) if e.page >= 0]
+        print(f"Índice: {len(entries)} apartados", flush=True)
+        return entries
+
+    @Slot(str, result=int)
+    def search(self, query):
+        """Starts looking for ``query`` (without accents or capitals, as on the
+        computer) and returns the search's number. Results come in
+        ``searchFound``; an empty query just stops the search in progress."""
+        self._search += 1
+        number = self._search
+        if query.strip():
+            threading.Thread(target=self._run_search, args=(number, query), daemon=True).start()
+        return number
+
+    def _run_search(self, number, query):
+        started = time.perf_counter()
+        # Its own copy of the document: the screen keeps drawing with the other.
+        document = pymupdf.open(self.path)
+        total = 0
+        for page_number, hits in search_document(document, query):
+            if number != self._search:
+                return  # a newer search took over
+            if not hits:
+                continue
+            total += len(hits)
+            self.searchFound.emit(number, page_number, [self._hit(document, h) for h in hits])
+        document.close()
+        print(f"Buscar «{query}»: {total} resultados en {time.perf_counter() - started:.2f} s", flush=True)
+        self.searchFinished.emit(number, total)
+
+    @staticmethod
+    def _hit(document, hit):
+        def fractions(page_number, rects):
+            r = document[page_number].rect
+            return [[(x0 - r.x0) / r.width, (y0 - r.y0) / r.height,
+                     (x1 - r.x0) / r.width, (y1 - r.y0) / r.height] for x0, y0, x1, y1 in rects]
+        following = hit.page + 1 if hit.next_rects and hit.page + 1 < document.page_count else -1
+        return {"page": hit.page, "rects": fractions(hit.page, hit.rects),
+                "nextRects": fractions(following, hit.next_rects) if following >= 0 else [],
+                "before": hit.before, "match": hit.match, "after": hit.after}
 
     @Slot(str)
     def log(self, message):
@@ -88,6 +194,9 @@ class Reader(QObject):
 
     @Slot()
     def firstPageShown(self):
+        if getattr(self, "_shown", False):
+            return  # the page drawn again (another paper): not the start
+        self._shown = True
         print(f"Primera página en {time.perf_counter() - STARTED:.2f} s", flush=True)
 
 
@@ -98,10 +207,12 @@ def sample():
 
 def load(path):
     """Opens the PDF and the reading screen; returns the QML engine."""
+    # Material, Android's own look, also when testing on the computer.
+    os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Material")
     document = pymupdf.open(path)
     engine = QQmlApplicationEngine()
     engine.addImageProvider("pdf", PageImages(document))
-    reader = Reader(document, Path(path).stem)
+    reader = Reader(document, path)
     engine.setInitialProperties({"reader": reader})
     engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
     engine.reader = reader  # keeps it alive as long as the screen

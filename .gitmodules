@@ -1,0 +1,3 @@
+[submodule "papiro"]
+	path = papiro
+	url = https://github.com/Lehendakari02/Papiro-PDF.git
