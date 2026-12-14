@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 import pymupdf
-from PySide6.QtCore import QPoint, QPointF, Qt, QUrl
+from PySide6.QtCore import Q_ARG, QMetaObject, QObject, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QGuiApplication, QKeyEvent
 from PySide6.QtQuick import QQuickItem
 from PySide6.QtTest import QTest
@@ -32,6 +32,22 @@ import main  # noqa: E402
 from app.core.search import search_document  # noqa: E402  (main makes it importable)
 
 FAILS = []
+LOG = []  # what the app printed (its "Sitio" lines say where things are)
+
+
+class Tee:
+    def __init__(self, out):
+        self.out = out
+
+    def write(self, text):
+        LOG.extend(text.splitlines())
+        return self.out.write(text)
+
+    def flush(self):
+        self.out.flush()
+
+
+sys.stdout = Tee(sys.stdout)
 
 
 def check(condition, message):
@@ -54,10 +70,12 @@ def main_test(folder):
     folder.mkdir(parents=True, exist_ok=True)
     app = QGuiApplication(sys.argv)
     tiles = []
+    asked = []  # every image asked for
     real_request = main.PageImages.requestImage
 
     def counting(self, image_id, size, requested):
         image = real_request(self, image_id, size, requested)
+        asked.append(image_id)
         if image_id.startswith("tile/"):
             tiles.append((image_id, image.width(), image.height()))
         return image
@@ -276,6 +294,152 @@ def main_test(folder):
     shot("13-noche-leyendo")
     reader.setTone("claro")
 
+    # ---- Anotar (M.3): select, mark, remove, draw, undo. ----
+    marks = reader.marks
+    page = pages.property("currentPage")
+    start_count = marks.count(page)
+
+    def sitio(name):
+        """Where the app said a thing is (its "Sitio" line; on the computer, dpr 1)."""
+        for line in reversed(LOG):
+            parts = line.split()
+            if len(parts) == 4 and parts[0] == "Sitio" and parts[1] == name:
+                return QPoint(int(parts[2]), int(parts[3]))
+        return None
+
+    def hold(point, seconds=1.2):
+        touch([(0, "press", point)])
+        wait(seconds)
+        touch([(0, "release", point)])
+        wait(0.3)
+
+    def stroke(points, pause=0.016):
+        touch([(0, "press", points[0])])
+        for point in points[1:]:
+            time.sleep(pause)
+            touch([(0, "move", point)])
+        touch([(0, "release", points[-1])])
+
+    def kinds(number):
+        return sorted(a.type[1] for a in reader.document[number].annots() or ())
+
+    wait(2, lambda: not pages.property("moving"))
+    wait(1)
+    LOG.clear()
+    window.findChild(QObject, "reportBars").start()
+    check(wait(3, lambda: sitio("palabra") is not None), "se sabe dónde hay una palabra")
+    word = sitio("palabra")
+    hold(word)
+    selection = window.property("sel")
+    selection = selection.toVariant() if hasattr(selection, "toVariant") else selection
+    check(bool(selection) and selection["stop"] > selection["start"], "una pulsación larga selecciona la palabra")
+    check(wait(1, lambda: item("selMenu").isVisible()), "y sale el menú (colores, Subrayar, Tachar, Copiar)")
+    check(item("asaInicio").isVisible() and item("asaFin").isVisible(), "con las dos asas")
+    shot("14-seleccionar")
+    first_stop = selection["stop"]
+    handle = item("asaFin")
+    grip = handle.mapToScene(QPointF(handle.width() / 2, handle.height() / 2)).toPoint()
+    stroke([grip + QPoint(step * 12, step * 2) for step in range(12)])
+    wait(0.5)
+    selection = window.property("sel")
+    selection = selection.toVariant() if hasattr(selection, "toVariant") else selection
+    check(selection["stop"] > first_stop, f"arrastrar el asa amplía la selección ({first_stop} → {selection['stop']})")
+    shot("15-seleccion-ampliada")
+    tap("color-0", 1)
+    check(marks.count(page) == start_count + 1 and "Highlight" in kinds(page), "un color resalta lo seleccionado")
+    check(window.property("sel") is None, "y la selección se va")
+    check(item("notice").isVisible(), "sale el aviso con «Deshacer»")
+    shot("16-resaltado")
+    tap("deshacer-aviso", 1)
+    check(marks.count(page) == start_count, "«Deshacer» del aviso lo quita")
+    marks.redo()
+    wait(1)
+    check(marks.count(page) == start_count + 1, "y Rehacer lo vuelve a poner")
+    # A touch on it offers to remove it.
+    touch([(0, "press", word)])
+    touch([(0, "release", word)])
+    check(wait(2, lambda: item("markMenu").isVisible()), "tocar lo resaltado ofrece borrarlo")
+    shot("17-tocar-resaltado")
+    check(window.property("barsShown"), "y no oculta las barras")
+    tap("borrar", 1)
+    check(marks.count(page) == start_count, "«Borrar» lo quita")
+    hold(word)
+    tap("subrayar", 1)
+    check("Underline" in kinds(page), "«Subrayar» subraya")
+    hold(word)
+    check(window.property("sel") is not None, "otra selección")
+    for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+        event = QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier)
+        event.setAccepted(False)
+        QGuiApplication.sendEvent(window, event)
+        taken = event.isAccepted()
+    wait(0.3)
+    check(window.property("sel") is None and taken, "el botón de volver suelta la selección")
+
+    # Drawing: one finger draws, two fingers move and zoom.
+    tap("anotar", 0.5)
+    check(window.property("drawing"), "«Anotar» pone el dedo a dibujar")
+    shot("18-anotar")
+    before = marks.count(page)
+    stroke([QPoint(80 + step * 12, 420 + (step % 6) * 10) for step in range(22)])
+    check(wait(2, lambda: marks.count(page) == before + 1) and "Ink" in kinds(page), "un dedo dibuja")
+    wait(0.8)
+    shot("19-dibujo")
+    page_before = pages.property("currentPage")
+    touch([(0, "press", QPoint(cx - 40, cy)), (1, "press", QPoint(cx + 40, cy))])
+    for step in range(1, 16):
+        spread = 40 + step * 8
+        time.sleep(0.016)
+        touch([(0, "move", QPoint(cx - spread, cy)), (1, "move", QPoint(cx + spread, cy))])
+    touch([(0, "release", QPoint(cx - 160, cy)), (1, "release", QPoint(cx + 160, cy))])
+    wait(0.5)
+    check(window.property("zoom") > 1.5, f"dos dedos amplían ({window.property('zoom'):.2f})")
+    check(marks.count(page) == before + 1, "y no dibujan")
+    check(pages.property("currentPage") == page_before,
+          f"y se queda en la misma página ({pages.property('currentPage') + 1})")
+    shot("20-dibujar-ampliado")
+    touch([(0, "press", QPoint(cx - 150, cy)), (1, "press", QPoint(cx + 150, cy))])
+    for step in range(1, 16):
+        spread = 150 - step * 9
+        time.sleep(0.016)
+        touch([(0, "move", QPoint(cx - spread, cy)), (1, "move", QPoint(cx + spread, cy))])
+    touch([(0, "release", QPoint(cx - 15, cy)), (1, "release", QPoint(cx + 15, cy))])
+    wait(0.5)
+    check(window.property("zoom") < 1.05, "y vuelven a alejar")
+    check(pages.property("currentPage") == page_before,
+          f"sin cambiar de página ({pages.property('currentPage') + 1})")
+    page = pages.property("currentPage")
+    before = marks.count(page)
+    tap("lapiz-color", 0.8)
+    tap("lapiz-1", 0.5)
+    tap("grosor", 0.3)
+    stroke([QPoint(80 + step * 12, 520) for step in range(22)])
+    check(wait(2, lambda: marks.count(page) == before + 1), "otro color y otro grosor")
+    tap("goma", 0.3)
+    stroke([QPoint(200, 480 + step * 6) for step in range(14)], pause=0.07)
+    check(wait(2, lambda: marks.count(page) == before), "la goma borra lo que toca")
+    tap("deshacer", 0.5)
+    check(marks.count(page) == before + 1, "«Deshacer» lo devuelve")
+    shot("21-goma-deshacer")
+    tap("listo", 0.5)
+    check(not window.property("drawing"), "«Listo» vuelve a leer")
+
+    # What is marked here is what the computer sees: the same annotations, by
+    # the desktop program's own reading, and the page looks the same.
+    saved = DATA / "anotado.pdf"
+    reader.document.save(str(saved))
+    from app.core.drawing import page_drawings  # noqa: E402
+    again = pymupdf.open(str(saved))
+    here = sorted((d.kind, d.name) for d in page_drawings(reader.document, page))
+    there = sorted((d.kind, d.name) for d in page_drawings(again, page))
+    check(here == there and all(name.startswith("lectorpdf-") for _, name in there),
+          f"el programa de ordenador lee lo mismo ({[k for k, _ in there]})")
+    look = lambda doc: doc[page].get_pixmap(matrix=pymupdf.Matrix(1, 1)).samples
+    check(look(reader.document) == look(again), "y la página se ve igual")
+    pages.setProperty("contentY", pages.property("contentY"))
+    QMetaObject.invokeMethod(window, "goToPage", Q_ARG("QVariant", 19))
+    wait(1)
+
     # ---- Opening. ----
     reader.setTone("claro")
     check(item("abrir") is not None and item("abrir").isVisible(), "se ve «Abrir» arriba")
@@ -296,6 +460,9 @@ def main_test(folder):
     window.resize(412, 915)
     check(opener.engine.reader.name == "Mi contrato" and window.property("pageCount") == 3,
           "es el documento recibido")
+    key = str(opener.engine.reader.key)
+    check(wait(5, lambda: any(i.startswith("page/") and i.endswith("/" + key) for i in asked)),
+          "y se dibujan sus páginas, no las del PDF anterior")
     wait(1.5)
     shot("14-recibido-de-otra-app")
     # "Abrir" with the BOE again: it comes back at page 20, where it was left.
