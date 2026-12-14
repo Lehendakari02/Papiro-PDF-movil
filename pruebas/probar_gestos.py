@@ -225,10 +225,19 @@ def main_test(folder):
     # Android's Back button arrives as the Back key.
     tap("buscar")
     write("ley")
+    # Hiding the keyboard with Back can leave nothing with the focus: the key
+    # must still be taken, press and release (if not, Android sends the app to
+    # the background).
+    window.contentItem().setFocus(True)
+    taken = []
     for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
-        QGuiApplication.sendEvent(window, QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier))
+        event = QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier)
+        event.setAccepted(False)
+        QGuiApplication.sendEvent(window, event)
+        taken.append(event.isAccepted())
     wait(0.5)
     check(not window.property("searching"), "el botón de volver de Android cierra la búsqueda")
+    check(all(taken), "y se queda con la tecla (la app no se va al fondo)")
 
     # Índice: the document's sections; touching one goes there.
     tap("indice", 1)

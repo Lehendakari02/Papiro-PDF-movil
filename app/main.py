@@ -22,7 +22,8 @@ from pathlib import Path
 from urllib.parse import unquote
 
 import pymupdf
-from PySide6.QtCore import QFile, QFileInfo, QIODevice, QObject, Property, QSettings, QTimer, Signal, Slot, QUrl
+from PySide6.QtCore import (QEvent, QFile, QFileInfo, QIODevice, QMetaObject, QObject, Property, QSettings,
+                            QTimer, Signal, Slot, QUrl, Qt)
 from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickImageProvider
@@ -326,6 +327,36 @@ def sample():
     return next(p for p in (HERE / "boe.pdf", HERE.parent / "pruebas" / "boe.pdf") if p.exists())
 
 
+class BackKey(QObject):
+    """Android's back button (or gesture) while the screen has something to close.
+
+    It arrives as the Back key, press and release. Qt sends the app to the
+    background when neither is taken, and the item that should take them is not
+    always the focused one (hiding the keyboard with Back can leave no focus at
+    all). So both are taken here, before anything else sees them, whenever the
+    screen says ``backCloses``; the release then calls ``goBack()``.
+    """
+
+    def __init__(self, window):
+        super().__init__(window)
+        self.window = window
+        self.taken = False
+
+    def eventFilter(self, watched, event):
+        kind = event.type()
+        if kind not in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease) or event.key() != Qt.Key.Key_Back:
+            return False
+        if kind == QEvent.Type.KeyPress:
+            self.taken = bool(self.window.property("backCloses"))
+        elif self.taken:
+            self.taken = False
+            QMetaObject.invokeMethod(self.window, "goBack")
+        else:
+            return False
+        event.accept()
+        return True
+
+
 def load(path, opener=None):
     """Opens the PDF and the reading screen; returns the QML engine."""
     # Material, Android's own look, also when testing on the computer.
@@ -337,6 +368,9 @@ def load(path, opener=None):
     engine.setInitialProperties({"reader": reader})
     engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
     engine.reader = reader  # keeps it alive as long as the screen
+    for window in engine.rootObjects():
+        engine.back = BackKey(window)
+        window.installEventFilter(engine.back)
     return engine
 
 

@@ -77,9 +77,16 @@ ApplicationWindow {
     property int settled: 0
     onToneChanged: settled++
 
-    // Android's back button (or gesture): first closes the search. It comes
-    // as the Back key to the search box (see topBar); if it ever reaches the
-    // window, Qt would close it, so that is covered too.
+    // Android's back button (or gesture): first closes the search. main.py
+    // (BackKey) takes the Back key whenever backCloses says there is something
+    // to close, and then calls goBack(). Open panels close themselves with it
+    // (Qt's popups do), so they go first. If Back ever reaches the window, Qt
+    // would close it, so that is covered too.
+    readonly property bool backCloses: searching && !results.opened && !outlinePanel.opened
+                                       && !goTo.opened && !tones.opened
+    function goBack() {
+        if (searching) closeSearch()
+    }
     onClosing: (close) => {
         if (searching) {
             close.accepted = false
@@ -507,16 +514,6 @@ ApplicationWindow {
     Rectangle {
         id: topBar
         width: parent.width
-        // Back, while searching, closes the search. Both the press and the
-        // release are taken: a release left over goes to Android, which then
-        // sends the whole app to the background.
-        Keys.onPressed: (event) => { if (event.key === Qt.Key_Back && window.searching) event.accepted = true }
-        Keys.onReleased: (event) => {
-            if (event.key === Qt.Key_Back && window.searching) {
-                event.accepted = true
-                window.closeSearch()
-            }
-        }
         height: 56 + window.statusBar
         y: window.barsShown ? 0 : -height
         Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }

@@ -54,11 +54,14 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
   dos segundos quietos → la receta `actividad` quita ese método al montar el `.apk`.
 - «Abrir» enseña el selector de Android pero, al elegir, no pasa nada → la actividad de python-for-android guardaba el
   resultado para sus oyentes y no se lo daba a Qt → la receta `actividad` añade `super.onActivityResult`.
-- Tras cerrar la búsqueda con el botón de volver, la app se iba al fondo → Qt atendía la pulsación y la tecla al
-  soltarla seguía hasta Android → se atienden las dos (en la barra de arriba).
+- Tras cerrar la búsqueda con el botón de volver, la app se iba al fondo → Qt manda la app al fondo
+  (`moveTaskToBack`) si nadie se queda con la tecla, y al quitar el teclado con volver a veces nada tiene el foco →
+  `BackKey` (en `app/main.py`) se queda con la pulsación y la suelta en la ventana siempre que haya algo que cerrar
+  (`backCloses` en `Main.qml`).
 - Al probar «Abrir con» desde el emulador, «has no access» o «Permission Denial» → la consola de `adb` no puede prestar
-  una dirección `content://` a otra app (un gestor de archivos sí) → la prueba manda un `file://` a la carpeta propia de
-  la app.
+  una dirección `content://` a otra app (un gestor de archivos sí); un archivo que la consola deja en la carpeta de la
+  app en la tarjeta tampoco es de la app (EACCES) → la prueba lo copia como la app (`run-as`) a su carpeta interna y
+  manda un `file://`.
 - El teclado del emulador abre «Try out your stylus» encima de la app → los toques en bruto le parecen un lápiz →
   `settings put secure stylus_handwriting_enabled 0` en la prueba.
 

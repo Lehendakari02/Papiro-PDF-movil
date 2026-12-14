@@ -148,7 +148,12 @@ adb shell input keyevent 4; sleep 2
 adb shell input keyevent 4; sleep 2
 closed_twice() { log; [ "$(grep -c "Búsqueda cerrada" /tmp/registro.txt)" -ge 2 ]; }
 desc="el botón de volver de Android cierra la búsqueda"; check closed_twice
-still_open() { [ -n "$(adb shell pidof "$package" | tr -d '\r')" ]; }
+# Open and in front: Qt sends the app to the background (moveTaskToBack) when
+# nobody takes the Back key, and then it is still running but not seen.
+still_open() {
+  sleep 2
+  adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | grep -q "$package"
+}
 desc="y la app sigue abierta"; check still_open
 closed_twice || press volver  # so a failure here does not spoil the rest
 
@@ -198,12 +203,16 @@ sleep 3
 id=$(adb shell content query --uri content://media/external/file --projection _id \
        --where "_display_name=\'contrato.pdf\'" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
 # The shell cannot lend a content:// address to the app ("has no access",
-# "Permission Denial"; a file manager can). So the PDF goes where the app may
-# read it without asking, and is sent as a file:// address: the receiving
-# code is the same.
-own=/sdcard/Android/data/$package/files
-adb shell mkdir -p "$own"
-adb shell cp /sdcard/Download/contrato.pdf "$own/contrato.pdf"
+# "Permission Denial"; a file manager can), and a file the shell puts in the
+# app's folder on the card is not the app's (EACCES). So the PDF goes, as the
+# app itself (run-as), into its own folder and is sent as a file:// address:
+# the receiving code is the same.
+adb push "$here/../pruebas/contrato.pdf" /data/local/tmp/contrato.pdf > /dev/null
+adb shell chmod 644 /data/local/tmp/contrato.pdf
+own=/data/user/0/$package/files/entrada
+adb shell run-as "$package" mkdir -p files/entrada
+adb shell run-as "$package" cp /data/local/tmp/contrato.pdf files/entrada/contrato.pdf
+adb shell run-as "$package" ls -l files/entrada
 uri="file://$own/contrato.pdf"
 echo "El PDF de prueba es $uri (en el almacén de medios, $id)"
 opened() { log; [ "$(grep -c "Abierto: contrato.pdf" /tmp/registro.txt)" -ge "$1" ]; }
