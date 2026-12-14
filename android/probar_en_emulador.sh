@@ -120,7 +120,7 @@ desc="doble toque: vuelve al ancho de la página"; check wait_for "Doble toque: 
 sleep 3
 shot barra-de-abajo
 
-press buscar
+press buscar 4  # until the keyboard is up
 write() {  # one letter at a time: all at once, the app's text box loses some
   local i
   for ((i = 0; i < ${#1}; i++)); do adb shell input text "${1:i:1}"; sleep 0.3; done
@@ -141,6 +141,15 @@ sleep 3
 shot resultado-elegido
 press volver
 desc="la flecha de volver cierra la búsqueda"; check wait_for "Búsqueda cerrada" 15
+# Android's Back: the first one puts the keyboard away, the next closes the
+# search, and the app stays open.
+press buscar 4
+adb shell input keyevent 4; sleep 2
+adb shell input keyevent 4; sleep 2
+closed_twice() { log; [ "$(grep -c "Búsqueda cerrada" /tmp/registro.txt)" -ge 2 ]; }
+desc="el botón de volver de Android cierra la búsqueda"; check closed_twice
+still_open() { [ -n "$(adb shell pidof "$package" | tr -d '\r')" ]; }
+desc="y la app sigue abierta"; check still_open
 
 press indice 3
 shot indice
@@ -151,7 +160,7 @@ desc="tocar un apartado lleva a su página ($wanted)"; check wait_for "Ir a la p
 sleep 3
 shot apartado-elegido
 
-press pagina 3
+press pagina 4
 write 20
 sleep 1
 shot ir-a-pagina
