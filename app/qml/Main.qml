@@ -455,7 +455,7 @@ ApplicationWindow {
                 retainWhileLoading: true  // after a mark, the old image until the new one
                 sourceSize.width: pixels
                 source: "image://pdf/page/" + window.tone + "/" + pageItem.index + "/" + pixels
-                    + "/" + (window.revisions[pageItem.index] || 0)
+                    + "/" + (window.revisions[pageItem.index] || 0) + "/" + window.reader.key
                 onStatusChanged: if (status === Image.Ready && pageItem.index === 0) window.reader.firstPageShown()
             }
 
@@ -493,7 +493,7 @@ ApplicationWindow {
                 next.revision = revision
                 next.wanted = "image://pdf/tile/" + window.tone + "/" + pageItem.index + "/" + pixels + "/"
                     + [next.x0, next.y0, next.x1, next.y1].map(function (v) { return v.toFixed(5) }).join("/")
-                    + "/" + revision
+                    + "/" + revision + "/" + window.reader.key
             }
             Connections {
                 target: window

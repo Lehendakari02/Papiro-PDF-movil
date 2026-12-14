@@ -70,10 +70,12 @@ def main_test(folder):
     folder.mkdir(parents=True, exist_ok=True)
     app = QGuiApplication(sys.argv)
     tiles = []
+    asked = []  # every image asked for
     real_request = main.PageImages.requestImage
 
     def counting(self, image_id, size, requested):
         image = real_request(self, image_id, size, requested)
+        asked.append(image_id)
         if image_id.startswith("tile/"):
             tiles.append((image_id, image.width(), image.height()))
         return image
@@ -458,6 +460,9 @@ def main_test(folder):
     window.resize(412, 915)
     check(opener.engine.reader.name == "Mi contrato" and window.property("pageCount") == 3,
           "es el documento recibido")
+    key = str(opener.engine.reader.key)
+    check(wait(5, lambda: any(i.startswith("page/") and i.endswith("/" + key) for i in asked)),
+          "y se dibujan sus páginas, no las del PDF anterior")
     wait(1.5)
     shot("14-recibido-de-otra-app")
     # "Abrir" with the BOE again: it comes back at page 20, where it was left.

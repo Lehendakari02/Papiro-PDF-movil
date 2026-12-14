@@ -195,6 +195,70 @@ press papel-claro 3
 taps $cx $((height / 4)) 1
 sleep 2
 
+# ---- Anotar (M.3): draw with a finger, select a word, mark it, remove it. ----
+hold() {  # hold X Y: a long press
+  python3 "$here/toques.py" toque /tmp/toques "$1" "$2" "$max_x" "$max_y" "$width" "$height"
+  adb push /tmp/toques/abajo /tmp/toques/arriba /data/local/tmp/ > /dev/null
+  adb shell "cat /data/local/tmp/abajo > $device; sleep 1.6; cat /data/local/tmp/arriba > $device"
+}
+line() {  # line X0 Y0 X1 Y1: one finger draws from one place to the other
+  local cmd="" f
+  rm -rf /tmp/trazo
+  python3 "$here/toques.py" trazo /tmp/trazo "$@" "$max_x" "$max_y" "$width" "$height"
+  adb shell "rm -rf /data/local/tmp/trazo"; adb push /tmp/trazo /data/local/tmp/ > /dev/null
+  for f in /tmp/trazo/trazo-*; do
+    cmd+="cat /data/local/tmp/trazo/$(basename "$f") > $device; sleep 0.03;"
+  done
+  adb shell "$cmd"
+}
+times() { log; grep -c "$1" /tmp/registro.txt; }
+press anotar 4
+desc="«Anotar» pone el dedo a dibujar"; check wait_for "Anotar: dibujar" 10
+shot anotar
+line $((width / 6)) $((height * 45 / 100)) $((width * 5 / 6)) $((height * 50 / 100))
+desc="un dedo dibuja en la página"; check wait_for "Dibujo en la página" 20
+sleep 4
+shot dibujo
+undone=$(times "python.*: Deshacer")
+press deshacer 3
+more_undone() { [ "$(times "python.*: Deshacer")" -gt "$undone" ]; }
+desc="«Deshacer» quita el dibujo"; check more_undone
+press rehacer 3
+desc="«Rehacer» lo vuelve a poner"; check wait_for "python.*: Rehacer" 10
+sleep 3
+shot rehacer
+press listo 5  # back to reading; the app says again where a word is
+desc="«Listo» vuelve a leer"; check wait_for "Anotar: listo" 10
+word=$(place palabra)
+echo "Palabra en $word"
+# shellcheck disable=SC2086
+hold $word
+desc="una pulsación larga selecciona la palabra"; check wait_for "Seleccionado:" 15
+sleep 4
+shot seleccionar
+press color-0 3
+desc="un color la resalta"; check wait_for "Resaltado en la página" 15
+sleep 4
+shot resaltado
+undone=$(times "python.*: Deshacer")
+press deshacer-aviso 3
+desc="«Deshacer» del aviso lo quita"; check more_undone
+# shellcheck disable=SC2086
+hold $word
+sleep 3
+press subrayar 3
+desc="«Subrayar» subraya"; check wait_for "Subrayado en la página" 15
+sleep 3
+# shellcheck disable=SC2086
+taps $word 1
+desc="tocar lo subrayado ofrece borrarlo"; check wait_for "Elegido: " 15
+sleep 3
+shot tocar-subrayado
+press borrar 3
+desc="«Borrar» lo quita"; check wait_for "Borrado en la página" 15
+sleep 3
+shot borrado
+
 # Opening a PDF from other apps: "Abrir con" (VIEW) and "Compartir" (SEND),
 # with an address of Android's media store, as a file manager sends it.
 adb push "$here/../pruebas/contrato.pdf" /sdcard/Download/contrato.pdf > /dev/null
@@ -253,7 +317,7 @@ shot abierto-desde-la-app
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

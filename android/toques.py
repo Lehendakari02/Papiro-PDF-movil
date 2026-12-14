@@ -11,6 +11,9 @@ touchscreen with `cat`.
     python toques.py pellizco CARPETA CX CY DESDE HASTA MAX_X MAX_Y ANCHO ALTO
         CARPETA/pellizco-NN: two fingers around CX, CY going from DESDE to
         HASTA pixels apart, one file per step (the last one lifts them).
+    python toques.py trazo CARPETA X0 Y0 X1 Y1 MAX_X MAX_Y ANCHO ALTO
+        CARPETA/trazo-NN: one finger from X0, Y0 to X1, Y1 in a zigzag (a
+        stroke drawn with the finger), one file per step.
 """
 
 import struct
@@ -74,8 +77,23 @@ def pinch(folder, cx, cy, start, end, *size):
         (folder / f"pellizco-{step:02d}").write_bytes(frame)
 
 
+def line(folder, x0, y0, x1, y1, *size):
+    screen = Screen(*size)
+    steps = 24
+    for step in range(steps + 1):
+        x = x0 + (x1 - x0) * step // steps
+        y = y0 + (y1 - y0) * step // steps + (20 if step % 4 in (1, 2) else -20)
+        frame = screen.finger(0, x, y, step == 0)
+        if step == 0:
+            frame += event(EV_KEY, BTN_TOUCH, 1)
+        frame += SYN
+        if step == steps:
+            frame += screen.lift(0) + event(EV_KEY, BTN_TOUCH, 0) + SYN
+        (folder / f"trazo-{step:02d}").write_bytes(frame)
+
+
 if __name__ == "__main__":
     kind, folder, *numbers = sys.argv[1:]
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    {"toque": tap, "pellizco": pinch}[kind](folder, *(int(n) for n in numbers))
+    {"toque": tap, "pellizco": pinch, "trazo": line}[kind](folder, *(int(n) for n in numbers))

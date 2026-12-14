@@ -92,8 +92,8 @@ class PageImages(QQuickImageProvider):
 
     def requestImage(self, image_id, size, requested_size):
         started = time.perf_counter()
-        # "/<revision>" at the end: only so a page drawn again after a change is
-        # not taken from the cache.
+        # "/<revision>/<document>" at the end: only so a page changed, or another
+        # PDF's, is not taken from Qt's cache.
         kind, tone, number, width, *piece = image_id.split("/")
         with self.lock:
             return self._draw(started, kind, tone, number, width, piece, size)
@@ -130,6 +130,7 @@ class Reader(QObject):
     searchFinished = Signal(int, int)  # search number, how many results
 
     first = True  # the first PDF shown since the app started
+    opened = 0    # PDFs opened so far: each one's images have their own addresses
 
     def __init__(self, document, path, opener=None, lock=None):
         super().__init__()
@@ -144,11 +145,19 @@ class Reader(QObject):
         tone = self.settings.value("papel", "claro")
         self._tone = tone if tone in TONES else "claro"
         self._search = 0  # number of the search in progress; a new one stops the old
+        Reader.opened += 1
+        self._key = Reader.opened
 
     @Property(QObject, constant=True)
     def marks(self):
         """Selecting, marking and drawing (app/anotar.py)."""
         return self._marks
+
+    @Property(int, constant=True)
+    def key(self):
+        """Part of every page image's address. Qt keeps images by address for
+        the whole app: without it, another PDF showed the first one's pages."""
+        return self._key
 
     @Property(str, notify=changed)
     def name(self):
