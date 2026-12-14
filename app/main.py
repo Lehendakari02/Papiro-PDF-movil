@@ -31,6 +31,7 @@ from PySide6.QtQuick import QQuickImageProvider
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from app.core.outline import read_outline
 from app.core.search import search_document
+from anotar import Annotations
 
 HERE = Path(__file__).resolve().parent
 STARTED = time.perf_counter()
@@ -84,13 +85,20 @@ class PageImages(QQuickImageProvider):
     zoomed in, so only what is on the screen is drawn.
     """
 
-    def __init__(self, document):
+    def __init__(self, document, lock):
         super().__init__(QQuickImageProvider.ImageType.Image)
         self.document = document
+        self.lock = lock  # the screen draws in several threads; marks change the pages
 
     def requestImage(self, image_id, size, requested_size):
         started = time.perf_counter()
+        # "/<revision>/<document>" at the end: only so a page changed, or another
+        # PDF's, is not taken from Qt's cache.
         kind, tone, number, width, *piece = image_id.split("/")
+        with self.lock:
+            return self._draw(started, kind, tone, number, width, piece, size)
+
+    def _draw(self, started, kind, tone, number, width, piece, size):
         page = self.document[int(number)]
         zoom = max(int(width), 1) / page.rect.width
         clip = None
@@ -122,9 +130,12 @@ class Reader(QObject):
     searchFinished = Signal(int, int)  # search number, how many results
 
     first = True  # the first PDF shown since the app started
+    opened = 0    # PDFs opened so far: each one's images have their own addresses
 
-    def __init__(self, document, path, opener=None):
+    def __init__(self, document, path, opener=None, lock=None):
         super().__init__()
+        self.lock = lock or threading.RLock()
+        self._marks = Annotations(document, self.lock)
         self.created = time.perf_counter()
         self.document = document
         self.path = str(path)
@@ -134,6 +145,19 @@ class Reader(QObject):
         tone = self.settings.value("papel", "claro")
         self._tone = tone if tone in TONES else "claro"
         self._search = 0  # number of the search in progress; a new one stops the old
+        Reader.opened += 1
+        self._key = Reader.opened
+
+    @Property(QObject, constant=True)
+    def marks(self):
+        """Selecting, marking and drawing (app/anotar.py)."""
+        return self._marks
+
+    @Property(int, constant=True)
+    def key(self):
+        """Part of every page image's address. Qt keeps images by address for
+        the whole app: without it, another PDF showed the first one's pages."""
+        return self._key
 
     @Property(str, notify=changed)
     def name(self):
@@ -202,6 +226,11 @@ class Reader(QObject):
         """Height divided by width of every page, to size them before they are
         drawn. Asked once at the start: the screen never waits for Python."""
         return [page.rect.height / page.rect.width for page in self.document]
+
+    @Slot(result="QVariantList")
+    def widths(self):
+        """Width of every page in points (a stroke's thickness on the screen)."""
+        return [page.rect.width for page in self.document]
 
     @Slot(result="QVariantList")
     def outline(self):
@@ -363,8 +392,9 @@ def load(path, opener=None):
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Material")
     document = pymupdf.open(path)
     engine = QQmlApplicationEngine()
-    engine.addImageProvider("pdf", PageImages(document))
-    reader = Reader(document, path, opener)
+    lock = threading.RLock()
+    engine.addImageProvider("pdf", PageImages(document, lock))
+    reader = Reader(document, path, opener, lock)
     engine.setInitialProperties({"reader": reader})
     engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
     engine.reader = reader  # keeps it alive as long as the screen

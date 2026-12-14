@@ -5,7 +5,7 @@
 | M.0 | Prueba de concepto: PyMuPDF compilado para Android abre el BOE en el emulador; app mínima con PySide6; medir peso y arranque | ✅ Hecho (09/12/2026, PR 1) |
 | M.1 | Repositorio y `.apk` firmado en cada PR | 🔶 `.apk` para móviles reales (arm64) y adelgazado (PR 3); usa `app/core` del programa sin copiarlo (submódulo `papiro/`, PR 4); falta la firma propia |
 | M.2 | Leer (gestos: un dedo mueve, dos dedos amplían, doble toque, inercia) | ✅ Hecho (14/12/2026). Ampliar por trozos, barras del sistema y gestos probados en el emulador (PR 3). Barra de abajo: buscar sin tildes, índice, ir a página, papel claro/sepia/noche (PR 4). Abrir desde «Compartir», desde el gestor de archivos y con «Abrir»; cada PDF vuelve a su página (PR 5) |
-| M.3 | Anotar con el dedo y el lápiz | ⏳ |
+| M.3 | Anotar con el dedo y el lápiz | 🔶 Seleccionar con pulsación larga y asas; resaltar (5 colores), subrayar, tachar, copiar; tocar para borrar; dibujar con el dedo (modo Anotar) o con el lápiz, color, grosor, goma, deshacer y rehacer (PR 6). Faltan notas, presión del lápiz, seleccionar entre páginas y la ronda de pulido |
 | M.4 | No perder nada (diario, guardar seguro, versiones) | ⏳ |
 | M.5 | Estudiar (repaso, marcadores, ir a artículo) | ⏳ |
 | M.6 | Rellenar y firmar | ⏳ |
@@ -48,4 +48,14 @@
   ya estuviera abierta. La app guarda una copia en su carpeta: la otra app solo deja leerlo un rato.
 - «Abrir», arriba a la izquierda, usa el selector de archivos de Android (llega también a Drive y a otras apps).
 - Cada documento vuelve a la página donde se dejó, y al abrir la app sale el último que se leyó.
+
+## Resultados de M.3, primera parte (14-dic-2026, PR 6)
+
+- Las marcas se hacen con las órdenes del programa de ordenador, así que son las mismas anotaciones PDF: la prueba
+  guarda una copia y el código del ordenador lee lo mismo (resaltado, subrayado, dibujo) y la página se ve igual.
+- Seleccionar es como en Android: pulsación larga sobre la palabra, dos asas y un menú encima (o debajo si no cabe).
+  Cinco colores a un toque para resaltar, que es lo que más se hace al estudiar.
+- Dibujar va en un modo aparte («Anotar»), para que un dedo no pinte sin querer al pasar página. Dentro, dos dedos
+  mueven y amplían. Con lápiz se dibuja siempre, sin entrar en el modo.
+- Arreglado de paso: otro PDF enseñaba las páginas del anterior, y ampliar lejos del principio saltaba de página.
 

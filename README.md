@@ -22,6 +22,13 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
     en el gestor de archivos, o «Compartir») también se abre: la parte Java lo copia en `documentos/` de la app y deja su
     ruta en `papiro-abrir.txt`, que `main.py` mira cada 0,7 s. Cada documento vuelve a la página donde se dejó y, al
     abrir la app, sale el último que se leyó.
+  - **Anotar** (`app/anotar.py`, con las órdenes del programa de ordenador: `app/core/commands.py`, `drawing.py`,
+    `notes.py`): una pulsación larga sobre una palabra la selecciona, con dos asas para coger más o menos, y sale un
+    menú con cinco colores (un toque resalta), Subrayar, Tachar y Copiar. Tocar algo marcado o dibujado ofrece borrarlo.
+    «Anotar» en la barra de abajo pone un dedo a dibujar (dos dedos mueven y amplían), con color, grosor, goma,
+    Deshacer, Rehacer y Listo; un lápiz dibuja siempre. Tras cada cambio sale un aviso con «Deshacer». Lo marcado son
+    anotaciones PDF normales, con los mismos nombres que en el ordenador: se ven igual allí y en cualquier lector.
+    Todavía no se guarda en el archivo (M.4).
 - `papiro/`: el programa de ordenador ([Papiro-PDF](https://github.com/Lehendakari02/Papiro-PDF)) como submódulo de
   git, fijado en un commit. Su `app/core` (la lógica de PDF, sin Qt) se usa tal cual, sin copiarla al repositorio:
   `app/papiro_core.py` la deja importar y el `.apk` la lleva dentro. Para clonar: `git clone --recurse-submodules` (o
@@ -48,6 +55,15 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
      registro del trabajo, entre `=== screenshot NOMBRE ===` y `=== end NOMBRE ===`.
 
 ## Fallos conocidos (síntoma → causa → arreglo)
+
+- Al abrir otro PDF se veían las páginas del anterior → Qt guarda las imágenes por su dirección para toda la app, y la
+  dirección era la misma («página 1, claro, 1080 px») → la dirección lleva un número por documento (`reader.key`) y
+  otro por cambio de la página (al marcar).
+- Ampliar o alejar lejos del principio del documento saltaba varias páginas → el zoom escalaba la posición de todo el
+  documento, pero la lista solo sabe dónde están las páginas cercanas → se mantiene el sitio dentro de la página que
+  está bajo los dedos.
+- Arrastrar un asa de la selección movía la página → la lista se quedaba con el dedo antes que el asa → el asa se queda
+  con el dedo al tocarla (`TapHandler` que lo coge al pulsar).
 
 - Se pierde la primera letra que se escribe tras una pausa, sale «Click again to close the app» y el botón de volver no
   cierra la búsqueda → la actividad de python-for-android (arranque «qt») se queda con cualquier tecla que llegue tras
