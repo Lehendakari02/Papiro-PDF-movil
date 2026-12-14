@@ -12,6 +12,9 @@ echo "Paquete: $package; tamaño: $(du -h "$apk" | cut -f1)"
 # Root, to write touches straight to the touchscreen (see pinch below).
 adb root > /dev/null; sleep 2; adb wait-for-device
 adb install -r "$apk"
+# The raw touches (see toques.py) look like a stylus to the keyboard, which
+# then opens its "Try out your stylus" lesson over the app: off.
+adb shell settings put secure stylus_handwriting_enabled 0
 adb logcat -G 16M > /dev/null 2>&1 || true
 adb logcat -c
 # Everything the phone logs, from now on, in a file (the log buffer is small
@@ -118,7 +121,11 @@ sleep 3
 shot barra-de-abajo
 
 press buscar
-adb shell input text articulo
+write() {  # one letter at a time: all at once, the app's text box loses some
+  local i
+  for ((i = 0; i < ${#1}; i++)); do adb shell input text "${1:i:1}"; sleep 0.3; done
+}
+write articulo
 adb shell input keyevent 66
 desc="Buscar encuentra «Artículo» escribiendo «articulo»"; check wait_for "Buscar «articulo»: [1-9][0-9]* resultados" 60
 desc="y va al primer resultado"; check wait_for "Resultado 1 de" 20
@@ -145,7 +152,7 @@ sleep 3
 shot apartado-elegido
 
 press pagina 3
-adb shell input text 20
+write 20
 sleep 1
 shot ir-a-pagina
 adb shell input keyevent 66
