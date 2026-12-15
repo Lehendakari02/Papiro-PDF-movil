@@ -13,6 +13,8 @@ Una línea por PR.
   `papiro/` y su `app/core` se usa sin copiarlo.
 - PR 5 (14-dic-2026): M.2 terminada. Abrir PDF desde otras apps («Abrir con», «Compartir») y con «Abrir»; cada PDF
   vuelve a su página y al abrir sale el último. La receta `teclas` pasa a llamarse `actividad`.
-- PR 6 (14-dic-2026): M.3, primera parte. Seleccionar con pulsación larga y asas; resaltar, subrayar, tachar, copiar;
+- PR 6 (14-dic-2026): revisión mensual de la bitácora. Los dos robots comunes («Limpiar ramas» y «Sin firmas de
+  Claude») y el `AGENTS.md` común, como en los demás repositorios.
+- PR 7 (14-dic-2026): M.3, primera parte. Seleccionar con pulsación larga y asas; resaltar, subrayar, tachar, copiar;
   tocar para borrar; dibujar con el dedo o el lápiz; deshacer y rehacer. Arreglado: otro PDF enseñaba las páginas del
   anterior; ampliar lejos del principio saltaba de página.
