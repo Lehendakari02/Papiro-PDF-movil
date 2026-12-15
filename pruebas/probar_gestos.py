@@ -321,7 +321,8 @@ def main_test(folder):
         touch([(0, "release", points[-1])])
 
     def kinds(number):
-        return sorted(a.type[1] for a in reader.document[number].annots() or ())
+        with reader.lock:
+            return sorted(a.type[1] for a in reader.document[number].annots() or ())
 
     wait(2, lambda: not pages.property("moving"))
     wait(1)
@@ -423,6 +424,83 @@ def main_test(folder):
     shot("21-goma-deshacer")
     tap("listo", 0.5)
     check(not window.property("drawing"), "«Listo» vuelve a leer")
+
+    # Notes: from the menu of a selection, by touching one, on an empty place.
+    def scene(number, fx, fy):
+        """Where a place of a page is on the screen (the page's item, found by its place)."""
+        pages_items = [i for i in items(pages) if i.property("index") == number and i.property("ratio")]
+        page_item = pages_items[0]
+        return page_item.mapToScene(QPointF(fx * page_item.width(), fy * page_item.height())).toPoint()
+
+    def notes_on(number):
+        """The notes of a page: (text, rect). With the lock: the screen draws in other threads."""
+        with reader.lock:
+            return [(a.info["content"], tuple(a.rect)) for a in reader.document[number].annots() or ()
+                    if a.type[1] == "Text"]
+
+    def editor_open():
+        editor = item("noteText")
+        return editor is not None and editor.isVisible()
+
+    page = pages.property("currentPage")
+    hold(word)
+    tap("nota", 0.8)
+    check(editor_open(), "«Nota» abre la nota para escribirla")
+    write("Repasar este artículo")
+    shot("22-nota-nueva")
+    tap("guardarNota", 0.8)
+    check(len(notes_on(page)) == 1 and notes_on(page)[0][0] == "Repasar este artículo",
+          "«Guardar» pone la nota en la página")
+    wait(1)
+    shot("23-nota-puesta")
+    with reader.lock:
+        r = reader.document[page].rect
+    x0, y0, x1, y1 = notes_on(page)[0][1]
+    at = scene(page, ((x0 + x1) / 2 - r.x0) / r.width, ((y0 + y1) / 2 - r.y0) / r.height)
+    touch([(0, "press", at)])
+    touch([(0, "release", at)])
+    check(wait(2, editor_open) and item("noteText").property("text") == "Repasar este artículo",
+          "tocar la nota la abre con lo que dice")
+    write(" y el 99")
+    tap("guardarNota", 0.8)
+    check(notes_on(page)[0][0] == "Repasar este artículo y el 99", "y se puede cambiar")
+    touch([(0, "press", at)])
+    touch([(0, "release", at)])
+    wait(2, editor_open)
+    tap("borrarNota", 0.8)
+    check(not notes_on(page), "«Borrar» la quita")
+    # A long press where there is no text: a note there.
+    blank = scene(page, 0.03, 0.5)
+    hold(blank)
+    check(wait(2, editor_open), "una pulsación larga sin texto debajo abre una nota nueva")
+    QTest.keyClick(window, Qt.Key.Key_Escape)
+    wait(0.5)
+
+    # A selection that goes on to the next page: marked on both.
+    first, second = page, page + 1
+    end_caret = marks.caretAt(second, 0.5, 0.12)
+    start_caret = marks.caretAt(first, 0.5, 0.85)
+    QMetaObject.invokeMethod(window, "setSelection", Q_ARG("QVariant", {
+        "page": first, "start": start_caret, "endPage": second, "stop": end_caret}))
+    wait(0.8)
+    on_both = window.property("selRects")
+    on_both = on_both.toVariant() if hasattr(on_both, "toVariant") else on_both
+    check(len(on_both.get(first, on_both.get(str(first), []))) > 0
+          and len(on_both.get(second, on_both.get(str(second), []))) > 0,
+          "la selección puede seguir en la página siguiente")
+    shot("24-seleccion-dos-paginas")
+    before = (marks.count(first), marks.count(second))
+    tap("color-1", 1)
+    check((marks.count(first), marks.count(second)) == (before[0] + 1, before[1] + 1),
+          "y se resalta en las dos")
+
+    # A pen that feels how hard it presses: the line is thicker where it pressed more.
+    import app.core.drawing as drawing  # noqa: E402
+    marks.draw(page, [[0.2 + i * 0.03, 0.3] for i in range(10)], "#1565c0", 1,
+               [0.1 + i * 0.09 for i in range(10)])
+    with reader.lock:
+        pressed = [d for d in drawing.page_drawings(reader.document, page) if d.kind == "ink" and d.pressures]
+    check(len(pressed) == 1, "la presión del lápiz se guarda como en el ordenador")
 
     # What is marked here is what the computer sees: the same annotations, by
     # the desktop program's own reading, and the page looks the same.

@@ -21,7 +21,7 @@ from PySide6.QtGui import QGuiApplication
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from app.core.commands import HIGHLIGHT, MARKUP_KINDS, STRIKEOUT, UNDERLINE, CommandError, markup_for_selection
 from app.core.drawing import INK, drawing_at, new_ink, page_drawings
-from app.core.notes import Remove
+from app.core.notes import NOTE, NOTE_SIZE, TEXT_BOX, AddNote, Remove, Replace, new_note, page_notes
 from app.core.search import read_page_text
 from app.core.selection import caret_at, is_on_text, selected_text, selection_rects, word_at
 
@@ -31,6 +31,7 @@ COLORS = ["#ffeb3b", "#81c784", "#64b5f6", "#f48fb1", "#ff8a65"]
 PEN_COLORS = ["#d32f2f", "#1565c0", "#212121", "#2e7d32", "#ffeb3b"]
 WIDTHS = [1.0, 2.0, 4.0]  # fine, medium and thick, in points
 KIND_NAMES = {HIGHLIGHT: "Resaltado", UNDERLINE: "Subrayado", STRIKEOUT: "Tachado"}
+
 REACH = 8.0  # how far from a stroke a finger still touches it, in points
 
 
@@ -111,35 +112,91 @@ class Annotations(QObject):
         caret = caret_at(self._text(page), *self._point(page, fx, fy))
         return -1 if caret is None else caret
 
-    @Slot(int, int, int, result="QVariantList")
-    def selectionRects(self, page, start, stop):
-        start, stop = min(start, stop), max(start, stop)
-        return self._fractions(page, selection_rects(self._text(page), start, stop))
+    # A selection goes from (first page, caret) to (last page, caret): it may
+    # cross pages, as when a sentence goes on on the next one.
+    def _span(self, p0, c0, p1, c1):
+        if (p1, c1) < (p0, c0):
+            p0, c0, p1, c1 = p1, c1, p0, c0
+        return (p0, c0), (p1, c1)
 
-    @Slot(int, int, int, result=str)
-    def selectedText(self, page, start, stop):
-        return selected_text(self._text(page), min(start, stop), max(start, stop))
+    @Slot(int, int, int, int, int, result="QVariantList")
+    def selectionRects(self, page, p0, c0, p1, c1):
+        """The selection's rectangles on one page (fractions)."""
+        (p0, c0), (p1, c1) = self._span(p0, c0, p1, c1)
+        if not p0 <= page <= p1:
+            return []
+        text = self._text(page)
+        first = c0 if page == p0 else 0
+        last = c1 if page == p1 else len(text)
+        return self._fractions(page, selection_rects(text, first, last))
 
-    @Slot(int, int, int)
-    def copy(self, page, start, stop):
-        QGuiApplication.clipboard().setText(self.selectedText(page, start, stop))
+    @Slot(int, int, int, int, result=str)
+    def selectedText(self, p0, c0, p1, c1):
+        (p0, c0), (p1, c1) = self._span(p0, c0, p1, c1)
+        parts = []
+        for page in range(p0, p1 + 1):
+            text = self._text(page)
+            first = c0 if page == p0 else 0
+            last = c1 if page == p1 else len(text)
+            parts.append(selected_text(text, first, last))
+        return " ".join(part for part in parts if part)
+
+    @Slot(int, int, int, int)
+    def copy(self, p0, c0, p1, c1):
+        QGuiApplication.clipboard().setText(self.selectedText(p0, c0, p1, c1))
         print("Copiado", flush=True)
 
     # Marking and drawing.
-    @Slot(str, int, int, int, str, result=bool)
-    def markText(self, kind, page, start, stop, color):
-        """Highlight, underline or strike out the letters from start to stop."""
+    @Slot(str, int, int, int, int, str, result=bool)
+    def markText(self, kind, p0, c0, p1, c1, color):
+        """Highlight, underline or strike out the text from one place to another."""
         if kind not in MARKUP_KINDS:
             return False
-        start, stop = min(start, stop), max(start, stop)
-        order = markup_for_selection(kind, (page, start), (page, stop), self._text, to_color(color))
+        start, stop = self._span(p0, c0, p1, c1)
+        order = markup_for_selection(kind, start, stop, self._text, to_color(color))
         if order is None:
             return False
         if not self._do(order):
             return False
-        print(f"{KIND_NAMES[kind]} en la página {page + 1}: "
-              f"«{self.selectedText(page, start, stop)[:40]}»", flush=True)
+        pages = f"{start[0] + 1}" if start[0] == stop[0] else f"{start[0] + 1} a {stop[0] + 1}"
+        print(f"{KIND_NAMES[kind]} en la página {pages}: "
+              f"«{self.selectedText(p0, c0, p1, c1)[:40]}»", flush=True)
         return True
+
+    # Notes: a small icon on the page that holds a text.
+    @Slot(int, float, float, str, result=bool)
+    def addNote(self, page, fx, fy, text):
+        """A note whose icon is centred on a place of the page."""
+        if not text.strip() or not 0 <= page < self.document.page_count:
+            return False
+        r = self.document[page].rect
+        x, y = self._point(page, fx, fy)
+        x = min(max(r.x0, x - NOTE_SIZE / 2), r.x1 - NOTE_SIZE)
+        y = min(max(r.y0, y - NOTE_SIZE / 2), r.y1 - NOTE_SIZE)
+        if not self._do(new_note(page, (x, y), text.strip())):
+            return False
+        print(f"Nota en la página {page + 1}: «{text.strip()[:40]}»", flush=True)
+        return True
+
+    @Slot(int, str, str, result=bool)
+    def editNote(self, page, name, text):
+        """Change what a note says (an empty text removes it)."""
+        note = self._note(page, name)
+        if note is None or note.kind != NOTE or not note.ours:
+            return False
+        if not text.strip():
+            return self.remove(page, name)
+        if text.strip() == note.text.strip():
+            return True
+        changed = AddNote(page, (note.rect[0], note.rect[1]), text.strip(), note.color, note.name)
+        if not self._do(Replace(note.order(), changed)):
+            return False
+        print(f"Nota cambiada en la página {page + 1}: «{text.strip()[:40]}»", flush=True)
+        return True
+
+    def _note(self, page, name):
+        with self.lock:
+            return next((n for n in page_notes(self.document, page) if n.name == name), None)
 
     @Slot(int, "QVariantList", str, int, "QVariantList", result=bool)
     def draw(self, page, points, color, width, pressures):
@@ -163,7 +220,16 @@ class Annotations(QObject):
             return None
         x, y = self._point(page, fx, fy)
         with self.lock:
+            notes = page_notes(self.document, page)
             drawings = page_drawings(self.document, page)
+        # Notes first: they sit on top. A finger reaches a little around the icon.
+        note = next((n for n in reversed(notes) if n.removable and
+                     n.rect[0] - REACH <= x <= n.rect[2] + REACH and
+                     n.rect[1] - REACH <= y <= n.rect[3] + REACH), None)
+        if note is not None:
+            return {"kind": note.kind, "name": note.name, "text": note.text,
+                    "editable": note.kind == NOTE and note.ours,
+                    "rects": self._fractions(page, (note.rect,))}
         # A finger is wide: a mark on the text counts a little around it too.
         item = drawing_at(drawings, x, y, REACH) or next(
             (d for d in reversed(drawings) if d.kind in MARKUP_KINDS and any(
@@ -171,14 +237,15 @@ class Annotations(QObject):
                 for x0, y0, x1, y1 in d.rects)), None)
         if item is None or not item.removable:
             return None
-        return {"kind": item.kind, "name": item.name,
+        return {"kind": item.kind, "name": item.name, "text": "", "editable": False,
                 "rects": self._fractions(page, item.rects or (item.rect,))}
 
     @Slot(int, str, result=bool)
     def remove(self, page, name):
         """Take away what is marked or drawn (it can be undone)."""
         with self.lock:
-            item = next((d for d in page_drawings(self.document, page) if d.name == name), None)
+            item = next((d for d in (*page_notes(self.document, page), *page_drawings(self.document, page))
+                         if d.name == name), None)
             if item is None:
                 return False
             order = Remove(item.order())
@@ -186,14 +253,15 @@ class Annotations(QObject):
             order = prepared(self.document) if prepared else order
         if not self._do(order):
             return False
-        print(f"Borrado en la página {page + 1}: {'dibujo' if item.kind == INK else 'marca'}", flush=True)
+        what = "dibujo" if item.kind == INK else "nota" if item.kind in (NOTE, TEXT_BOX) else "marca"
+        print(f"Borrado en la página {page + 1}: {what}", flush=True)
         return True
 
     @Slot(int, result=int)
     def count(self, page):
         """How many things are marked or drawn on a page (for the tests)."""
         with self.lock:
-            return len(page_drawings(self.document, page))
+            return len(page_drawings(self.document, page)) + len(page_notes(self.document, page))
 
     # Undo and redo.
     def _do(self, order):
