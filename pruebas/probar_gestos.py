@@ -525,7 +525,7 @@ def main_test(folder):
     opener = main.Opener()
     opener.engine = engine
     # A PDF sent from another app: the Java side copies it and leaves its path.
-    other = DATA / "documentos" / "Mi contrato.pdf"
+    other = DATA / "documentos" / ".llegando" / "Mi contrato.pdf"
     other.parent.mkdir(parents=True)
     doc = pymupdf.open()
     for number in range(3):
@@ -554,6 +554,123 @@ def main_test(folder):
           f"vuelve a la página donde se dejó (20; está en {pages.property('currentPage') + 1})")
     shot("15-vuelve-donde-estaba")
     check(main.settings().value("ultimo") == str(main.sample()), "recuerda el último documento")
+
+    # ---- Not losing anything (M.4). ----
+    reader = opener.engine.reader
+    check(reader.recovered > 0, f"lo marcado en el BOE vuelve al abrirlo otra vez ({reader.recovered} cambios)")
+    check(window.property("unsaved") and wait(2, lambda: item("guardar") is not None and item("guardar").isVisible()),
+          "y «Guardar» sale arriba")
+    shot("16-recuperado")
+
+    from app.core.journal import Journal  # noqa: E402
+    from app.core.notes import page_notes  # noqa: E402
+    from app.core.versions import Versions  # noqa: E402
+
+    def notes_in(path):
+        with pymupdf.open(str(path)) as doc:
+            return [n.text for n in page_notes(doc, 0)]
+
+    def open_again(path):
+        """As if Android had closed the app: the screen goes, nothing is saved."""
+        old = opener.engine
+        check(opener.open(path), f"se abre {path.name}")
+        globals()["window"] = opener.engine.rootObjects()[0]
+        globals()["window"].resize(412, 915)
+        wait(1)
+        return opener.engine is not old
+
+    def item_in(name):
+        found = [i for i in items(globals()["window"].contentItem()) if i.objectName() == name]
+        popups = globals()["window"].findChildren(QQuickItem, name)
+        return (found or popups or [None])[0]
+
+    work = DATA / "trabajo.pdf"
+    work.write_bytes((DATA / "documentos" / "Mi contrato.pdf").read_bytes())
+    open_again(work)
+    window = opener.engine.rootObjects()[0]
+    marks = opener.engine.reader.marks
+    marks.addNote(0, 0.5, 0.5, "Primera nota")
+    check(window.property("unsaved") and notes_in(work) == [], "una nota nueva está sin guardar, no en el PDF")
+    open_again(work)  # closed by force
+    window = opener.engine.rootObjects()[0]
+    reader = opener.engine.reader
+    check(reader.recovered == 1 and [n.text for n in page_notes(reader.document, 0)] == ["Primera nota"],
+          "cerrada a la fuerza, al volver la nota sigue ahí")
+    check(wait(3, lambda: "Se ha recuperado 1 cambio sin guardar" in LOG[-40:] or
+               any("recuperado 1 cambio" in line for line in LOG[-40:])), "y lo dice")
+    wait(1)
+    found = item_in("guardar")
+    check(found is not None and found.isVisible(), "se ve «Guardar»")
+    centre = found.mapToScene(QPointF(found.width() / 2, found.height() / 2)).toPoint()
+    touch([(0, "press", centre)])
+    touch([(0, "release", centre)])
+    check(wait(5, lambda: not window.property("unsaved")), "«Guardar» guarda")
+    check(notes_in(work) == ["Primera nota"], "y la nota está en el PDF")
+    check(not any(p.path == work for p in Journal(main.JOURNAL).pending()), "el diario ya no la tiene pendiente")
+    check(len(Versions(main.VERSIONS).of(work)) == 1, "se guarda una copia de cómo estaba (versiones anteriores)")
+    shot("17-guardado")
+
+    # Back with changes: the question; "No guardar" leaves the PDF as it is.
+    reader = opener.engine.reader
+    reader.marks.addNote(0, 0.3, 0.3, "Segunda nota")
+    for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+        QGuiApplication.sendEvent(window, QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier))
+    wait(1)
+    question = window.findChild(QObject, "saveQuestion")
+    check(question is not None and question.property("opened"), "atrás con cambios pregunta si guardar")
+    shot("18-pregunta-guardar")
+    first = opener.engine
+    no = item_in("pregunta-no-guardar")
+    check(no is not None and no.isVisible(), "se ve «No guardar»")
+    centre = no.mapToScene(QPointF(no.width() / 2, no.height() / 2)).toPoint()
+    touch([(0, "press", centre)])
+    touch([(0, "release", centre)])
+    check(wait(5, lambda: opener.engine is not first), "«No guardar» vuelve a abrir el PDF")
+    check(LOG.count("Salir de la app") == 1, "y sale de la app")
+    window = opener.engine.rootObjects()[0]
+    window.resize(412, 915)
+    reader = opener.engine.reader
+    check([n.text for n in page_notes(reader.document, 0)] == ["Primera nota"] and reader.recovered == 0,
+          "tal como estaba guardado")
+    check(len(Journal(main.JOURNAL).discarded()) >= 1, "y lo no guardado queda aparte unos días")
+    check(not window.property("backCloses"), "sin cambios, atrás sale de la app")
+    # The question answered "Guardar": saved, and out of the app.
+    globals()["window"] = window
+    reader.marks.addNote(0, 0.3, 0.3, "Tercera nota")
+    for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+        QGuiApplication.sendEvent(window, QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier))
+    wait(1)
+    yes = item_in("pregunta-guardar")
+    centre = yes.mapToScene(QPointF(yes.width() / 2, yes.height() / 2)).toPoint()
+    touch([(0, "press", centre)])
+    touch([(0, "release", centre)])
+    check(wait(5, lambda: not window.property("unsaved")), "«Guardar» de la pregunta guarda")
+    check(wait(3, lambda: LOG.count("Salir de la app") == 2), "y sale de la app")
+
+    # A note being written comes back too.
+    reader.marks.noteDraft(0, 0.7, 0.2, "", "Nota a medio escribir")
+    open_again(work)
+    reader = opener.engine.reader
+    window = opener.engine.rootObjects()[0]
+    check(sorted(n.text for n in page_notes(reader.document, 0)) == ["Nota a medio escribir", "Primera nota", "Tercera nota"],
+          "una nota a medio escribir vuelve si se cierra la app")
+    reader.marks.undo()
+    check(not window.property("unsaved"), "y se puede deshacer")
+
+    # The same PDF received again opens its own copy, with what was saved.
+    from documentos import ARRIVING, place_received  # noqa: E402
+    folder = DATA / "documentos"
+    arriving = folder / ARRIVING
+    original = (DATA / "trabajo.pdf").read_bytes()
+    (arriving / "llega.pdf").write_bytes(original)
+    first_copy = place_received(arriving / "llega.pdf", folder)
+    (arriving / "llega.pdf").write_bytes(original)
+    second_copy = place_received(arriving / "llega.pdf", folder)
+    check(first_copy == second_copy == folder / "llega.pdf" and not (arriving / "llega.pdf").exists(),
+          "el mismo PDF recibido otra vez abre la misma copia")
+    (arriving / "llega.pdf").write_bytes(original + b"\n%otro")
+    third = place_received(arriving / "llega.pdf", folder)
+    check(third == folder / "llega (2).pdf", "otro PDF con el mismo nombre no pisa la copia")
 
     if FAILS:
         print(f"{len(FAILS)} pruebas fallan")

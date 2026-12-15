@@ -14,6 +14,7 @@ android/recetas/actividad), one chosen with "Abrir", or else the last one
 read, each at the page where it was left.
 """
 
+import contextlib
 import os
 import sys
 import threading
@@ -29,9 +30,12 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickImageProvider
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from app.core.journal import Journal
 from app.core.outline import read_outline
+from app.core.saving import SaveError
 from app.core.search import search_document
 from anotar import Annotations
+from documentos import ARRIVING, place_received, save_in_place
 
 HERE = Path(__file__).resolve().parent
 STARTED = time.perf_counter()
@@ -39,7 +43,10 @@ STARTED = time.perf_counter()
 DATA = Path(os.environ.get("PAPIRO_DATOS") or os.environ.get("ANDROID_PRIVATE")
             or Path.home() / ".papiro-movil")
 INBOX = DATA / "papiro-abrir.txt"   # written by the Java side: path of a PDF received
+LEAVE = DATA / "papiro-salir.txt"   # written here: the Java side sends the app to the background
 DOCUMENTS = DATA / "documentos"     # copies of the PDF received or chosen
+JOURNAL = DATA / "diario"           # every change, the moment it is made (app.core.journal)
+VERSIONS = DATA / "versiones"       # each file as it was before saving (app.core.versions)
 
 
 def settings():
@@ -128,6 +135,10 @@ class Reader(QObject):
     # (search number, page, [{"page", "rects", "nextRects", "before", "match", "after"}]).
     searchFound = Signal(int, int, "QVariantList")
     searchFinished = Signal(int, int)  # search number, how many results
+    savingChanged = Signal()
+    # Saving finished: True and "" if it worked, else False and why.
+    savedDone = Signal(bool, str)
+    _saveOver = Signal(int, str)  # from the saving thread to the screen's
 
     first = True  # the first PDF shown since the app started
     opened = 0    # PDFs opened so far: each one's images have their own addresses
@@ -135,7 +146,10 @@ class Reader(QObject):
     def __init__(self, document, path, opener=None, lock=None):
         super().__init__()
         self.lock = lock or threading.RLock()
-        self._marks = Annotations(document, self.lock)
+        self._marks = Annotations(document, self.lock, Journal(JOURNAL).of(path))
+        self._saving = False
+        self._kept_version = False  # a copy of the file as it was is kept once per session
+        self._saveOver.connect(self._saved)
         self.created = time.perf_counter()
         self.document = document
         self.path = str(path)
@@ -152,6 +166,74 @@ class Reader(QObject):
     def marks(self):
         """Selecting, marking and drawing (app/anotar.py)."""
         return self._marks
+
+    @Property(int, constant=True)
+    def recovered(self):
+        """How many changes not saved came back when the document opened."""
+        return self._marks.recovered
+
+    @Property(bool, notify=savingChanged)
+    def saving(self):
+        return self._saving
+
+    @Slot()
+    def save(self):
+        """Guardar: the changes go into the PDF. Done apart, so that the
+        screen never stops; the answer comes with ``savedDone``."""
+        if self._saving:
+            return
+        self._saving = True
+        self.savingChanged.emit()
+        threading.Thread(target=self._save, daemon=True).start()
+
+    def _save(self):
+        started = time.perf_counter()
+        with self.lock:  # nothing changes while it is written
+            count = self._marks.unsaved_count
+            try:
+                save_in_place(self.document, self.path, None if self._kept_version else VERSIONS)
+                self._kept_version = True
+                error = ""
+            except SaveError as failed:
+                error = failed.kind
+            except Exception as failed:  # PyMuPDF raises several kinds of errors
+                error = str(failed) or "failed"
+        if error:
+            print(f"No se pudo guardar: {error}", flush=True)
+        else:
+            print(f"Guardado {Path(self.path).name} en {time.perf_counter() - started:.2f} s", flush=True)
+        self._saveOver.emit(count, error)  # back in the screen's thread
+
+    def _saved(self, count, error):
+        if not error:
+            self._marks.saved(count)
+        self._saving = False
+        self.savingChanged.emit()
+        self.savedDone.emit(not error, error)
+
+    @Slot(bool)
+    def discard(self, leave=False):
+        """No guardar: the changes are set aside (they can be brought back for
+        some days, as on the computer) and the PDF opens again as it is.
+        ``leave``: then the app goes to the background."""
+        journal = self._marks.journal
+        if journal is not None:
+            journal.discard()
+        print("No guardar: cambios apartados", flush=True)
+        if self.opener:
+            path = Path(self.path)
+            QTimer.singleShot(0, lambda: self.opener.open(path))
+        if leave:
+            self.leave()
+
+    @Slot()
+    def leave(self):
+        """Out of the app, as Back does when nothing is open: the Java side
+        watches for this file (android/recetas/actividad)."""
+        print("Salir de la app", flush=True)
+        if os.environ.get("ANDROID_PRIVATE"):
+            with contextlib.suppress(OSError):
+                LEAVE.write_text("1", encoding="utf-8")
 
     @Property(int, constant=True)
     def key(self):
@@ -198,12 +280,11 @@ class Reader(QObject):
             # Qt asks Android for the file's name (a content:// address may say
             # only a number).
             shown = QFileInfo(url).fileName()
-            path = DOCUMENTS / document_name(shown if shown and "/" not in shown else url)
-            DOCUMENTS.mkdir(parents=True, exist_ok=True)
-            # A new file, then renamed: the PDF on the screen may be this same one.
-            partial = path.with_name(path.name + ".parcial")
-            partial.write_bytes(data)
-            partial.replace(path)
+            arrived = DOCUMENTS / ARRIVING / document_name(shown if shown and "/" not in shown else url)
+            arrived.parent.mkdir(parents=True, exist_ok=True)
+            arrived.write_bytes(data)
+            # Its own copy, never one with things saved in it (documentos.py).
+            path = place_received(arrived, DOCUMENTS)
         print(f"Abrir: {path.name}", flush=True)
         if self.opener:
             # After this call returns: the screen that called it goes away.
@@ -329,6 +410,11 @@ class Opener(QObject):
             return False
         finally:
             INBOX.unlink(missing_ok=True)
+        try:
+            path = place_received(path, DOCUMENTS)
+        except OSError as error:
+            print(f"No se puede guardar lo recibido: {error}", flush=True)
+            return False
         print(f"Recibido de otra app: {path.name}", flush=True)
         return self.open(path)
 
@@ -342,7 +428,9 @@ class Opener(QObject):
         if not engine.rootObjects():
             return False
         self.engine = engine
-        settings().setValue("ultimo", str(path))
+        last = settings()
+        last.setValue("ultimo", str(path))
+        last.sync()  # now: Android may close the app by force at any moment
         print(f"Abierto: {Path(path).name}", flush=True)
         if old is not None:
             for window in old.rootObjects():

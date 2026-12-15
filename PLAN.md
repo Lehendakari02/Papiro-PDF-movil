@@ -6,7 +6,7 @@
 | M.1 | Repositorio y `.apk` firmado en cada PR | 🔶 `.apk` para móviles reales (arm64) y adelgazado (PR 3); usa `app/core` del programa sin copiarlo (submódulo `papiro/`, PR 4); falta la firma propia |
 | M.2 | Leer (gestos: un dedo mueve, dos dedos amplían, doble toque, inercia) | ✅ Hecho (14/12/2026). Ampliar por trozos, barras del sistema y gestos probados en el emulador (PR 3). Barra de abajo: buscar sin tildes, índice, ir a página, papel claro/sepia/noche (PR 4). Abrir desde «Compartir», desde el gestor de archivos y con «Abrir»; cada PDF vuelve a su página (PR 5) |
 | M.3 | Anotar con el dedo y el lápiz | 🔶 Seleccionar con pulsación larga y asas; resaltar (5 colores), subrayar, tachar, copiar; tocar para borrar; dibujar con el dedo (modo Anotar) o con el lápiz, color, grosor, goma, deshacer y rehacer (PR 7); notas, presión del lápiz y seleccionar entre páginas (PR 8). Falta la ronda de pulido en un móvil de verdad |
-| M.4 | No perder nada (diario, guardar seguro, versiones) | ⏳ |
+| M.4 | No perder nada (diario, guardar seguro, versiones) | 🔶 Diario, recuperar al abrir, Guardar, copia de cómo estaba, pregunta al salir, nota a medio escribir (PR 9). Falta ver y recuperar versiones anteriores y cambios apartados, y guardar en el archivo de la otra app |
 | M.5 | Estudiar (repaso, marcadores, ir a artículo) | ⏳ |
 | M.6 | Rellenar y firmar | ⏳ |
 | M.7 | Cámara a PDF y OCR | ⏳ |
@@ -67,3 +67,10 @@
 - La selección sigue en la página siguiente: las asas pueden pasar de una página a otra, y resaltar o subrayar marca
   cada trozo en su página.
 
+## Resultados de M.4, primera parte (15-dic-2026, PR 9)
+
+- Cada cambio se apunta al momento en el diario del programa de ordenador, así que cerrar la app a la fuerza no pierde
+  nada: la prueba del emulador dibuja, cierra la app con `am force-stop`, la vuelve a abrir y lo dibujado está.
+- El PDF solo cambia con «Guardar», como en el ordenador. En el móvil, «Guardar» sale arriba solo cuando hay algo sin
+  guardar, y atrás pregunta antes de salir. Cambiar de PDF no pregunta: lo de cada uno vuelve al abrirlo.
+- Un PDF recibido otra vez ya no pisa la copia con lo guardado.
