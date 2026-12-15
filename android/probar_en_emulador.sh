@@ -257,6 +257,38 @@ press borrar 3
 desc="«Borrar» lo quita"; check wait_for "Borrado en la página" 15
 sleep 3
 shot borrado
+# Notes: one from the menu of a word, written with the keyboard, then opened,
+# changed and removed.
+# shellcheck disable=SC2086
+hold $word
+sleep 3
+press nota 3
+desc="«Nota» abre la nota para escribirla"; check wait_for "Nota nueva en la página" 10
+adb shell input text "Repasar%sesto"
+sleep 2
+shot nota-escribir
+press guardarNota 3
+desc="«Guardar» pone la nota"; check wait_for "Nota en la página" 10
+sleep 3
+shot nota-puesta
+note=$(place nota)
+echo "Nota en $note"
+# shellcheck disable=SC2086
+taps $note 1
+desc="tocar la nota la abre"; check wait_for "Nota abierta:" 15
+sleep 2
+adb shell input text "%sya"
+press guardarNota 3
+desc="y se puede cambiar"; check wait_for "Nota cambiada en la página" 10
+sleep 2
+# shellcheck disable=SC2086
+taps $note 1
+sleep 3
+shot nota-abierta
+press borrarNota 3
+desc="«Borrar» quita la nota"; check wait_for "Borrado en la página .*: nota" 10
+sleep 3
+shot nota-borrada
 
 # Opening a PDF from other apps: "Abrir con" (VIEW) and "Compartir" (SEND),
 # with an address of Android's media store, as a file manager sends it.

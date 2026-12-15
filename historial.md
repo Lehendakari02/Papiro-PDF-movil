@@ -18,3 +18,5 @@ Una línea por PR.
 - PR 7 (14-dic-2026): M.3, primera parte. Seleccionar con pulsación larga y asas; resaltar, subrayar, tachar, copiar;
   tocar para borrar; dibujar con el dedo o el lápiz; deshacer y rehacer. Arreglado: otro PDF enseñaba las páginas del
   anterior; ampliar lejos del principio saltaba de página.
+- PR 8 (15-dic-2026): M.3, segunda parte. Notas (poner, leer, cambiar y borrar), presión del lápiz y selección entre
+  dos páginas. Arreglado: al abrir una nota por segunda vez el teclado no escribía en ella.

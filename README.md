@@ -64,6 +64,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
   está bajo los dedos.
 - Arrastrar un asa de la selección movía la página → la lista se quedaba con el dedo antes que el asa → el asa se queda
   con el dedo al tocarla (`TapHandler` que lo coge al pulsar).
+- Al abrir una nota por segunda vez lo escrito no llegaba → la ventana devolvía el foco al último botón pulsado en ella
+  («Guardar») → los botones de la ventana no cogen el foco y el texto lo pide justo después de abrirse.
 
 - Se pierde la primera letra que se escribe tras una pausa, sale «Click again to close the app» y el botón de volver no
   cierra la búsqueda → la actividad de python-for-android (arranque «qt») se queda con cualquier tecla que llegue tras

@@ -92,7 +92,7 @@ ApplicationWindow {
     // would close it, so that is covered too.
     readonly property bool backCloses: (searching || sel !== null || picked !== null || drawing)
                                        && !results.opened && !outlinePanel.opened && !goTo.opened
-                                       && !tones.opened && !penColours.opened
+                                       && !tones.opened && !penColours.opened && !noteEditor.opened
     function goBack() {
         if (sel !== null) clearSelection()
         else if (picked !== null) picked = null
@@ -239,8 +239,12 @@ ApplicationWindow {
             window.settled++
         }
     }
-    property var sel: null           // selected text: {page, start, stop}
-    property var selRects: []        // its rectangles, as fractions of the page
+    // Selected text: from (page, start) to (endPage, stop), carets of each
+    // page's text; it may cross pages.
+    property var sel: null
+    property var selRects: ({})      // page -> its rectangles there, as fractions
+    property var selFirst: null      // the first rectangle, on sel.page
+    property var selLast: null       // the last one, on sel.endPage
     property bool handleHeld: false  // a handle is being dragged
     property var picked: null        // something marked touched: {page, name, kind, rects}
     property bool drawing: false     // "Anotar": one finger draws
@@ -249,7 +253,8 @@ ApplicationWindow {
     property int penWidth: 1         // 0 fine, 1 medium, 2 thick
     readonly property var penPoints: [1.0, 2.0, 4.0]  // as app/anotar.py WIDTHS
     readonly property var kindNames: ({ highlight: qsTr("Resaltado"), underline: qsTr("Subrayado"),
-                                        strikeout: qsTr("Tachado"), ink: qsTr("Dibujo") })
+                                        strikeout: qsTr("Tachado"), ink: qsTr("Dibujo"),
+                                        note: qsTr("Nota"), text_box: qsTr("Texto") })
 
     // The page and the place on it (fractions) under a point of the window.
     function placeOf(scenePoint) {
@@ -271,28 +276,54 @@ ApplicationWindow {
         var place = placeOf(scenePoint)
         if (!place) return false
         var word = marks.wordAt(place.page, place.fx, place.fy)
-        if (!word) return false
         picked = null
-        setSelection({ page: place.page, start: word.start, stop: word.stop })
-        reader.log("Seleccionado: «" + marks.selectedText(sel.page, sel.start, sel.stop) + "»")
+        if (!word) {
+            // Where there is no text, a long press puts a note.
+            clearSelection()
+            noteEditor.openNew(place)
+            return true
+        }
+        setSelection({ page: place.page, start: word.start, endPage: place.page, stop: word.stop })
+        reader.log("Seleccionado: «" + selectedText() + "»")
         return true
     }
+    function selectedText() {
+        return sel ? marks.selectedText(sel.page, sel.start, sel.endPage, sel.stop) : ""
+    }
     function setSelection(selection) {
+        var rects = {}
+        selFirst = null
+        selLast = null
+        if (selection) {
+            for (var page = selection.page; page <= selection.endPage; page++) {
+                rects[page] = marks.selectionRects(page, selection.page, selection.start,
+                                                   selection.endPage, selection.stop)
+                if (rects[page].length && selFirst === null) selFirst = { page: page, r: rects[page][0] }
+                if (rects[page].length) selLast = { page: page, r: rects[page][rects[page].length - 1] }
+            }
+        }
         sel = selection
-        selRects = selection ? marks.selectionRects(selection.page, selection.start, selection.stop) : []
+        selRects = rects
     }
     function clearSelection() { setSelection(null) }
     function markSelection(kind, colour) {
         if (!sel) return
         var s = sel
         clearSelection()
-        if (marks.markText(kind, s.page, s.start, s.stop, colour)) notice.show(kindNames[kind])
+        if (marks.markText(kind, s.page, s.start, s.endPage, s.stop, colour)) notice.show(kindNames[kind])
     }
     function copySelection() {
         if (!sel) return
-        marks.copy(sel.page, sel.start, sel.stop)
+        marks.copy(sel.page, sel.start, sel.endPage, sel.stop)
         clearSelection()
         notice.show(qsTr("Copiado"), false)
+    }
+    // A note for the selected text: its icon just after the first line.
+    function noteForSelection() {
+        if (!sel || !selFirst) return
+        var at = { page: selFirst.page, fx: Math.min(selFirst.r[2] + 0.02, 0.97), fy: selFirst.r[1] }
+        clearSelection()
+        noteEditor.openNew(at)
     }
     // A touch on the page: is something marked or drawn there?
     function pick(scenePoint) {
@@ -300,6 +331,10 @@ ApplicationWindow {
         var found = place ? marks.markAt(place.page, place.fx, place.fy) : null
         if (!found) return false
         found.page = place.page
+        if (found.editable) {  // a note of this program: it opens, to read or change it
+            noteEditor.openNote(found)
+            return true
+        }
         picked = found
         reader.log("Elegido: " + kindNames[found.kind])
         return true
@@ -539,7 +574,7 @@ ApplicationWindow {
             }
             // The selected text, in the system's selection blue.
             Repeater {
-                model: window.sel !== null && window.sel.page === pageItem.index ? window.selRects : []
+                model: window.selRects[pageItem.index] || []
                 Rectangle {
                     required property var modelData
                     x: modelData[0] * pageItem.width - 1
@@ -659,40 +694,61 @@ ApplicationWindow {
             var item = place ? pages.itemAtIndex(place.page) : null
             return item ? item.width / window.pointWidths[place.page] : pages.width * window.zoom / 595
         }
+        property var pressures: []  // how hard a pen pressed at each point
+        function begin(p) {
+            window.clearSelection()
+            window.picked = null
+            place = window.placeOf(p)
+            points = window.erasing ? [] : [p]
+            pressures = []
+            clearInk.stop()
+        }
+        function follow(p, pressure, felt) {
+            if (window.erasing) {
+                if (Date.now() - lastErase < 60) return
+                lastErase = Date.now()
+                var under = window.placeOf(p)
+                var found = under ? window.marks.markAt(under.page, under.fx, under.fy) : null
+                if (found) window.marks.remove(under.page, found.name)
+                return
+            }
+            var copy = points.slice()
+            copy.push(p)
+            if (felt) {
+                var pressed = pressures.slice()
+                while (pressed.length < copy.length) pressed.push(pressure)
+                pressures = pressed
+            }
+            points = copy
+        }
+        // The finger, only in "Anotar".
         DragHandler {
             id: pen
             target: null
             dragThreshold: 0
             maximumPointCount: 1
-            acceptedDevices: window.drawing ? PointerDevice.TouchScreen | PointerDevice.Mouse | PointerDevice.Stylus
-                                            : PointerDevice.Stylus
+            enabled: window.drawing
+            acceptedDevices: PointerDevice.TouchScreen | PointerDevice.Mouse
+            onActiveChanged: {
+                if (active) inkLayer.begin(centroid.scenePosition)
+                // A second finger turns it into a pinch: then nothing is drawn.
+                else if (!window.erasing) commit.restart()
+            }
+            onCentroidChanged: if (active) inkLayer.follow(centroid.scenePosition, 0, false)
+        }
+        // A pen draws always, and how hard it presses makes the line thicker.
+        DragHandler {
+            id: stylus
+            target: null
+            dragThreshold: 0
+            acceptedDevices: PointerDevice.Stylus
             onActiveChanged: {
                 if (active) {
-                    window.clearSelection()
-                    window.picked = null
-                    inkLayer.place = window.placeOf(centroid.scenePosition)
-                    inkLayer.points = window.erasing ? [] : [centroid.scenePosition]
-                    clearInk.stop()
-                } else if (!window.erasing) {
-                    // A second finger turns it into a pinch: then nothing is drawn.
-                    commit.restart()
-                }
+                    inkLayer.begin(centroid.scenePosition)
+                    inkLayer.pressures = [centroid.pressure]
+                } else if (!window.erasing) commit.restart()
             }
-            onCentroidChanged: {
-                if (!active) return
-                var p = centroid.scenePosition
-                if (window.erasing) {
-                    if (Date.now() - inkLayer.lastErase < 60) return
-                    inkLayer.lastErase = Date.now()
-                    var place = window.placeOf(p)
-                    var found = place ? window.marks.markAt(place.page, place.fx, place.fy) : null
-                    if (found && window.marks.remove(place.page, found.name)) {}
-                    return
-                }
-                var copy = inkLayer.points.slice()
-                copy.push(p)
-                inkLayer.points = copy
-            }
+            onCentroidChanged: if (active) inkLayer.follow(centroid.scenePosition, centroid.pressure, true)
         }
         Timer {
             id: commit
@@ -712,7 +768,8 @@ ApplicationWindow {
                     fractions.push([Math.max(0, Math.min(1, local.x / item.width)),
                                     Math.max(0, Math.min(1, local.y / item.height))])
                 }
-                window.marks.draw(page, fractions, window.penColour, window.penWidth, [])
+                var pressures = inkLayer.pressures.length === points.length ? inkLayer.pressures : []
+                window.marks.draw(page, fractions, window.penColour, window.penWidth, pressures)
                 clearInk.restart()  // the page shows it once drawn again
             }
         }
@@ -1208,7 +1265,10 @@ ApplicationWindow {
             onAccepted: goTo.accept()
         }
         footer: DialogButtonBox {
-            Button { text: qsTr("Cancelar"); flat: true; DialogButtonBox.buttonRole: DialogButtonBox.RejectRole }
+            Button {
+                text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
             Button {
                 text: qsTr("Ir"); flat: true
                 enabled: pageField.acceptableInput
@@ -1365,9 +1425,9 @@ ApplicationWindow {
         // the page when it moves or zooms.
         readonly property var tip: {
             pages.contentX; pages.contentY; window.zoom; pages.contentHeight
-            if (window.sel === null || window.selRects.length === 0) return null
-            var r = atEnd ? window.selRects[window.selRects.length - 1] : window.selRects[0]
-            return window.sceneOf(window.sel.page, atEnd ? r[2] : r[0], r[3])
+            var end = atEnd ? window.selLast : window.selFirst
+            if (end === null) return null
+            return window.sceneOf(end.page, atEnd ? end.r[2] : end.r[0], end.r[3])
         }
         visible: tip !== null && !window.drawing
         width: window.touch; height: window.touch
@@ -1390,19 +1450,25 @@ ApplicationWindow {
             onActiveChanged: {
                 window.handleHeld = active
                 if (!active && window.sel !== null)
-                    window.reader.log("Seleccionado: «" + window.marks.selectedText(window.sel.page,
-                                      window.sel.start, window.sel.stop) + "»")
+                    window.reader.log("Seleccionado: «" + window.selectedText() + "»")
             }
             onCentroidChanged: if (active && window.sel !== null) {
                 // The finger is below the text: what counts is just above it.
                 var s = centroid.scenePosition
                 var place = window.placeOf(Qt.point(s.x, s.y - handle.height / 2 - 6))
-                if (!place || place.page !== window.sel.page) return
+                if (!place) return
                 var caret = window.marks.caretAt(place.page, place.fx, place.fy)
                 if (caret < 0) return
-                var next = { page: window.sel.page, start: window.sel.start, stop: window.sel.stop }
-                if (handle.atEnd) next.stop = Math.max(caret, next.start + 1)
-                else next.start = Math.min(caret, next.stop - 1)
+                // It may go on to another page; the two ends never cross.
+                var sel = window.sel
+                var next = { page: sel.page, start: sel.start, endPage: sel.endPage, stop: sel.stop }
+                if (handle.atEnd) {
+                    if (place.page < sel.page || (place.page === sel.page && caret <= sel.start)) return
+                    next.endPage = place.page; next.stop = caret
+                } else {
+                    if (place.page > sel.endPage || (place.page === sel.endPage && caret >= sel.stop)) return
+                    next.page = place.page; next.start = caret
+                }
                 window.setSelection(next)
             }
         }
@@ -1435,11 +1501,12 @@ ApplicationWindow {
         below: window.touch + 8
         box: {
             pages.contentX; pages.contentY; window.zoom; pages.contentHeight
-            if (window.sel === null || window.selRects.length === 0 || window.handleHeld
+            if (window.selFirst === null || window.selLast === null || window.handleHeld
                     || pages.moving || pinch.active || window.drawing) return null
-            var first = window.selRects[0], last = window.selRects[window.selRects.length - 1]
-            var a = window.sceneOf(window.sel.page, first[0], first[1])
-            var b = window.sceneOf(window.sel.page, last[2], last[3])
+            var a = window.sceneOf(window.selFirst.page, window.selFirst.r[0], window.selFirst.r[1])
+            var b = window.sceneOf(window.selLast.page, window.selLast.r[2], window.selLast.r[3])
+            if (a && !b) b = Qt.point(a.x, window.height)  // the end is far below
+            if (b && !a) a = Qt.point(b.x, 0)
             return a && b ? { top: a.y, bottom: b.y } : null
         }
         onVisibleChanged: if (visible) reportMenu.restart()
@@ -1451,6 +1518,7 @@ ApplicationWindow {
                     window.report("color-" + i, selColours.itemAt(i))
                 window.report("subrayar", underlineButton)
                 window.report("tachar", strikeButton)
+                window.report("nota", noteButton)
                 window.report("copiar", copyButton)
             }
         }
@@ -1496,6 +1564,14 @@ ApplicationWindow {
                     text: qsTr("Tachar")
                     font.capitalization: Font.MixedCase
                     onClicked: window.markSelection("strikeout", window.penColour)
+                }
+                Button {
+                    id: noteButton
+                    objectName: "nota"
+                    flat: true
+                    text: qsTr("Nota")
+                    font.capitalization: Font.MixedCase
+                    onClicked: window.noteForSelection()
                 }
                 Button {
                     id: copyButton
@@ -1589,6 +1665,104 @@ ApplicationWindow {
                         window.reader.log("Color del lápiz: " + modelData)
                     }
                 }
+            }
+        }
+    }
+
+    // ---- A note: write it, read it, change it or remove it. Near the top,
+    // clear of the keyboard. ----
+    Dialog {
+        id: noteEditor
+        objectName: "noteEditor"
+        property var place: null  // a new note: {page, fx, fy}
+        property var note: null   // a note that is there: {page, name, text}
+        function openNew(at) {
+            place = at
+            note = null
+            noteText.text = ""
+            open()
+            window.reader.log("Nota nueva en la página " + (at.page + 1))
+        }
+        function openNote(found) {
+            place = null
+            note = found
+            noteText.text = found.text
+            open()
+            window.reader.log("Nota abierta: «" + found.text.slice(0, 40) + "»")
+        }
+        modal: true
+        x: (window.width - width) / 2
+        y: window.statusBar + 56
+        width: Math.min(window.width - 32, 420)
+        title: note ? qsTr("Nota") : qsTr("Nota nueva")
+        background: Rectangle { color: window.barColor; radius: 16 }
+        onOpened: {
+            // Later: the popup gives the focus back to the last button pressed in it.
+            Qt.callLater(function () {
+                noteText.forceActiveFocus()
+                noteText.cursorPosition = noteText.length
+            })
+            Qt.inputMethod.show()
+            reportNote.restart()
+        }
+        onClosed: Qt.inputMethod.hide()
+        Timer {
+            id: reportNote
+            interval: 400
+            onTriggered: {
+                window.report("guardarNota", saveNote)
+                window.report("borrarNota", removeNote)
+            }
+        }
+        ScrollView {
+            width: parent.width
+            height: Math.min(200, Math.max(96, noteText.implicitHeight))
+            TextArea {
+                id: noteText
+                objectName: "noteText"
+                placeholderText: qsTr("Escribe la nota")
+                wrapMode: TextEdit.Wrap
+                font.pixelSize: 17
+            }
+        }
+        footer: DialogButtonBox {
+            Button {
+                id: removeNote
+                objectName: "borrarNota"
+                visible: noteEditor.note !== null
+                text: qsTr("Borrar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
+                onClicked: {
+                    var n = noteEditor.note
+                    noteEditor.close()
+                    if (window.marks.remove(n.page, n.name)) notice.show(qsTr("Nota borrada"))
+                }
+            }
+            Button {
+                text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            Button {
+                id: saveNote
+                objectName: "guardarNota"
+                text: qsTr("Guardar"); flat: true; focusPolicy: Qt.NoFocus
+                enabled: noteText.text.trim() !== "" || noteEditor.note !== null
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
+        onAccepted: {
+            if (note) {
+                if (noteText.text.trim() === "") {
+                    if (window.marks.remove(note.page, note.name)) notice.show(qsTr("Nota borrada"))
+                } else if (noteText.text.trim() !== note.text.trim()
+                           && window.marks.editNote(note.page, note.name, noteText.text)) {
+                    notice.show(qsTr("Nota cambiada"))
+                }
+            } else if (place && window.marks.addNote(place.page, place.fx, place.fy, noteText.text)) {
+                notice.show(qsTr("Nota puesta"))
+                var at = window.sceneOf(place.page, place.fx, place.fy)  // for the emulator test
+                if (at) window.reader.log("Sitio nota " + Math.round(at.x * window.dpr) + " "
+                                          + Math.round(at.y * window.dpr))
             }
         }
     }
