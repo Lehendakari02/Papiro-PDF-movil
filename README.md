@@ -35,7 +35,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
     cierra la app, o se abre otro PDF, al volver a abrir ese PDF vuelve todo, con un aviso. El PDF solo cambia con
     **Guardar** (arriba, solo cuando hay algo sin guardar): se escribe entero al lado y luego ocupa su sitio, y la
     primera vez de cada sesión se guarda una copia de cómo estaba (`versiones/`). Atrás con cambios pregunta: Guardar,
-    No guardar (lo no guardado queda aparte unos días) o Cancelar; el siguiente atrás sale.
+    No guardar (lo no guardado queda aparte unos días) o Cancelar, y luego sale (Python escribe `papiro-salir.txt` y la
+    parte Java manda la app al fondo).
 - `papiro/`: el programa de ordenador ([Papiro-PDF](https://github.com/Lehendakari02/Papiro-PDF)) como submódulo de
   git, fijado en un commit. Su `app/core` (la lógica de PDF, sin Qt) se usa tal cual, sin copiarla al repositorio:
   `app/papiro_core.py` la deja importar y el `.apk` la lleva dentro. Para clonar: `git clone --recurse-submodules` (o
@@ -73,6 +74,10 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
   con el dedo al tocarla (`TapHandler` que lo coge al pulsar).
 - Un PDF recibido otra vez con el mismo nombre habría pisado la copia con lo guardado en ella → la parte Java lo copiaba
   directamente en `documentos/` → se copia aparte (`.llegando/`) y `app/documentos.py` decide su sitio.
+- Tras responder «¿Guardar los cambios?», atrás ya no sacaba la app → Qt solo la saca con un atrás que nadie ha
+  cogido, y en el emulador el atrás siguiente no le llegaba como libre (lo más probable: su parte Java se queda con el
+  estado del atrás que se cogió para preguntar; sin confirmar) → al responder, la
+  app sale sola: Python deja `papiro-salir.txt` y la parte Java (`android/recetas/actividad`) hace `moveTaskToBack`.
 - Al abrir una nota por segunda vez lo escrito no llegaba → la ventana devolvía el foco al último botón pulsado en ella
   («Guardar») → los botones de la ventana no cogen el foco y el texto lo pide justo después de abrirse.
 

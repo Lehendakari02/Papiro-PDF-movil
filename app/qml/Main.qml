@@ -91,7 +91,7 @@ ApplicationWindow {
     // (Qt's popups do), so they go first. If Back ever reaches the window, Qt
     // would close it, so that is covered too.
     // Back at the reading screen with changes not saved asks first
-    // (Guardar / No guardar / Cancelar); the next Back leaves.
+    // (Guardar / No guardar / Cancelar), then leaves.
     readonly property bool unsaved: marks.changed || reader.saving
     readonly property bool backCloses: (searching || sel !== null || picked !== null || drawing
                                         || (unsaved && !reader.saving))
@@ -430,6 +430,8 @@ ApplicationWindow {
         function onSavedDone(ok, why) {
             if (ok) notice.show(qsTr("Guardado"), false)
             else notice.show(qsTr("No se ha podido guardar. Los cambios siguen aquí, no se pierden."), false)
+            if (ok && saveQuestion.leaving) window.reader.leave()
+            saveQuestion.leaving = false
         }
         function onSearchFound(number, page, found) {
             if (number !== window.searchNumber) return
@@ -1818,6 +1820,7 @@ ApplicationWindow {
     Dialog {
         id: saveQuestion
         objectName: "saveQuestion"
+        property bool leaving: false  // saving to leave: out of the app once saved
         modal: true
         x: (window.width - width) / 2
         y: (window.height - height) / 2
@@ -1848,7 +1851,7 @@ ApplicationWindow {
                 DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
                 onClicked: {
                     saveQuestion.close()
-                    window.reader.discard()
+                    window.reader.discard(true)
                 }
             }
             Button {
@@ -1862,7 +1865,10 @@ ApplicationWindow {
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
             }
         }
-        onAccepted: window.reader.save()
+        onAccepted: {
+            leaving = true
+            window.reader.save()
+        }
     }
 
     // ---- A short notice at the bottom, with Deshacer after a change. ----

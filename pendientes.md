@@ -16,7 +16,5 @@
 - M.4, lo que falta: ver y recuperar las versiones anteriores y los cambios apartados con «No guardar» (las piezas ya
   los guardan); guardar también en el archivo de la otra app (pedir permiso de escritura) o «Guardar una copia» y
   «Compartir»; el ajuste «Guardar solo mientras trabajo» del ordenador.
-- Atrás con cambios: tras «Guardar» o «No guardar» hay que pulsar atrás otra vez para salir (Qt solo saca la app si
-  nadie coge la tecla); estudiar salir directamente.
 - Papel de noche: los iconos de la barra de estado de Android siguen oscuros sobre la barra oscura; ponerlos claros.
 - Buscar: opciones de palabra completa y coincidencia exacta (el buscador ya las tiene; falta dónde ponerlas en el móvil).

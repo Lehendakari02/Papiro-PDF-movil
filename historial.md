@@ -21,5 +21,5 @@ Una línea por PR.
 - PR 8 (15-dic-2026): M.3, segunda parte. Notas (poner, leer, cambiar y borrar), presión del lápiz y selección entre
   dos páginas. Arreglado: al abrir una nota por segunda vez el teclado no escribía en ella.
 - PR 9 (15-dic-2026): M.4, primera parte. Diario de cambios (vuelve todo si la app se cierra a la fuerza), «Guardar»
-  seguro con copia de cómo estaba, pregunta al salir con cambios y la nota a medio escribir. Arreglado: un PDF recibido
+  seguro con copia de cómo estaba, pregunta al salir con cambios (y luego sale sola) y la nota a medio escribir. Arreglado: un PDF recibido
   otra vez pisaba la copia con lo guardado.

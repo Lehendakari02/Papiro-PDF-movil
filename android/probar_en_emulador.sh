@@ -378,10 +378,8 @@ press pregunta-guardar 4
 more_saved() { [ "$(times "Guardado contrato")" -gt "$saves" ]; }
 desc="«Guardar» de la pregunta guarda"; check more_saved
 recovered=$(times "Recuperados")
-adb shell input keyevent 4
-sleep 2
 gone() { ! still_open; }
-desc="sin nada pendiente, atrás sale"; check gone
+desc="y sale de la app"; check gone
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 8
 once() { [ "$(times "Recuperados")" = "$recovered" ]; }

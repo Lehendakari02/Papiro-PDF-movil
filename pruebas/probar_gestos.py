@@ -626,6 +626,7 @@ def main_test(folder):
     touch([(0, "press", centre)])
     touch([(0, "release", centre)])
     check(wait(5, lambda: opener.engine is not first), "«No guardar» vuelve a abrir el PDF")
+    check(LOG.count("Salir de la app") == 1, "y sale de la app")
     window = opener.engine.rootObjects()[0]
     window.resize(412, 915)
     reader = opener.engine.reader
@@ -633,13 +634,25 @@ def main_test(folder):
           "tal como estaba guardado")
     check(len(Journal(main.JOURNAL).discarded()) >= 1, "y lo no guardado queda aparte unos días")
     check(not window.property("backCloses"), "sin cambios, atrás sale de la app")
+    # The question answered "Guardar": saved, and out of the app.
+    globals()["window"] = window
+    reader.marks.addNote(0, 0.3, 0.3, "Tercera nota")
+    for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+        QGuiApplication.sendEvent(window, QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier))
+    wait(1)
+    yes = item_in("pregunta-guardar")
+    centre = yes.mapToScene(QPointF(yes.width() / 2, yes.height() / 2)).toPoint()
+    touch([(0, "press", centre)])
+    touch([(0, "release", centre)])
+    check(wait(5, lambda: not window.property("unsaved")), "«Guardar» de la pregunta guarda")
+    check(wait(3, lambda: LOG.count("Salir de la app") == 2), "y sale de la app")
 
     # A note being written comes back too.
     reader.marks.noteDraft(0, 0.7, 0.2, "", "Nota a medio escribir")
     open_again(work)
     reader = opener.engine.reader
     window = opener.engine.rootObjects()[0]
-    check(sorted(n.text for n in page_notes(reader.document, 0)) == ["Nota a medio escribir", "Primera nota"],
+    check(sorted(n.text for n in page_notes(reader.document, 0)) == ["Nota a medio escribir", "Primera nota", "Tercera nota"],
           "una nota a medio escribir vuelve si se cierra la app")
     reader.marks.undo()
     check(not window.property("unsaved"), "y se puede deshacer")

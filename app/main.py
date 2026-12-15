@@ -14,6 +14,7 @@ android/recetas/actividad), one chosen with "Abrir", or else the last one
 read, each at the page where it was left.
 """
 
+import contextlib
 import os
 import sys
 import threading
@@ -42,6 +43,7 @@ STARTED = time.perf_counter()
 DATA = Path(os.environ.get("PAPIRO_DATOS") or os.environ.get("ANDROID_PRIVATE")
             or Path.home() / ".papiro-movil")
 INBOX = DATA / "papiro-abrir.txt"   # written by the Java side: path of a PDF received
+LEAVE = DATA / "papiro-salir.txt"   # written here: the Java side sends the app to the background
 DOCUMENTS = DATA / "documentos"     # copies of the PDF received or chosen
 JOURNAL = DATA / "diario"           # every change, the moment it is made (app.core.journal)
 VERSIONS = DATA / "versiones"       # each file as it was before saving (app.core.versions)
@@ -209,10 +211,11 @@ class Reader(QObject):
         self.savingChanged.emit()
         self.savedDone.emit(not error, error)
 
-    @Slot()
-    def discard(self):
+    @Slot(bool)
+    def discard(self, leave=False):
         """No guardar: the changes are set aside (they can be brought back for
-        some days, as on the computer) and the PDF opens again as it is."""
+        some days, as on the computer) and the PDF opens again as it is.
+        ``leave``: then the app goes to the background."""
         journal = self._marks.journal
         if journal is not None:
             journal.discard()
@@ -220,6 +223,17 @@ class Reader(QObject):
         if self.opener:
             path = Path(self.path)
             QTimer.singleShot(0, lambda: self.opener.open(path))
+        if leave:
+            self.leave()
+
+    @Slot()
+    def leave(self):
+        """Out of the app, as Back does when nothing is open: the Java side
+        watches for this file (android/recetas/actividad)."""
+        print("Salir de la app", flush=True)
+        if os.environ.get("ANDROID_PRIVATE"):
+            with contextlib.suppress(OSError):
+                LEAVE.write_text("1", encoding="utf-8")
 
     @Property(int, constant=True)
     def key(self):
