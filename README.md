@@ -19,8 +19,10 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
     (escribir el número; también tocando «12 / 39» arriba) y **Aspecto** (papel claro, sepia o de noche, como en el
     ordenador; se recuerda).
   - **Abrir** (arriba a la izquierda) usa el selector de archivos de Android. Un PDF enviado desde otra app («Abrir con»
-    en el gestor de archivos, o «Compartir») también se abre: la parte Java lo copia en `documentos/` de la app y deja su
-    ruta en `papiro-abrir.txt`, que `main.py` mira cada 0,7 s. Cada documento vuelve a la página donde se dejó y, al
+    en el gestor de archivos, o «Compartir») también se abre: la parte Java lo copia en `documentos/.llegando/` de la
+    app y deja su ruta en `papiro-abrir.txt`, que `main.py` mira cada 0,7 s. `app/documentos.py` le da su sitio en
+    `documentos/`: el mismo PDF recibido otra vez abre la misma copia (con lo que se guardó en ella) y otro con el mismo
+    nombre se llama «nombre (2).pdf». Cada documento vuelve a la página donde se dejó y, al
     abrir la app, sale el último que se leyó.
   - **Anotar** (`app/anotar.py`, con las órdenes del programa de ordenador: `app/core/commands.py`, `drawing.py`,
     `notes.py`): una pulsación larga sobre una palabra la selecciona, con dos asas para coger más o menos, y sale un
@@ -28,7 +30,12 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
     «Anotar» en la barra de abajo pone un dedo a dibujar (dos dedos mueven y amplían), con color, grosor, goma,
     Deshacer, Rehacer y Listo; un lápiz dibuja siempre. Tras cada cambio sale un aviso con «Deshacer». Lo marcado son
     anotaciones PDF normales, con los mismos nombres que en el ordenador: se ven igual allí y en cualquier lector.
-    Todavía no se guarda en el archivo (M.4).
+  - **No perder nada** (M.4), con las piezas del ordenador (`app/core/journal.py`, `saving.py`, `versions.py`): cada
+    cambio se apunta al momento en el diario (`diario/` de la app), y una nota a medio escribir cada 2 s. Si Android
+    cierra la app, o se abre otro PDF, al volver a abrir ese PDF vuelve todo, con un aviso. El PDF solo cambia con
+    **Guardar** (arriba, solo cuando hay algo sin guardar): se escribe entero al lado y luego ocupa su sitio, y la
+    primera vez de cada sesión se guarda una copia de cómo estaba (`versiones/`). Atrás con cambios pregunta: Guardar,
+    No guardar (lo no guardado queda aparte unos días) o Cancelar; el siguiente atrás sale.
 - `papiro/`: el programa de ordenador ([Papiro-PDF](https://github.com/Lehendakari02/Papiro-PDF)) como submódulo de
   git, fijado en un commit. Su `app/core` (la lógica de PDF, sin Qt) se usa tal cual, sin copiarla al repositorio:
   `app/papiro_core.py` la deja importar y el `.apk` la lleva dentro. Para clonar: `git clone --recurse-submodules` (o
@@ -64,6 +71,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
   está bajo los dedos.
 - Arrastrar un asa de la selección movía la página → la lista se quedaba con el dedo antes que el asa → el asa se queda
   con el dedo al tocarla (`TapHandler` que lo coge al pulsar).
+- Un PDF recibido otra vez con el mismo nombre habría pisado la copia con lo guardado en ella → la parte Java lo copiaba
+  directamente en `documentos/` → se copia aparte (`.llegando/`) y `app/documentos.py` decide su sitio.
 - Al abrir una nota por segunda vez lo escrito no llegaba → la ventana devolvía el foco al último botón pulsado en ella
   («Guardar») → los botones de la ventana no cogen el foco y el texto lo pide justo después de abrirse.
 

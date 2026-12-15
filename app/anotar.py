@@ -20,6 +20,7 @@ from PySide6.QtGui import QGuiApplication
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from app.core.commands import HIGHLIGHT, MARKUP_KINDS, STRIKEOUT, UNDERLINE, CommandError, markup_for_selection
+from app.core.journal import net
 from app.core.drawing import INK, drawing_at, new_ink, page_drawings
 from app.core.notes import NOTE, NOTE_SIZE, TEXT_BOX, AddNote, Remove, Replace, new_note, page_notes
 from app.core.search import read_page_text
@@ -48,13 +49,60 @@ class Annotations(QObject):
     pageChanged = Signal(int)
     historyChanged = Signal()
 
-    def __init__(self, document, lock=None):
+    def __init__(self, document, lock=None, journal=None):
         super().__init__()
         self.document = document
         self.lock = lock or threading.RLock()
+        # The recovery journal of the document (app.core.journal): every change
+        # is written down the moment it is made, so closing the app by force,
+        # or Android closing it, loses nothing. None: not kept (tests).
+        self.journal = journal
         self._texts = {}
         self._done = []    # orders carried out, the last one last
         self._undone = []  # orders undone, ready to be done again
+        self._unsaved = []  # (order, undone) since the file was last saved
+        self.recovered = self._recover()
+
+    def _recover(self):
+        """Puts back what the journal has for this document: changes never
+        saved (the app was closed by force) or left when another PDF was
+        opened. Returns how many."""
+        if self.journal is None:
+            return 0
+        draft = self.journal.draft()
+        entries = net(self.journal.entries() + ([(draft, False)] if draft is not None else []))
+        applied = []
+        for order, undone in entries:
+            try:
+                with self.lock:
+                    (order.undo if undone else order.apply)(self.document)
+            except CommandError as error:  # the file changed meanwhile: that one cannot go back
+                print(f"No se pudo recuperar un cambio: {error}", flush=True)
+                continue
+            applied.append((order, undone))
+            if not undone:
+                self._done.append(order)
+        self.journal.restart(applied)
+        self._unsaved = list(applied)
+        if applied:
+            print(f"Recuperados {len(applied)} cambios sin guardar", flush=True)
+        return len(applied)
+
+    def _record(self, order, undone=False):
+        self._unsaved.append((order, undone))
+        if self.journal is not None and not self.journal.record(order, undone):
+            print("No se pudo apuntar el cambio en el diario", flush=True)
+
+    def saved(self, count):
+        """The first ``count`` changes not saved are in the file now."""
+        self._unsaved = self._unsaved[count:]
+        if self.journal is not None:
+            self.journal.saved(count)
+        self.historyChanged.emit()
+
+    @property
+    def unsaved_count(self):
+        return len(self._unsaved)
 
     # The page's text and coordinates.
     def _text(self, page):
@@ -169,14 +217,37 @@ class Annotations(QObject):
         """A note whose icon is centred on a place of the page."""
         if not text.strip() or not 0 <= page < self.document.page_count:
             return False
-        r = self.document[page].rect
-        x, y = self._point(page, fx, fy)
-        x = min(max(r.x0, x - NOTE_SIZE / 2), r.x1 - NOTE_SIZE)
-        y = min(max(r.y0, y - NOTE_SIZE / 2), r.y1 - NOTE_SIZE)
-        if not self._do(new_note(page, (x, y), text.strip())):
+        if not self._do(self._new_note(page, fx, fy, text)):
             return False
         print(f"Nota en la página {page + 1}: «{text.strip()[:40]}»", flush=True)
         return True
+
+    def _new_note(self, page, fx, fy, text):
+        with self.lock:
+            r = self.document[page].rect
+        x, y = self._point(page, fx, fy)
+        x = min(max(r.x0, x - NOTE_SIZE / 2), r.x1 - NOTE_SIZE)
+        y = min(max(r.y0, y - NOTE_SIZE / 2), r.y1 - NOTE_SIZE)
+        return new_note(page, (x, y), text.strip())
+
+    @Slot(int, float, float, str, str)
+    def noteDraft(self, page, fx, fy, name, text):
+        """What a note being written says so far, written apart every few
+        seconds: if the app is closed by force, it comes back. ``name`` is the
+        note being changed ("" for a new one, at ``fx``, ``fy``); an empty text
+        means nothing is being written any more."""
+        if self.journal is None:
+            return
+        order = None
+        if text.strip() and 0 <= page < self.document.page_count:
+            if name:
+                note = self._note(page, name)
+                if note is not None and text.strip() != note.text.strip():
+                    order = Replace(note.order(), AddNote(page, (note.rect[0], note.rect[1]), text.strip(),
+                                                          note.color, note.name))
+            else:
+                order = self._new_note(page, fx, fy, text)
+        self.journal.write_draft(order)
 
     @Slot(int, str, str, result=bool)
     def editNote(self, page, name, text):
@@ -273,6 +344,7 @@ class Annotations(QObject):
             return False
         self._done.append(order)
         self._undone.clear()
+        self._record(order)
         self._changed(pages)
         return True
 
@@ -292,8 +364,9 @@ class Annotations(QObject):
 
     @Property(bool, notify=historyChanged)
     def changed(self):
-        """Something is marked that is not in the file yet."""
-        return bool(self._done)
+        """Something is marked (or taken away) that is not in the file yet:
+        what was done and then undone does not count."""
+        return bool(net(self._unsaved))
 
     @Slot(result=bool)
     def undo(self):
@@ -303,6 +376,7 @@ class Annotations(QObject):
         with self.lock:
             pages = order.undo(self.document)
         self._undone.append(order)
+        self._record(order, undone=True)
         self._changed(pages)
         print("Deshacer", flush=True)
         return True
@@ -315,6 +389,7 @@ class Annotations(QObject):
         with self.lock:
             pages = order.apply(self.document)
         self._done.append(order)
+        self._record(order)
         self._changed(pages)
         print("Rehacer", flush=True)
         return True

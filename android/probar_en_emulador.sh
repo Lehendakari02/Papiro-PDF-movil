@@ -345,10 +345,53 @@ desc="«Abrir» con el selector de Android abre el PDF elegido"; check wait_for 
 sleep 4
 shot abierto-desde-la-app
 
+# ---- Not losing anything (M.4): Android closes the app by force in the
+# middle of the work; when it opens again, everything is there. ----
+draw_line() {
+  press anotar 4
+  line $((width / 5)) $((height * 40 / 100)) $((width * 4 / 5)) $((height * 45 / 100))
+  sleep 4
+  press listo 3
+}
+drawn=$(times "Dibujo en la página")
+draw_line
+more_drawn() { [ "$(times "Dibujo en la página")" -gt "$drawn" ]; }
+desc="se dibuja en el PDF abierto"; check more_drawn
+adb shell am force-stop "$package"
+sleep 2
+adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null
+desc="cerrada a la fuerza, al volver recupera lo dibujado"; check wait_for "Recuperados 1 cambios" 40
+sleep 5
+shot recuperado
+press guardar 4
+desc="«Guardar» lo guarda en el PDF"; check wait_for "Guardado contrato" 20
+sleep 2
+shot guardado
+draw_line
+sleep 2
+adb shell input keyevent 4
+sleep 3
+desc="atrás con cambios pregunta si guardar"; check wait_for "Sitio pregunta-guardar" 10
+shot pregunta-guardar
+saves=$(times "Guardado contrato")
+press pregunta-guardar 4
+more_saved() { [ "$(times "Guardado contrato")" -gt "$saves" ]; }
+desc="«Guardar» de la pregunta guarda"; check more_saved
+recovered=$(times "Recuperados")
+adb shell input keyevent 4
+sleep 2
+gone() { ! still_open; }
+desc="sin nada pendiente, atrás sale"; check gone
+adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null
+sleep 8
+once() { [ "$(times "Recuperados")" = "$recovered" ]; }
+desc="y al volver no hay nada que recuperar: está en el PDF"; check once
+shot vuelta
+
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

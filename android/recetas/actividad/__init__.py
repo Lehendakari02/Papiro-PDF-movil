@@ -9,7 +9,7 @@ the copy of the bootstrap that goes into the app, before it is packed:
   and Back did not reach the app the first time (it must close the search
   before it closes the app). That method is taken out.
 - A PDF sent from another app ("Abrir con" from the file manager, or
-  "Compartir") is received: it is copied into files/documentos (the app
+  "Compartir") is received: it is copied into files/documentos/.llegando (the app
   only has it while that other app lets it) and its path is left in
   files/papiro-abrir.txt, which the Python side watches (see main.py). Both
   when the app starts with it and when it was already open (onNewIntent;
@@ -60,7 +60,9 @@ RECEIVE = r'''
         if (name == null || name.isEmpty()) name = "documento.pdf";
         name = name.replaceAll("[/\\\\:*?\"<>|]", "_");
         if (!name.toLowerCase().endsWith(".pdf")) name += ".pdf";
-        File folder = new File(getFilesDir(), "documentos");
+        // Received apart: Python gives it its place, never over a copy with
+        // things saved in it (app/documentos.py).
+        File folder = new File(new File(getFilesDir(), "documentos"), ".llegando");
         folder.mkdirs();
         File target = new File(folder, name);
         File partial = new File(folder, name + ".parcial");

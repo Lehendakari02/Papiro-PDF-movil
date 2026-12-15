@@ -90,14 +90,20 @@ ApplicationWindow {
     // to close, and then calls goBack(). Open panels close themselves with it
     // (Qt's popups do), so they go first. If Back ever reaches the window, Qt
     // would close it, so that is covered too.
-    readonly property bool backCloses: (searching || sel !== null || picked !== null || drawing)
+    // Back at the reading screen with changes not saved asks first
+    // (Guardar / No guardar / Cancelar); the next Back leaves.
+    readonly property bool unsaved: marks.changed || reader.saving
+    readonly property bool backCloses: (searching || sel !== null || picked !== null || drawing
+                                        || (unsaved && !reader.saving))
                                        && !results.opened && !outlinePanel.opened && !goTo.opened
                                        && !tones.opened && !penColours.opened && !noteEditor.opened
+                                       && !saveQuestion.opened
     function goBack() {
         if (sel !== null) clearSelection()
         else if (picked !== null) picked = null
         else if (searching) closeSearch()
         else if (drawing) stopDrawing()
+        else if (marks.changed) saveQuestion.open()
     }
     onClosing: (close) => {
         if (searching) {
@@ -145,6 +151,10 @@ ApplicationWindow {
     Component.onCompleted: {
         reportBars.restart()
         if (reader.startPage > 0) restore.start()
+        if (reader.recovered > 0)
+            notice.show(reader.recovered === 1 ? qsTr("Se ha recuperado 1 cambio sin guardar")
+                                               : qsTr("Se han recuperado %1 cambios sin guardar").arg(reader.recovered),
+                        false)
     }
     // Back where this document was left (once the pages are laid out).
     Timer {
@@ -417,6 +427,10 @@ ApplicationWindow {
     }
     Connections {
         target: window.reader
+        function onSavedDone(ok, why) {
+            if (ok) notice.show(qsTr("Guardado"), false)
+            else notice.show(qsTr("No se ha podido guardar. Los cambios siguen aquí, no se pierden."), false)
+        }
         function onSearchFound(number, page, found) {
             if (number !== window.searchNumber) return
             var first = window.hits.length
@@ -883,12 +897,29 @@ ApplicationWindow {
                 onClicked: picker.open()
             }
             Label {
-                anchors { left: openButton.right; right: pageButton.left; rightMargin: 4
-                          verticalCenter: parent.verticalCenter }
+                anchors { left: openButton.right; right: saveButton.visible ? saveButton.left : pageButton.left
+                          rightMargin: 4; verticalCenter: parent.verticalCenter }
                 text: window.reader.name
                 font.pixelSize: 18
                 elide: Text.ElideRight
                 color: window.inkColor
+            }
+            // Guardar: only while there is something to save. The changes are
+            // never lost meanwhile (the journal), but the PDF only changes here.
+            ToolButton {
+                id: saveButton
+                objectName: "guardar"
+                anchors { right: pageButton.left; verticalCenter: parent.verticalCenter }
+                height: window.touch + 8
+                visible: window.unsaved
+                enabled: !window.reader.saving
+                text: window.reader.saving ? qsTr("Guardando…") : qsTr("Guardar")
+                font.pixelSize: 16
+                font.capitalization: Font.MixedCase
+                Material.foreground: Material.accent
+                onClicked: window.reader.save()
+                onVisibleChanged: if (visible) reportSave.restart()
+                Timer { id: reportSave; interval: 300; onTriggered: window.report("guardar", saveButton) }
             }
             // The page number; touching it asks which page to go to.
             ToolButton {
@@ -1705,7 +1736,20 @@ ApplicationWindow {
             Qt.inputMethod.show()
             reportNote.restart()
         }
-        onClosed: Qt.inputMethod.hide()
+        onClosed: {
+            Qt.inputMethod.hide()
+            draftTimer.stop()
+            window.marks.noteDraft(-1, 0, 0, "", "")  // kept or thrown away: no draft any more
+        }
+        Timer {
+            id: draftTimer
+            interval: 2000
+            onTriggered: {
+                var n = noteEditor.note, p = noteEditor.place
+                if (n) window.marks.noteDraft(n.page, 0, 0, n.name, noteText.text)
+                else if (p) window.marks.noteDraft(p.page, p.fx, p.fy, "", noteText.text)
+            }
+        }
         Timer {
             id: reportNote
             interval: 400
@@ -1720,6 +1764,9 @@ ApplicationWindow {
             TextArea {
                 id: noteText
                 objectName: "noteText"
+                // What is written is kept apart every two seconds: if the app
+                // is closed by force, the note comes back.
+                onTextChanged: if (noteEditor.opened) draftTimer.restart()
                 placeholderText: qsTr("Escribe la nota")
                 wrapMode: TextEdit.Wrap
                 font.pixelSize: 17
@@ -1765,6 +1812,57 @@ ApplicationWindow {
                                           + Math.round(at.y * window.dpr))
             }
         }
+    }
+
+    // ---- Back with changes not saved: save them in the PDF or not. ----
+    Dialog {
+        id: saveQuestion
+        objectName: "saveQuestion"
+        modal: true
+        x: (window.width - width) / 2
+        y: (window.height - height) / 2
+        width: Math.min(window.width - 32, 420)
+        title: qsTr("¿Guardar los cambios?")
+        background: Rectangle { color: window.barColor; radius: 16 }
+        onOpened: reportQuestion.restart()
+        Timer {
+            id: reportQuestion
+            interval: 400
+            onTriggered: {
+                window.report("pregunta-guardar", askSave)
+                window.report("pregunta-no-guardar", askDiscard)
+            }
+        }
+        Label {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            text: qsTr("Lo que has marcado en «%1» todavía no está en el PDF.").arg(window.reader.name)
+            color: window.inkColor
+            font.pixelSize: 16
+        }
+        footer: DialogButtonBox {
+            Button {
+                id: askDiscard
+                objectName: "pregunta-no-guardar"
+                text: qsTr("No guardar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
+                onClicked: {
+                    saveQuestion.close()
+                    window.reader.discard()
+                }
+            }
+            Button {
+                text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            Button {
+                id: askSave
+                objectName: "pregunta-guardar"
+                text: qsTr("Guardar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
+        onAccepted: window.reader.save()
     }
 
     // ---- A short notice at the bottom, with Deshacer after a change. ----

@@ -11,10 +11,12 @@
 - Probar en un móvil de verdad.
 - Textos de la app en los cinco idiomas, como en el programa de ordenador (ya van con `qsTr`, falta el catálogo).
 - Los PDF recibidos o abiertos se copian en `documentos/` de la app y no se borran nunca: hace falta verlos y borrarlos
-  (con la carpeta de documentos de M.5). Uno recibido con el mismo nombre que otro lo sustituye.
+  (con la carpeta de documentos de M.5).
 - M.3, lo que falta: cambiar el color de algo ya marcado y la ronda de pulido con el dedo en un móvil de verdad.
-- Lo anotado todavía no se guarda en el archivo: se pierde al cerrar la app hasta M.4 (diario y guardar).
-- Guardar (M.4): lo anotado se guarda en la copia; falta poder guardarlo también en el archivo original (pedir permiso
-  de escritura a la otra app o «Guardar como»).
+- M.4, lo que falta: ver y recuperar las versiones anteriores y los cambios apartados con «No guardar» (las piezas ya
+  los guardan); guardar también en el archivo de la otra app (pedir permiso de escritura) o «Guardar una copia» y
+  «Compartir»; el ajuste «Guardar solo mientras trabajo» del ordenador.
+- Atrás con cambios: tras «Guardar» o «No guardar» hay que pulsar atrás otra vez para salir (Qt solo saca la app si
+  nadie coge la tecla); estudiar salir directamente.
 - Papel de noche: los iconos de la barra de estado de Android siguen oscuros sobre la barra oscura; ponerlos claros.
 - Buscar: opciones de palabra completa y coincidencia exacta (el buscador ya las tiene; falta dónde ponerlas en el móvil).
