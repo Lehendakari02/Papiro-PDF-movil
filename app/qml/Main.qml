@@ -147,6 +147,7 @@ ApplicationWindow {
             window.report("listaResultados", resultsButton)
             window.report("volver", backButton)
             window.report("abrir", openButton)
+            window.report("documento", nameButton)
         }
     }
     onStatusBarChanged: reportBars.restart()
