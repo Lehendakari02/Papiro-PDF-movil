@@ -22,6 +22,9 @@ import QtQuick.Window
 // - "Anotar" in the bottom bar: one finger draws, two fingers move and zoom;
 //   colour, thickness, eraser, Deshacer, Rehacer. A pen draws always;
 // - after each mark, a notice at the bottom with "Deshacer".
+// Not losing anything (M.4): Guardar when something is not saved; touching
+// the document's name opens its menu: Guardar, Guardar una copia, Versiones
+// anteriores and the changes set aside with "No guardar".
 // The app uses the whole screen, under Android's status bar and gesture
 // bar: the top bar grows by the status bar's height (so its colour goes up
 // to the edge), the bottom bar by the gesture bar's, and nothing that must
@@ -97,7 +100,8 @@ ApplicationWindow {
                                         || (unsaved && !reader.saving))
                                        && !results.opened && !outlinePanel.opened && !goTo.opened
                                        && !tones.opened && !penColours.opened && !noteEditor.opened
-                                       && !saveQuestion.opened
+                                       && !saveQuestion.opened && !docMenu.opened && !versionsDialog.opened
+                                       && !asideDialog.opened
     function goBack() {
         if (sel !== null) clearSelection()
         else if (picked !== null) picked = null
@@ -898,13 +902,27 @@ ApplicationWindow {
                 iconPath: window.icons.open
                 onClicked: picker.open()
             }
-            Label {
+            // The document's name: touching it opens the document's menu.
+            ItemDelegate {
+                id: nameButton
+                objectName: "documento"
                 anchors { left: openButton.right; right: saveButton.visible ? saveButton.left : pageButton.left
                           rightMargin: 4; verticalCenter: parent.verticalCenter }
+                height: window.touch + 8
+                leftPadding: 4
                 text: window.reader.name
                 font.pixelSize: 18
-                elide: Text.ElideRight
-                color: window.inkColor
+                Material.foreground: window.inkColor
+                contentItem: Label {
+                    text: nameButton.text
+                    font: nameButton.font
+                    elide: Text.ElideRight
+                    color: window.inkColor
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Item {}
+                onClicked: docMenu.open()
+                Accessible.name: qsTr("Documento: %1").arg(window.reader.name)
             }
             // Guardar: only while there is something to save. The changes are
             // never lost meanwhile (the journal), but the PDF only changes here.
@@ -1812,6 +1830,230 @@ ApplicationWindow {
                 var at = window.sceneOf(place.page, place.fx, place.fy)  // for the emulator test
                 if (at) window.reader.log("Sitio nota " + Math.round(at.x * window.dpr) + " "
                                           + Math.round(at.y * window.dpr))
+            }
+        }
+    }
+
+    // ---- The document's menu, from the bottom (touching its name). ----
+    function sizeText(bytes) {
+        if (bytes >= 1048576) return qsTr("%1 MB").arg((bytes / 1048576).toLocaleString(Qt.locale(), "f", 1))
+        return qsTr("%1 kB").arg(Math.max(1, Math.round(bytes / 1024)))
+    }
+    function whenText(ms) {
+        return new Date(ms).toLocaleString(Qt.locale(), "d MMM yyyy, HH:mm")
+    }
+    property var versionList: []
+    property var asideList: []
+    Popup {
+        id: docMenu
+        objectName: "docMenu"
+        modal: true
+        x: 0
+        y: window.height - height
+        width: window.width
+        padding: 8
+        bottomPadding: 8 + window.gestureBar
+        background: Rectangle { color: window.barColor; radius: 16 }
+        onAboutToShow: window.asideList = window.reader.setAside()
+        onOpened: reportDocMenu.restart()
+        Timer {
+            id: reportDocMenu
+            interval: 300
+            onTriggered: {
+                for (var i = 0; i < docItems.children.length; i++)
+                    window.report(docItems.children[i].objectName, docItems.children[i])
+            }
+        }
+        Column {
+            id: docItems
+            width: parent.width
+            Label {
+                width: parent.width
+                padding: 12
+                text: window.reader.name
+                font.pixelSize: 18; font.bold: true
+                elide: Text.ElideRight
+                color: window.inkColor
+            }
+            ItemDelegate {
+                objectName: "menu-guardar"
+                width: parent.width
+                visible: window.marks.changed
+                text: qsTr("Guardar")
+                onClicked: { docMenu.close(); window.reader.save() }
+            }
+            ItemDelegate {
+                objectName: "menu-copia"
+                width: parent.width
+                text: qsTr("Guardar una copia…")
+                onClicked: { docMenu.close(); copyPicker.open() }
+            }
+            ItemDelegate {
+                objectName: "menu-versiones"
+                width: parent.width
+                text: qsTr("Versiones anteriores")
+                onClicked: {
+                    docMenu.close()
+                    window.versionList = window.reader.versions()
+                    versionsDialog.open()
+                }
+            }
+            ItemDelegate {
+                objectName: "menu-apartados"
+                width: parent.width
+                visible: window.asideList.length > 0
+                text: qsTr("Cambios que no guardaste (%1)").arg(window.asideList.length)
+                onClicked: { docMenu.close(); asideDialog.open() }
+            }
+        }
+    }
+    FileDialog {
+        id: copyPicker
+        title: qsTr("Guardar una copia")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "pdf"
+        nameFilters: [qsTr("Documentos PDF (*.pdf)")]
+        selectedFile: window.reader.name + ".pdf"
+        onAccepted: {
+            if (window.reader.saveCopy(selectedFile.toString())) notice.show(qsTr("Copia guardada"), false)
+            else notice.show(qsTr("No se ha podido guardar la copia"), false)
+        }
+    }
+    // Earlier versions: how the PDF was before each first Guardar of a day of
+    // work. Going back to one keeps how it is now as one more version.
+    Dialog {
+        id: versionsDialog
+        objectName: "versionsDialog"
+        property int chosen: -1
+        modal: true
+        x: (window.width - width) / 2
+        y: window.statusBar + 56
+        width: Math.min(window.width - 32, 420)
+        title: chosen < 0 ? qsTr("Versiones anteriores") : qsTr("¿Volver a esta versión?")
+        background: Rectangle { color: window.barColor; radius: 16 }
+        onAboutToShow: chosen = -1
+        onOpened: reportVersions.restart()
+        Timer {
+            id: reportVersions
+            interval: 300
+            onTriggered: {
+                if (versionRows.count > 0) window.report("version-0", versionRows.itemAtIndex(0))
+                window.report("volver-version", backToVersion)
+            }
+        }
+        Column {
+            width: parent.width
+            spacing: 8
+            Label {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: window.inkColor
+                visible: versionsDialog.chosen < 0
+                text: window.versionList.length === 0
+                      ? qsTr("Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba.")
+                      : qsTr("Cómo estaba el PDF antes de guardar. Toca una para volver a ella.")
+            }
+            ListView {
+                id: versionRows
+                width: parent.width
+                height: Math.min(contentHeight, window.height * 0.45)
+                clip: true
+                visible: versionsDialog.chosen < 0
+                model: window.versionList
+                delegate: ItemDelegate {
+                    required property var modelData
+                    required property int index
+                    objectName: "version-" + index
+                    width: versionRows.width
+                    text: window.whenText(modelData.when) + " · " + window.sizeText(modelData.size)
+                    onClicked: versionsDialog.chosen = modelData.index
+                }
+            }
+            Label {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: window.inkColor
+                visible: versionsDialog.chosen >= 0
+                text: (versionsDialog.chosen >= 0
+                       ? qsTr("El PDF volverá a como estaba el %1.").arg(window.whenText(window.versionList[versionsDialog.chosen].when))
+                       : "")
+                      + " " + qsTr("Cómo está ahora se guarda también como versión, así que puedes volver.")
+                      + (window.marks.changed ? " " + qsTr("Lo que no has guardado se aparta y lo puedes recuperar.") : "")
+            }
+        }
+        footer: DialogButtonBox {
+            Button {
+                text: versionsDialog.chosen < 0 ? qsTr("Cerrar") : qsTr("Cancelar")
+                flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            Button {
+                id: backToVersion
+                objectName: "volver-version"
+                visible: versionsDialog.chosen >= 0
+                text: qsTr("Volver a esta"); flat: true; focusPolicy: Qt.NoFocus
+                onVisibleChanged: if (visible) reportVersions.restart()
+                onClicked: {
+                    var which = versionsDialog.chosen
+                    versionsDialog.close()
+                    if (!window.reader.restoreVersion(which)) notice.show(qsTr("No se ha podido volver a esa versión"), false)
+                }
+            }
+        }
+    }
+    // Changes set aside with "No guardar": kept some days, as on the computer.
+    Dialog {
+        id: asideDialog
+        objectName: "asideDialog"
+        modal: true
+        x: (window.width - width) / 2
+        y: window.statusBar + 56
+        width: Math.min(window.width - 32, 420)
+        title: qsTr("Cambios que no guardaste")
+        background: Rectangle { color: window.barColor; radius: 16 }
+        onOpened: reportAside.restart()
+        Timer {
+            id: reportAside
+            interval: 300
+            onTriggered: if (asideRows.count > 0) window.report("apartado-0", asideRows.itemAtIndex(0))
+        }
+        Column {
+            width: parent.width
+            spacing: 8
+            Label {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: window.inkColor
+                text: qsTr("Se guardan unos días por si pulsaste «No guardar» con prisa. Toca uno para ponerlo otra vez en el documento.")
+            }
+            ListView {
+                id: asideRows
+                width: parent.width
+                height: Math.min(contentHeight, window.height * 0.45)
+                clip: true
+                model: window.asideList
+                delegate: ItemDelegate {
+                    required property var modelData
+                    required property int index
+                    objectName: "apartado-" + index
+                    width: asideRows.width
+                    text: window.whenText(modelData.when) + " · "
+                          + (modelData.count === 1 ? qsTr("1 cambio") : qsTr("%1 cambios").arg(modelData.count))
+                    onClicked: {
+                        asideDialog.close()
+                        var brought = window.reader.bringBack(modelData.index)
+                        if (brought > 0)
+                            notice.show(brought === 1 ? qsTr("Se ha recuperado 1 cambio")
+                                                      : qsTr("Se han recuperado %1 cambios").arg(brought), false)
+                        else notice.show(qsTr("No se ha podido recuperar"), false)
+                    }
+                }
+            }
+        }
+        footer: DialogButtonBox {
+            Button {
+                text: qsTr("Cerrar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
             }
         }
     }

@@ -13,8 +13,10 @@
 - Los PDF recibidos o abiertos se copian en `documentos/` de la app y no se borran nunca: hace falta verlos y borrarlos
   (con la carpeta de documentos de M.5).
 - M.3, lo que falta: cambiar el color de algo ya marcado y la ronda de pulido con el dedo en un móvil de verdad.
-- M.4, lo que falta: ver y recuperar las versiones anteriores y los cambios apartados con «No guardar» (las piezas ya
-  los guardan); guardar también en el archivo de la otra app (pedir permiso de escritura) o «Guardar una copia» y
-  «Compartir»; el ajuste «Guardar solo mientras trabajo» del ordenador.
+- M.4, lo que falta: guardar también en el archivo de la otra app (pedir permiso de escritura), «Compartir» (necesita
+  un FileProvider en la parte Java) y el ajuste «Guardar solo mientras trabajo» del ordenador.
+- Rapidez en móviles modestos (requisito de Papiro-PDF, 18-dic): fijar cifras (abrir la app, abrir un PDF de cientos
+  de páginas y uno escaneado, pasar páginas) y medirlas en un Android modesto y un iPhone. El primer arranque tarda
+  23-26 s en el emulador (desempaquetar): bajarlo.
 - Papel de noche: los iconos de la barra de estado de Android siguen oscuros sobre la barra oscura; ponerlos claros.
 - Buscar: opciones de palabra completa y coincidencia exacta (el buscador ya las tiene; falta dónde ponerlas en el móvil).

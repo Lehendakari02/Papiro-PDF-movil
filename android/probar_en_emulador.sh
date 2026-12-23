@@ -386,10 +386,38 @@ once() { [ "$(times "Recuperados")" = "$recovered" ]; }
 desc="y al volver no hay nada que recuperar: está en el PDF"; check once
 shot vuelta
 
+# The document's menu (touching its name): go back to an earlier version,
+# bring back what that set aside, and save a copy where one chooses.
+draw_line
+press documento 3
+shot menu-documento
+press menu-versiones 3
+shot versiones
+press version-0 2
+press volver-version 4
+desc="«Versiones anteriores» vuelve a la de antes"; check wait_for "Vuelta a la versión 1 de contrato.pdf" 20
+sleep 4
+shot version-vuelta
+press documento 3
+press menu-apartados 3
+shot apartados
+press apartado-0 3
+desc="y lo que no estaba guardado se puede recuperar"; check wait_for "Recuperados 1 cambios apartados" 15
+sleep 2
+press documento 3
+press menu-copia 5
+shot guardar-copia
+save=$(find_text SAVE); [ -z "$save" ] && save=$(find_text Save)
+echo "Botón de guardar del selector: ${save:-no está}"
+[ -n "$save" ] && adb shell input tap $save
+desc="«Guardar una copia» la guarda donde se elige"; check wait_for "Copia guardada" 20
+sleep 3
+shot copia-guardada
+
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

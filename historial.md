@@ -23,3 +23,5 @@ Una línea por PR.
 - PR 9 (15-dic-2026): M.4, primera parte. Diario de cambios (vuelve todo si la app se cierra a la fuerza), «Guardar»
   seguro con copia de cómo estaba, pregunta al salir con cambios (y luego sale sola) y la nota a medio escribir. Arreglado: un PDF recibido
   otra vez pisaba la copia con lo guardado.
+- PR 10 (23-dic-2026): M.4, segunda parte. Menú del documento (tocar su nombre): Guardar una copia con el selector de
+  Android, Versiones anteriores (volver a una sin perder la de ahora) y Cambios que no guardaste (ponerlos otra vez).

@@ -100,6 +100,25 @@ class Annotations(QObject):
             self.journal.saved(count)
         self.historyChanged.emit()
 
+    def bring_back(self, entries):
+        """Puts back changes set aside with "No guardar", as new changes (they
+        can be undone and are not saved until Guardar). Returns how many."""
+        brought, pages = 0, set()
+        for order, undone in entries:
+            try:
+                with self.lock:
+                    pages.update((order.undo if undone else order.apply)(self.document))
+            except CommandError as error:  # the file changed since: that one cannot go back
+                print(f"No se pudo recuperar un cambio: {error}", flush=True)
+                continue
+            if not undone:
+                self._done.append(order)
+            self._record(order, undone)
+            brought += 1
+        self._undone.clear()
+        self._changed(sorted(pages))
+        return brought
+
     @property
     def unsaved_count(self):
         return len(self._unsaved)

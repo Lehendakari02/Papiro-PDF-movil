@@ -32,7 +32,8 @@ from PySide6.QtQuick import QQuickImageProvider
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from app.core.journal import Journal
 from app.core.outline import read_outline
-from app.core.saving import SaveError
+from app.core.saving import SaveError, write_copy
+from app.core.versions import VersionError, Versions
 from app.core.search import search_document
 from anotar import Annotations
 from documentos import ARRIVING, place_received, save_in_place
@@ -225,6 +226,90 @@ class Reader(QObject):
             QTimer.singleShot(0, lambda: self.opener.open(path))
         if leave:
             self.leave()
+
+    # ---- The document's menu: earlier versions, changes set aside, a copy. ----
+    def _versions(self):
+        return Versions(VERSIONS).of(self.path)
+
+    @Slot(result="QVariantList")
+    def versions(self):
+        """The earlier versions of this PDF, the newest first:
+        [{"index", "when" (ms since 1970), "size" (bytes)}]."""
+        found = sorted(self._versions(), key=lambda v: v.when, reverse=True)
+        print(f"Versiones anteriores: {len(found)}", flush=True)
+        return [{"index": i, "when": v.when * 1000, "size": v.size} for i, v in enumerate(found)]
+
+    @Slot(int, result=bool)
+    def restoreVersion(self, index):
+        """The PDF goes back to that version. How it is now is kept as one more
+        version, and changes not saved are set aside: nothing is lost."""
+        found = sorted(self._versions(), key=lambda v: v.when, reverse=True)
+        if not 0 <= index < len(found):
+            return False
+        journal = self._marks.journal
+        if journal is not None and self._marks.changed:
+            journal.discard()
+        try:
+            with self.lock:
+                Versions(VERSIONS).restore(found[index], self.path)
+        except (VersionError, OSError) as error:
+            print(f"No se pudo volver a la versión: {error}", flush=True)
+            return False
+        print(f"Vuelta a la versión {index + 1} de {Path(self.path).name}", flush=True)
+        if self.opener:
+            path = Path(self.path)
+            QTimer.singleShot(0, lambda: self.opener.open(path))
+        return True
+
+    def _set_aside(self):
+        key = Path(self.path).absolute()
+        return [p for p in Journal(JOURNAL).discarded() if Path(p.path).absolute() == key]
+
+    @Slot(result="QVariantList")
+    def setAside(self):
+        """Changes set aside with "No guardar" (kept some days), the newest
+        first: [{"index", "when" (ms), "count"}]."""
+        found = self._set_aside()
+        print(f"Cambios apartados: {len(found)}", flush=True)
+        return [{"index": i, "when": p.when * 1000, "count": p.count} for i, p in enumerate(found)]
+
+    @Slot(int, result=int)
+    def bringBack(self, index):
+        """Puts those changes back on the document; returns how many."""
+        found = self._set_aside()
+        if not 0 <= index < len(found):
+            return 0
+        brought = self._marks.bring_back(found[index].entries)
+        Journal(JOURNAL).forget(found[index])
+        print(f"Recuperados {brought} cambios apartados", flush=True)
+        return brought
+
+    @Slot(str, result=bool)
+    def saveCopy(self, url):
+        """Guardar una copia: the PDF as it is now (with what is not saved yet)
+        wherever the person chose with Android's chooser (a content://
+        address, which Qt writes), or in a folder of the computer. The open
+        PDF does not change."""
+        address = QUrl(url)
+        try:
+            with self.lock:
+                temp = write_copy(self.document, DATA / "copia.pdf")
+            data = temp.read_bytes()
+            temp.unlink(missing_ok=True)
+        except (SaveError, OSError) as error:
+            print(f"No se pudo guardar la copia: {error}", flush=True)
+            return False
+        target = QFile(address.toLocalFile() if address.isLocalFile() else url)
+        if not target.open(QIODevice.OpenModeFlag.WriteOnly | QIODevice.OpenModeFlag.Truncate):
+            print(f"No se pudo guardar la copia en {url}", flush=True)
+            return False
+        written = target.write(data)
+        target.close()
+        if written != len(data):
+            print(f"La copia quedó a medias en {url}", flush=True)
+            return False
+        print(f"Copia guardada: {QFileInfo(url).fileName() or url}", flush=True)
+        return True
 
     @Slot()
     def leave(self):
