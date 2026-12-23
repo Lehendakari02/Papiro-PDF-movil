@@ -50,6 +50,7 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
 - En el ordenador se prueba con `python app/main.py [archivo.pdf]` (PySide6 6.12 y PyMuPDF 2.1).
 - `pruebas/probar_gestos.py`: prueba los gestos en el ordenador con toques de verdad (pellizco con dos dedos, mover,
   doble toque) y la barra de abajo (buscar, índice, página, aspecto), y guarda capturas. `QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py [carpeta]`.
+  `PAPIRO_PRUEBA_TAMANO=915x412` prueba otro tamaño de pantalla (GitHub la pasa también en 360x640, 915x412 y 800x1280).
 - `.github/workflows/motor-android.yml`, en cada PR:
   0. **Gestos en el ordenador**: `pruebas/probar_gestos.py` (un minuto).
   1. **PyMuPDF para Android**, para `x86_64` (el emulador) y `arm64-v8a` (los móviles de verdad): compila PyMuPDF 2.1 (y MuPDF) para Android con cibuildwheel. Los apaños para que

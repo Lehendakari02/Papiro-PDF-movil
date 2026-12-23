@@ -87,7 +87,8 @@ def main_test(folder):
     reader.setTone("claro")
     main_test.engine = engine  # alive until the end (os._exit)
     window = engine.rootObjects()[0]
-    window.resize(412, 915)
+    width, height = (int(n) for n in os.environ.get("PAPIRO_PRUEBA_TAMANO", "412x915").split("x"))
+    window.resize(width, height)
     device = QTest.createTouchDevice()
 
     def shot(name):
@@ -109,7 +110,7 @@ def main_test(folder):
         QGuiApplication.processEvents()
 
     # Pinch: two fingers open from the middle of the screen.
-    cx, cy = 206, 450
+    cx, cy = width // 2, height // 2
     touch([(0, "press", QPoint(cx - 40, cy)), (1, "press", QPoint(cx + 40, cy))])
     for step in range(1, 21):
         spread = 40 + step * 8
@@ -127,9 +128,9 @@ def main_test(folder):
     wait(1)  # a single tap waits a moment before it counts
     check(window.property("barsShown"), "el pellizco no oculta las barras (no cuenta como toque)")
     wait(1)
-    for image_id, width, height in tiles:
-        check(width * height < 4 * 412 * 915 * window.property("dpr") ** 2,
-              f"el trozo {image_id} es solo lo que se ve ({width}x{height})")
+    for image_id, tile_w, tile_h in tiles:
+        check(tile_w * tile_h < 4 * width * height * window.property("dpr") ** 2,
+              f"el trozo {image_id} es solo lo que se ve ({tile_w}x{tile_h})")
     shot("2-pellizco")
 
     # One finger moves the zoomed page; a new piece is drawn when it stops.
@@ -232,10 +233,10 @@ def main_test(folder):
     tap("listaResultados", 1)
     shot("8-lista-de-resultados")
     rows = [i for i in items() if i.objectName().startswith("resultado-") and i.isVisible()
-            and 500 < i.mapToScene(QPointF(0, 0)).y() < 850]
-    check(len(rows) > 3, f"la lista enseña los resultados con su frase ({len(rows)} a la vista)")
-    chosen = rows[2].property("hit")
-    tap(rows[2].objectName(), 1)
+            and 0.3 * height < i.mapToScene(QPointF(0, 0)).y() < 0.88 * height]
+    check(len(rows) >= (3 if height > 700 else 2), f"la lista enseña los resultados con su frase ({len(rows)} a la vista)")
+    chosen = rows[len(rows) // 2].property("hit")
+    tap(rows[len(rows) // 2].objectName(), 1)
     check(window.property("hitIndex") == chosen, "tocar uno de la lista lleva a él")
     check(pages.property("currentPage") == hits[chosen]["page"], "y se ve su página")
     tap("anterior")
@@ -263,8 +264,8 @@ def main_test(folder):
     tap("indice", 1)
     shot("9-indice")
     entries = [i for i in items() if i.objectName().startswith("apartado-") and i.isVisible()
-               and 200 < i.mapToScene(QPointF(0, 0)).y() < 800]
-    check(len(entries) > 5, f"el índice enseña los apartados ({len(entries)} a la vista)")
+               and 0.22 * height < i.mapToScene(QPointF(0, 0)).y() < 0.8 * height]
+    check(len(entries) >= (6 if height > 700 else 4), f"el índice enseña los apartados ({len(entries)} a la vista)")
     target = entries[len(entries) // 2]
     wanted_page = target.property("page")
     tap(target.objectName(), 1)
@@ -287,8 +288,8 @@ def main_test(folder):
     tap("papel-noche", 1.5)
     check(reader.tone == "noche", "el papel de noche se elige")
     shot("12-noche")
-    touch([(0, "press", QPoint(cx, 300))])  # outside the panel: it closes
-    touch([(0, "release", QPoint(cx, 300))])
+    touch([(0, "press", QPoint(cx, height // 6))])  # outside the panel: it closes
+    touch([(0, "release", QPoint(cx, height // 6))])
     wait(1.5)
     check(item("papel-noche") is None or not item("papel-noche").isVisible(),
           "tocar fuera cierra el panel de aspecto")
@@ -384,7 +385,7 @@ def main_test(folder):
     check(window.property("drawing"), "«Anotar» pone el dedo a dibujar")
     shot("18-anotar")
     before = marks.count(page)
-    stroke([QPoint(80 + step * 12, 420 + (step % 6) * 10) for step in range(22)])
+    stroke([QPoint(80 + step * 12, int(height * 0.40) + (step % 6) * 10) for step in range(22)])
     check(wait(2, lambda: marks.count(page) == before + 1) and "Ink" in kinds(page), "un dedo dibuja")
     wait(0.8)
     shot("19-dibujo")
@@ -416,10 +417,10 @@ def main_test(folder):
     tap("lapiz-color", 0.8)
     tap("lapiz-1", 0.5)
     tap("grosor", 0.3)
-    stroke([QPoint(80 + step * 12, 520) for step in range(22)])
+    stroke([QPoint(80 + step * 12, int(height * 0.60)) for step in range(22)])
     check(wait(2, lambda: marks.count(page) == before + 1), "otro color y otro grosor")
     tap("goma", 0.3)
-    stroke([QPoint(200, 480 + step * 6) for step in range(14)], pause=0.07)
+    stroke([QPoint(200, int(height * 0.52) + step * int(height * 0.012)) for step in range(14)], pause=0.07)
     check(wait(2, lambda: marks.count(page) == before), "la goma borra lo que toca")
     tap("deshacer", 0.5)
     check(marks.count(page) == before + 1, "«Deshacer» lo devuelve")
@@ -473,6 +474,7 @@ def main_test(folder):
     check(not notes_on(page), "«Borrar» la quita")
     # A long press where there is no text: a note there.
     blank = scene(page, 0.03, 0.5)
+    blank.setY(min(max(blank.y(), height // 3), height * 2 // 3))  # the margin, where it is on the screen
     hold(blank)
     check(wait(2, editor_open), "una pulsación larga sin texto debajo abre una nota nueva")
     QTest.keyClick(window, Qt.Key.Key_Escape)
@@ -537,7 +539,8 @@ def main_test(folder):
     check(wait(5, lambda: opener.engine is not engine), "un PDF de otra app se abre solo")
     check(not main.INBOX.exists(), "y el aviso se borra")
     window = opener.engine.rootObjects()[0]
-    window.resize(412, 915)
+    width, height = (int(n) for n in os.environ.get("PAPIRO_PRUEBA_TAMANO", "412x915").split("x"))
+    window.resize(width, height)
     check(opener.engine.reader.name == "Mi contrato" and window.property("pageCount") == 3,
           "es el documento recibido")
     key = str(opener.engine.reader.key)
@@ -550,7 +553,8 @@ def main_test(folder):
     opener.engine.reader.openUrl(QUrl.fromLocalFile(str(main.sample())).toString())
     check(wait(5, lambda: opener.engine is not second), "«Abrir» abre otro PDF")
     window = opener.engine.rootObjects()[0]
-    window.resize(412, 915)
+    width, height = (int(n) for n in os.environ.get("PAPIRO_PRUEBA_TAMANO", "412x915").split("x"))
+    window.resize(width, height)
     pages = window.findChild(QQuickItem, "pages")
     check(wait(5, lambda: pages.property("currentPage") == 19),
           f"vuelve a la página donde se dejó (20; está en {pages.property('currentPage') + 1})")
@@ -577,7 +581,7 @@ def main_test(folder):
         old = opener.engine
         check(opener.open(path), f"se abre {path.name}")
         globals()["window"] = opener.engine.rootObjects()[0]
-        globals()["window"].resize(412, 915)
+        globals()["window"].resize(width, height)
         wait(1)
         return opener.engine is not old
 
@@ -630,7 +634,8 @@ def main_test(folder):
     check(wait(5, lambda: opener.engine is not first), "«No guardar» vuelve a abrir el PDF")
     check(LOG.count("Salir de la app") == 1, "y sale de la app")
     window = opener.engine.rootObjects()[0]
-    window.resize(412, 915)
+    width, height = (int(n) for n in os.environ.get("PAPIRO_PRUEBA_TAMANO", "412x915").split("x"))
+    window.resize(width, height)
     reader = opener.engine.reader
     check([n.text for n in page_notes(reader.document, 0)] == ["Primera nota"] and reader.recovered == 0,
           "tal como estaba guardado")

@@ -28,3 +28,7 @@ Una línea por PR.
 - PR 11 (23-dic-2026): «Compartir…» en el menú del documento (la lista de apps de Android, con lo no guardado) y
   «Guardar solo mientras trabajo», apagado de serie como en el ordenador. Arreglado: atrás con el menú del documento
   abierto mandaba la app al fondo en vez de cerrarlo.
+- PR 12 (23-dic-2026): repaso con los dedos en móvil pequeño, tableta y en horizontal. Hojas de abajo y avisos de
+  ancho cómodo y centrados; el menú del documento se desliza si no cabe; la lista de resultados más alta en
+  horizontal. La app se llama «Papiro PDF» y lleva el icono del programa. La prueba de gestos se pasa en cualquier
+  tamaño (`PAPIRO_PRUEBA_TAMANO=915x412`).

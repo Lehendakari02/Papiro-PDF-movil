@@ -26,6 +26,11 @@ jobs:
           sudo apt-get install -y -qq libegl1 libxkbcommon0 > /dev/null
           pip install -q PySide6==6.12.0 PyMuPDF==2.1
           QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py capturas
+          # The same on a small phone, on its side and on a tablet: nothing out of place.
+          for size in 360x640 915x412 800x1280; do
+            echo "=== $size ==="
+            PAPIRO_PRUEBA_TAMANO=$size QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py "capturas/$size"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

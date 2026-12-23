@@ -13,6 +13,9 @@ place for other packages. This adds, in the installed tool:
   loads before QtCore (QJniEnvironment::getJniEnv in JNI_OnLoad); and the
   list in PAPIRO_QT_LIBS for adelgazar;
 - .pdf among the files copied into the app (the sample document);
+- the name on the phone, "Papiro PDF" (the tool would show the --name,
+  PapiroPDF, which also makes the package and must not change), and the
+  program's own icon instead of Python's;
 - no SDK updates: the workflow installs what is needed (buildozer would
   otherwise try to fetch the newest build-tools, even a test one).
 Run once after `pip install PySide6`.
@@ -24,6 +27,7 @@ from pathlib import Path
 import PySide6
 
 RECIPES = Path(__file__).resolve().parent / "recetas"
+ICON = Path(__file__).resolve().parent / "icono.png"  # the desktop program's (papiro/packaging/papiro-pdf.ico)
 INTENTS = Path(__file__).resolve().parent / "abrir_pdf.xml"
 
 tool = Path(PySide6.__file__).parent / "scripts" / "deploy_lib" / "android" / "buildozer.py"
@@ -46,6 +50,9 @@ changes = {
         "        import shutil\n"
         f"        shutil.copytree({str(RECIPES)!r}, pysidedeploy_config.recipe_dir,"
         " dirs_exist_ok=True)\n",
+    '        self.set_value("app", "icon.filename", pysidedeploy_config.icon)\n':
+        f'        self.set_value("app", "icon.filename", {str(ICON)!r})\n'
+        '        self.set_value("app", "title", "Papiro PDF")\n',
 }
 for old, new in changes.items():
     if old not in text:
