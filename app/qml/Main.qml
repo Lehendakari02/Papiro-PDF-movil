@@ -98,6 +98,9 @@ ApplicationWindow {
     readonly property bool unsaved: marks.changed || reader.saving
     // The document's menu and its dialogs do not close with Back by themselves
     // (seen in the emulator: the app went to the background), so goBack does.
+    // Sheets from the bottom: the whole width on a phone held upright, and
+    // no wider than a hand's reach (centred) on a tablet or a phone on its side.
+    readonly property real sheetWidth: Math.min(window.width, 640)
     readonly property bool docPanel: docMenu.opened || versionsDialog.opened || asideDialog.opened
     readonly property bool backCloses: docPanel
                                        || ((searching || sel !== null || picked !== null || drawing
@@ -1371,9 +1374,9 @@ ApplicationWindow {
         // page stays undimmed, to judge the paper.
         modal: true
         dim: false
-        x: 0
+        x: (window.width - window.sheetWidth) / 2
         y: window.height - height
-        width: window.width
+        width: window.sheetWidth
         padding: 20
         bottomPadding: 20 + window.gestureBar
         background: Rectangle { color: window.barColor; radius: 16 }
@@ -1437,7 +1440,7 @@ ApplicationWindow {
         objectName: "results"
         edge: Qt.BottomEdge
         width: window.width
-        height: window.height * 0.6
+        height: window.height * (window.width > window.height ? 0.8 : 0.6)
         dragMargin: 0
         background: Rectangle { color: window.barColor; radius: 16 }
         bottomPadding: window.gestureBar
@@ -1883,9 +1886,9 @@ ApplicationWindow {
         id: docMenu
         objectName: "docMenu"
         modal: true
-        x: 0
+        x: (window.width - window.sheetWidth) / 2
         y: window.height - height
-        width: window.width
+        width: window.sheetWidth
         padding: 8
         bottomPadding: 8 + window.gestureBar
         background: Rectangle { color: window.barColor; radius: 16 }
@@ -1900,80 +1903,89 @@ ApplicationWindow {
                     window.report(docItems.children[i].objectName, docItems.children[i])
             }
         }
-        Column {
-            id: docItems
-            width: parent.width
-            Label {
+        // On a phone on its side the menu is taller than the screen: it scrolls.
+        height: Math.min(implicitHeight, window.height - window.statusBar - 16)
+        Flickable {
+            anchors.fill: parent
+            implicitHeight: docItems.height
+            contentHeight: docItems.height
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            Column {
+                id: docItems
                 width: parent.width
-                padding: 12
-                text: window.reader.name
-                font.pixelSize: 18; font.bold: true
-                elide: Text.ElideRight
-                color: window.inkColor
-            }
-            ItemDelegate {
-                objectName: "menu-guardar"
-                width: parent.width
-                visible: window.marks.changed
-                text: qsTr("Guardar")
-                onClicked: { docMenu.close(); window.reader.save() }
-            }
-            ItemDelegate {
-                objectName: "menu-copia"
-                width: parent.width
-                text: qsTr("Guardar una copia…")
-                onClicked: { docMenu.close(); copyPicker.open() }
-            }
-            ItemDelegate {
-                objectName: "menu-compartir"
-                width: parent.width
-                text: qsTr("Compartir…")
-                onClicked: {
-                    docMenu.close()
-                    if (!window.reader.share()) notice.show(qsTr("No se ha podido compartir"), false)
+                Label {
+                    width: parent.width
+                    padding: 12
+                    text: window.reader.name
+                    font.pixelSize: 18; font.bold: true
+                    elide: Text.ElideRight
+                    color: window.inkColor
                 }
-            }
-            ItemDelegate {
-                objectName: "menu-versiones"
-                width: parent.width
-                text: qsTr("Versiones anteriores")
-                onClicked: {
-                    docMenu.close()
-                    window.versionList = window.reader.versions()
-                    versionsDialog.open()
+                ItemDelegate {
+                    objectName: "menu-guardar"
+                    width: parent.width
+                    visible: window.marks.changed
+                    text: qsTr("Guardar")
+                    onClicked: { docMenu.close(); window.reader.save() }
                 }
-            }
-            SwitchDelegate {
-                id: autoSaveSwitch
-                objectName: "menu-guardar-solo"
-                width: parent.width
-                text: qsTr("Guardar solo mientras trabajo")
-                checked: window.reader.autoSave
-                enabled: !window.reader.signed
-                onToggled: {
-                    window.reader.autoSave = checked
-                    if (checked) window.saveByItself()
+                ItemDelegate {
+                    objectName: "menu-copia"
+                    width: parent.width
+                    text: qsTr("Guardar una copia…")
+                    onClicked: { docMenu.close(); copyPicker.open() }
                 }
-                Accessible.description: help.text
-            }
-            Label {
-                id: help
-                width: parent.width
-                leftPadding: 16; rightPadding: 16; bottomPadding: 8
-                wrapMode: Text.WordWrap
-                font.pixelSize: 13
-                opacity: 0.7
-                color: window.inkColor
-                text: window.reader.signed
-                      ? qsTr("Este PDF está firmado: solo se guarda cuando tú lo pides.")
-                      : qsTr("Guarda el PDF tras un rato sin cambios y al salir de la app. Siempre puedes volver a una versión anterior.")
-            }
-            ItemDelegate {
-                objectName: "menu-apartados"
-                width: parent.width
-                visible: window.asideList.length > 0
-                text: qsTr("Cambios que no guardaste (%1)").arg(window.asideList.length)
-                onClicked: { docMenu.close(); asideDialog.open() }
+                ItemDelegate {
+                    objectName: "menu-compartir"
+                    width: parent.width
+                    text: qsTr("Compartir…")
+                    onClicked: {
+                        docMenu.close()
+                        if (!window.reader.share()) notice.show(qsTr("No se ha podido compartir"), false)
+                    }
+                }
+                ItemDelegate {
+                    objectName: "menu-versiones"
+                    width: parent.width
+                    text: qsTr("Versiones anteriores")
+                    onClicked: {
+                        docMenu.close()
+                        window.versionList = window.reader.versions()
+                        versionsDialog.open()
+                    }
+                }
+                SwitchDelegate {
+                    id: autoSaveSwitch
+                    objectName: "menu-guardar-solo"
+                    width: parent.width
+                    text: qsTr("Guardar solo mientras trabajo")
+                    checked: window.reader.autoSave
+                    enabled: !window.reader.signed
+                    onToggled: {
+                        window.reader.autoSave = checked
+                        if (checked) window.saveByItself()
+                    }
+                    Accessible.description: help.text
+                }
+                Label {
+                    id: help
+                    width: parent.width
+                    leftPadding: 16; rightPadding: 16; bottomPadding: 8
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: 13
+                    opacity: 0.7
+                    color: window.inkColor
+                    text: window.reader.signed
+                          ? qsTr("Este PDF está firmado: solo se guarda cuando tú lo pides.")
+                          : qsTr("Guarda el PDF tras un rato sin cambios y al salir de la app. Siempre puedes volver a una versión anterior.")
+                }
+                ItemDelegate {
+                    objectName: "menu-apartados"
+                    width: parent.width
+                    visible: window.asideList.length > 0
+                    text: qsTr("Cambios que no guardaste (%1)").arg(window.asideList.length)
+                    onClicked: { docMenu.close(); asideDialog.open() }
+                }
             }
         }
     }
@@ -2197,8 +2209,8 @@ ApplicationWindow {
             reportNotice.restart()
         }
         visible: noticeTimer.running
-        x: 12
-        width: window.width - 24
+        x: (window.width - width) / 2
+        width: Math.min(window.width - 24, 560)
         y: window.height - (window.barsShown ? bottomBar.height : window.safeBottom) - height - 12
         padding: 4
         leftPadding: 16

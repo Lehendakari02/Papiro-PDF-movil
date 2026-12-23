@@ -18,5 +18,6 @@
 - Rapidez en móviles modestos (requisito de Papiro-PDF, 18-dic): fijar cifras (abrir la app, abrir un PDF de cientos
   de páginas y uno escaneado, pasar páginas) y medirlas en un Android modesto y un iPhone. El primer arranque tarda
   23-26 s en el emulador (desempaquetar): bajarlo.
+- Probar en móviles de verdad de varios tamaños (el ordenador ya prueba 360x640, 915x412 y 800x1280 en cada PR).
 - Papel de noche: los iconos de la barra de estado de Android siguen oscuros sobre la barra oscura; ponerlos claros.
 - Buscar: opciones de palabra completa y coincidencia exacta (el buscador ya las tiene; falta dónde ponerlas en el móvil).

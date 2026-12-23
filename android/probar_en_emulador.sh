@@ -420,7 +420,7 @@ press menu-compartir 5
 desc="«Compartir» abre la lista de apps de Android"; check wait_for "Papiro: compartir content://" 10
 shot compartir
 received=$(times "Recibido de otra app")
-to=$(find_text PapiroPDF)
+to=$(find_text "Papiro PDF")
 echo "Papiro en la lista: ${to:-no está}"
 [ -n "$to" ] && adb shell input tap $to
 more_received() { for i in $(seq 1 20); do [ "$(times "Recibido de otra app")" -gt "$received" ] && return 0; sleep 1; done; return 1; }
