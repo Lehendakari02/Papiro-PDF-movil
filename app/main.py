@@ -403,6 +403,27 @@ class Reader(QObject):
     def savePage(self, page):
         self.settings.setValue(self._page_key(), page)
 
+    @Slot(int, float, float, float)
+    def savePlace(self, page, from_top, zoom, from_left):
+        """Where the reader was, exactly: the page, how far down it and across
+        it (0 to 1) and the zoom, so the document opens there again."""
+        self.savePage(page)
+        self.settings.setValue("sitio/" + self.path.replace("/", "|"),
+                               f"{page};{from_top:.4f};{zoom:.3f};{from_left:.4f}")
+
+    @Property("QVariantList", constant=True)
+    def startPlace(self):
+        """[page, from top, zoom, from left], or [] if nothing was kept."""
+        saved = str(self.settings.value("sitio/" + self.path.replace("/", "|"), "") or "")
+        try:
+            page, from_top, zoom, from_left = saved.split(";")
+            page, from_top, zoom, from_left = int(page), float(from_top), float(zoom), float(from_left)
+        except ValueError:
+            return []
+        if page != self.startPage:  # older than the page kept (another version of the app)
+            return []
+        return [page, min(max(from_top, 0.0), 1.0), min(max(zoom, 1.0), 6.0), min(max(from_left, 0.0), 1.0)]
+
     @Slot(str)
     def openUrl(self, url):
         """Opens the PDF chosen with "Abrir". On the phone it comes as a

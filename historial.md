@@ -32,3 +32,7 @@ Una línea por PR.
   ancho cómodo y centrados; el menú del documento se desliza si no cabe; la lista de resultados más alta en
   horizontal. La app se llama «Papiro PDF» y lleva el icono del programa. La prueba de gestos se pasa en cualquier
   tamaño (`PAPIRO_PRUEBA_TAMANO=915x412`).
+- PR 13 (23-dic-2026): «Página» enseña todas las páginas en pequeño (la de ahora marcada, un toque lleva a ella, «Ir
+  a…» para escribir el número); cada documento vuelve a abrirse en su sitio exacto y con su zoom. Arreglado: el asa
+  del borde no se dejaba coger con el dedo (la lista se quedaba el toque y movía las páginas), y el contador de
+  arriba enseñaba «1 / 39» un momento cuando el hueco entre dos páginas pasaba por un tercio de la pantalla.

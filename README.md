@@ -16,8 +16,11 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
     el borde) y nada que se toque queda debajo de las barras del sistema (`SafeArea`).
   - Abajo, al alcance del pulgar: **Buscar** (sin tildes; resultados resaltados, flechas y lista con la frase),
     **Índice** (panel desde la izquierda, solo con el botón: los bordes son del gesto de volver de Android), **Página**
-    (escribir el número; también tocando «12 / 39» arriba) y **Aspecto** (papel claro, sepia o de noche, como en el
-    ordenador; se recuerda).
+    (todas las páginas en pequeño, la de ahora marcada; un toque lleva a ella, y «Ir a…» o tocar «12 / 39» arriba
+    para escribir el número) y **Aspecto** (papel claro, sepia o de noche, como en el ordenador; se recuerda).
+  - Cada documento vuelve a abrirse en su sitio exacto y con su zoom (ajustes `sitio/…`). Al mover las páginas sale
+    un asa en el borde derecho; arrastrarla salta por el documento enseñando la página (la toma un `TapHandler`
+    para que la lista no se quede el dedo).
   - **Abrir** (arriba a la izquierda) usa el selector de archivos de Android. Un PDF enviado desde otra app («Abrir con»
     en el gestor de archivos, o «Compartir») también se abre: la parte Java lo copia en `documentos/.llegando/` de la
     app y deja su ruta en `papiro-abrir.txt`, que `main.py` mira cada 0,7 s. `app/documentos.py` le da su sitio en
