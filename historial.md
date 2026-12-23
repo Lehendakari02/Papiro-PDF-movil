@@ -34,4 +34,5 @@ Una línea por PR.
   tamaño (`PAPIRO_PRUEBA_TAMANO=915x412`).
 - PR 13 (23-dic-2026): «Página» enseña todas las páginas en pequeño (la de ahora marcada, un toque lleva a ella, «Ir
   a…» para escribir el número); cada documento vuelve a abrirse en su sitio exacto y con su zoom. Arreglado: el asa
-  del borde no se dejaba coger con el dedo (la lista se quedaba el toque y movía las páginas).
+  del borde no se dejaba coger con el dedo (la lista se quedaba el toque y movía las páginas), y el contador de
+  arriba enseñaba «1 / 39» un momento cuando el hueco entre dos páginas pasaba por un tercio de la pantalla.

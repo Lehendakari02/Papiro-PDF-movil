@@ -541,7 +541,15 @@ ApplicationWindow {
         // last one can be scrolled above the bottom bar.
         header: Item { height: topBar.height }
         footer: Item { height: bottomBar.height + window.gap * 2 }
-        property int currentPage: Math.max(0, indexAt(contentX + width / 2, contentY + height / 3))
+        // The page a third of the way down; in the gap between two pages, the
+        // next one (not 0, which made the counter show "1 / 39" for a moment).
+        property int currentPage: {
+            var x = contentX + width / 2, y = contentY + height / 3
+            var found = indexAt(x, y)
+            if (found < 0) found = indexAt(x, y + spacing + 1)
+            if (found < 0) found = indexAt(x, y - spacing - 1)
+            return Math.max(0, found)
+        }
         onCurrentPageChanged: savePage.restart()
         onContentXChanged: settleTimer.restart()
         onContentYChanged: settleTimer.restart()
@@ -1237,7 +1245,10 @@ ApplicationWindow {
             enabled: fastScroll.visible && (fastScroll.opacity > 0 || drag.active)
             // Takes the finger on touching, so the list under it never starts
             // scrolling; the drag then takes it from here.
-            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds }
+            TapHandler {
+                gesturePolicy: TapHandler.ReleaseWithinBounds
+                onPressedChanged: if (pressed) window.reader.log("Asa del borde: tocada")
+            }
             DragHandler {
                 id: drag
                 target: null

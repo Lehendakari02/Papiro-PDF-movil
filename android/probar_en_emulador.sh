@@ -229,14 +229,20 @@ sleep 3
 asa=$(place asa)
 echo "Asa del borde: ${asa:-no está}"
 if [ -n "$asa" ]; then
+  # One command: a short scroll (the handle shows) and at once the finger on
+  # the handle, dragged down. Apart, adb is slower than the handle stays.
   read -r ax ay <<< "$asa"
-  rm -rf /tmp/trazo
+  rm -rf /tmp/mover /tmp/trazo
+  python3 "$here/toques.py" trazo /tmp/mover $cx $((height * 6 / 10)) $cx $((height / 2)) \
+    "$max_x" "$max_y" "$width" "$height"
   python3 "$here/toques.py" trazo /tmp/trazo $((width - 20)) "$ay" $((width - 20)) $((height * 85 / 100)) \
     "$max_x" "$max_y" "$width" "$height"
-  adb shell "rm -rf /data/local/tmp/trazo"; adb push /tmp/trazo /data/local/tmp/ > /dev/null
+  adb shell "rm -rf /data/local/tmp/mover /data/local/tmp/trazo"
+  adb push /tmp/mover /tmp/trazo /data/local/tmp/ > /dev/null
   cmd=""
+  for f in /tmp/mover/trazo-*; do cmd+="cat /data/local/tmp/mover/$(basename "$f") > $device; sleep 0.02;"; done
+  cmd+="sleep 0.3;"
   for f in /tmp/trazo/trazo-*; do cmd+="cat /data/local/tmp/trazo/$(basename "$f") > $device; sleep 0.03;"; done
-  adb shell input swipe $cx $((height * 6 / 10)) $cx $((height * 58 / 100)) 150  # shows it again
   adb shell "$cmd"
 fi
 desc="arrastrar el asa del borde salta por el documento"; check wait_for "Asa del borde: suelta en la página" 15
