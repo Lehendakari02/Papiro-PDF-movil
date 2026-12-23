@@ -166,7 +166,17 @@ desc="tocar un apartado lleva a su página ($wanted)"; check wait_for "Ir a la p
 sleep 3
 shot apartado-elegido
 
+# Página: every page small; touching one goes to it.
+press pagina 5
+desc="«Página» enseña las páginas en pequeño"; check wait_for "Miniaturas: página" 10
+sleep 4
+shot miniaturas
+log; centre=$(grep -o "Miniatura en el centro: [0-9]*" /tmp/registro.txt | tail -1 | awk '{print $5}')
+press miniatura 4
+desc="tocar una lleva a ella ($centre)"; check wait_for "Ir a la página $centre\b" 15
+sleep 2
 press pagina 4
+press ir-numero 4
 write 20
 sleep 1
 shot ir-a-pagina
@@ -212,6 +222,28 @@ line() {  # line X0 Y0 X1 Y1: one finger draws from one place to the other
   adb shell "$cmd"
 }
 times() { log; grep -c "$1" /tmp/registro.txt; }
+# The handle on the right edge: it shows while the pages move, and dragging
+# it jumps through the document.
+adb shell input swipe $cx $((height * 6 / 10)) $cx $((height / 2)) 300
+sleep 3
+asa=$(place asa)
+echo "Asa del borde: ${asa:-no está}"
+if [ -n "$asa" ]; then
+  read -r ax ay <<< "$asa"
+  rm -rf /tmp/trazo
+  python3 "$here/toques.py" trazo /tmp/trazo $((width - 20)) "$ay" $((width - 20)) $((height * 85 / 100)) \
+    "$max_x" "$max_y" "$width" "$height"
+  adb shell "rm -rf /data/local/tmp/trazo"; adb push /tmp/trazo /data/local/tmp/ > /dev/null
+  cmd=""
+  for f in /tmp/trazo/trazo-*; do cmd+="cat /data/local/tmp/trazo/$(basename "$f") > $device; sleep 0.03;"; done
+  adb shell input swipe $cx $((height * 6 / 10)) $cx $((height * 58 / 100)) 150  # shows it again
+  adb shell "$cmd"
+fi
+desc="arrastrar el asa del borde salta por el documento"; check wait_for "Asa del borde: suelta en la página" 15
+log; grep -o "Asa del borde: suelta en la página [0-9]*" /tmp/registro.txt | tail -1
+sleep 3
+shot asa-del-borde
+
 press anotar 4
 desc="«Anotar» pone el dedo a dibujar"; check wait_for "Anotar: dibujar" 10
 shot anotar
@@ -451,7 +483,7 @@ desc="y la app sigue abierta"; check still_open
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

@@ -272,13 +272,60 @@ def main_test(folder):
     check(pages.property("currentPage") == wanted_page,
           f"tocar un apartado lleva a su página ({pages.property('currentPage') + 1}, esperada {wanted_page + 1})")
 
-    # Página: write the number.
-    tap("pagina", 0.8)
+    # Página: every page small; touching one goes to it.
+    tap("pagina", 1.5)
+    grid_popup = window.findChild(QObject, "thumbs")
+    check(grid_popup.property("opened"), "«Página» enseña todas las páginas en pequeño")
+    wait(2)
+    shot("10-miniaturas")
+    cells = [i for i in items() if i.objectName().startswith("miniatura-") and i.isVisible()
+             and 0.25 * height < i.mapToScene(QPointF(0, i.height() / 2)).y() < 0.9 * height]
+    check(len(cells) >= 4, f"varias a la vista ({len(cells)})")
+    here = [i for i in items() if i.objectName().startswith("miniatura-") and i.isVisible() and i.property("here")
+            and 0 < i.mapToScene(QPointF(0, i.height() / 2)).y() < height]
+    check(len(here) == 1 and here[0].property("index") == pages.property("currentPage"),
+          "con la página donde se está marcada")
+    chosen_cell = [c for c in cells if not c.property("here")][-1]
+    wanted_page = chosen_cell.property("index")
+    tap(chosen_cell.objectName(), 1)
+    check(not grid_popup.property("opened") and pages.property("currentPage") == wanted_page,
+          f"tocar una lleva a ella ({pages.property('currentPage') + 1}, esperada {wanted_page + 1})")
+
+    # Or write the number ("Ir a…" in the same screen).
+    tap("pagina", 1)
+    tap("ir-numero", 0.8)
     write("20")
     shot("10-ir-a-pagina")
     QTest.keyClick(window, Qt.Key.Key_Return)
     wait(1)
     check(pages.property("currentPage") == 19, f"va a la página 20 ({pages.property('currentPage') + 1})")
+
+    # The handle on the right edge: it shows while the pages move; dragging
+    # it jumps through the document.
+    edge = width - 12
+    touch([(0, "press", QPoint(cx, int(height * 0.6)))])
+    for step in range(1, 6):
+        touch([(0, "move", QPoint(cx, int(height * 0.6) - step * 20))])
+        wait(0.02)
+    touch([(0, "release", QPoint(cx, int(height * 0.6) - 100))])
+    handle = window.findChild(QQuickItem, "fastScrollThumb")
+    check(wait(0.5, lambda: handle.isVisible() and handle.parentItem().opacity() > 0.5), "al mover se ve el asa del borde")
+    start_y = int(handle.mapToScene(QPointF(4, handle.height() / 2)).y())
+    touch([(0, "press", QPoint(edge, start_y))])
+    for step in range(1, 21):
+        touch([(0, "move", QPoint(edge, start_y + step * int(height * 0.02)))])
+        wait(0.02)
+    shot("10-saltar-por-el-borde")
+    touch([(0, "release", QPoint(edge, start_y + 20 * int(height * 0.02)))])
+    wait(0.5)
+    far = pages.property("currentPage")
+    check(far > 25, f"arrastrar por el borde salta por el documento (página {far + 1})")
+    tap("pagina", 1)
+    tap("ir-numero", 0.8)
+    write("20")
+    QTest.keyClick(window, Qt.Key.Key_Return)
+    wait(1)
+    check(pages.property("currentPage") == 19, "y vuelve a la 20 para lo que sigue")
 
     # Aspecto: sepia and night paper.
     tap("aspecto", 0.8)
@@ -559,6 +606,29 @@ def main_test(folder):
     check(wait(5, lambda: pages.property("currentPage") == 19),
           f"vuelve a la página donde se dejó (20; está en {pages.property('currentPage') + 1})")
     shot("15-vuelve-donde-estaba")
+    # Zoomed in, it also comes back zoomed in, at the same place of the page.
+    wait(1)
+    for _ in range(2):  # a double tap: 2.5
+        touch([(0, "press", QPoint(cx, cy))])
+        touch([(0, "release", QPoint(cx, cy))])
+        wait(0.05)
+    check(wait(3, lambda: abs(window.property("zoom") - 2.5) < 0.01), "doble toque: ampliado")
+    wait(2.5)  # kept once it stops
+    third = opener.engine
+    opener.engine.reader.openUrl(QUrl.fromLocalFile(str(main.sample())).toString())
+    check(wait(5, lambda: opener.engine is not third), "se abre otra vez")
+    window = opener.engine.rootObjects()[0]
+    window.resize(width, height)
+    pages = window.findChild(QQuickItem, "pages")
+    check(wait(5, lambda: abs(window.property("zoom") - 2.5) < 0.05 and pages.property("currentPage") == 19),
+          f"vuelve ampliado y en su página (zoom {window.property('zoom'):.2f}, página {pages.property('currentPage') + 1})")
+    shot("15-vuelve-ampliado")
+    for _ in range(2):  # back to the page's width for what follows
+        touch([(0, "press", QPoint(cx, cy))])
+        touch([(0, "release", QPoint(cx, cy))])
+        wait(0.05)
+    check(wait(3, lambda: window.property("zoom") < 1.01), "y otro doble toque vuelve al ancho")
+    wait(2.5)
     check(main.settings().value("ultimo") == str(main.sample()), "recuerda el último documento")
 
     # ---- Not losing anything (M.4). ----

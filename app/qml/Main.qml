@@ -77,7 +77,7 @@ ApplicationWindow {
         statusBar = safeTop
         // Known only once the window is on the screen: the first page must
         // not start under the bar.
-        if (atStart && !restore.running && reader.startPage === 0) Qt.callLater(pages.positionViewAtBeginning)
+        if (atStart && !restore.running && reader.startPage === 0 && reader.startPlace.length === 0) Qt.callLater(pages.positionViewAtBeginning)
     }
     onSafeBottomChanged: if (safeBottom > gestureBar) gestureBar = safeBottom
     // Hiding the bars also hides Android's (swiping from the edge brings them
@@ -87,6 +87,7 @@ ApplicationWindow {
     // Grows each time the view stops moving: pages then draw their sharp piece.
     property int settled: 0
     onToneChanged: settled++
+    onSettledChanged: savePage.restart()  // the place is kept once the page stops
 
     // Android's back button (or gesture): first closes the search. main.py
     // (BackKey) takes the Back key whenever backCloses says there is something
@@ -101,7 +102,7 @@ ApplicationWindow {
     // Sheets from the bottom: the whole width on a phone held upright, and
     // no wider than a hand's reach (centred) on a tablet or a phone on its side.
     readonly property real sheetWidth: Math.min(window.width, 640)
-    readonly property bool docPanel: docMenu.opened || versionsDialog.opened || asideDialog.opened
+    readonly property bool docPanel: docMenu.opened || versionsDialog.opened || asideDialog.opened || thumbs.opened
     readonly property bool backCloses: docPanel
                                        || ((searching || sel !== null || picked !== null || drawing
                                         || (unsaved && !reader.saving))
@@ -109,7 +110,8 @@ ApplicationWindow {
                                        && !tones.opened && !penColours.opened && !noteEditor.opened
                                        && !saveQuestion.opened && !docPanel)
     function goBack() {
-        if (docMenu.opened) docMenu.close()
+        if (thumbs.opened) thumbs.close()
+        else if (docMenu.opened) docMenu.close()
         else if (versionsDialog.opened) versionsDialog.close()
         else if (asideDialog.opened) asideDialog.close()
         else if (sel !== null) clearSelection()
@@ -190,7 +192,7 @@ ApplicationWindow {
     onSearchingChanged: reportBars.restart()
     Component.onCompleted: {
         reportBars.restart()
-        if (reader.startPage > 0) restore.start()
+        if (reader.startPage > 0 || reader.startPlace.length === 4) restore.start()
         if (reader.recovered > 0)
             notice.show(reader.recovered === 1 ? qsTr("Se ha recuperado 1 cambio sin guardar")
                                                : qsTr("Se han recuperado %1 cambios sin guardar").arg(reader.recovered),
@@ -200,15 +202,33 @@ ApplicationWindow {
     Timer {
         id: restore
         interval: 100
+        // The exact place and zoom when they were kept; else the page's top.
         onTriggered: {
-            window.showPlace(window.reader.startPage)
-            window.reader.log("Vuelve a la página " + (window.reader.startPage + 1))
+            var place = window.reader.startPlace
+            if (place.length === 4 && place[2] > 1.01) {
+                window.zoom = Math.max(window.minZoom, Math.min(window.maxZoom, place[2]))
+                pages.forceLayout()
+            }
+            if (place.length === 4) window.showPlace(place[0], place[1], place[3])
+            else window.showPlace(window.reader.startPage)
+            window.reader.log("Vuelve a la página " + (window.reader.startPage + 1)
+                              + (place.length === 4 ? " (zoom " + window.zoom.toFixed(2) + ")" : ""))
         }
     }
     Timer {
         id: savePage
         interval: 1000
-        onTriggered: window.reader.savePage(pages.currentPage)
+        onTriggered: window.savePlace()
+    }
+    // The inverse of showPlace: the point it puts 30 % down the screen.
+    function savePlace() {
+        var page = pages.currentPage
+        var item = pages.itemAtIndex(page)
+        if (!item) { reader.savePage(page); return }
+        var covered = barsShown ? topBar.height : safeTop
+        var fromTop = (pages.contentY + covered + (pages.height - covered) * 0.3 - item.y) / item.height
+        var fromLeft = zoom > 1.01 ? (pages.contentX + pages.width * 0.25 - item.x) / item.width : 0
+        reader.savePlace(page, Math.max(0, Math.min(1, fromTop)), zoom, Math.max(0, Math.min(1, fromLeft)))
     }
 
     // Zooms around a point of the view (pinch centre or double tap).
@@ -516,7 +536,7 @@ ApplicationWindow {
         flickableDirection: Flickable.HorizontalAndVerticalFlick
         contentWidth: width * window.zoom
         // While drawing, one finger draws: two fingers move (see pinch).
-        interactive: !pinch.active && !window.drawing
+        interactive: !pinch.active && !window.drawing && !drag.active
         // The first page starts below the bar, but scrolls under it; the
         // last one can be scrolled above the bottom bar.
         header: Item { height: topBar.height }
@@ -881,6 +901,7 @@ ApplicationWindow {
         undo: "M9 8H15a5 5 0 0 1 0 10H8 M9 4L5 8l4 4",
         redo: "M15 8H9a5 5 0 0 0 0 10h7 M15 4l4 4l-4 4",
         done: "M5 12.5l4.5 4.5L19 7.5",
+        grid: "M4.5 4.5h6v6h-6z M13.5 4.5h6v6h-6z M4.5 13.5h6v6h-6z M13.5 13.5h6v6h-6z",
         trash: "M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10.5 11v5.5 M13.5 11v5.5"
     })
 
@@ -1063,7 +1084,7 @@ ApplicationWindow {
             BarButton {
                 objectName: "pagina"
                 iconPath: window.icons.page; label: qsTr("Página")
-                onClicked: goTo.open()
+                onClicked: thumbs.open()
             }
             BarButton {
                 objectName: "anotar"
@@ -1198,22 +1219,43 @@ ApplicationWindow {
 
         Rectangle {
             id: thumb
+            objectName: "fastScrollThumb"
             width: 8; height: 56; radius: 4
             anchors.right: parent.right
             anchors.rightMargin: 4
             y: (drag.active ? fastScroll.dragFraction : fastScroll.fraction) * fastScroll.travel
             color: drag.active ? window.accentColor : window.night ? "#99ffffff" : "#88000000"
         }
-        DragHandler {
-            id: drag
-            target: null
-            xAxis.enabled: false
-            onCentroidChanged: if (active) {
-                var f = Math.max(0, Math.min(1, (centroid.position.y - thumb.height / 2) / fastScroll.travel))
-                fastScroll.dragFraction = f
-                pages.positionViewAtIndex(Math.round(f * (window.pageCount - 1)), ListView.Beginning)
+        // Where the finger takes the handle: the handle and a finger around
+        // it, only while it is seen (else the edge scrolls like the rest). The
+        // handle keeps the finger: the pages must not take it over.
+        Item {
+            id: grip
+            width: parent.width
+            height: thumb.height + window.touch
+            y: thumb.y - window.touch / 2
+            enabled: fastScroll.visible && (fastScroll.opacity > 0 || drag.active)
+            // Takes the finger on touching, so the list under it never starts
+            // scrolling; the drag then takes it from here.
+            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds }
+            DragHandler {
+                id: drag
+                target: null
+                xAxis.enabled: false
+                dragThreshold: 2
+                grabPermissions: PointerHandler.CanTakeOverFromAnything
+                onCentroidChanged: if (active) {
+                    var y = fastScroll.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y).y
+                    var f = Math.max(0, Math.min(1, (y - thumb.height / 2) / fastScroll.travel))
+                    fastScroll.dragFraction = f
+                    pages.positionViewAtIndex(Math.round(f * (window.pageCount - 1)), ListView.Beginning)
+                }
+                onActiveChanged: {
+                    if (active) fastScroll.dragFraction = fastScroll.fraction
+                    bubbleTimer.restart()
+                    window.reader.log("Asa del borde: " + (active ? "cogida" : "suelta en la página " + (pages.currentPage + 1)))
+                }
             }
-            onActiveChanged: bubbleTimer.restart()
         }
 
         // Bubble with the page, beside the thumb, while dragging it.
@@ -1231,7 +1273,16 @@ ApplicationWindow {
             }
         }
     }
-    Timer { id: bubbleTimer; interval: 1200 }
+    // The handle stays a moment after the pages stop, to be caught with a finger.
+    Timer { id: bubbleTimer; interval: 1500 }
+    Connections {
+        target: pages
+        function onMovingChanged() {
+            if (pages.moving) return
+            bubbleTimer.restart()
+            if (fastScroll.visible) window.report("asa", thumb)
+        }
+    }
 
     // ---- Abrir: Android's own file chooser (it also reaches Drive and others). ----
     FileDialog {
@@ -1868,6 +1919,124 @@ ApplicationWindow {
                 var at = window.sceneOf(place.page, place.fx, place.fy)  // for the emulator test
                 if (at) window.reader.log("Sitio nota " + Math.round(at.x * window.dpr) + " "
                                           + Math.round(at.y * window.dpr))
+            }
+        }
+    }
+
+    // ---- Página: every page small, to see where one is and jump with a touch.
+    // The page shown is marked; the number can also be written (the "123").
+    Popup {
+        id: thumbs
+        objectName: "thumbs"
+        modal: true
+        x: 0; y: 0
+        width: window.width; height: window.height
+        padding: 0
+        background: Rectangle { color: window.night ? "#121316" : "#ecebe6" }
+        readonly property int columns: Math.max(3, Math.floor((width - 16) / 130))
+        readonly property real cell: (width - 16) / columns
+        onOpened: {
+            grid.positionViewAtIndex(pages.currentPage, GridView.Center)
+            window.reader.log("Miniaturas: página " + (pages.currentPage + 1))
+            reportThumbs.restart()
+        }
+        Timer {
+            id: reportThumbs
+            interval: 400
+            onTriggered: {
+                window.report("cerrar-miniaturas", closeThumbs)
+                window.report("ir-numero", typePage)
+                var shown = grid.indexAt(grid.width / 2, grid.contentY + grid.height / 2)
+                if (shown >= 0 && grid.itemAtIndex(shown)) window.report("miniatura", grid.itemAtIndex(shown))
+                window.reader.log("Miniatura en el centro: " + (shown + 1))
+            }
+        }
+        Rectangle {
+            id: thumbsBar
+            width: parent.width
+            height: 56 + window.statusBar
+            color: window.barColor
+            IconButton {
+                id: closeThumbs
+                objectName: "cerrar-miniaturas"
+                anchors { left: parent.left; leftMargin: 4; bottom: parent.bottom; bottomMargin: 0 }
+                iconPath: window.icons.back
+                onClicked: thumbs.close()
+                Accessible.name: qsTr("Volver al documento")
+            }
+            Label {
+                anchors { left: closeThumbs.right; right: typePage.left; verticalCenter: closeThumbs.verticalCenter }
+                text: qsTr("Páginas")
+                font.pixelSize: 18
+                color: window.inkColor
+                elide: Text.ElideRight
+            }
+            ToolButton {
+                id: typePage
+                objectName: "ir-numero"
+                anchors { right: parent.right; rightMargin: 4; verticalCenter: closeThumbs.verticalCenter }
+                height: window.touch + 8
+                text: qsTr("Ir a…")
+                font.pixelSize: 16
+                Material.foreground: Material.accent
+                onClicked: { thumbs.close(); goTo.open() }
+                Accessible.name: qsTr("Escribir el número de la página")
+            }
+        }
+        GridView {
+            id: grid
+            objectName: "grid"
+            anchors { top: thumbsBar.bottom; left: parent.left; right: parent.right; bottom: parent.bottom
+                      leftMargin: 8; rightMargin: 8; bottomMargin: window.safeBottom }
+            clip: true
+            cellWidth: thumbs.cell
+            cellHeight: thumbs.cell * 1.414 + 28
+            model: thumbs.opened ? window.pageCount : 0
+            cacheBuffer: height
+            boundsBehavior: Flickable.StopAtBounds
+            onMovementEnded: reportThumbs.restart()
+            delegate: Item {
+                id: thumbItem
+                required property int index
+                objectName: "miniatura-" + index
+                width: grid.cellWidth; height: grid.cellHeight
+                readonly property bool here: index === pages.currentPage
+                Rectangle {
+                    id: frame
+                    readonly property real ratio: window.ratios[thumbItem.index] || 1.414
+                    // The page inside its cell, upright or lying, never cut.
+                    readonly property real room: thumbItem.width - 16
+                    width: ratio > 1.414 ? (thumbItem.height - 36) / ratio : room
+                    height: width * ratio
+                    anchors { horizontalCenter: parent.horizontalCenter; bottom: number.top; bottomMargin: 4 }
+                    color: window.paperColor
+                    border.width: thumbItem.here ? 3 : 1
+                    border.color: thumbItem.here ? window.accentColor : "#33000000"
+                    Image {
+                        anchors { fill: parent; margins: parent.border.width }
+                        asynchronous: true
+                        readonly property int pixels: Math.ceil(frame.width * window.dpr)
+                        sourceSize.width: pixels
+                        source: "image://pdf/page/" + window.tone + "/" + thumbItem.index + "/" + pixels
+                            + "/" + (window.revisions[thumbItem.index] || 0) + "/" + window.reader.key
+                    }
+                }
+                Label {
+                    id: number
+                    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 }
+                    text: thumbItem.index + 1
+                    font.pixelSize: 14
+                    font.bold: thumbItem.here
+                    color: thumbItem.here ? window.accentColor : window.inkColor
+                }
+                TapHandler {
+                    onTapped: {
+                        window.goToPage(thumbItem.index)  // first: closing takes the cells away
+                        thumbs.close()
+                    }
+                }
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Página %1").arg(index + 1)
             }
         }
     }
