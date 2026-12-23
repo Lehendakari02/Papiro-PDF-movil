@@ -91,7 +91,8 @@ def main_test(folder):
 
     def shot(name):
         wait(0.3)
-        window.grabWindow().save(str(folder / f"{name}.png"))
+        if not window.grabWindow().save(str(folder / f"{name}.png")):
+            print(f"No se pudo guardar la captura {name}", flush=True)
 
 
     check(wait(20, lambda: window.property("zoom") == 1 and window.isExposed()), "la ventana se abre")
@@ -659,18 +660,70 @@ def main_test(folder):
 
     # The same PDF received again opens its own copy, with what was saved.
     from documentos import ARRIVING, place_received  # noqa: E402
-    folder = DATA / "documentos"
-    arriving = folder / ARRIVING
+    received_in = DATA / "documentos"
+    arriving = received_in / ARRIVING
     original = (DATA / "trabajo.pdf").read_bytes()
     (arriving / "llega.pdf").write_bytes(original)
-    first_copy = place_received(arriving / "llega.pdf", folder)
+    first_copy = place_received(arriving / "llega.pdf", received_in)
     (arriving / "llega.pdf").write_bytes(original)
-    second_copy = place_received(arriving / "llega.pdf", folder)
-    check(first_copy == second_copy == folder / "llega.pdf" and not (arriving / "llega.pdf").exists(),
+    second_copy = place_received(arriving / "llega.pdf", received_in)
+    check(first_copy == second_copy == received_in / "llega.pdf" and not (arriving / "llega.pdf").exists(),
           "el mismo PDF recibido otra vez abre la misma copia")
     (arriving / "llega.pdf").write_bytes(original + b"\n%otro")
-    third = place_received(arriving / "llega.pdf", folder)
-    check(third == folder / "llega (2).pdf", "otro PDF con el mismo nombre no pisa la copia")
+    third = place_received(arriving / "llega.pdf", received_in)
+    check(third == received_in / "llega (2).pdf", "otro PDF con el mismo nombre no pisa la copia")
+
+    # The document's menu: earlier versions, changes set aside, a copy.
+    def tap_in(name):
+        found = item_in(name)
+        check(found is not None and found.isVisible(), f"se ve «{name}»")
+        if found is None:
+            return
+        centre = found.mapToScene(QPointF(found.width() / 2, found.height() / 2)).toPoint()
+        touch([(0, "press", centre)])
+        touch([(0, "release", centre)])
+        wait(0.8)
+
+    def popup(name):
+        found = globals()["window"].findChild(QObject, name)
+        return found is not None and found.property("opened")
+
+    def texts_now():
+        with opener.engine.reader.lock:
+            return sorted(n.text for n in page_notes(opener.engine.reader.document, 0))
+
+    open_again(work)
+    window = opener.engine.rootObjects()[0]
+    globals()["window"] = window
+    before = len(Versions(main.VERSIONS).of(work))
+    check(before >= 2, f"hay versiones anteriores ({before})")
+    tap_in("documento")
+    check(popup("docMenu"), "tocar el nombre abre el menú del documento")
+    shot("19-menu-documento")
+    tap_in("menu-versiones")
+    check(popup("versionsDialog"), "«Versiones anteriores» enseña la lista")
+    shot("20-versiones")
+    tap_in("version-0")
+    tap_in("volver-version")
+    check(wait(5, lambda: any("Vuelta a la versión 1" in line for line in LOG)), "y se vuelve a la más reciente")
+    wait(1)
+    window = opener.engine.rootObjects()[0]
+    globals()["window"] = window
+    check(texts_now() == ["Primera nota"], f"el PDF está como entonces ({texts_now()})")
+    check(len(Versions(main.VERSIONS).of(work)) == before + 1, "y cómo estaba se guarda como otra versión")
+
+    tap_in("documento")
+    tap_in("menu-apartados")
+    check(popup("asideDialog"), "«Cambios que no guardaste» enseña los apartados")
+    shot("21-apartados")
+    tap_in("apartado-0")
+    check("Segunda nota" in texts_now() and window.property("unsaved"),
+          "tocar uno lo vuelve a poner, sin guardar")
+
+    copy = DATA / "copia elegida.pdf"
+    check(opener.engine.reader.saveCopy(QUrl.fromLocalFile(str(copy)).toString()), "«Guardar una copia» guarda")
+    check(sorted(notes_in(copy)) == texts_now(), "con lo de ahora, también lo no guardado")
+    check(notes_in(work) == ["Primera nota"], "y el PDF abierto no cambia")
 
     if FAILS:
         print(f"{len(FAILS)} pruebas fallan")
