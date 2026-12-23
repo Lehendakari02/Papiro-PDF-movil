@@ -32,6 +32,7 @@ from PySide6.QtQuick import QQuickImageProvider
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from app.core.journal import Journal
 from app.core.outline import read_outline
+from app.core.save_checks import is_signed
 from app.core.saving import SaveError, write_copy
 from app.core.versions import VersionError, Versions
 from app.core.search import search_document
@@ -142,6 +143,7 @@ class Reader(QObject):
     # Saving finished: True and "" if it worked, else False and why.
     savedDone = Signal(bool, str)
     _saveOver = Signal(int, str)  # from the saving thread to the screen's
+    autoSaveChanged = Signal()
 
     first = True  # the first PDF shown since the app started
     opened = 0    # PDFs opened so far: each one's images have their own addresses
@@ -151,6 +153,7 @@ class Reader(QObject):
         self.lock = lock or threading.RLock()
         self._marks = Annotations(document, self.lock, Journal(JOURNAL).of(path))
         self._saving = False
+        self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
         self._saveOver.connect(self._saved)
         self.created = time.perf_counter()
@@ -178,6 +181,34 @@ class Reader(QObject):
     @Property(bool, notify=savingChanged)
     def saving(self):
         return self._saving
+
+    # "Guardar solo mientras trabajo", as in the desktop program: off unless
+    # the person turns it on. Then the PDF is saved after a while with no
+    # changes (30 s), when the app goes to the background and at Back.
+    def _auto_save(self):
+        return self.settings.value("guardar_solo", False, type=bool)
+
+    def _set_auto_save(self, on):
+        if bool(on) == self._auto_save():
+            return
+        self.settings.setValue("guardar_solo", bool(on))
+        self.settings.sync()
+        print(f"Guardar solo: {'sí' if on else 'no'}", flush=True)
+        self.autoSaveChanged.emit()
+
+    autoSave = Property(bool, _auto_save, _set_auto_save, notify=autoSaveChanged)
+
+    @Property(int, constant=True)
+    def autoSaveDelay(self):
+        """Milliseconds with no changes before saving by itself."""
+        return int(float(os.environ.get("PAPIRO_GUARDAR_SOLO_S", "30")) * 1000)
+
+    @Property(bool, constant=True)
+    def signed(self):
+        """Signed with a certificate: never saved by itself, as on the computer."""
+        if self._signed is None:
+            self._signed = is_signed(self.path)
+        return self._signed
 
     @Slot()
     def save(self):

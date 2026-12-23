@@ -428,10 +428,27 @@ desc="y la app elegida recibe el PDF con lo de ahora"; check more_received
 sleep 4
 shot compartido
 
+# "Guardar solo mientras trabajo": turned on, what is pending is saved, and a
+# new change is saved by itself after 30 s with no changes.
+press documento 3
+saves=$(times "Guardado contrato")
+press menu-guardar-solo 4
+shot guardar-solo
+desc="encender «Guardar solo» guarda lo pendiente"; check more_saved
+adb shell input keyevent 4; sleep 2  # the menu closes
+saves=$(times "Guardado contrato")
+draw_line
+saved_soon() { for i in $(seq 1 45); do more_saved && return 0; sleep 1; done; return 1; }
+desc="y un cambio nuevo se guarda solo al rato"; check saved_soon
+press documento 3
+press menu-guardar-solo 3
+desc="y se apaga"; check wait_for "Guardar solo: no" 10
+adb shell input keyevent 4; sleep 2
+
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

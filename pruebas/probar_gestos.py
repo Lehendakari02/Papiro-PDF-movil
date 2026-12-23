@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app"))
 DATA = Path(tempfile.mkdtemp(prefix="papiro-movil-"))
 os.environ["PAPIRO_DATOS"] = str(DATA)  # the app's folder, as on the phone
+os.environ["PAPIRO_GUARDAR_SOLO_S"] = "1"  # "Guardar solo" waits 1 s here, not 30
 import main  # noqa: E402
 from app.core.search import search_document  # noqa: E402  (main makes it importable)
 
@@ -735,6 +736,31 @@ def main_test(folder):
           "«Compartir» deja la copia para la parte Java y le dice cuál es")
     check(sorted(notes_in(shared)) == texts_now(), "con lo de ahora, también lo no guardado")
     check(not old_share.exists() and len(list(main.SHARED.iterdir())) == 1, "y solo la última")
+
+    # "Guardar solo mientras trabajo": off at first; turned on, it saves.
+    reader = opener.engine.reader
+    check(not reader.property("autoSave"), "«Guardar solo» viene apagado")
+    tap_in("documento")
+    shot("22-guardar-solo")
+    tap_in("menu-guardar-solo")
+    check(wait(5, lambda: not window.property("unsaved")), "encenderlo guarda lo pendiente")
+    check("Segunda nota" in notes_in(work), "en el PDF")
+    globals()["window"].findChild(QObject, "docMenu").close()
+    wait(0.5)
+    reader.marks.undo()
+    check(window.property("unsaved"), "un cambio nuevo queda sin guardar")
+    check(wait(5, lambda: not window.property("unsaved")), "y tras un rato sin cambios se guarda solo")
+    check("Segunda nota" not in notes_in(work), "también en el PDF")
+    leaving = sum("Salir de la app" in line for line in LOG)
+    reader.marks.redo()  # and Back at once, before the second goes by
+    for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+        QGuiApplication.sendEvent(window, QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier))
+    check(wait(5, lambda: sum("Salir de la app" in line for line in LOG) > leaving),
+          "con cambios, atrás guarda y sale sin preguntar")
+    check(not window.findChild(QObject, "saveQuestion").property("opened"), "sin la pregunta")
+    check("Segunda nota" in notes_in(work), "con lo último")
+    reader.setProperty("autoSave", False)
+    check(not main.settings().value("guardar_solo", False, type=bool), "y se apaga")
 
     if FAILS:
         print(f"{len(FAILS)} pruebas fallan")

@@ -107,7 +107,33 @@ ApplicationWindow {
         else if (picked !== null) picked = null
         else if (searching) closeSearch()
         else if (drawing) stopDrawing()
+        else if (marks.changed && autoSaving) {
+            saveQuestion.leaving = true  // saved by itself, then out
+            reader.save()
+        }
         else if (marks.changed) saveQuestion.open()
+    }
+    // "Guardar solo mientras trabajo" (off unless turned on, never for a
+    // signed PDF): after a while with no changes, and when the app goes away.
+    readonly property bool autoSaving: reader.autoSave && !reader.signed
+    property bool quietSave: false  // saved by itself: no "Guardado" notice
+    function saveByItself() {
+        if (!autoSaving || !marks.changed || reader.saving) return
+        quietSave = true
+        reader.save()
+    }
+    Timer {
+        id: autoSaveTimer
+        interval: window.reader.autoSaveDelay
+        onTriggered: window.saveByItself()
+    }
+    Connections {
+        target: window.marks
+        function onHistoryChanged() { if (window.autoSaving && window.marks.changed) autoSaveTimer.restart() }
+    }
+    Connections {
+        target: Qt.application
+        function onStateChanged() { if (Qt.application.state !== Qt.ApplicationActive) window.saveByItself() }
     }
     onClosing: (close) => {
         if (searching) {
@@ -433,10 +459,12 @@ ApplicationWindow {
     Connections {
         target: window.reader
         function onSavedDone(ok, why) {
-            if (ok) notice.show(qsTr("Guardado"), false)
-            else notice.show(qsTr("No se ha podido guardar. Los cambios siguen aquí, no se pierden."), false)
+            if (ok && !window.quietSave) notice.show(qsTr("Guardado"), false)
+            else if (!ok) notice.show(qsTr("No se ha podido guardar. Los cambios siguen aquí, no se pierden."), false)
             if (ok && saveQuestion.leaving) window.reader.leave()
             saveQuestion.leaving = false
+            window.quietSave = false
+            if (ok && window.autoSaving && window.marks.changed) autoSaveTimer.restart()  // changed while saving
         }
         function onSearchFound(number, page, found) {
             if (number !== window.searchNumber) return
@@ -1907,6 +1935,31 @@ ApplicationWindow {
                     window.versionList = window.reader.versions()
                     versionsDialog.open()
                 }
+            }
+            SwitchDelegate {
+                id: autoSaveSwitch
+                objectName: "menu-guardar-solo"
+                width: parent.width
+                text: qsTr("Guardar solo mientras trabajo")
+                checked: window.reader.autoSave
+                enabled: !window.reader.signed
+                onToggled: {
+                    window.reader.autoSave = checked
+                    if (checked) window.saveByItself()
+                }
+                Accessible.description: help.text
+            }
+            Label {
+                id: help
+                width: parent.width
+                leftPadding: 16; rightPadding: 16; bottomPadding: 8
+                wrapMode: Text.WordWrap
+                font.pixelSize: 13
+                opacity: 0.7
+                color: window.inkColor
+                text: window.reader.signed
+                      ? qsTr("Este PDF está firmado: solo se guarda cuando tú lo pides.")
+                      : qsTr("Guarda el PDF tras un rato sin cambios y al salir de la app. Siempre puedes volver a una versión anterior.")
             }
             ItemDelegate {
                 objectName: "menu-apartados"
