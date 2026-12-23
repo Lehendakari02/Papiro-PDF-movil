@@ -15,6 +15,10 @@ the copy of the bootstrap that goes into the app, before it is packed:
   when the app starts with it and when it was already open (onNewIntent;
   the activity is "singleTask", so a second app never starts).
 - Python can send the app to the background (files/papiro-salir.txt).
+- Python can share a PDF (files/papiro-compartir.txt names it, in
+  files/compartir): Android's "Compartir" list opens, and the app picked
+  reads the copy through a small provider of our own (PapiroShare, added to
+  the manifest), which lends only that folder, only for reading.
 - Results of other screens reach Qt: the activity kept them for its own
   listeners only, so Android's file chooser ("Abrir") came back with nothing.
 """
@@ -104,6 +108,10 @@ RECEIVE = r'''
         papiroLeaveWatch = new android.os.FileObserver(folder.getAbsolutePath(),
                 android.os.FileObserver.CLOSE_WRITE | android.os.FileObserver.MOVED_TO) {
             public void onEvent(int event, String path) {
+                if ("papiro-compartir.txt".equals(path)) {
+                    papiroShare(new File(folder, path));
+                    return;
+                }
                 if (!"papiro-salir.txt".equals(path)) return;
                 new File(folder, path).delete();
                 runOnUiThread(new Runnable() {
@@ -113,7 +121,91 @@ RECEIVE = r'''
         };
         papiroLeaveWatch.startWatching();
     }
+
+    // Papiro: "Compartir" with the copy Python left in files/compartir.
+    private void papiroShare(File note) {
+        String name;
+        try {
+            name = new String(java.nio.file.Files.readAllBytes(note.toPath()), "UTF-8").trim();
+        } catch (Exception e) {
+            Log.e(TAG, "Papiro: no se pudo leer " + note, e);
+            return;
+        }
+        note.delete();
+        android.net.Uri uri = new android.net.Uri.Builder().scheme("content")
+                .authority(getPackageName() + ".compartir").appendPath(name).build();
+        final Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("application/pdf");
+        send.putExtra(Intent.EXTRA_STREAM, uri);
+        send.setClipData(android.content.ClipData.newRawUri(name, uri));
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Log.i(TAG, "Papiro: compartir " + uri);
+        runOnUiThread(new Runnable() {
+            public void run() { startActivity(Intent.createChooser(send, null)); }
+        });
+    }
 '''
+
+
+# The provider: other apps read files/compartir/NAME, nothing else, only
+# while Android lends them that address (the "Compartir" they were sent).
+PROVIDER = r'''package org.kivy.android;
+
+import android.content.ContentProvider;
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.MatrixCursor;
+import android.net.Uri;
+import android.os.ParcelFileDescriptor;
+import android.provider.OpenableColumns;
+import java.io.File;
+import java.io.FileNotFoundException;
+
+public class PapiroShare extends ContentProvider {
+    public boolean onCreate() { return true; }
+
+    private File file(Uri uri) throws FileNotFoundException {
+        String name = uri.getLastPathSegment();
+        File folder = new File(getContext().getFilesDir(), "compartir");
+        if (name == null || name.startsWith(".") || name.contains("/") || uri.getPathSegments().size() != 1)
+            throw new FileNotFoundException(String.valueOf(uri));
+        File file = new File(folder, name);
+        if (!file.isFile()) throw new FileNotFoundException(String.valueOf(uri));
+        return file;
+    }
+
+    public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
+        if (!"r".equals(mode)) throw new FileNotFoundException("solo lectura");
+        return ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_ONLY);
+    }
+
+    public String getType(Uri uri) { return "application/pdf"; }
+
+    public Cursor query(Uri uri, String[] projection, String selection, String[] args, String order) {
+        File file;
+        try { file = file(uri); } catch (FileNotFoundException e) { return null; }
+        if (projection == null) projection = new String[] {OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE};
+        MatrixCursor cursor = new MatrixCursor(projection, 1);
+        Object[] row = new Object[projection.length];
+        for (int i = 0; i < projection.length; i++) {
+            if (OpenableColumns.DISPLAY_NAME.equals(projection[i])) row[i] = file.getName();
+            else if (OpenableColumns.SIZE.equals(projection[i])) row[i] = file.length();
+        }
+        cursor.addRow(row);
+        return cursor;
+    }
+
+    public Uri insert(Uri uri, ContentValues values) { return null; }
+    public int delete(Uri uri, String selection, String[] args) { return 0; }
+    public int update(Uri uri, ContentValues values, String selection, String[] args) { return 0; }
+}
+'''
+
+MANIFEST_END = "    </application>"
+MANIFEST_PROVIDER = (
+    '        <provider android:name="org.kivy.android.PapiroShare"\n'
+    '                  android:authorities="{{ args.package }}.compartir"\n'
+    '                  android:exported="false" android:grantUriPermissions="true" />\n')
 
 
 def replace_once(text, old, new, what):
@@ -123,7 +215,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "4"
+    version = "5"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
@@ -145,6 +237,12 @@ class ActivityRecipe(PythonRecipe):
                             "onActivityResult")
         activity.unlink()  # it may be a link to python-for-android's own copy
         activity.write_text(text, encoding="utf-8")
+        (activity.parent / "PapiroShare.java").write_text(PROVIDER, encoding="utf-8")
+        manifest = Path(self.ctx.bootstrap.build_dir, "templates", "AndroidManifest.tmpl.xml")
+        text = replace_once(manifest.read_text(encoding="utf-8"), MANIFEST_END,
+                            MANIFEST_PROVIDER + MANIFEST_END, "</application> in the manifest")
+        manifest.unlink()
+        manifest.write_text(text, encoding="utf-8")
         info("Actividad: todas las teclas a la app y PDF recibidos de otras apps")
 
 

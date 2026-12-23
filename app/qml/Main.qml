@@ -23,7 +23,7 @@ import QtQuick.Window
 //   colour, thickness, eraser, Deshacer, Rehacer. A pen draws always;
 // - after each mark, a notice at the bottom with "Deshacer".
 // Not losing anything (M.4): Guardar when something is not saved; touching
-// the document's name opens its menu: Guardar, Guardar una copia, Versiones
+// the document's name opens its menu: Guardar, Guardar una copia, Compartir, Versiones
 // anteriores and the changes set aside with "No guardar".
 // The app uses the whole screen, under Android's status bar and gesture
 // bar: the top bar grows by the status bar's height (so its colour goes up
@@ -1888,6 +1888,15 @@ ApplicationWindow {
                 width: parent.width
                 text: qsTr("Guardar una copia…")
                 onClicked: { docMenu.close(); copyPicker.open() }
+            }
+            ItemDelegate {
+                objectName: "menu-compartir"
+                width: parent.width
+                text: qsTr("Compartir…")
+                onClicked: {
+                    docMenu.close()
+                    if (!window.reader.share()) notice.show(qsTr("No se ha podido compartir"), false)
+                }
             }
             ItemDelegate {
                 objectName: "menu-versiones"

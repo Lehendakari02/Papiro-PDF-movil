@@ -48,6 +48,8 @@ LEAVE = DATA / "papiro-salir.txt"   # written here: the Java side sends the app 
 DOCUMENTS = DATA / "documentos"     # copies of the PDF received or chosen
 JOURNAL = DATA / "diario"           # every change, the moment it is made (app.core.journal)
 VERSIONS = DATA / "versiones"       # each file as it was before saving (app.core.versions)
+SHARED = DATA / "compartir"         # the copy being shared; the Java side lends it to the other app
+SHARE = DATA / "papiro-compartir.txt"  # written here: the Java side opens Android's "Compartir"
 
 
 def settings():
@@ -309,6 +311,29 @@ class Reader(QObject):
             print(f"La copia quedó a medias en {url}", flush=True)
             return False
         print(f"Copia guardada: {QFileInfo(url).fileName() or url}", flush=True)
+        return True
+
+    @Slot(result=bool)
+    def share(self):
+        """Compartir: a copy of the PDF as it is now (with what is not saved
+        yet) goes to the app the person picks in Android's list. The copy is
+        made in files/compartir, which the Java side lends to that app
+        (android/recetas/actividad); the open PDF does not change."""
+        name = f"{self._name or 'documento'}.pdf"
+        try:
+            SHARED.mkdir(parents=True, exist_ok=True)
+            for old in SHARED.iterdir():  # only the last one is kept
+                old.unlink(missing_ok=True)
+            with self.lock:
+                temp = write_copy(self.document, SHARED / name)
+            temp.replace(SHARED / name)
+            partial = SHARE.with_name(SHARE.name + ".parcial")
+            partial.write_text(name + "\n", encoding="utf-8")
+            partial.replace(SHARE)  # whole or not at all: the Java side reads it at once
+        except (SaveError, OSError) as error:
+            print(f"No se pudo compartir: {error}", flush=True)
+            return False
+        print(f"Compartir: {name}", flush=True)
         return True
 
     @Slot()

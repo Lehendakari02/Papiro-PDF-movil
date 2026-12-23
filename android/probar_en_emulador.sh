@@ -413,6 +413,20 @@ echo "Botón de guardar del selector: ${save:-no está}"
 desc="«Guardar una copia» la guarda donde se elige"; check wait_for "Copia guardada" 20
 sleep 3
 shot copia-guardada
+# "Compartir": Android's list of apps; Papiro itself is one of them, so
+# sharing with it shows that the other app can read the copy.
+press documento 3
+press menu-compartir 5
+desc="«Compartir» abre la lista de apps de Android"; check wait_for "Papiro: compartir content://" 10
+shot compartir
+received=$(times "Recibido de otra app")
+to=$(find_text PapiroPDF)
+echo "Papiro en la lista: ${to:-no está}"
+[ -n "$to" ] && adb shell input tap $to
+more_received() { for i in $(seq 1 20); do [ "$(times "Recibido de otra app")" -gt "$received" ] && return 0; sleep 1; done; return 1; }
+desc="y la app elegida recibe el PDF con lo de ahora"; check more_received
+sleep 4
+shot compartido
 
 echo "=== registro ==="
 kill $logger 2>/dev/null

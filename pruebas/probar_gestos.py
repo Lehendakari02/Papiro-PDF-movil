@@ -725,6 +725,17 @@ def main_test(folder):
     check(sorted(notes_in(copy)) == texts_now(), "con lo de ahora, también lo no guardado")
     check(notes_in(work) == ["Primera nota"], "y el PDF abierto no cambia")
 
+    old_share = main.SHARED / "viejo.pdf"
+    main.SHARED.mkdir(parents=True, exist_ok=True)
+    old_share.write_bytes(b"%PDF")
+    tap_in("documento")
+    tap_in("menu-compartir")
+    shared = main.SHARED / "trabajo.pdf"
+    check(main.SHARE.read_text(encoding="utf-8").strip() == "trabajo.pdf" and shared.is_file(),
+          "«Compartir» deja la copia para la parte Java y le dice cuál es")
+    check(sorted(notes_in(shared)) == texts_now(), "con lo de ahora, también lo no guardado")
+    check(not old_share.exists() and len(list(main.SHARED.iterdir())) == 1, "y solo la última")
+
     if FAILS:
         print(f"{len(FAILS)} pruebas fallan")
         return 1
