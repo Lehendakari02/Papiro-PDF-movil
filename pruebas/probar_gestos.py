@@ -759,6 +759,17 @@ def main_test(folder):
           "con cambios, atrás guarda y sale sin preguntar")
     check(not window.findChild(QObject, "saveQuestion").property("opened"), "sin la pregunta")
     check("Segunda nota" in notes_in(work), "con lo último")
+    open_again(work)
+    window = opener.engine.rootObjects()[0]
+    globals()["window"] = window
+    reader = opener.engine.reader
+    tap_in("documento")
+    leaving = sum("Salir de la app" in line for line in LOG)
+    for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+        QGuiApplication.sendEvent(window, QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier))
+    wait(0.5)
+    check(not window.findChild(QObject, "docMenu").property("opened"), "atrás cierra el menú del documento")
+    check(sum("Salir de la app" in line for line in LOG) == leaving, "sin salir de la app")
     reader.setProperty("autoSave", False)
     check(not main.settings().value("guardar_solo", False, type=bool), "y se apaga")
 

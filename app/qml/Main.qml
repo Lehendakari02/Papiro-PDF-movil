@@ -96,14 +96,20 @@ ApplicationWindow {
     // Back at the reading screen with changes not saved asks first
     // (Guardar / No guardar / Cancelar), then leaves.
     readonly property bool unsaved: marks.changed || reader.saving
-    readonly property bool backCloses: (searching || sel !== null || picked !== null || drawing
+    // The document's menu and its dialogs do not close with Back by themselves
+    // (seen in the emulator: the app went to the background), so goBack does.
+    readonly property bool docPanel: docMenu.opened || versionsDialog.opened || asideDialog.opened
+    readonly property bool backCloses: docPanel
+                                       || ((searching || sel !== null || picked !== null || drawing
                                         || (unsaved && !reader.saving))
                                        && !results.opened && !outlinePanel.opened && !goTo.opened
                                        && !tones.opened && !penColours.opened && !noteEditor.opened
-                                       && !saveQuestion.opened && !docMenu.opened && !versionsDialog.opened
-                                       && !asideDialog.opened
+                                       && !saveQuestion.opened && !docPanel)
     function goBack() {
-        if (sel !== null) clearSelection()
+        if (docMenu.opened) docMenu.close()
+        else if (versionsDialog.opened) versionsDialog.close()
+        else if (asideDialog.opened) asideDialog.close()
+        else if (sel !== null) clearSelection()
         else if (picked !== null) picked = null
         else if (searching) closeSearch()
         else if (drawing) stopDrawing()
@@ -1884,6 +1890,7 @@ ApplicationWindow {
         bottomPadding: 8 + window.gestureBar
         background: Rectangle { color: window.barColor; radius: 16 }
         onAboutToShow: window.asideList = window.reader.setAside()
+        onClosed: window.reader.log("Menú del documento cerrado")
         onOpened: reportDocMenu.restart()
         Timer {
             id: reportDocMenu

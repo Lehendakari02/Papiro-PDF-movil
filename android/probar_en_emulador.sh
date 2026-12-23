@@ -428,22 +428,25 @@ desc="y la app elegida recibe el PDF con lo de ahora"; check more_received
 sleep 4
 shot compartido
 
-# "Guardar solo mientras trabajo": turned on, what is pending is saved, and a
-# new change is saved by itself after 30 s with no changes.
+# "Guardar solo mientras trabajo": turned on, a new change is saved by
+# itself after 30 s with no changes. (The PDF open now is the one shared
+# with Papiro, with nothing pending.) The menu closes touching outside it.
 press documento 3
-saves=$(times "Guardado contrato")
 press menu-guardar-solo 4
+desc="«Guardar solo» se enciende en el menú del documento"; check wait_for "Guardar solo: sí" 10
 shot guardar-solo
-desc="encender «Guardar solo» guarda lo pendiente"; check more_saved
-adb shell input keyevent 4; sleep 2  # the menu closes
+taps $cx $((height / 4)) 1; sleep 2
 saves=$(times "Guardado contrato")
 draw_line
 saved_soon() { for i in $(seq 1 45); do more_saved && return 0; sleep 1; done; return 1; }
 desc="y un cambio nuevo se guarda solo al rato"; check saved_soon
+shot guardado-solo
 press documento 3
 press menu-guardar-solo 3
 desc="y se apaga"; check wait_for "Guardar solo: no" 10
 adb shell input keyevent 4; sleep 2
+desc="atrás cierra el menú del documento"; check wait_for "Menú del documento cerrado" 5
+desc="y la app sigue abierta"; check still_open
 
 echo "=== registro ==="
 kill $logger 2>/dev/null
