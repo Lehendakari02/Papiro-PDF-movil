@@ -37,9 +37,12 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
     primera vez de cada sesión se guarda una copia de cómo estaba (`versiones/`). Atrás con cambios pregunta: Guardar,
     No guardar (lo no guardado queda aparte unos días) o Cancelar, y luego sale (Python escribe `papiro-salir.txt` y la
     parte Java manda la app al fondo). Tocar el nombre del documento, arriba, abre su menú: Guardar, **Guardar una
-    copia…** (con el selector de Android, también lo no guardado), **Versiones anteriores** (volver a una; cómo está
+    copia…** (con el selector de Android, también lo no guardado), **Compartir…** (la lista de apps de Android; la
+    copia se deja en `compartir/` y la parte Java se la presta a la app elegida, solo para leerla), **Versiones anteriores** (volver a una; cómo está
     ahora se guarda también como versión) y **Cambios que no guardaste** (lo apartado con «No guardar» o al volver a
-    una versión, para ponerlo otra vez).
+    una versión, para ponerlo otra vez). Ahí está también **Guardar solo mientras trabajo**, apagado de serie como en
+    el ordenador: encendido, guarda tras 30 s sin cambios, al irse la app al fondo y con atrás (sin preguntar); nunca
+    un PDF firmado.
 - `papiro/`: el programa de ordenador ([Papiro-PDF](https://github.com/Lehendakari02/Papiro-PDF)) como submódulo de
   git, fijado en un commit. Su `app/core` (la lógica de PDF, sin Qt) se usa tal cual, sin copiarla al repositorio:
   `app/papiro_core.py` la deja importar y el `.apk` la lleva dentro. Para clonar: `git clone --recurse-submodules` (o

@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app"))
 DATA = Path(tempfile.mkdtemp(prefix="papiro-movil-"))
 os.environ["PAPIRO_DATOS"] = str(DATA)  # the app's folder, as on the phone
+os.environ["PAPIRO_GUARDAR_SOLO_S"] = "1"  # "Guardar solo" waits 1 s here, not 30
 import main  # noqa: E402
 from app.core.search import search_document  # noqa: E402  (main makes it importable)
 
@@ -724,6 +725,53 @@ def main_test(folder):
     check(opener.engine.reader.saveCopy(QUrl.fromLocalFile(str(copy)).toString()), "«Guardar una copia» guarda")
     check(sorted(notes_in(copy)) == texts_now(), "con lo de ahora, también lo no guardado")
     check(notes_in(work) == ["Primera nota"], "y el PDF abierto no cambia")
+
+    old_share = main.SHARED / "viejo.pdf"
+    main.SHARED.mkdir(parents=True, exist_ok=True)
+    old_share.write_bytes(b"%PDF")
+    tap_in("documento")
+    tap_in("menu-compartir")
+    shared = main.SHARED / "trabajo.pdf"
+    check(main.SHARE.read_text(encoding="utf-8").strip() == "trabajo.pdf" and shared.is_file(),
+          "«Compartir» deja la copia para la parte Java y le dice cuál es")
+    check(sorted(notes_in(shared)) == texts_now(), "con lo de ahora, también lo no guardado")
+    check(not old_share.exists() and len(list(main.SHARED.iterdir())) == 1, "y solo la última")
+
+    # "Guardar solo mientras trabajo": off at first; turned on, it saves.
+    reader = opener.engine.reader
+    check(not reader.property("autoSave"), "«Guardar solo» viene apagado")
+    tap_in("documento")
+    shot("22-guardar-solo")
+    tap_in("menu-guardar-solo")
+    check(wait(5, lambda: not window.property("unsaved")), "encenderlo guarda lo pendiente")
+    check("Segunda nota" in notes_in(work), "en el PDF")
+    globals()["window"].findChild(QObject, "docMenu").close()
+    wait(0.5)
+    reader.marks.undo()
+    check(window.property("unsaved"), "un cambio nuevo queda sin guardar")
+    check(wait(5, lambda: not window.property("unsaved")), "y tras un rato sin cambios se guarda solo")
+    check("Segunda nota" not in notes_in(work), "también en el PDF")
+    leaving = sum("Salir de la app" in line for line in LOG)
+    reader.marks.redo()  # and Back at once, before the second goes by
+    for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+        QGuiApplication.sendEvent(window, QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier))
+    check(wait(5, lambda: sum("Salir de la app" in line for line in LOG) > leaving),
+          "con cambios, atrás guarda y sale sin preguntar")
+    check(not window.findChild(QObject, "saveQuestion").property("opened"), "sin la pregunta")
+    check("Segunda nota" in notes_in(work), "con lo último")
+    open_again(work)
+    window = opener.engine.rootObjects()[0]
+    globals()["window"] = window
+    reader = opener.engine.reader
+    tap_in("documento")
+    leaving = sum("Salir de la app" in line for line in LOG)
+    for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+        QGuiApplication.sendEvent(window, QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier))
+    wait(0.5)
+    check(not window.findChild(QObject, "docMenu").property("opened"), "atrás cierra el menú del documento")
+    check(sum("Salir de la app" in line for line in LOG) == leaving, "sin salir de la app")
+    reader.setProperty("autoSave", False)
+    check(not main.settings().value("guardar_solo", False, type=bool), "y se apaga")
 
     if FAILS:
         print(f"{len(FAILS)} pruebas fallan")

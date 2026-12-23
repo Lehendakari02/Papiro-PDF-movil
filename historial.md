@@ -25,3 +25,6 @@ Una línea por PR.
   otra vez pisaba la copia con lo guardado.
 - PR 10 (23-dic-2026): M.4, segunda parte. Menú del documento (tocar su nombre): Guardar una copia con el selector de
   Android, Versiones anteriores (volver a una sin perder la de ahora) y Cambios que no guardaste (ponerlos otra vez).
+- PR 11 (23-dic-2026): «Compartir…» en el menú del documento (la lista de apps de Android, con lo no guardado) y
+  «Guardar solo mientras trabajo», apagado de serie como en el ordenador. Arreglado: atrás con el menú del documento
+  abierto mandaba la app al fondo en vez de cerrarlo.

@@ -413,11 +413,45 @@ echo "Botón de guardar del selector: ${save:-no está}"
 desc="«Guardar una copia» la guarda donde se elige"; check wait_for "Copia guardada" 20
 sleep 3
 shot copia-guardada
+# "Compartir": Android's list of apps; Papiro itself is one of them, so
+# sharing with it shows that the other app can read the copy.
+press documento 3
+press menu-compartir 5
+desc="«Compartir» abre la lista de apps de Android"; check wait_for "Papiro: compartir content://" 10
+shot compartir
+received=$(times "Recibido de otra app")
+to=$(find_text PapiroPDF)
+echo "Papiro en la lista: ${to:-no está}"
+[ -n "$to" ] && adb shell input tap $to
+more_received() { for i in $(seq 1 20); do [ "$(times "Recibido de otra app")" -gt "$received" ] && return 0; sleep 1; done; return 1; }
+desc="y la app elegida recibe el PDF con lo de ahora"; check more_received
+sleep 4
+shot compartido
+
+# "Guardar solo mientras trabajo": turned on, a new change is saved by
+# itself after 30 s with no changes. (The PDF open now is the one shared
+# with Papiro, with nothing pending.) The menu closes touching outside it.
+press documento 3
+press menu-guardar-solo 4
+desc="«Guardar solo» se enciende en el menú del documento"; check wait_for "Guardar solo: sí" 10
+shot guardar-solo
+taps $cx $((height / 4)) 1; sleep 2
+saves=$(times "Guardado contrato")
+draw_line
+saved_soon() { for i in $(seq 1 45); do more_saved && return 0; sleep 1; done; return 1; }
+desc="y un cambio nuevo se guarda solo al rato"; check saved_soon
+shot guardado-solo
+press documento 3
+press menu-guardar-solo 3
+desc="y se apaga"; check wait_for "Guardar solo: no" 10
+adb shell input keyevent 4; sleep 2
+desc="atrás cierra el menú del documento"; check wait_for "Menú del documento cerrado" 5
+desc="y la app sigue abierta"; check still_open
 
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

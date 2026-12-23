@@ -23,7 +23,7 @@ import QtQuick.Window
 //   colour, thickness, eraser, Deshacer, Rehacer. A pen draws always;
 // - after each mark, a notice at the bottom with "Deshacer".
 // Not losing anything (M.4): Guardar when something is not saved; touching
-// the document's name opens its menu: Guardar, Guardar una copia, Versiones
+// the document's name opens its menu: Guardar, Guardar una copia, Compartir, Versiones
 // anteriores and the changes set aside with "No guardar".
 // The app uses the whole screen, under Android's status bar and gesture
 // bar: the top bar grows by the status bar's height (so its colour goes up
@@ -96,18 +96,50 @@ ApplicationWindow {
     // Back at the reading screen with changes not saved asks first
     // (Guardar / No guardar / Cancelar), then leaves.
     readonly property bool unsaved: marks.changed || reader.saving
-    readonly property bool backCloses: (searching || sel !== null || picked !== null || drawing
+    // The document's menu and its dialogs do not close with Back by themselves
+    // (seen in the emulator: the app went to the background), so goBack does.
+    readonly property bool docPanel: docMenu.opened || versionsDialog.opened || asideDialog.opened
+    readonly property bool backCloses: docPanel
+                                       || ((searching || sel !== null || picked !== null || drawing
                                         || (unsaved && !reader.saving))
                                        && !results.opened && !outlinePanel.opened && !goTo.opened
                                        && !tones.opened && !penColours.opened && !noteEditor.opened
-                                       && !saveQuestion.opened && !docMenu.opened && !versionsDialog.opened
-                                       && !asideDialog.opened
+                                       && !saveQuestion.opened && !docPanel)
     function goBack() {
-        if (sel !== null) clearSelection()
+        if (docMenu.opened) docMenu.close()
+        else if (versionsDialog.opened) versionsDialog.close()
+        else if (asideDialog.opened) asideDialog.close()
+        else if (sel !== null) clearSelection()
         else if (picked !== null) picked = null
         else if (searching) closeSearch()
         else if (drawing) stopDrawing()
+        else if (marks.changed && autoSaving) {
+            saveQuestion.leaving = true  // saved by itself, then out
+            reader.save()
+        }
         else if (marks.changed) saveQuestion.open()
+    }
+    // "Guardar solo mientras trabajo" (off unless turned on, never for a
+    // signed PDF): after a while with no changes, and when the app goes away.
+    readonly property bool autoSaving: reader.autoSave && !reader.signed
+    property bool quietSave: false  // saved by itself: no "Guardado" notice
+    function saveByItself() {
+        if (!autoSaving || !marks.changed || reader.saving) return
+        quietSave = true
+        reader.save()
+    }
+    Timer {
+        id: autoSaveTimer
+        interval: window.reader.autoSaveDelay
+        onTriggered: window.saveByItself()
+    }
+    Connections {
+        target: window.marks
+        function onHistoryChanged() { if (window.autoSaving && window.marks.changed) autoSaveTimer.restart() }
+    }
+    Connections {
+        target: Qt.application
+        function onStateChanged() { if (Qt.application.state !== Qt.ApplicationActive) window.saveByItself() }
     }
     onClosing: (close) => {
         if (searching) {
@@ -433,10 +465,12 @@ ApplicationWindow {
     Connections {
         target: window.reader
         function onSavedDone(ok, why) {
-            if (ok) notice.show(qsTr("Guardado"), false)
-            else notice.show(qsTr("No se ha podido guardar. Los cambios siguen aquí, no se pierden."), false)
+            if (ok && !window.quietSave) notice.show(qsTr("Guardado"), false)
+            else if (!ok) notice.show(qsTr("No se ha podido guardar. Los cambios siguen aquí, no se pierden."), false)
             if (ok && saveQuestion.leaving) window.reader.leave()
             saveQuestion.leaving = false
+            window.quietSave = false
+            if (ok && window.autoSaving && window.marks.changed) autoSaveTimer.restart()  // changed while saving
         }
         function onSearchFound(number, page, found) {
             if (number !== window.searchNumber) return
@@ -1856,6 +1890,7 @@ ApplicationWindow {
         bottomPadding: 8 + window.gestureBar
         background: Rectangle { color: window.barColor; radius: 16 }
         onAboutToShow: window.asideList = window.reader.setAside()
+        onClosed: window.reader.log("Menú del documento cerrado")
         onOpened: reportDocMenu.restart()
         Timer {
             id: reportDocMenu
@@ -1890,6 +1925,15 @@ ApplicationWindow {
                 onClicked: { docMenu.close(); copyPicker.open() }
             }
             ItemDelegate {
+                objectName: "menu-compartir"
+                width: parent.width
+                text: qsTr("Compartir…")
+                onClicked: {
+                    docMenu.close()
+                    if (!window.reader.share()) notice.show(qsTr("No se ha podido compartir"), false)
+                }
+            }
+            ItemDelegate {
                 objectName: "menu-versiones"
                 width: parent.width
                 text: qsTr("Versiones anteriores")
@@ -1898,6 +1942,31 @@ ApplicationWindow {
                     window.versionList = window.reader.versions()
                     versionsDialog.open()
                 }
+            }
+            SwitchDelegate {
+                id: autoSaveSwitch
+                objectName: "menu-guardar-solo"
+                width: parent.width
+                text: qsTr("Guardar solo mientras trabajo")
+                checked: window.reader.autoSave
+                enabled: !window.reader.signed
+                onToggled: {
+                    window.reader.autoSave = checked
+                    if (checked) window.saveByItself()
+                }
+                Accessible.description: help.text
+            }
+            Label {
+                id: help
+                width: parent.width
+                leftPadding: 16; rightPadding: 16; bottomPadding: 8
+                wrapMode: Text.WordWrap
+                font.pixelSize: 13
+                opacity: 0.7
+                color: window.inkColor
+                text: window.reader.signed
+                      ? qsTr("Este PDF está firmado: solo se guarda cuando tú lo pides.")
+                      : qsTr("Guarda el PDF tras un rato sin cambios y al salir de la app. Siempre puedes volver a una versión anterior.")
             }
             ItemDelegate {
                 objectName: "menu-apartados"
