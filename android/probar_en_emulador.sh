@@ -15,6 +15,10 @@ adb install -r "$apk"
 # The raw touches (see toques.py) look like a stylus to the keyboard, which
 # then opens its "Try out your stylus" lesson over the app: off.
 adb shell settings put secure stylus_handwriting_enabled 0
+# Android's own notices over the app: "Pixel Launcher isn't responding" (the
+# emulator is slow to start) and "Viewing full screen" took the touches.
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -G 16M > /dev/null 2>&1 || true
 adb logcat -c
 # Everything the phone logs, from now on, in a file (the log buffer is small
@@ -123,6 +127,8 @@ shot barras-otra-vez
 shot barra-de-abajo
 
 # A link of the PDF (the lines of the first page): to its page, and back.
+adb shell input swipe $cx $((height * 3 / 10)) $cx $((height * 8 / 10)) 200
+sleep 3
 taps $cx $((height * 60 / 100)) 1
 desc="tocar un enlace lleva a su página"; check wait_for "Aviso: Página" 15
 sleep 2
