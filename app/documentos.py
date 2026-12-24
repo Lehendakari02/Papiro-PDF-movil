@@ -18,6 +18,7 @@ from pathlib import Path
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from app.core import disk
+from app.core.journal import Journal
 from app.core.saving import put_in_place, write_copy
 from app.core.versions import Versions
 
@@ -55,6 +56,32 @@ def place_received(arrived, folder):
     origins[key] = target.name
     _write_origins(folder, origins)
     return target
+
+
+def kept_documents(folder):
+    """The PDF kept in ``folder``: paths, in no order."""
+    folder = Path(folder)
+    return [p for p in folder.glob("*.pdf") if p.is_file()] if folder.is_dir() else []
+
+
+def forget_document(path, folder, versions_folder, journal_folder):
+    """Take one of the copies away, with all that was kept about it: its
+    earlier versions and the changes not saved. Only ever a file of ``folder``."""
+    path, folder = Path(path), Path(folder)
+    if path.parent != folder or not path.is_file():
+        return False
+    path.unlink()
+    origins = _read_origins(folder)
+    _write_origins(folder, {key: name for key, name in origins.items() if name != path.name})
+    versions = Versions(versions_folder)
+    for version in versions.of(path):
+        versions.forget(version)
+    journal = Journal(journal_folder)
+    journal.of(path).forget()
+    for pending in journal.discarded():
+        if Path(pending.path).absolute() == path.absolute():
+            journal.forget(pending)
+    return True
 
 
 def _free_name(folder, name):

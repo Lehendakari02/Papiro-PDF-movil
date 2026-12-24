@@ -42,6 +42,9 @@ wait_for() {  # wait_for TEXT SECONDS: until the app writes TEXT in its log
 fails=0
 check() { if "$@"; then echo "OK   $desc"; else echo "FALLA $desc"; fails=$((fails + 1)); fi; }
 
+no_backup() { ! adb shell dumpsys package "$package" | grep -E "^ *(pkgF|f)lags=" | grep -q ALLOW_BACKUP; }
+adb shell dumpsys package "$package" | grep -E "^ *(pkgF|f)lags="
+desc="Android no copia lo de la app a la nube"; check no_backup
 desc="se abre y enseña la primera página"; check wait_for "Primera página" 90
 echo "Abierta en unos $(echo "$(date +%s.%N) - $start" | bc) s (desde que se pulsa el icono)"
 # Let the first pages finish drawing before touching (a slow emulator).
@@ -126,6 +129,15 @@ shot barras-otra-vez
 
 shot barra-de-abajo
 
+# The emulator is in English and the app follows it; Spanish from here on.
+desc="la app sale en el idioma del móvil"; check wait_for "Idioma: en" 5
+press aspecto 3
+press idioma 3
+shot idiomas
+press idioma-es 3
+desc="y se cambia en Aspecto"; check wait_for "Idioma: es" 10
+shot en-espanol
+
 # A link of the PDF (the lines of the first page): to its page, and back.
 adb shell input swipe $cx $((height * 3 / 10)) $cx $((height * 8 / 10)) 200
 sleep 3
@@ -209,6 +221,27 @@ sleep 1
 shot ir-a-pagina
 adb shell input keyevent 66
 desc="Página: escribir 20 lleva a la página 20"; check wait_for "Ir a la página 20" 15
+sleep 3
+
+# Going to an article, a bookmark there, and back to page 20.
+press pagina 4
+press ir-numero 4
+write "art.14"
+adb shell input keyevent 66
+desc="«art.14» lleva al artículo 14"; check wait_for "Ir a «article 14»: página" 20
+sleep 3
+shot articulo-14
+press indice 3
+press tab-marcadores 2
+press poner-marcador 3
+desc="se pone un marcador"; check wait_for "Marcador en la página" 10
+shot marcadores
+adb shell input keyevent 4
+desc="atrás cierra el índice"; check wait_for "Atrás cierra: outlinePanel" 10
+press pagina 4
+press ir-numero 4
+write 20
+adb shell input keyevent 66
 sleep 3
 
 press aspecto 3
@@ -327,6 +360,27 @@ press borrar 3
 desc="«Borrar» lo quita"; check wait_for "Borrado en la página" 15
 sleep 3
 shot borrado
+# Modo repaso: what is highlighted, covered; a touch uncovers it.
+# shellcheck disable=SC2086
+hold $word
+sleep 3
+press color-1 3
+press indice 3
+press tab-anotaciones 2
+shot anotado
+press repasar 3
+desc="«Repasar» tapa lo resaltado"; check wait_for "Modo repaso: sí" 10
+shot repaso
+# shellcheck disable=SC2086
+taps $word 1
+desc="un toque lo destapa"; check wait_for "Repaso: destapado" 15
+shot repaso-destapado
+press fin-repaso 3
+desc="«Listo» sale del repaso"; check wait_for "Modo repaso: no" 10
+# shellcheck disable=SC2086
+taps $word 1
+sleep 3
+press borrar 3
 # Notes: one from the menu of a word, written with the keyboard, then opened,
 # changed and removed.
 # shellcheck disable=SC2086
@@ -396,7 +450,10 @@ sleep 3
 
 # "Abrir": Android's own file chooser; the PDF is found by its name on the
 # screen (uiautomator) and touched.
-press abrir 5
+press abrir 4
+desc="la carpeta enseña «Tus documentos»"; check wait_for "Tus documentos: [1-9]" 10
+shot tus-documentos
+press abrir-otro 5
 shot elegir-archivo
 find_text() {  # find_text TEXT: centre of what shows TEXT on the screen, or nothing
   adb shell uiautomator dump /sdcard/pantalla.xml > /dev/null 2>&1
@@ -429,6 +486,38 @@ press abrir-contrasena 4
 desc="y con ella se abre"; check wait_for "Abierto: secreto.pdf" 20
 sleep 3
 shot con-contrasena
+
+# A form: a text, a box to tick, and the signature drawn and put on it.
+adb push "$here/../papiro/tests/ejemplos/formulario.pdf" /data/local/tmp/formulario.pdf > /dev/null
+adb shell chmod 644 /data/local/tmp/formulario.pdf
+adb shell run-as "$package" cp /data/local/tmp/formulario.pdf files/entrada/formulario.pdf
+adb shell am start -a android.intent.action.VIEW -d "file://$own/formulario.pdf" -t application/pdf \
+  --grant-read-uri-permission -p "$package" > /dev/null
+desc="un formulario se abre"; check wait_for "Abierto: formulario.pdf" 20
+sleep 5
+press campo-0-0 4
+desc="tocar un hueco abre dónde escribir"; check wait_for "Campo: Nombre y apellidos" 15
+write Ane
+shot campo
+press campo-listo 3
+desc="lo escrito queda en el hueco"; check wait_for "Campo rellenado en la página 1: Nombre" 15
+press campo-0-4 3
+desc="un toque marca la casilla"; check wait_for "Campo rellenado en la página 1: Acepto" 15
+shot formulario
+press documento 3
+press menu-firmar 4
+desc="«Firmar» pide dibujar la firma la primera vez"; check wait_for "Sitio papel-firma" 15
+read -r px py <<< "$(place papel-firma)"
+line $((px - width / 5)) $((py + 60)) $((px + width / 5)) $((py - 80))
+line $((px - width / 6)) $((py - 60)) $((px + width / 6)) $((py + 90))
+shot dibujar-firma
+press guardar-firma 4
+desc="y se guarda en la app"; check wait_for "Firma guardada en la app" 15
+line $cx $cy $((cx + 60)) $((cy + 200))
+shot colocar-firma
+press firma-poner 4
+desc="«Poner aquí» firma la página"; check wait_for "Firmado en la página 1" 15
+shot firmado
 adb shell am start -a android.intent.action.VIEW -d "$uri" -t application/pdf \
   --grant-read-uri-permission -p "$package" > /dev/null
 sleep 6
@@ -539,7 +628,7 @@ desc="y la app sigue abierta"; check still_open
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Idioma" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

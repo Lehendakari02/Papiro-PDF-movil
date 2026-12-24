@@ -1,0 +1,630 @@
+# Papiro PDF para el móvil: Euskara
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: eu\nX-Source-Language: es\n"
+
+#: app/qml/Main.qml
+msgid "%1 cambios"
+msgstr "%1 aldaketa"
+
+#: app/qml/Main.qml
+msgid "%1 de %2"
+msgstr "%1/%2"
+
+#: app/qml/Main.qml
+msgid "%1 kB"
+msgstr "%1 kB"
+
+#: app/qml/Main.qml
+msgid "%1 MB"
+msgstr "%1 MB"
+
+#: app/qml/Main.qml
+msgid "%1 resultados"
+msgstr "%1 emaitza"
+
+#: app/qml/Main.qml
+msgid "1 cambio"
+msgstr "Aldaketa bat"
+
+#: app/qml/Documents.qml
+msgid "Abierto ahora"
+msgstr "Orain irekita"
+
+#: app/qml/Main.qml
+msgid "Abrir"
+msgstr "Ireki"
+
+#: app/qml/Documents.qml
+#: app/qml/Main.qml
+msgid "Abrir un PDF"
+msgstr "Ireki PDF bat"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+msgid "Anotación"
+msgstr "Oharra"
+
+#: app/qml/OutlinePanel.qml
+msgid "Anotado"
+msgstr "Oharrak"
+
+#: app/qml/Main.qml
+msgid "Anotar"
+msgstr "Oharrak"
+
+#: app/qml/OutlinePanel.qml
+msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
+msgstr "Hemen agertzen da markatzen, marrazten edo idazten duzun guztia. Hasteko, utzi hatza hitz baten gainean."
+
+#: app/qml/Documents.qml
+msgid "Aquí salen los PDF que abras. Elige uno con «Abrir un PDF», o mándalo desde otra app con «Compartir»."
+msgstr "Hemen agertzen dira irekitzen dituzun PDFak. Aukeratu bat «Ireki PDF bat» sakatuta, edo bidali beste aplikazio batetik «Partekatu» erabiliz."
+
+#: app/qml/Main.qml
+msgid "Aspecto"
+msgstr "Itxura"
+
+#: app/qml/Main.qml
+msgid "Aspecto de la página"
+msgstr "Orrialdearen itxura"
+
+#: app/qml/Main.qml
+msgid "Borrado"
+msgstr "Ezabatuta"
+
+#: app/qml/Main.qml
+msgid "Borrar"
+msgstr "Ezabatu"
+
+#: app/qml/Main.qml
+msgid "Buscando…"
+msgstr "Bilatzen…"
+
+#: app/qml/Main.qml
+msgid "Buscar"
+msgstr "Bilatu"
+
+#: app/qml/Main.qml
+msgid "Buscar en el documento"
+msgstr "Bilatu dokumentuan"
+
+#: app/qml/OutlinePanel.qml
+msgid "Cambiar el nombre"
+msgstr "Aldatu izena"
+
+#: app/qml/Main.qml
+msgid "Cambios que no guardaste"
+msgstr "Gorde ez zenituen aldaketak"
+
+#: app/qml/Main.qml
+msgid "Cambios que no guardaste (%1)"
+msgstr "Gorde ez zenituen aldaketak (%1)"
+
+#: app/qml/Documents.qml
+#: app/qml/FieldEditor.qml
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+#: app/qml/SignaturePad.qml
+msgid "Cancelar"
+msgstr "Utzi"
+
+#: app/qml/Main.qml
+msgid "Cerrar"
+msgstr "Itxi"
+
+#: app/qml/Main.qml
+msgid "Claro"
+msgstr "Argia"
+
+#: app/qml/Main.qml
+msgid "Coloca la firma sobre una página"
+msgstr "Jarri sinadura orrialde baten gainean"
+
+#: app/qml/Main.qml
+msgid "Color"
+msgstr "Kolorea"
+
+#: app/qml/Main.qml
+msgid "Color cambiado"
+msgstr "Kolorea aldatuta"
+
+#: app/qml/OutlinePanel.qml
+msgid "Compartir el resumen"
+msgstr "Partekatu laburpena"
+
+#: app/qml/Main.qml
+msgid "Compartir…"
+msgstr "Partekatu…"
+
+#: app/qml/Main.qml
+msgid "Contraseña"
+msgstr "Pasahitza"
+
+#: app/qml/Main.qml
+msgid "Copia guardada"
+msgstr "Kopia gordeta"
+
+#: app/qml/Main.qml
+msgid "Copiado"
+msgstr "Kopiatuta"
+
+#: app/qml/Main.qml
+msgid "Copiar"
+msgstr "Kopiatu"
+
+#: app/qml/Main.qml
+msgid "Cómo estaba el PDF antes de guardar. Toca una para volver a ella."
+msgstr "Nola zegoen PDFa gorde aurretik. Ukitu bat hartara itzultzeko."
+
+#: app/qml/Main.qml
+msgid "Cómo está ahora se guarda también como versión, así que puedes volver."
+msgstr "Orain dagoen bezala ere bertsio gisa gordetzen da; beraz, itzul zaitezke."
+
+#: app/qml/Main.qml
+msgid "Deshacer"
+msgstr "Desegin"
+
+#: app/qml/Main.qml
+msgid "Dibuja con un dedo. Con dos, mueve y amplía."
+msgstr "Marraztu hatz batekin. Birekin, mugitu eta handitu."
+
+#: app/qml/Main.qml
+msgid "Dibujo"
+msgstr "Marrazkia"
+
+#: app/qml/Main.qml
+msgid "Documento: %1"
+msgstr "Dokumentua: %1"
+
+#: app/qml/Main.qml
+msgid "Documentos PDF (*.pdf)"
+msgstr "PDF dokumentuak (*.pdf)"
+
+#: app/qml/Main.qml
+msgid "El del móvil"
+msgstr "Mugikorrarena"
+
+#: app/qml/Main.qml
+msgid "El PDF volverá a como estaba el %1."
+msgstr "PDFa une honetan zegoen bezala geratuko da: %1."
+
+#: app/qml/Main.qml
+msgid "Esa contraseña no es. Prueba otra vez con «%1»."
+msgstr "Pasahitz hori ez da. Saiatu berriro «%1» irekitzen."
+
+#: app/qml/Main.qml
+msgid "Escribe la contraseña de «%1»."
+msgstr "Idatzi «%1» dokumentuaren pasahitza."
+
+#: app/qml/Main.qml
+msgid "Escribe la nota"
+msgstr "Idatzi oharra"
+
+#: app/qml/Main.qml
+msgid "Escribe lo que buscas"
+msgstr "Idatzi bilatzen duzuna"
+
+#: app/qml/Main.qml
+msgid "Escribe un número de página o un sitio, como «art. 14»"
+msgstr "Idatzi orrialde-zenbaki bat edo leku bat, adibidez «art. 14»"
+
+#: app/qml/Main.qml
+msgid "Escribir el número de la página"
+msgstr "Idatzi orrialdearen zenbakia"
+
+#: app/qml/OutlinePanel.qml
+msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
+msgstr "Dokumentu honek ez du aurkibiderik. Orrialde batera joan zaitezke «Orrialdea» sakatuta, edo zure laster-markak jarri."
+
+#: app/qml/Main.qml
+msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
+msgstr "PDF hau sinatuta dago: zuk eskatzean bakarrik gordetzen da."
+
+#: app/qml/Main.qml
+msgid "Fino"
+msgstr "Mehea"
+
+#: app/qml/Main.qml
+msgid "Firma"
+msgstr "Sinadura"
+
+#: app/qml/SignaturePad.qml
+msgid "Firma con el dedo"
+msgstr "Sinatu hatzarekin"
+
+#: app/qml/Main.qml
+msgid "Firmado"
+msgstr "Sinatuta"
+
+#: app/qml/Main.qml
+msgid "Firmar"
+msgstr "Sinatu"
+
+#: app/qml/Main.qml
+msgid "Grueso"
+msgstr "Lodia"
+
+#: app/qml/Main.qml
+msgid "Guarda el PDF tras un rato sin cambios y al salir de la app. Siempre puedes volver a una versión anterior."
+msgstr "PDFa gordetzen du aldaketarik gabeko tarte baten ondoren eta aplikaziotik irtetean. Beti itzul zaitezke aurreko bertsio batera."
+
+#: app/qml/Main.qml
+msgid "Guardado"
+msgstr "Gordeta"
+
+#: app/qml/Main.qml
+msgid "Guardando…"
+msgstr "Gordetzen…"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+#: app/qml/SignaturePad.qml
+msgid "Guardar"
+msgstr "Gorde"
+
+#: app/qml/Main.qml
+msgid "Guardar solo mientras trabajo"
+msgstr "Gorde berez lanean ari naizela"
+
+#: app/qml/Main.qml
+msgid "Guardar una copia"
+msgstr "Gorde kopia bat"
+
+#: app/qml/Main.qml
+msgid "Guardar una copia…"
+msgstr "Gorde kopia bat…"
+
+#: app/qml/Main.qml
+msgid "Hay páginas de la 1 a la %1"
+msgstr "Orrialdeak 1etik %1(e)ra doaz"
+
+#: app/qml/Main.qml
+msgid "Idioma"
+msgstr "Hizkuntza"
+
+#: app/qml/Main.qml
+msgid "Ir"
+msgstr "Joan"
+
+#: app/qml/Main.qml
+msgid "Ir a…"
+msgstr "Joan hona…"
+
+#: app/qml/Main.qml
+msgid "Lista"
+msgstr "Zerrenda"
+
+#: app/qml/FieldEditor.qml
+#: app/qml/Main.qml
+msgid "Listo"
+msgstr "Eginda"
+
+#: app/qml/Main.qml
+msgid "Lo que has marcado en «%1» todavía no está en el PDF."
+msgstr "«%1» dokumentuan markatutakoa oraindik ez dago PDFan."
+
+#: app/qml/Main.qml
+msgid "Lo que no has guardado se aparta y lo puedes recuperar."
+msgstr "Gorde ez duzuna aparte uzten da eta berreskura dezakezu."
+
+#: app/qml/OutlinePanel.qml
+msgid "Lo subrayado y anotado, página a página."
+msgstr "Azpimarratutakoa eta oharrak, orrialdez orrialde."
+
+#: app/qml/Main.qml
+msgid "Marcador puesto: %1"
+msgstr "Laster-marka jarrita: %1"
+
+#: app/qml/Main.qml
+msgid "Marcador quitado"
+msgstr "Laster-marka kenduta"
+
+#: app/qml/OutlinePanel.qml
+msgid "Marcadores"
+msgstr "Laster-markak"
+
+#: app/qml/OutlinePanel.qml
+msgid "Marcar donde estoy"
+msgstr "Markatu nagoen lekua"
+
+#: app/qml/Main.qml
+msgid "Medio"
+msgstr "Ertaina"
+
+#: app/qml/Main.qml
+msgid "No está en el documento"
+msgstr "Ez dago dokumentuan"
+
+#: app/qml/Main.qml
+msgid "No guardar"
+msgstr "Ez gorde"
+
+#: app/qml/Main.qml
+msgid "No queda sitio en el móvil para «%1»"
+msgstr "Ez da lekurik geratzen mugikorrean «%1» gordetzeko"
+
+#: app/qml/Main.qml
+msgid "No se encuentra «%1»"
+msgstr "Ez da «%1» aurkitzen"
+
+#: app/qml/Main.qml
+msgid "No se ha podido abrir el enlace"
+msgstr "Ezin izan da esteka ireki"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+msgid "No se ha podido compartir"
+msgstr "Ezin izan da partekatu"
+
+#: app/qml/Main.qml
+msgid "No se ha podido guardar la copia"
+msgstr "Ezin izan da kopia gorde"
+
+#: app/qml/Main.qml
+msgid "No se ha podido guardar. Los cambios siguen aquí, no se pierden."
+msgstr "Ezin izan da gorde. Aldaketak hemen daude oraindik, ez dira galtzen."
+
+#: app/qml/Main.qml
+msgid "No se ha podido poner la firma"
+msgstr "Ezin izan da sinadura jarri"
+
+#: app/qml/Main.qml
+msgid "No se ha podido recuperar"
+msgstr "Ezin izan da berreskuratu"
+
+#: app/qml/Main.qml
+msgid "No se ha podido volver a esa versión"
+msgstr "Ezin izan da bertsio horretara itzuli"
+
+#: app/qml/Main.qml
+msgid "Noche"
+msgstr "Gaua"
+
+#: app/qml/OutlinePanel.qml
+msgid "Nombre del marcador"
+msgstr "Laster-markaren izena"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+msgid "Nota"
+msgstr "Oharra"
+
+#: app/qml/Main.qml
+msgid "Nota borrada"
+msgstr "Oharra ezabatuta"
+
+#: app/qml/Main.qml
+msgid "Nota cambiada"
+msgstr "Oharra aldatuta"
+
+#: app/qml/Main.qml
+msgid "Nota nueva"
+msgstr "Ohar berria"
+
+#: app/qml/Main.qml
+msgid "Nota puesta"
+msgstr "Oharra jarrita"
+
+#: app/qml/Main.qml
+msgid "Otra firma"
+msgstr "Beste sinadura bat"
+
+#: app/qml/SignaturePad.qml
+msgid "Otra vez"
+msgstr "Berriro"
+
+#: app/qml/Main.qml
+msgid "Palabra completa"
+msgstr "Hitz osoa"
+
+#: app/qml/Main.qml
+msgid "PDF con contraseña"
+msgstr "Pasahitza duen PDFa"
+
+#: app/qml/OutlinePanel.qml
+msgid "Pon un marcador para volver a un sitio de un toque. Se guardan en el PDF y también salen en otros lectores."
+msgstr "Jarri laster-marka bat leku batera ukitu batez itzultzeko. PDFan gordetzen dira eta beste irakurgailuetan ere agertzen dira."
+
+#: app/qml/Main.qml
+msgid "Poner aquí"
+msgstr "Jarri hemen"
+
+#: app/qml/Main.qml
+msgid "Página"
+msgstr "Orrialdea"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+msgid "Página %1"
+msgstr "%1. orrialdea"
+
+#: app/qml/Documents.qml
+msgid "Página %1 de %2"
+msgstr "%1. orrialdea, guztira %2"
+
+#: app/qml/Main.qml
+msgid "Página o artículo"
+msgstr "Orrialdea edo artikulua"
+
+#: app/qml/OutlinePanel.qml
+msgid "Página {0}"
+msgstr "{0}. orrialdea"
+
+#: app/qml/Main.qml
+msgid "Páginas"
+msgstr "Orrialdeak"
+
+#: app/qml/Documents.qml
+msgid "Quitar"
+msgstr "Kendu"
+
+#: app/qml/OutlinePanel.qml
+msgid "Quitar el marcador"
+msgstr "Kendu laster-marka"
+
+#: app/qml/Documents.qml
+msgid "Quitar «%1»"
+msgstr "Kendu «%1»"
+
+#: app/qml/Main.qml
+msgid "Rehacer"
+msgstr "Berregin"
+
+#: app/qml/OutlinePanel.qml
+msgid "Repasar: tapar lo resaltado"
+msgstr "Errepasatu: estali nabarmendutakoa"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+msgid "Resaltado"
+msgstr "Nabarmendua"
+
+#: app/qml/OutlinePanel.qml
+msgid "Resumen de {0}"
+msgstr "{0}(r)en laburpena"
+
+#: app/qml/Documents.qml
+msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
+msgstr "Papirok gordetzen duen «%1» dokumentuaren kopia ezabatuko da, bertan markatutakoarekin. Ezin da desegin. Zure mugikorreko jatorrizko fitxategia ez da ukitzen."
+
+#: app/qml/SignaturePad.qml
+msgid "Se guarda solo en este móvil. Es una firma dibujada, no un certificado digital."
+msgstr "Mugikor honetan bakarrik gordetzen da. Marraztutako sinadura da, ez ziurtagiri digitala."
+
+#: app/qml/Main.qml
+msgid "Se guardan unos días por si pulsaste «No guardar» con prisa. Toca uno para ponerlo otra vez en el documento."
+msgstr "Egun batzuetan gordetzen dira, «Ez gorde» presaka sakatu bazenuen ere. Ukitu bat dokumentuan berriro jartzeko."
+
+#: app/qml/Main.qml
+msgid "Se ha recuperado 1 cambio"
+msgstr "Aldaketa bat berreskuratu da"
+
+#: app/qml/Main.qml
+msgid "Se ha recuperado 1 cambio sin guardar"
+msgstr "Gorde gabeko aldaketa bat berreskuratu da"
+
+#: app/qml/Main.qml
+msgid "Se han recuperado %1 cambios"
+msgstr "%1 aldaketa berreskuratu dira"
+
+#: app/qml/Main.qml
+msgid "Se han recuperado %1 cambios sin guardar"
+msgstr "Gorde gabeko %1 aldaketa berreskuratu dira"
+
+#: app/qml/Main.qml
+msgid "Sepia"
+msgstr "Sepia"
+
+#: app/qml/FieldEditor.qml
+msgid "Siguiente"
+msgstr "Hurrengoa"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+msgid "Subrayado"
+msgstr "Azpimarra"
+
+#: app/qml/Main.qml
+msgid "Subrayar"
+msgstr "Azpimarratu"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+msgid "Tachado"
+msgstr "Marratua"
+
+#: app/qml/Main.qml
+msgid "Tachar"
+msgstr "Marratu"
+
+#: app/qml/Main.qml
+msgid "Tapar todo"
+msgstr "Estali dena"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+msgid "Texto"
+msgstr "Testua"
+
+#: app/qml/Main.qml
+msgid "Tildes y mayúsculas"
+msgstr "Azentuak eta maiuskulak"
+
+#: app/qml/Main.qml
+msgid "Toca lo tapado para verlo"
+msgstr "Ukitu estalitakoa ikusteko"
+
+#: app/qml/Main.qml
+msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."
+msgstr "Oraindik ez dago bat ere. Dokumentua ireki ondoren lehen aldiz gordetzean, nola zegoen gordetzen da aparte."
+
+#: app/qml/Documents.qml
+#: app/qml/Main.qml
+msgid "Tus documentos"
+msgstr "Zure dokumentuak"
+
+#: app/qml/Main.qml
+msgid "Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2»."
+msgstr "Orrialde bat, 1etik %1(e)ra, edo leku bat: «art. 14», «II. kapitulua», «3.2»."
+
+#: app/qml/Main.qml
+msgid "Ver la contraseña"
+msgstr "Ikusi pasahitza"
+
+#: app/qml/OutlinePanel.qml
+msgid "Ver solo este color"
+msgstr "Ikusi kolore hau bakarrik"
+
+#: app/qml/Main.qml
+msgid "Versiones anteriores"
+msgstr "Aurreko bertsioak"
+
+#: app/qml/Main.qml
+msgid "Volver"
+msgstr "Itzuli"
+
+#: app/qml/Main.qml
+msgid "Volver a esta"
+msgstr "Itzuli honetara"
+
+#: app/qml/Documents.qml
+#: app/qml/Main.qml
+msgid "Volver al documento"
+msgstr "Itzuli dokumentura"
+
+#: app/qml/Main.qml
+msgid "«%1» está dañado y no se puede abrir"
+msgstr "«%1» hondatuta dago eta ezin da ireki"
+
+#: app/qml/Main.qml
+msgid "«%1» no es un PDF"
+msgstr "«%1» ez da PDF bat"
+
+#: app/qml/Main.qml
+msgid "«%1» no está en el documento"
+msgstr "«%1» ez dago dokumentuan"
+
+#: app/qml/Main.qml
+msgid "¿Abrir el enlace?"
+msgstr "Esteka ireki?"
+
+#: app/qml/Main.qml
+msgid "¿Abrir en el navegador?"
+msgstr "Nabigatzailean ireki?"
+
+#: app/qml/Main.qml
+msgid "¿Guardar los cambios?"
+msgstr "Aldaketak gorde?"
+
+#: app/qml/Documents.qml
+msgid "¿Quitar este PDF?"
+msgstr "PDF hau kendu?"
+
+#: app/qml/Main.qml
+msgid "¿Volver a esta versión?"
+msgstr "Bertsio honetara itzuli?"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+msgid "Índice"
+msgstr "Aurkibidea"

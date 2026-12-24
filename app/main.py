@@ -35,9 +35,15 @@ from app.core.outline import read_outline
 from app.core.save_checks import is_signed
 from app.core.saving import SaveError, write_copy
 from app.core.versions import VersionError, Versions
-from app.core.search import SearchOptions, search_document
+from app.core.places import PlaceSearch, parse_wanted
+from app.core.annotation_list import document_entries
+from app.core.summary import summary_of, write_pdf
+from app.core.search import SearchOptions, read_page_text, search_document
+import idioma
+from app.core import i18n
 from anotar import Annotations
-from documentos import ARRIVING, place_received, save_in_place
+from rellenar import Forms
+from documentos import ARRIVING, forget_document, kept_documents, place_received, save_in_place
 
 HERE = Path(__file__).resolve().parent
 STARTED = time.perf_counter()
@@ -50,6 +56,7 @@ DOCUMENTS = DATA / "documentos"     # copies of the PDF received or chosen
 JOURNAL = DATA / "diario"           # every change, the moment it is made (app.core.journal)
 VERSIONS = DATA / "versiones"       # each file as it was before saving (app.core.versions)
 SHARED = DATA / "compartir"         # the copy being shared; the Java side lends it to the other app
+SIGNATURE = DATA / "firma"          # the signature drawn once, only here
 SHARE = DATA / "papiro-compartir.txt"  # written here: the Java side opens Android's "Compartir"
 
 
@@ -138,10 +145,13 @@ class Reader(QObject):
 
     changed = Signal()
     toneChanged = Signal()
+    languageChanged = Signal()
+    engine = None  # the screen's
     # Search results arrive page by page, so the first ones show at once:
     # (search number, page, [{"page", "rects", "nextRects", "before", "match", "after"}]).
     searchFound = Signal(int, int, "QVariantList")
     searchFinished = Signal(int, int)  # search number, how many results
+    placeFound = Signal(int, int, float)  # an article looked for: number, page, top
     savingChanged = Signal()
     # Saving finished: True and "" if it worked, else False and why.
     savedDone = Signal(bool, str)
@@ -160,6 +170,7 @@ class Reader(QObject):
         self.password = password  # kept while it is open, to search and save
         self.lock = lock or threading.RLock()
         self._marks = Annotations(document, self.lock, Journal(JOURNAL).of(path))
+        self._forms = Forms(self._marks, SIGNATURE)
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -173,6 +184,7 @@ class Reader(QObject):
         tone = self.settings.value("papel", "claro")
         self._tone = tone if tone in TONES else "claro"
         self._search = 0  # number of the search in progress; a new one stops the old
+        self._place = 0   # the same, looking for an article
         Reader.opened += 1
         self._key = Reader.opened
 
@@ -180,6 +192,11 @@ class Reader(QObject):
     def marks(self):
         """Selecting, marking and drawing (app/anotar.py)."""
         return self._marks
+
+    @Property(QObject, constant=True)
+    def forms(self):
+        """Filling in forms and signing (app/rellenar.py)."""
+        return self._forms
 
     @Property(int, constant=True)
     def recovered(self):
@@ -359,13 +376,28 @@ class Reader(QObject):
         yet) goes to the app the person picks in Android's list. The copy is
         made in files/compartir, which the Java side lends to that app
         (android/recetas/actividad); the open PDF does not change."""
-        name = f"{self._name or 'documento'}.pdf"
+        return self._lend(f"{self._name or 'documento'}.pdf",
+                          lambda target: write_copy(self.document, target, self.password))
+
+    @Slot(str, "QVariantMap", result=bool)
+    def shareSummary(self, name, labels):
+        """Compartir el resumen: everything highlighted and written, page by
+        page, in a PDF of its own (``app.core.summary``, as on the computer).
+        ``name`` and ``labels`` (its words) come translated from the screen."""
+        def make(target):
+            entries = document_entries(self.document, None)  # every word
+            write_pdf(summary_of(self._name, entries, labels=dict(labels)), target)
+            return target
+        return self._lend(document_name(name), make)
+
+    def _lend(self, name, make):
+        """Leaves a PDF where the Java side lends it to the app picked."""
         try:
             SHARED.mkdir(parents=True, exist_ok=True)
             for old in SHARED.iterdir():  # only the last one is kept
                 old.unlink(missing_ok=True)
             with self.lock:
-                temp = write_copy(self.document, SHARED / name, self.password)
+                temp = Path(make(SHARED / name))
             temp.replace(SHARED / name)
             partial = SHARE.with_name(SHARE.name + ".parcial")
             partial.write_text(name + "\n", encoding="utf-8")
@@ -432,6 +464,40 @@ class Reader(QObject):
         if page != self.startPage:  # older than the page kept (another version of the app)
             return []
         return [page, min(max(from_top, 0.0), 1.0), min(max(zoom, 1.0), 6.0), min(max(from_left, 0.0), 1.0)]
+
+    # ---- Tus documentos: the PDF kept in the app. ----
+    @Slot(result="QVariantList")
+    def documents(self):
+        """The PDF in the app, the last one read first: [{"path", "name",
+        "when" (ms; 0: never), "page" (from 1), "pages" (0: not known), "size", "now"}]."""
+        found = []
+        for path in kept_documents(DOCUMENTS):
+            key = str(path).replace("/", "|")
+            facts = path.stat()
+            when = float(self.settings.value("leido/" + key, 0) or 0)
+            found.append({"path": str(path), "name": path.stem, "size": facts.st_size,
+                          "when": (when or facts.st_mtime) * 1000,
+                          "page": int(self.settings.value("paginas/" + key, 0) or 0) + 1,
+                          "pages": int(self.settings.value("hojas/" + key, 0) or 0),
+                          "now": str(path) == self.path})
+        found.sort(key=lambda d: d["when"], reverse=True)
+        print(f"Tus documentos: {len(found)}", flush=True)
+        return found
+
+    @Slot(str)
+    def openKept(self, path):
+        if self.opener and path != self.path:
+            QTimer.singleShot(0, lambda: self.opener.open(Path(path)))
+
+    @Slot(str, result=bool)
+    def forget(self, path):
+        """Takes a PDF out of the app (never the one being read)."""
+        if path == self.path or not forget_document(path, DOCUMENTS, VERSIONS, JOURNAL):
+            return False
+        for kind in ("paginas/", "sitio/", "leido/", "hojas/"):
+            self.settings.remove(kind + path.replace("/", "|"))
+        print(f"Quitado: {Path(path).name}", flush=True)
+        return True
 
     @Slot(str)
     def openUrl(self, url):
@@ -532,6 +598,25 @@ class Reader(QObject):
             self.toneChanged.emit()
             print(f"Aspecto: {tone}", flush=True)
 
+    # ---- The language (app/idioma.py). ----
+    @Property("QVariantList", constant=True)
+    def languages(self):
+        """[code, name] of each; the first one is the phone's own, without name."""
+        return [[i18n.SYSTEM, ""], *([code, name] for code, name in i18n.LANGUAGES.items())]
+
+    @Property(str, notify=languageChanged)
+    def language(self):
+        """What is chosen: a code, or "sistema"."""
+        return str(self.settings.value(i18n.SETTING, i18n.SYSTEM))
+
+    @Slot(str)
+    def setLanguage(self, code):
+        self.settings.setValue(i18n.SETTING, code)
+        idioma.use(code)
+        if self.engine is not None:
+            self.engine.retranslate()  # every text on the screen, at once
+        self.languageChanged.emit()
+
     @Slot(result="QVariantList")
     def ratios(self):
         """Height divided by width of every page, to size them before they are
@@ -545,9 +630,10 @@ class Reader(QObject):
 
     @Slot(result="QVariantList")
     def outline(self):
-        """The document's sections: [{"level", "title", "page"}], page from 0."""
+        """The document's own sections: [{"level", "title", "page"}], page from
+        0 (the person's bookmarks are apart: ``marks.bookmarks``)."""
         entries = [{"level": e.level, "title": e.title, "page": e.page}
-                   for e in read_outline(self.document) if e.page >= 0]
+                   for e in read_outline(self.document) if e.page >= 0 and not e.group and not e.bookmark]
         print(f"Índice: {len(entries)} apartados", flush=True)
         return entries
 
@@ -567,13 +653,11 @@ class Reader(QObject):
     def stop(self):
         """Another PDF takes over: a search still going stops."""
         self._search += 1
+        self._place += 1
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()
-        # Its own copy of the document: the screen keeps drawing with the other.
-        document = pymupdf.open(self.path)
-        if document.needs_pass:
-            document.authenticate(self.password or "")
+        document = self._own_copy()
         total = 0
         for page_number, hits in search_document(document, query, options):
             if number != self._search:
@@ -585,6 +669,47 @@ class Reader(QObject):
         document.close()
         print(f"Buscar «{query}»: {total} resultados en {time.perf_counter() - started:.2f} s", flush=True)
         self.searchFinished.emit(number, total)
+
+    @Slot(str, result=int)
+    def goTo(self, text):
+        """"art. 14", "capítulo II", "3.2": looks for it at the start of the
+        lines, as on the computer. Returns 0 if that is not a place; else the
+        answer comes in ``placeFound``: page (-1: not there), top (0 to 1)."""
+        wanted = parse_wanted(text)
+        if wanted is None:
+            return 0
+        self._place += 1
+        threading.Thread(target=self._find_place, args=(self._place, wanted), daemon=True).start()
+        return self._place
+
+    def _find_place(self, number, wanted):
+        document = self._own_copy()
+        search = PlaceSearch(wanted, document.page_count)
+        while not search.done:
+            if number != self._place:
+                return
+            page = search.next_page()
+            try:
+                text = read_page_text(document[page])
+            except Exception:  # a damaged page: the others are still looked at
+                text = None
+            search.take(text)
+        found = search.answer
+        top = 0.0
+        if found is not None:
+            r = document[found.page].rect
+            top = (found.rect[1] - r.y0) / r.height
+        document.close()
+        print(f"Ir a «{wanted.word or wanted.kind} {wanted.number}»: "
+              + (f"página {found.page + 1}" if found else "no está"), flush=True)
+        self.placeFound.emit(number, found.page if found else -1, top)
+
+    def _own_copy(self):
+        """The document again, for a thread apart: the screen keeps drawing with the other."""
+        document = pymupdf.open(self.path)
+        if document.needs_pass:
+            document.authenticate(self.password or "")
+        return document
 
     @staticmethod
     def _hit(document, hit):
@@ -727,6 +852,9 @@ class Opener(QObject):
         if remember:
             last = settings()
             last.setValue("ultimo", str(path))
+            key = str(path).replace("/", "|")
+            last.setValue("leido/" + key, time.time())
+            last.setValue("hojas/" + key, engine.reader.pageCount)
             last.sync()  # now: Android may close the app by force at any moment
         print(f"Abierto: {path.name}", flush=True)
         if old is not None:
@@ -799,6 +927,7 @@ def load(path, opener=None, password=None):
     dark_system_bars(reader.tone)
     engine.setInitialProperties({"reader": reader})
     engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
+    reader.engine = engine
     engine.reader = reader  # keeps it alive as long as the screen
     for window in engine.rootObjects():
         engine.back = BackKey(window)
@@ -810,6 +939,7 @@ def main(argv):
     app = QGuiApplication(argv)
     # What was set aside with "No guardar" is kept some days, not for ever.
     Journal(JOURNAL).forget_old()
+    idioma.use(settings().value(i18n.SETTING, i18n.SYSTEM))
     opener = Opener()
     if not (opener.open(Path(argv[1])) if len(argv) > 1 else opener.first()):
         return 1

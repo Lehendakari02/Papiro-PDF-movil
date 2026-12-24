@@ -43,3 +43,10 @@ Una línea por PR.
   guardar» no se borraba nunca (ahora a los días que dice); en horizontal, los botones quedaban bajo la cámara. Nuevo:
   los enlaces del PDF se tocan (con «Volver»; los de internet preguntan), «Palabra completa» y «Tildes y mayúsculas» al
   buscar, y cambiar el color de algo ya marcado.
+- PR 16 (24-dic-2026): estudiar, rellenar, firmar e idiomas. «Tus documentos» (abrir y quitar los PDF que guarda la app),
+  marcadores, la lista de lo anotado por colores, ir a «art. 14», modo repaso y compartir el
+  resumen. Formularios: tocar un hueco escribe, marca
+  o elige. Firma dibujada una vez y colocada con el dedo. La app en español, inglés, catalán, euskera y gallego.
+  Arreglado: la copia de seguridad de Android subía los documentos de la app a la cuenta de Google; ahora no sale nada.
+  Arreglado: al buscar, la pista «Buscar en el documento» se salía por arriba de la barra.
+  Arreglado: en euskera y con letra ancha, «Laster-markak» y «Gorde berez lanean ari naizela» salían cortados.

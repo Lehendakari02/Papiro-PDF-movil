@@ -20,11 +20,15 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 from PySide6.QtGui import QGuiApplication
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
-from app.core.annotation_list import color_key, same_color
-from app.core.commands import HIGHLIGHT, MARKUP_KINDS, STRIKEOUT, UNDERLINE, CommandError, markup_for_selection
+from app.core.annotation_list import color_key, colors_of, document_entries, same_color
+from app.core.bookmarks import AddBookmark, changes_outline
+from app.core.commands import (HIGHLIGHT, MARKUP_KINDS, STRIKEOUT, UNDERLINE, CommandError,
+                                markup_for_selection, new_name)
 from app.core.journal import net
 from app.core.drawing import INK, drawing_at, new_ink, page_drawings
 from app.core.notes import NOTE, NOTE_SIZE, TEXT_BOX, AddNote, Remove, Replace, new_note, page_notes
+from app.core.outline import read_outline
+from app.core.places import heading_near
 from app.core.search import read_page_text
 from app.core.selection import caret_at, is_on_text, selected_text, selection_rects, word_at
 
@@ -50,6 +54,7 @@ class Annotations(QObject):
     # A page looks different now: the screen draws it again.
     pageChanged = Signal(int)
     historyChanged = Signal()
+    bookmarksChanged = Signal()
 
     def __init__(self, document, lock=None, journal=None):
         super().__init__()
@@ -373,6 +378,80 @@ class Annotations(QObject):
         print(f"Borrado en la página {page + 1}: {what}", flush=True)
         return True
 
+    # Bookmarks (Mis marcadores): standard ones, in the outline of the PDF.
+    @Slot(result="QVariantList")
+    def bookmarks(self):
+        """[{"name", "title", "page", "top" (0 to 1)}], in the document's order."""
+        with self.lock:
+            found = []
+            for e in read_outline(self.document):
+                if e.bookmark and e.page >= 0:
+                    height = self.document[e.page].rect.height
+                    found.append({"name": e.bookmark, "title": e.title, "page": e.page,
+                                  "top": max(0.0, min(1.0, (e.top or 0.0) / height))})
+        return found
+
+    @Slot(int, float, str, result=str)
+    def addBookmark(self, page, top, fallback):
+        """A bookmark at a height of a page, called as the heading that is
+        there ("Artículo 14. …"), else ``fallback``. Returns its title, or ""."""
+        if not 0 <= page < self.document.page_count:
+            return ""
+        with self.lock:
+            height = self.document[page].rect.height
+        at = max(0.0, top) * height
+        title = heading_near(self._text(page), at, at + height * 0.45) or fallback
+        if not self._do(AddBookmark(page, at, title, new_name())):
+            return ""
+        print(f"Marcador en la página {page + 1}: «{title}»", flush=True)
+        return title
+
+    def _bookmark(self, name):
+        with self.lock:
+            e = next((e for e in read_outline(self.document) if e.bookmark == name), None)
+        return AddBookmark(e.page, e.top or 0.0, e.title, name) if e is not None else None
+
+    @Slot(str, str, result=bool)
+    def renameBookmark(self, name, title):
+        old = self._bookmark(name)
+        title = " ".join(title.split())
+        if old is None or not title:
+            return False
+        return title == old.title or self._do(Replace(old, replace(old, title=title)))
+
+    @Slot(str, result=bool)
+    def removeBookmark(self, name):
+        old = self._bookmark(name)
+        if old is None or not self._do(Remove(old)):
+            return False
+        print("Marcador quitado", flush=True)
+        return True
+
+    # Everything marked, drawn or written, to see it together.
+    @Slot(result="QVariantMap")
+    def entries(self):
+        """{"items": [{"page", "kind", "name", "text", "color", "top"}] in
+        reading order, "colors": the colours used}."""
+        with self.lock:
+            found = document_entries(self.document, 160)
+            colors = [color_key(c) for c in colors_of(found)]
+            items = []
+            for e in found:
+                r = self.document[e.page].rect
+                near = next((color_key(c) for c in colors_of(found) if same_color(c, e.color)), "")
+                items.append({"page": e.page, "kind": e.kind, "name": e.name, "text": e.text, "color": near,
+                              "top": max(0.0, (e.rect[1] - r.y0) / r.height)})
+        print(f"Anotaciones: {len(items)}", flush=True)
+        return {"items": items, "colors": colors}
+
+    @Slot(int, result="QVariantList")
+    def highlights(self, page):
+        """What is highlighted on a page, to cover it in "Modo repaso":
+        [{"name", "rects"}]."""
+        with self.lock:
+            return [{"name": d.name, "rects": self._fractions(page, d.rects)}
+                    for d in page_drawings(self.document, page) if d.kind == HIGHLIGHT]
+
     @Slot(int, result=int)
     def count(self, page):
         """How many things are marked or drawn on a page (for the tests)."""
@@ -382,18 +461,22 @@ class Annotations(QObject):
     # Undo and redo.
     def _do(self, order):
         try:
+            # Written down before letting go: Guardar, in its own thread, must
+            # never find the change in the document and not in the list.
             with self.lock:
                 pages = order.apply(self.document)
+                self._record(order)
         except CommandError as error:
             print(f"No se pudo: {error}", flush=True)
             return False
         self._done.append(order)
         self._undone.clear()
-        self._record(order)
-        self._changed(pages)
+        self._changed(pages, order)
         return True
 
-    def _changed(self, pages):
+    def _changed(self, pages, order=None):
+        if order is None or changes_outline(order):
+            self.bookmarksChanged.emit()
         self._texts.clear()  # a mark of text boxes changes no text, but drawings may cover
         for page in pages:
             self.pageChanged.emit(page)
@@ -420,9 +503,9 @@ class Annotations(QObject):
         order = self._done.pop()
         with self.lock:
             pages = order.undo(self.document)
+            self._record(order, undone=True)
         self._undone.append(order)
-        self._record(order, undone=True)
-        self._changed(pages)
+        self._changed(pages, order)
         print("Deshacer", flush=True)
         return True
 
@@ -433,9 +516,9 @@ class Annotations(QObject):
         order = self._undone.pop()
         with self.lock:
             pages = order.apply(self.document)
+            self._record(order)
         self._done.append(order)
-        self._record(order)
-        self._changed(pages)
+        self._changed(pages, order)
         print("Rehacer", flush=True)
         return True
 

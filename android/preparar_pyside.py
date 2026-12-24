@@ -40,10 +40,13 @@ changes = {
         '                                 key=lambda m: order.index(m) if m in order else len(order))\n'
         '        modules = ",".join(qt_libs_modules)\n'
         '        os.environ["PAPIRO_QT_LIBS"] = modules\n',
-    'f"{include_exts},qml,js"': 'f"{include_exts},qml,js,pdf"\n'
+    'f"{include_exts},qml,js"': 'f"{include_exts},qml,js,pdf,po"\n'
         '        self.set_value("app", "android.skip_update", "True", raise_warning=False)\n'
         f'        self.set_value("app", "android.manifest.intent_filters", {str(INTENTS)!r}, raise_warning=False)\n'
         '        self.set_value("app", "android.manifest.launch_mode", "singleTask", raise_warning=False)\n'
+        # Nothing leaves the phone: without this, Android copies the app's folder
+        # (the PDF, the journal, the signature) to the person's Google account.
+        '        self.set_value("app", "android.allow_backup", "False", raise_warning=False)\n'
         '        self.set_value("app", "android.accept_sdk_license", "True", raise_warning=False)',
     "        self.set_value('app', \"p4a.local_recipes\", str(pysidedeploy_config.recipe_dir))\n":
         "        self.set_value('app', \"p4a.local_recipes\", str(pysidedeploy_config.recipe_dir))\n"

@@ -1,0 +1,198 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Material
+
+// Tus documentos: the PDF kept in the app, the last one read first. A touch
+// opens one; the bin takes it out of the app, asking first.
+Popup {
+    id: documents
+    required property var app       // the main window: its reader, colours and sizes
+    signal chooseAnother()
+    objectName: "documents"
+    modal: true
+    x: 0; y: 0
+    width: app.width; height: app.height
+    padding: 0
+    background: Rectangle { color: documents.app.night ? "#121316" : "#ecebe6" }
+    property var found: []
+    property var doomed: null       // the one the bin was touched on
+    onAboutToShow: { doomed = null; found = app.reader.documents() }
+    onOpened: places.restart()
+    Timer {
+        id: places
+        interval: 400
+        onTriggered: {
+            documents.app.report("cerrar-documentos", closeButton)
+            documents.app.report("abrir-otro", anotherButton)
+            for (var i = 0; i < Math.min(list.count, 4); i++) {
+                var row = list.itemAtIndex(i)
+                if (!row) continue
+                documents.app.report("documento-" + i, row)
+                documents.app.report("quitar-" + i, row.bin)
+            }
+        }
+    }
+
+    Rectangle {
+        id: bar
+        width: parent.width
+        height: 56 + documents.app.statusBar
+        color: documents.app.barColor
+        ToolButton {
+            id: closeButton
+            objectName: "cerrar-documentos"
+            anchors { left: parent.left; leftMargin: 4 + documents.app.safeLeft; bottom: parent.bottom }
+            width: 56; height: 56
+            contentItem: Item {
+                LineIcon { anchors.centerIn: parent; path: documents.app.icons.back; colour: documents.app.inkColor }
+            }
+            onClicked: documents.close()
+            Accessible.name: qsTr("Volver al documento")
+        }
+        Label {
+            anchors { left: closeButton.right; verticalCenter: closeButton.verticalCenter }
+            text: qsTr("Tus documentos")
+            font.pixelSize: 18
+            color: documents.app.inkColor
+        }
+    }
+    ListView {
+        id: list
+        objectName: "documentList"
+        anchors { top: bar.bottom; bottom: footer.top; horizontalCenter: parent.horizontalCenter }
+        width: Math.min(parent.width - documents.app.safeLeft - documents.app.safeRight, 720)
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        topMargin: 8; bottomMargin: 8
+        model: documents.found
+        onMovementEnded: places.restart()
+        delegate: ItemDelegate {
+            id: row
+            required property var modelData
+            required property int index
+            property alias bin: binButton
+            objectName: "documento-" + index
+            width: list.width
+            height: 72
+            leftPadding: 20; rightPadding: modelData.now ? 20 : 68
+            contentItem: Column {
+                spacing: 3
+                anchors.verticalCenter: parent.verticalCenter
+                Label {
+                    width: parent.width
+                    text: row.modelData.name
+                    font.pixelSize: 17
+                    font.bold: row.modelData.now
+                    elide: Text.ElideMiddle
+                    color: row.modelData.now ? documents.app.accentColor : documents.app.inkColor
+                }
+                Label {
+                    width: parent.width
+                    text: (row.modelData.now ? qsTr("Abierto ahora") + " · " : "")
+                          + (row.modelData.pages > 0
+                             ? qsTr("Página %1 de %2").arg(row.modelData.page).arg(row.modelData.pages) + " · " : "")
+                          + documents.app.sizeText(row.modelData.size)
+                    font.pixelSize: 14
+                    elide: Text.ElideRight
+                    color: documents.app.mutedColor
+                }
+            }
+            onClicked: {
+                var path = modelData.path
+                documents.close()
+                documents.app.reader.openKept(path)
+            }
+            ToolButton {
+                id: binButton
+                objectName: "quitar-" + row.index
+                visible: !row.modelData.now
+                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                width: 56; height: 56
+                contentItem: Item {
+                    LineIcon {
+                        anchors.centerIn: parent
+                        path: documents.app.icons.trash; colour: documents.app.mutedColor
+                    }
+                }
+                onClicked: { documents.doomed = row.modelData; question.open() }
+                Accessible.name: qsTr("Quitar «%1»").arg(row.modelData.name)
+            }
+        }
+        Label {
+            visible: list.count === 0
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 24 }
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignHCenter
+            text: qsTr("Aquí salen los PDF que abras. Elige uno con «Abrir un PDF», o mándalo desde otra app con «Compartir».")
+            font.pixelSize: 16
+            color: documents.app.mutedColor
+        }
+    }
+    // Where the thumb is: another PDF, with Android's own chooser.
+    Rectangle {
+        id: footer
+        anchors.bottom: parent.bottom
+        width: parent.width
+        height: 72 + documents.app.gestureBar
+        color: documents.app.barColor
+        Button {
+            id: anotherButton
+            objectName: "abrir-otro"
+            y: 8
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(parent.width - 32, 420)
+            height: 56
+            background: Rectangle {
+                color: anotherButton.down ? Qt.darker(documents.app.accentColor, 1.15) : documents.app.accentColor
+                radius: height / 2
+            }
+            Material.foreground: documents.app.night ? "#121316" : "white"
+            text: qsTr("Abrir un PDF")
+            font.pixelSize: 17
+            font.capitalization: Font.MixedCase
+            onClicked: { documents.close(); documents.chooseAnother() }
+        }
+    }
+
+    readonly property alias question: question
+    Dialog {
+        id: question
+        objectName: "forgetQuestion"
+        parent: Overlay.overlay
+        modal: true
+        x: (documents.app.width - width) / 2
+        y: (documents.app.height - height) / 2
+        width: Math.min(documents.app.width - 32, 420)
+        title: qsTr("¿Quitar este PDF?")
+        background: Rectangle { color: documents.app.barColor; radius: 16 }
+        onOpened: placeYes.restart()
+        Timer { id: placeYes; interval: 300; onTriggered: documents.app.report("quitar-si", yes) }
+        Label {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            font.pixelSize: 16
+            color: documents.app.inkColor
+            text: documents.doomed
+                  ? qsTr("Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca.").arg(documents.doomed.name)
+                  : ""
+        }
+        footer: DialogButtonBox {
+            Button {
+                text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            Button {
+                id: yes
+                objectName: "quitar-si"
+                text: qsTr("Quitar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
+        onAccepted: {
+            if (documents.doomed) documents.app.reader.forget(documents.doomed.path)
+            documents.doomed = null
+            documents.found = documents.app.reader.documents()
+            places.restart()
+        }
+    }
+}

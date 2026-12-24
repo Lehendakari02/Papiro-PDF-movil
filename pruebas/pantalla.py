@@ -15,10 +15,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app"))
 DATA = Path(tempfile.mkdtemp(prefix="papiro-movil-"))
 os.environ["PAPIRO_DATOS"] = str(DATA)
+os.environ["LANG"] = os.environ["LANGUAGE"] = "es_ES.UTF-8"  # a phone in Spanish
 
 import main  # noqa: E402
 from PySide6.QtCore import QObject, QPointF, Qt  # noqa: E402
-from PySide6.QtGui import QGuiApplication, QKeyEvent  # noqa: E402
+from PySide6.QtGui import QFont, QGuiApplication, QKeyEvent  # noqa: E402
 from PySide6.QtQuick import QQuickItem  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 
@@ -66,6 +67,8 @@ class Screen:
         self.folder = Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
         self.app = QGuiApplication(sys.argv[:1])
+        if os.environ.get("PAPIRO_PRUEBA_LETRA"):  # another letter, wider: each phone has its own
+            self.app.setFont(QFont(os.environ["PAPIRO_PRUEBA_LETRA"]))
         main.settings().clear()
         self.size = tuple(int(n) for n in os.environ.get("PAPIRO_PRUEBA_TAMANO", "412x915").split("x"))
         self.device = QTest.createTouchDevice()
