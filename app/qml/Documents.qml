@@ -15,6 +15,8 @@ Popup {
     padding: 0
     background: Rectangle { color: documents.app.night ? "#121316" : "#ecebe6" }
     property var found: []
+    property bool greeting: false   // the first time: a welcome instead
+    function greet() { greeting = true; open() }
     property var doomed: null       // the one the bin was touched on
     onAboutToShow: { doomed = null; found = app.reader.documents() }
     onOpened: places.restart()
@@ -24,6 +26,7 @@ Popup {
         onTriggered: {
             documents.app.report("cerrar-documentos", closeButton)
             documents.app.report("abrir-otro", anotherButton)
+            documents.app.report("ver-ejemplo", sampleButton)
             for (var i = 0; i < Math.min(list.count, 4); i++) {
                 var row = list.itemAtIndex(i)
                 if (!row) continue
@@ -37,6 +40,7 @@ Popup {
         id: bar
         width: parent.width
         height: 56 + documents.app.statusBar
+        visible: !documents.greeting
         color: documents.app.barColor
         ToolButton {
             id: closeButton
@@ -119,7 +123,7 @@ Popup {
             }
         }
         Label {
-            visible: list.count === 0
+            visible: list.count === 0 && !documents.greeting
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 24 }
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
@@ -128,6 +132,39 @@ Popup {
             color: documents.app.mutedColor
         }
     }
+    Column {
+        visible: documents.greeting
+        anchors.centerIn: list
+        width: Math.min(list.width - 48, 420)
+        spacing: 16
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: "Papiro PDF"
+            font.pixelSize: 30; font.bold: true
+            color: documents.app.inkColor
+        }
+        Label {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignHCenter
+            text: qsTr("Lee, subraya, rellena y firma tus PDF. Todo se queda en tu móvil.")
+            font.pixelSize: 17
+            color: documents.app.mutedColor
+        }
+        Button {
+            id: sampleButton
+            objectName: "ver-ejemplo"
+            anchors.horizontalCenter: parent.horizontalCenter
+            height: 52
+            flat: true
+            font.capitalization: Font.MixedCase; font.pixelSize: 16
+            Material.foreground: documents.app.accentColor
+            text: qsTr("Ver un documento de ejemplo")
+            onClicked: documents.stopGreeting()
+        }
+    }
+    function stopGreeting() { close(); greeting = false }
     // Where the thumb is: another PDF, with Android's own chooser.
     Rectangle {
         id: footer

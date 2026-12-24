@@ -88,6 +88,18 @@ Dialog {
             echoMode: editor.field && editor.field.secret ? TextInput.Password : TextInput.Normal
             onAccepted: editor.step()
         }
+        // One's own datum for this field: a touch writes it.
+        Button {
+            objectName: "campo-mio"
+            visible: editor.field !== null && !editor.field.multiline && line.visible && editor.field.mine !== ""
+                     && line.text !== editor.field.mine
+            width: Math.min(implicitWidth, parent.width)
+            flat: true; focusPolicy: Qt.NoFocus
+            font.capitalization: Font.MixedCase; font.pixelSize: 16
+            Material.foreground: editor.app.accentColor
+            text: editor.field ? editor.field.mine : ""
+            onClicked: { line.text = editor.field.mine; line.cursorPosition = line.length }
+        }
         ScrollView {
             width: parent.width
             height: Math.min(180, Math.max(96, area.implicitHeight))

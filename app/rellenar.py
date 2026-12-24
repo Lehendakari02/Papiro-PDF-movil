@@ -6,9 +6,11 @@ filled form is a standard PDF form, and the signature a picture put on the
 page as a standard annotation. Every change goes through ``Annotations``, so
 it can be undone, it is in the journal and it is saved like the rest.
 
-The signature is drawn once and kept only in the app's own folder.
+The signature is drawn once, and "Mis datos" (``app.core.my_data``) written once;
+both are kept only in the app's own folder.
 """
 
+import json
 from pathlib import Path
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
@@ -17,7 +19,8 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen
 
 from app.core import my_signature
 from app.core.commands import new_name
-from app.core.forms import CHECK, COMBO, LIST, RADIO, TEXT, FillField, page_fields
+from app.core.forms import CHECK, COMBO, LIST, RADIO, TEXT, FillField, FillFields, page_fields
+from app.core.my_data import ID, IBAN, KEYS, MyData, choice_for, iban_looks_wrong, id_looks_wrong
 from app.core.my_signature import SIGNATURE
 from app.core.pictures import AddPicture
 
@@ -30,13 +33,16 @@ class Forms(QObject):
     """The form of the open PDF, and the person's signature."""
 
     signatureChanged = Signal()
+    dataChanged = Signal()
 
-    def __init__(self, marks, folder):
+    def __init__(self, marks, folder, data):
         super().__init__()
         self.marks = marks
         self.document = marks.document
         self.lock = marks.lock
         self.folder = Path(folder)
+        self._data_file = Path(data)
+        self._data = self._read_data()
         self._version = 0  # part of the picture's address: Qt keeps it by address
 
     # ---- The form. ----
@@ -60,7 +66,7 @@ class Forms(QObject):
         return [{"page": page, "index": i, "name": f.name, "kind": f.kind, "title": f.title, "value": f.value,
                  "rect": self.marks._fractions(page, (f.rect,))[0], "choices": list(f.choices),
                  "multiline": f.multiline, "longest": f.max_length, "editable": f.editable,
-                 "secret": f.password, "on": f.on, "checked": f.checked} for i, f in enumerate(found)]
+                 "secret": f.password, "on": f.on, "checked": f.checked, "mine": self._mine(f)} for i, f in enumerate(found)]
 
     @Slot(int, int, int, result="QVariant")
     def beside(self, page, index, step):
@@ -111,6 +117,74 @@ class Forms(QObject):
             return False
         print(f"Campo rellenado en la página {field.page + 1}: {field.title}", flush=True)  # never what was written
         return True
+
+    # ---- Mis datos. ----
+    def _read_data(self):
+        try:
+            return MyData.from_setting(json.loads(self._data_file.read_text(encoding="utf-8")))
+        except (OSError, ValueError):  # not written yet
+            return MyData.from_setting({})
+
+    @Property("QStringList", constant=True)
+    def dataKeys(self):
+        return list(KEYS)
+
+    @Property(bool, notify=dataChanged)
+    def hasData(self):
+        return not self._data.empty
+
+    @Slot(str, result=str)
+    def datum(self, key):
+        return self._data.values.get(key, "")
+
+    @Slot(str, str, result=bool)
+    def looksWrong(self, key, text):
+        """A DNI or an IBAN that does not add up."""
+        return bool(text.strip()) and (id_looks_wrong(text) if key == ID else iban_looks_wrong(text) if key == IBAN
+                                       else False)
+
+    @Slot("QVariantMap", result=bool)
+    def keepData(self, values):
+        data = MyData.from_setting(dict(values))
+        if data == self._data:
+            return True
+        try:
+            self._data_file.parent.mkdir(parents=True, exist_ok=True)
+            partial = self._data_file.with_suffix(".parcial")
+            partial.write_text(json.dumps(data.to_setting(), ensure_ascii=False), encoding="utf-8")
+            partial.replace(self._data_file)  # whole or not at all
+        except OSError as error:
+            print(f"No se pudieron guardar los datos: {error}", flush=True)
+            return False
+        self._data = data
+        print(f"Mis datos guardados: {len(data.filled())}", flush=True)  # never which
+        self.dataChanged.emit()
+        return True
+
+    def _mine(self, field):
+        """One's own datum that a field asks for, or ""."""
+        if field.kind not in (TEXT, COMBO) or field.password:
+            return ""
+        key = self._data.datum_for(field.label, field.name)
+        value = self._data.value(key) if key else ""
+        if value and field.kind == COMBO and not field.editable:
+            value = choice_for(value, field.choices) or ""
+        return value[:field.max_length] if field.max_length else value
+
+    @Slot(result=int)
+    def fillWithData(self):
+        """Every empty field that asks for one of one's data gets it, as one
+        change. How many; -1 if it could not be done."""
+        fills = []
+        for page in range(self.document.page_count):
+            for field in self._fields(page):
+                value = "" if field.value else self._mine(field)
+                if value:
+                    fills.append(FillField(field.page, field.name, field.kind, "", value))
+        if fills and not self.marks._do(FillFields(tuple(fills))):
+            return -1
+        print(f"Rellenado con mis datos: {len(fills)} huecos", flush=True)
+        return len(fills)
 
     # ---- The signature. ----
     @Property(str, notify=signatureChanged)

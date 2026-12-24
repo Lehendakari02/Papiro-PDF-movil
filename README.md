@@ -44,6 +44,9 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
   - **Rellenar y firmar** (`app/rellenar.py`, con `forms.py`, `my_signature.py` y `pictures.py` del ordenador): los
     huecos de un formulario salen en azul; tocarlos escribe, marca o elige. «Firmar», en el menú del documento: la firma
     se dibuja una vez (`firma/`, solo en la app) y se coloca con el dedo; la esquina la agranda.
+    **Mis datos** (`MyData.qml`, con `my_data.py` del ordenador; `mis-datos.json`, solo en la app): «Rellenar con mis
+    datos» pone los que pida el formulario, y al tocar un hueco se ofrece el suyo.
+  - La primera vez sale una bienvenida (`Documents.qml`, `greeting`): abrir un PDF o ver el de ejemplo.
   - **Idiomas** (`app/idioma.py`): español, inglés, catalán, euskera y gallego; el del móvil, u otro en «Aspecto». Los
     textos se escriben en español con `qsTr("…")`; tras añadir uno, `python herramientas/idiomas.py` y traducirlo en
     `app/idiomas/*.po` (las pruebas fallan si falta).

@@ -110,7 +110,7 @@ ApplicationWindow {
     // itself (seen in the emulator: the app went to the background), so goBack
     // closes them, the one on top first.
     readonly property var panels: [passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion,
-                                   documents.question, outlinePanel.rename, documents, signaturePad, fieldEditor, noteEditor, goTo, thumbs, docMenu, languageMenu, tones, penColours, results, outlinePanel]
+                                   documents.question, outlinePanel.rename, documents, myData, signaturePad, fieldEditor, noteEditor, goTo, thumbs, docMenu, languageMenu, tones, penColours, results, outlinePanel]
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
         return null
@@ -214,6 +214,7 @@ ApplicationWindow {
     onSearchingChanged: reportBars.restart()
     Component.onCompleted: {
         reportBars.restart()
+        if (reader.welcome) documents.greet()
         if (reader.startPage > 0 || reader.startPlace.length === 4) restore.start()
         if (reader.recovered > 0)
             notice.show(reader.recovered === 1 ? qsTr("Se ha recuperado 1 cambio sin guardar")
@@ -1551,6 +1552,7 @@ ApplicationWindow {
         title: qsTr("Abrir un PDF")
         nameFilters: [qsTr("Documentos PDF (*.pdf)")]
         onAccepted: window.reader.openUrl(selectedFile.toString())
+        onRejected: if (documents.greeting) documents.open()
     }
 
     // ---- Índice, Marcadores and what is marked, from the left. ----
@@ -1558,6 +1560,17 @@ ApplicationWindow {
     FieldEditor { id: fieldEditor; app: window }
     SignaturePad { id: signaturePad; app: window; onKept: window.startSigning() }
     Documents { id: documents; app: window; onChooseAnother: picker.open() }
+    MyData {
+        id: myData
+        app: window
+        onKept: (fill) => { if (fill && window.reader.forms.hasData) window.fillWithData() }
+    }
+    function fillWithData() {
+        if (!reader.forms.hasData) { myData.thenFill = true; myData.open(); return }
+        var done = reader.forms.fillWithData()
+        if (done > 0) notice.show(done === 1 ? qsTr("1 hueco rellenado") : qsTr("%1 huecos rellenados").arg(done))
+        else tell(qsTr("No hay campos vacíos que pidan estos datos."))
+    }
     function tell(text) { notice.show(text, false) }
     function bookmarkHere() {
         holdPlace()
@@ -2585,6 +2598,19 @@ ApplicationWindow {
                     visible: window.marks.changed
                     text: qsTr("Guardar")
                     onClicked: { docMenu.close(); window.reader.save() }
+                }
+                ItemDelegate {
+                    objectName: "menu-rellenar"
+                    width: parent.width
+                    visible: window.hasForm
+                    text: qsTr("Rellenar con mis datos")
+                    onClicked: { docMenu.close(); window.fillWithData() }
+                }
+                ItemDelegate {
+                    objectName: "menu-datos"
+                    width: parent.width
+                    text: qsTr("Mis datos")
+                    onClicked: { docMenu.close(); myData.open() }
                 }
                 ItemDelegate {
                     objectName: "menu-firmar"
