@@ -248,6 +248,8 @@ jobs:
         arch: [x86_64]
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true  # papiro/tests/ejemplos: the form it fills in
       - uses: actions/download-artifact@v4
         with:
           name: papiro-movil-${{ matrix.arch }}-apk
