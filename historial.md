@@ -47,3 +47,4 @@ Una línea por PR.
   marcadores, la lista de lo anotado por colores, ir a «art. 14», modo repaso y compartir el
   resumen. Formularios: tocar un hueco escribe, marca
   o elige. Firma dibujada una vez y colocada con el dedo. La app en español, inglés, catalán, euskera y gallego.
+  Arreglado: la copia de seguridad de Android subía los documentos de la app a la cuenta de Google; ahora no sale nada.

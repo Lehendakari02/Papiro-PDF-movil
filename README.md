@@ -100,6 +100,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
 - La prueba «un toque oculta las barras» falló al poner los enlaces → el índice de la primera página del BOE son enlaces
   → se toca en el margen.
 
+- Android copiaba la carpeta de la app (documentos, diario, firma) a la cuenta de Google → las apps lo permiten de serie →
+  `android.allow_backup` apagado en `android/preparar_pyside.py`; la prueba del emulador lo comprueba.
 - Un texto que se escribe igual en otro idioma («Sepia») salía vacío → un traductor de Qt que devuelve "" dice «la
   traducción es vacía», no «no la tengo» → devuelve siempre el texto.
 - Al abrir otro PDF se veían las páginas del anterior → Qt guarda las imágenes por su dirección para toda la app, y la

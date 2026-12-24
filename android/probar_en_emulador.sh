@@ -42,6 +42,9 @@ wait_for() {  # wait_for TEXT SECONDS: until the app writes TEXT in its log
 fails=0
 check() { if "$@"; then echo "OK   $desc"; else echo "FALLA $desc"; fails=$((fails + 1)); fi; }
 
+no_backup() { ! adb shell dumpsys package "$package" | grep -E "^ *(pkgF|f)lags=" | grep -q ALLOW_BACKUP; }
+adb shell dumpsys package "$package" | grep -E "^ *(pkgF|f)lags="
+desc="Android no copia lo de la app a la nube"; check no_backup
 desc="se abre y enseña la primera página"; check wait_for "Primera página" 90
 echo "Abierta en unos $(echo "$(date +%s.%N) - $start" | bc) s (desde que se pulsa el icono)"
 # Let the first pages finish drawing before touching (a slow emulator).
