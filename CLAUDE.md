@@ -6,7 +6,8 @@ Al terminar cada tarea, sin que Julen lo pida, haz el cierre de sesión de `inst
 (con cada error resuelto apuntado) y enséñalo en tu último mensaje.
 
 Este repositorio es la app de móvil de Papiro PDF. Las reglas del producto (principios, PDF estándar, sin IA, cinco
-idiomas, guardar seguro) son las del `CLAUDE.md` de `Lehendakari02/Papiro-PDF`: se siguen igual aquí. La lógica de
+idiomas, guardar seguro) son las del `CLAUDE.md` de `Lehendakari02/Papiro-PDF` y su
+`docs/producto.md` (interfaz, guardado, funciones y tecnología): se siguen igual aquí. La lógica de
 PDF (`app/core` de Papiro-PDF) se reutiliza, no se copia. El plan está en el documento «Papiro PDF en el móvil: plan»
 y en `PLAN.md`.
 

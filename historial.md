@@ -36,3 +36,4 @@ Una línea por PR.
   a…» para escribir el número); cada documento vuelve a abrirse en su sitio exacto y con su zoom. Arreglado: el asa
   del borde no se dejaba coger con el dedo (la lista se quedaba el toque y movía las páginas), y el contador de
   arriba enseñaba «1 / 39» un momento cuando el hueco entre dos páginas pasaba por un tercio de la pantalla.
+- **2026-12-24** — `CLAUDE.md`: las reglas del producto están también en `docs/producto.md` de Papiro-PDF (repaso para Opus 5.6).
