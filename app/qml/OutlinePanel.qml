@@ -76,6 +76,18 @@ Drawer {
         radius: 24
         color: Qt.tint(panel.app.barColor, Qt.alpha(panel.app.accentColor, button && button.down ? 0.30 : 0.18))
     }
+    // Its name whole in any language and letter: smaller before cut.
+    component PanelTab: TabButton {
+        id: tab
+        height: 52; leftPadding: 4; rightPadding: 4
+        contentItem: Label {
+            text: tab.text
+            font.pixelSize: 14; font.weight: Font.Medium
+            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10
+            horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+            color: tab.checked ? panel.app.accentColor : panel.app.inkColor
+        }
+    }
     component Empty: Label {
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
         wrapMode: Text.WordWrap
@@ -89,18 +101,9 @@ Drawer {
         background: Item {}
         currentIndex: 0
         onCurrentIndexChanged: if (panel.opened) panel.refresh()
-        TabButton {
-            id: tab0; objectName: "tab-indice"
-            text: qsTr("Índice"); font.capitalization: Font.MixedCase; font.pixelSize: 14; height: 52; leftPadding: 4; rightPadding: 4
-        }
-        TabButton {
-            id: tab1; objectName: "tab-marcadores"
-            text: qsTr("Marcadores"); font.capitalization: Font.MixedCase; font.pixelSize: 14; height: 52; leftPadding: 4; rightPadding: 4
-        }
-        TabButton {
-            id: tab2; objectName: "tab-anotaciones"
-            text: qsTr("Anotado"); font.capitalization: Font.MixedCase; font.pixelSize: 14; height: 52; leftPadding: 4; rightPadding: 4
-        }
+        PanelTab { id: tab0; objectName: "tab-indice"; text: qsTr("Índice") }
+        PanelTab { id: tab1; objectName: "tab-marcadores"; text: qsTr("Marcadores") }
+        PanelTab { id: tab2; objectName: "tab-anotaciones"; text: qsTr("Anotado") }
     }
 
     // ---- The document's own sections. ----

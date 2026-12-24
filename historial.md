@@ -49,3 +49,4 @@ Una línea por PR.
   o elige. Firma dibujada una vez y colocada con el dedo. La app en español, inglés, catalán, euskera y gallego.
   Arreglado: la copia de seguridad de Android subía los documentos de la app a la cuenta de Google; ahora no sale nada.
   Arreglado: al buscar, la pista «Buscar en el documento» se salía por arriba de la barra.
+  Arreglado: en euskera y con letra ancha, «Laster-markak» y «Gorde berez lanean ari naizela» salían cortados.

@@ -3,6 +3,7 @@
     QT_QPA_PLATFORM=offscreen python pruebas/probar_idiomas.py [CARPETA]
 """
 
+import os
 import sys
 
 from pantalla import ROOT, Screen, check, finish, main, wait
@@ -50,7 +51,8 @@ def choose(code):
 
 check(i18n.language() == "es", "con el móvil en español, sale en español")
 seen = {}
-for code in ("en", "ca", "eu", "gl", "es"):
+CODES = os.environ.get("PAPIRO_PRUEBA_IDIOMAS", "en ca eu gl es").split()  # one alone, to go faster
+for code in CODES:
     choose(code)
     check(i18n.language() == code and s.reader.language == code, f"{code}: se elige en Aspecto")
     check(not s.popup("languageMenu") and not s.popup("tones"), f"{code}: y se cierra lo de elegir")
@@ -85,7 +87,7 @@ for code in ("en", "ca", "eu", "gl", "es"):
     s.tap("listo", 0.6)
     problems = {where: texts for where, texts in problems.items() if texts}
     check(not problems, f"{code}: todo cabe {problems or ''}")
-check(len({tuple(words) for words in seen.values()}) == 5, f"cada idioma, el suyo {seen}")
+check(len({tuple(words) for words in seen.values()}) == len(CODES), f"cada idioma, el suyo {seen}")
 choose("sistema")
 check(i18n.language() == "es" and s.reader.language == "sistema", "y se vuelve al del móvil")
 

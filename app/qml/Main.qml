@@ -2623,6 +2623,14 @@ ApplicationWindow {
                     width: parent.width
                     text: qsTr("Guardar solo mientras trabajo")
                     checked: window.reader.autoSave
+                    contentItem: Label {  // two lines rather than cut
+                        rightPadding: autoSaveSwitch.indicator.width + autoSaveSwitch.spacing
+                        text: autoSaveSwitch.text
+                        font: autoSaveSwitch.font
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        color: autoSaveSwitch.enabled ? window.inkColor : window.mutedColor
+                    }
                     enabled: !window.reader.signed
                     onToggled: {
                         window.reader.autoSave = checked
