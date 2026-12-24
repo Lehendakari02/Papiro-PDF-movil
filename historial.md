@@ -37,3 +37,9 @@ Una línea por PR.
   del borde no se dejaba coger con el dedo (la lista se quedaba el toque y movía las páginas), y el contador de
   arriba enseñaba «1 / 39» un momento cuando el hueco entre dos páginas pasaba por un tercio de la pantalla.
 - **2026-12-24** — `CLAUDE.md`: las reglas del producto están también en `docs/producto.md` de Papiro-PDF (repaso para Opus 5.6).
+- PR 15 (24-dic-2026): auditoría del código de la app. Arreglado: un PDF con contraseña no se abría (ahora la pide); uno
+  dañado o que no es PDF no decía nada; al girar el móvil se saltaba a otra página; atrás con el índice, Aspecto o los
+  resultados abiertos podía sacar de la app; cerrar una nota tocando fuera perdía lo escrito; lo apartado con «No
+  guardar» no se borraba nunca (ahora a los días que dice); en horizontal, los botones quedaban bajo la cámara. Nuevo:
+  los enlaces del PDF se tocan (con «Volver»; los de internet preguntan), «Palabra completa» y «Tildes y mayúsculas» al
+  buscar, y cambiar el color de algo ya marcado.

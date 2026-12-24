@@ -86,7 +86,7 @@ def _write_origins(folder, origins):
         os.replace(partial, file)
 
 
-def save_in_place(document, path, versions_folder=None):
+def save_in_place(document, path, versions_folder=None, password=None):
     """Save the open ``document`` in its own file, safely (``app.core.saving``):
     written whole next to it and then swapped in, so a power cut leaves the
     old file or the new one, never half of one. With ``versions_folder``, a
@@ -99,5 +99,5 @@ def save_in_place(document, path, versions_folder=None):
     if versions_folder is not None:
         with contextlib.suppress(Exception):  # not keeping a version never stops saving
             Versions(versions_folder).keep(path)
-    temp = write_copy(document, path)
+    temp = write_copy(document, path, password)
     put_in_place(temp, path)
