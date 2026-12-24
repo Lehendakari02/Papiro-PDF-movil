@@ -36,6 +36,8 @@ from app.core.save_checks import is_signed
 from app.core.saving import SaveError, write_copy
 from app.core.versions import VersionError, Versions
 from app.core.places import PlaceSearch, parse_wanted
+from app.core.annotation_list import document_entries
+from app.core.summary import summary_of, write_pdf
 from app.core.search import SearchOptions, read_page_text, search_document
 import idioma
 from app.core import i18n
@@ -374,13 +376,28 @@ class Reader(QObject):
         yet) goes to the app the person picks in Android's list. The copy is
         made in files/compartir, which the Java side lends to that app
         (android/recetas/actividad); the open PDF does not change."""
-        name = f"{self._name or 'documento'}.pdf"
+        return self._lend(f"{self._name or 'documento'}.pdf",
+                          lambda target: write_copy(self.document, target, self.password))
+
+    @Slot(str, "QVariantMap", result=bool)
+    def shareSummary(self, name, labels):
+        """Compartir el resumen: everything highlighted and written, page by
+        page, in a PDF of its own (``app.core.summary``, as on the computer).
+        ``name`` and ``labels`` (its words) come translated from the screen."""
+        def make(target):
+            entries = document_entries(self.document, None)  # every word
+            write_pdf(summary_of(self._name, entries, labels=dict(labels)), target)
+            return target
+        return self._lend(document_name(name), make)
+
+    def _lend(self, name, make):
+        """Leaves a PDF where the Java side lends it to the app picked."""
         try:
             SHARED.mkdir(parents=True, exist_ok=True)
             for old in SHARED.iterdir():  # only the last one is kept
                 old.unlink(missing_ok=True)
             with self.lock:
-                temp = write_copy(self.document, SHARED / name, self.password)
+                temp = Path(make(SHARED / name))
             temp.replace(SHARED / name)
             partial = SHARE.with_name(SHARE.name + ".parcial")
             partial.write_text(name + "\n", encoding="utf-8")

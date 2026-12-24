@@ -8,7 +8,7 @@ import sys
 
 import pymupdf
 from pantalla import LOG, ROOT, Screen, check, finish, main, wait
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QMetaObject, QObject
 
 s = Screen(sys.argv[1] if len(sys.argv) > 1 else ROOT / "pruebas" / "capturas")
 boe = main.sample()
@@ -134,19 +134,38 @@ highlight(page + 1, 0.4, "#d32f2f", "underline")
 marks.addNote(page + 1, 0.5, 0.6, "Repasar esto el lunes")
 s.tap("tab-anotaciones", 0.8)
 panel = s.window.findChild(QObject, "outlinePanel")
-written = s.state  # noqa: F841
+writing = s.item("writtenList")
+
+
+def reach(name):
+    """Scrolls the list until something of it is on the screen, as a finger does."""
+    if not s.seen(name):
+        QMetaObject.invokeMethod(writing, "positionViewAtEnd")
+        wait(0.3)
+
+
 count = len(marks.entries()["items"])
-check(count == 4 and s.seen("anotacion-3"), f"«Anotado» lo enseña todo ({count})")
+check(s.seen("repasar") and s.seen("compartir-resumen"), "arriba, «Repasar» y «Compartir el resumen»")
 s.shot("e8-anotado")
 s.tap("filtro-1", 0.5)
 check(s.item("anotacion-1") is None or not s.item("anotacion-1").isVisible(), "un color deja solo lo suyo")
 s.tap("filtro-1", 0.5)
+reach("anotacion-3")
+check(count == 4 and s.seen("anotacion-3"), f"«Anotado» lo enseña todo ({count})")
 s.tap("anotacion-3", 1)
 check(s.page in (page, page + 1) and not s.popup("outlinePanel"), "tocar una lleva a ella")
 
 # ---- Modo repaso. ----
 s.go(page)
 s.tap("indice", 0.8)
+s.tap("compartir-resumen", 0.8)
+summary = list(main.SHARED.glob("*.pdf"))
+check(len(summary) == 1 and summary[0].name.startswith("Resumen de "), f"el resumen se comparte ({summary})")
+with pymupdf.open(summary[0]) as doc:
+    words = " ".join(sheet.get_text() for sheet in doc)
+check("Resumen de" in words and "Página" in words and "Resaltado" in words, "con lo resaltado, página a página")
+s.tap("indice", 0.8)
+s.tap("tab-anotaciones", 0.6)
 s.tap("repasar", 0.8)
 
 def covers():

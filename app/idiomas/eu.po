@@ -128,6 +128,10 @@ msgstr "Kolorea"
 msgid "Color cambiado"
 msgstr "Kolorea aldatuta"
 
+#: app/qml/OutlinePanel.qml
+msgid "Compartir el resumen"
+msgstr "Partekatu laburpena"
+
 #: app/qml/Main.qml
 msgid "Compartir…"
 msgstr "Partekatu…"
@@ -303,6 +307,10 @@ msgstr "«%1» dokumentuan markatutakoa oraindik ez dago PDFan."
 msgid "Lo que no has guardado se aparta y lo puedes recuperar."
 msgstr "Gorde ez duzuna aparte uzten da eta berreskura dezakezu."
 
+#: app/qml/OutlinePanel.qml
+msgid "Lo subrayado y anotado, página a página."
+msgstr "Azpimarratutakoa eta oharrak, orrialdez orrialde."
+
 #: app/qml/Main.qml
 msgid "Marcador puesto: %1"
 msgstr "Laster-marka jarrita: %1"
@@ -344,6 +352,7 @@ msgid "No se ha podido abrir el enlace"
 msgstr "Ezin izan da esteka ireki"
 
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 msgid "No se ha podido compartir"
 msgstr "Ezin izan da partekatu"
 
@@ -376,6 +385,7 @@ msgid "Nombre del marcador"
 msgstr "Laster-markaren izena"
 
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 msgid "Nota"
 msgstr "Oharra"
 
@@ -436,6 +446,10 @@ msgstr "%1. orrialdea, guztira %2"
 msgid "Página o artículo"
 msgstr "Orrialdea edo artikulua"
 
+#: app/qml/OutlinePanel.qml
+msgid "Página {0}"
+msgstr "{0}. orrialdea"
+
 #: app/qml/Main.qml
 msgid "Páginas"
 msgstr "Orrialdeak"
@@ -461,8 +475,13 @@ msgid "Repasar: tapar lo resaltado"
 msgstr "Errepasatu: estali nabarmendutakoa"
 
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 msgid "Resaltado"
 msgstr "Nabarmendua"
+
+#: app/qml/OutlinePanel.qml
+msgid "Resumen de {0}"
+msgstr "{0}(r)en laburpena"
 
 #: app/qml/Documents.qml
 msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
@@ -501,6 +520,7 @@ msgid "Siguiente"
 msgstr "Hurrengoa"
 
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 msgid "Subrayado"
 msgstr "Azpimarra"
 
@@ -509,6 +529,7 @@ msgid "Subrayar"
 msgstr "Azpimarratu"
 
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 msgid "Tachado"
 msgstr "Marratua"
 
@@ -521,6 +542,7 @@ msgid "Tapar todo"
 msgstr "Estali dena"
 
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 msgid "Texto"
 msgstr "Testua"
 

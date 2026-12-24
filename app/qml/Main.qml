@@ -1547,6 +1547,7 @@ ApplicationWindow {
     FieldEditor { id: fieldEditor; app: window }
     SignaturePad { id: signaturePad; app: window; onKept: window.startSigning() }
     Documents { id: documents; app: window; onChooseAnother: picker.open() }
+    function tell(text) { notice.show(text, false) }
     function bookmarkHere() {
         holdPlace()
         var page = pages.currentPage

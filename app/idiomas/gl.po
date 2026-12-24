@@ -128,6 +128,10 @@ msgstr "Cor"
 msgid "Color cambiado"
 msgstr "Cor cambiada"
 
+#: app/qml/OutlinePanel.qml
+msgid "Compartir el resumen"
+msgstr "Compartir o resumo"
+
 #: app/qml/Main.qml
 msgid "Compartir…"
 msgstr "Compartir…"
@@ -303,6 +307,10 @@ msgstr "O que marcaches en «%1» aínda non está no PDF."
 msgid "Lo que no has guardado se aparta y lo puedes recuperar."
 msgstr "O que non gardaches apártase e podes recuperalo."
 
+#: app/qml/OutlinePanel.qml
+msgid "Lo subrayado y anotado, página a página."
+msgstr "O subliñado e anotado, páxina a páxina."
+
 #: app/qml/Main.qml
 msgid "Marcador puesto: %1"
 msgstr "Marcador posto: %1"
@@ -344,6 +352,7 @@ msgid "No se ha podido abrir el enlace"
 msgstr "Non se puido abrir a ligazón"
 
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 msgid "No se ha podido compartir"
 msgstr "Non se puido compartir"
 
@@ -376,6 +385,7 @@ msgid "Nombre del marcador"
 msgstr "Nome do marcador"
 
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 msgid "Nota"
 msgstr "Nota"
 
@@ -436,6 +446,10 @@ msgstr "Páxina %1 de %2"
 msgid "Página o artículo"
 msgstr "Páxina ou artigo"
 
+#: app/qml/OutlinePanel.qml
+msgid "Página {0}"
+msgstr "Páxina {0}"
+
 #: app/qml/Main.qml
 msgid "Páginas"
 msgstr "Páxinas"
@@ -461,8 +475,13 @@ msgid "Repasar: tapar lo resaltado"
 msgstr "Repasar: tapar o resaltado"
 
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 msgid "Resaltado"
 msgstr "Resaltado"
+
+#: app/qml/OutlinePanel.qml
+msgid "Resumen de {0}"
+msgstr "Resumo de {0}"
 
 #: app/qml/Documents.qml
 msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
@@ -501,6 +520,7 @@ msgid "Siguiente"
 msgstr "Seguinte"
 
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 msgid "Subrayado"
 msgstr "Subliñado"
 
@@ -509,6 +529,7 @@ msgid "Subrayar"
 msgstr "Subliñar"
 
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 msgid "Tachado"
 msgstr "Riscado"
 
@@ -521,6 +542,7 @@ msgid "Tapar todo"
 msgstr "Tapar todo"
 
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 msgid "Texto"
 msgstr "Texto"
 

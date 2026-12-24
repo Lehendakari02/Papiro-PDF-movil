@@ -10,7 +10,6 @@
 - Firmar el `.apk` con una llave propia (M.1) en lugar de la de depuración: hace falta guardar la llave como secreto.
 - Probar en un móvil de verdad.
 - La primera vez se abre el BOE de ejemplo: para el público es mejor una bienvenida («Abrir un PDF») (M.8).
-- M.5, lo que falta: exportar el resumen de lo anotado (`app/core/summary.py`).
 - M.6, lo que falta: «Mis datos» para rellenar de un toque, iniciales y sellos (✓, fecha…). La firma con certificado,
   más adelante.
 - M.3, lo que falta: la ronda de pulido con el dedo en un móvil de verdad.

@@ -41,6 +41,7 @@ Drawer {
         if (tabs.currentIndex === 2) {
             written = app.marks.entries()
             if (written.colors.indexOf(colour) < 0) colour = ""
+            Qt.callLater(writtenList.positionViewAtBeginning)
         }
         places.restart()
     }
@@ -59,7 +60,8 @@ Drawer {
             panel.app.report("tab-marcadores", tab1)
             panel.app.report("tab-anotaciones", tab2)
             panel.app.report("poner-marcador", addButton)
-            panel.app.report("repasar", reviewButton)
+            panel.app.report("repasar", writtenList.headerItem.review)
+            panel.app.report("compartir-resumen", writtenList.headerItem.summary)
             if (tabs.currentIndex === 1 && markList.count) panel.app.report("marcador-0", markList.itemAtIndex(0))
             if (tabs.currentIndex === 2 && writtenList.count) panel.app.report("anotacion-0", writtenList.itemAtIndex(0))
             var middle = tabs.currentIndex === 0 ? outlineList.itemAt(10, outlineList.contentY + outlineList.height / 2) : null
@@ -69,6 +71,11 @@ Drawer {
         }
     }
 
+    component Tinted: Rectangle {
+        property var button
+        radius: 24
+        color: Qt.tint(panel.app.barColor, Qt.alpha(panel.app.accentColor, button && button.down ? 0.30 : 0.18))
+    }
     component Empty: Label {
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
         wrapMode: Text.WordWrap
@@ -140,8 +147,7 @@ Drawer {
         Button {
             id: addButton
             objectName: "poner-marcador"
-            Material.background: Qt.tint(panel.app.barColor, Qt.alpha(panel.app.accentColor, 0.18))
-            Material.elevation: 0
+            background: Tinted { button: parent }
             anchors { left: parent.left; right: parent.right; margins: 16 }
             height: 56
             text: qsTr("Marcar donde estoy")
@@ -214,53 +220,78 @@ Drawer {
             visible: panel.written.items.length === 0
             text: qsTr("Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra.")
         }
-        Column {
-            id: writtenTop
-            width: parent.width
-            visible: panel.written.items.length > 0
-            Button {
-                id: reviewButton
-                objectName: "repasar"
-            Material.background: Qt.tint(panel.app.barColor, Qt.alpha(panel.app.accentColor, 0.18))
-            Material.elevation: 0
-                visible: panel.highlighted > 0
-                anchors { left: parent.left; right: parent.right; leftMargin: 16; rightMargin: 16 }
-                height: 56
-                text: qsTr("Repasar: tapar lo resaltado")
-                font.pixelSize: 16; font.capitalization: Font.MixedCase
-                onClicked: { panel.close(); panel.app.startReview() }
-            }
-            // By colour: one touch, only that one; another, all again.
-            Row {
-                visible: panel.written.colors.length > 1
-                x: 12
-                Repeater {
-                    model: panel.written.colors
-                    delegate: ToolButton {
-                        required property string modelData
-                        required property int index
-                        objectName: "filtro-" + index
-                        width: 44; height: 52
-                        contentItem: Item {
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 28; height: 28; radius: 14
-                                color: modelData
-                                border.width: panel.colour === modelData ? 3 : 1
-                                border.color: panel.colour === modelData ? panel.app.accentColor : "#33000000"
-                                opacity: panel.colour === "" || panel.colour === modelData ? 1 : 0.35
-                            }
-                        }
-                        onClicked: panel.colour = panel.colour === modelData ? "" : modelData
-                        Accessible.name: qsTr("Ver solo este color")
-                    }
-                }
-            }
-        }
         ListView {
             id: writtenList
             objectName: "writtenList"
-            anchors { top: writtenTop.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
+            anchors.fill: parent
+            // It moves with the list: on its side, a phone has no height to spare.
+            header: Column {
+                id: writtenTop
+                property alias review: reviewButton
+                property alias summary: summaryButton
+                width: ListView.view.width
+                visible: panel.written.items.length > 0
+                height: visible ? implicitHeight : 0
+                Button {
+                    id: reviewButton
+                    objectName: "repasar"
+                    background: Tinted { button: parent }
+                    visible: panel.highlighted > 0
+                    anchors { left: parent.left; right: parent.right; leftMargin: 16; rightMargin: 16 }
+                    height: 56
+                    text: qsTr("Repasar: tapar lo resaltado")
+                    font.pixelSize: 16; font.capitalization: Font.MixedCase
+                    onClicked: { panel.close(); panel.app.startReview() }
+                }
+                Button {
+                    id: summaryButton
+                    objectName: "compartir-resumen"
+                    flat: true
+                    // Drawings have no words: with nothing else there is no summary.
+                    visible: panel.written.items.some(function (e) { return e.text !== "" })
+                    anchors { left: parent.left; right: parent.right; leftMargin: 16; rightMargin: 16 }
+                    height: 52
+                    text: qsTr("Compartir el resumen")
+                    font.pixelSize: 16; font.capitalization: Font.MixedCase
+                    onClicked: {
+                        var words = {
+                            title: qsTr("Resumen de {0}"), made: qsTr("Lo subrayado y anotado, página a página."),
+                            page: qsTr("Página {0}"), highlight: qsTr("Resaltado"), underline: qsTr("Subrayado"),
+                            strikeout: qsTr("Tachado"), note: qsTr("Nota"), text_box: qsTr("Texto")
+                        }
+                        var name = qsTr("Resumen de {0}").replace("{0}", panel.app.reader.name)
+                        panel.close()
+                        if (!panel.app.reader.shareSummary(name, words))
+                            panel.app.tell(qsTr("No se ha podido compartir"))
+                    }
+                }
+                // By colour: one touch, only that one; another, all again.
+                Row {
+                    visible: panel.written.colors.length > 1
+                    x: 12
+                    Repeater {
+                        model: panel.written.colors
+                        delegate: ToolButton {
+                            required property string modelData
+                            required property int index
+                            objectName: "filtro-" + index
+                            width: 44; height: 52
+                            contentItem: Item {
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: 28; height: 28; radius: 14
+                                    color: modelData
+                                    border.width: panel.colour === modelData ? 3 : 1
+                                    border.color: panel.colour === modelData ? panel.app.accentColor : "#33000000"
+                                    opacity: panel.colour === "" || panel.colour === modelData ? 1 : 0.35
+                                }
+                            }
+                            onClicked: panel.colour = panel.colour === modelData ? "" : modelData
+                            Accessible.name: qsTr("Ver solo este color")
+                        }
+                    }
+                }
+            }
             clip: true
             model: panel.shown
             delegate: ItemDelegate {

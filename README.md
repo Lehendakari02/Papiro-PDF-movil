@@ -40,7 +40,7 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
   - **Tus documentos** (la carpeta de arriba, `Documents.qml`): los PDF que guarda la app, con su página, para abrirlos o
     quitarlos, y «Abrir un PDF» con el selector de Android. **Índice** (`OutlinePanel.qml`) tiene tres pestañas: el
     índice, los marcadores (los del ordenador: van en el PDF) y lo anotado, por colores, con «Repasar»: tapa lo
-    resaltado y un toque lo destapa. «Página» admite también un sitio: «art. 14».
+    resaltado y un toque lo destapa; «Compartir el resumen» manda un PDF con lo marcado y escrito, página a página. «Página» admite también un sitio: «art. 14».
   - **Rellenar y firmar** (`app/rellenar.py`, con `forms.py`, `my_signature.py` y `pictures.py` del ordenador): los
     huecos de un formulario salen en azul; tocarlos escribe, marca o elige. «Firmar», en el menú del documento: la firma
     se dibuja una vez (`firma/`, solo en la app) y se coloca con el dedo; la esquina la agranda.
