@@ -52,3 +52,4 @@ Una línea por PR.
   Arreglado: en euskera y con letra ancha, «Laster-markak» y «Gorde berez lanean ari naizela» salían cortados.
 - PR 17 (24-dic-2026): «Mis datos»: se escriben una vez y rellenan un formulario de un toque. Bienvenida la primera vez, en
   vez del BOE de ejemplo.
+  La lógica de PDF (`papiro/`), al día con la 1.3.2 del ordenador: sus arreglos de deshacer y guardar llegan al móvil.
