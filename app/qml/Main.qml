@@ -1168,8 +1168,19 @@ ApplicationWindow {
                 id: searchField
                 objectName: "searchField"
                 anchors { left: backButton.right; right: clearButton.left; verticalCenter: parent.verticalCenter }
-                // Only while empty: Material would float it above the text.
-                placeholderText: text === "" ? qsTr("Buscar en el documento") : ""
+                // Not placeholderText: Material floats it above, out of the bar.
+                Accessible.name: hint.text
+                Label {
+                    id: hint
+                    x: parent.leftPadding
+                    width: parent.width - x
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: parent.text === "" && parent.preeditText === ""
+                    text: qsTr("Buscar en el documento")
+                    font.pixelSize: 18
+                    fontSizeMode: Text.HorizontalFit; minimumPixelSize: 13
+                    color: window.mutedColor
+                }
                 font.pixelSize: 18
                 color: window.inkColor
                 // What is typed is what is searched: no suggestions or corrections.

@@ -48,3 +48,4 @@ Una línea por PR.
   resumen. Formularios: tocar un hueco escribe, marca
   o elige. Firma dibujada una vez y colocada con el dedo. La app en español, inglés, catalán, euskera y gallego.
   Arreglado: la copia de seguridad de Android subía los documentos de la app a la cuenta de Google; ahora no sale nada.
+  Arreglado: al buscar, la pista «Buscar en el documento» se salía por arriba de la barra.
