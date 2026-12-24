@@ -15,6 +15,10 @@ adb install -r "$apk"
 # The raw touches (see toques.py) look like a stylus to the keyboard, which
 # then opens its "Try out your stylus" lesson over the app: off.
 adb shell settings put secure stylus_handwriting_enabled 0
+# Android's own notices over the app: "Pixel Launcher isn't responding" (the
+# emulator is slow to start) and "Viewing full screen" took the touches.
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -G 16M > /dev/null 2>&1 || true
 adb logcat -c
 # Everything the phone logs, from now on, in a file (the log buffer is small
@@ -54,6 +58,7 @@ max_y=$(adb shell getevent -pl "$device" | awk '/ABS_MT_POSITION_Y/ {for (i=1;i<
 echo "Pantalla ${width}x${height}; tacto en $device (0-$max_x, 0-$max_y)"
 adb shell getevent -pl "$device"
 here=$(dirname "$0")
+times() { log; grep -c "$1" /tmp/registro.txt; }
 pinch() {  # pinch CX CY FROM TO: two fingers, horizontally, from FROM to TO px apart
   local cmd="" f
   rm -rf /tmp/pellizco
@@ -95,15 +100,6 @@ no_bars() { log; ! grep -q "Barras:" /tmp/registro.txt; }
 desc="el doble toque no oculta las barras"; check no_bars
 sleep 4
 shot doble-toque
-taps $cx $cy 1
-desc="un toque oculta las barras (pantalla completa)"; check wait_for "Barras: ocultas" 15
-sleep 2
-shot barras-ocultas
-taps $cx $cy 1
-desc="otro toque las vuelve a enseñar"; check wait_for "Barras: se ven" 15
-sleep 2
-shot barras-otra-vez
-
 # The bottom bar. The app writes where each button is ("Sitio NAME X Y", in
 # screen pixels), so the touches land on them wherever the bars end up.
 place() { log; grep -o "Sitio $1 [0-9]* [0-9]*" /tmp/registro.txt | tail -1 | awk '{print $3, $4}'; }
@@ -118,7 +114,31 @@ press() {  # press NAME [SECONDS]: touch a button once its place is known
 taps $cx $cy 2
 desc="doble toque: vuelve al ancho de la página"; check wait_for "Doble toque: zoom 1.00" 20
 sleep 3
+# One tap, in the margin: the lines of the first page are links.
+taps $((width * 5 / 100)) $cy 1
+desc="un toque oculta las barras (pantalla completa)"; check wait_for "Barras: ocultas" 15
+sleep 2
+shot barras-ocultas
+taps $((width * 5 / 100)) $cy 1
+desc="otro toque las vuelve a enseñar"; check wait_for "Barras: se ven" 15
+sleep 2
+shot barras-otra-vez
+
 shot barra-de-abajo
+
+# A link of the PDF (the lines of the first page): to its page, and back.
+adb shell input swipe $cx $((height * 3 / 10)) $cx $((height * 8 / 10)) 200
+sleep 3
+taps $cx $((height * 60 / 100)) 1
+desc="tocar un enlace lleva a su página"; check wait_for "Aviso: Página" 15
+sleep 2
+shot enlace
+press deshacer-aviso 3
+desc="y «Volver» devuelve a donde se estaba"; check wait_for "Vuelta a la página 1" 10
+press aspecto 3
+adb shell input keyevent 4
+desc="atrás cierra el panel de aspecto"; check wait_for "Atrás cierra: tones" 10
+sleep 1
 
 press buscar 4  # until the keyboard is up
 write() {  # one letter at a time: all at once, the app's text box loses some
@@ -139,6 +159,13 @@ press resultado
 desc="tocar un resultado de la lista lleva a él"; check wait_for "Resultado 3 de" 15
 sleep 3
 shot resultado-elegido
+searches=$(times "Buscar «")
+more_searches() { for i in $(seq 1 30); do [ "$(times "Buscar «")" -gt "$searches" ] && return 0; sleep 1; done; return 1; }
+press palabra-completa 1
+desc="«Palabra completa» busca otra vez"; check more_searches
+sleep 3
+shot palabra-completa
+press palabra-completa 2
 press volver
 desc="la flecha de volver cierra la búsqueda"; check wait_for "Búsqueda cerrada" 15
 # Android's Back: the first one puts the keyboard away, the next closes the
@@ -221,7 +248,6 @@ line() {  # line X0 Y0 X1 Y1: one finger draws from one place to the other
   done
   adb shell "$cmd"
 }
-times() { log; grep -c "$1" /tmp/registro.txt; }
 # The handle on the right edge: it shows while the pages move, and dragging
 # it jumps through the document.
 adb shell input swipe $cx $((height * 6 / 10)) $cx $((height / 2)) 300
@@ -291,6 +317,12 @@ taps $word 1
 desc="tocar lo subrayado ofrece borrarlo"; check wait_for "Elegido: " 15
 sleep 3
 shot tocar-subrayado
+press cambiar-1 3
+desc="otro color para lo marcado"; check wait_for "Color cambiado en la página" 15
+shot color-cambiado
+# shellcheck disable=SC2086
+taps $word 1
+sleep 3
 press borrar 3
 desc="«Borrar» lo quita"; check wait_for "Borrado en la página" 15
 sleep 3
@@ -382,6 +414,24 @@ echo "contrato.pdf en el selector: ${where:-no está}"
 desc="«Abrir» con el selector de Android abre el PDF elegido"; check wait_for "Abrir: contrato.pdf" 20
 sleep 4
 shot abierto-desde-la-app
+
+# A PDF with a password: it is asked for.
+adb push "$here/../pruebas/secreto.pdf" /data/local/tmp/secreto.pdf > /dev/null
+adb shell chmod 644 /data/local/tmp/secreto.pdf
+adb shell run-as "$package" cp /data/local/tmp/secreto.pdf files/entrada/secreto.pdf
+adb shell am start -a android.intent.action.VIEW -d "file://$own/secreto.pdf" -t application/pdf \
+  --grant-read-uri-permission -p "$package" > /dev/null
+desc="un PDF con contraseña la pide"; check wait_for "Pide contraseña: secreto" 20
+sleep 4
+write papiro
+shot contrasena
+press abrir-contrasena 4
+desc="y con ella se abre"; check wait_for "Abierto: secreto.pdf" 20
+sleep 3
+shot con-contrasena
+adb shell am start -a android.intent.action.VIEW -d "$uri" -t application/pdf \
+  --grant-read-uri-permission -p "$package" > /dev/null
+sleep 6
 
 # ---- Not losing anything (M.4): Android closes the app by force in the
 # middle of the work; when it opens again, everything is there. ----
@@ -489,7 +539,7 @@ desc="y la app sigue abierta"; check still_open
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

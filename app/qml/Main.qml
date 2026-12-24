@@ -68,6 +68,9 @@ ApplicationWindow {
     // Space taken by the system bars (status bar, gesture bar, notch).
     readonly property real safeTop: safe.SafeArea.margins.top
     readonly property real safeBottom: safe.SafeArea.margins.bottom
+    // On its side, the camera's notch or Android's buttons take one side.
+    readonly property real safeLeft: safe.SafeArea.margins.left
+    readonly property real safeRight: safe.SafeArea.margins.right
     // The status bar's height, remembered while it is hidden (reading with
     // the whole screen), so the page does not jump when it hides.
     property real statusBar: 0
@@ -87,7 +90,10 @@ ApplicationWindow {
     // Grows each time the view stops moving: pages then draw their sharp piece.
     property int settled: 0
     onToneChanged: settled++
-    onSettledChanged: savePage.restart()  // the place is kept once the page stops
+    onSettledChanged: {  // the place is kept once the page stops
+        holdPlace()
+        savePage.restart()
+    }
 
     // Android's back button (or gesture): first closes the search. main.py
     // (BackKey) takes the Back key whenever backCloses says there is something
@@ -97,23 +103,26 @@ ApplicationWindow {
     // Back at the reading screen with changes not saved asks first
     // (Guardar / No guardar / Cancelar), then leaves.
     readonly property bool unsaved: marks.changed || reader.saving
-    // The document's menu and its dialogs do not close with Back by themselves
-    // (seen in the emulator: the app went to the background), so goBack does.
     // Sheets from the bottom: the whole width on a phone held upright, and
     // no wider than a hand's reach (centred) on a tablet or a phone on its side.
     readonly property real sheetWidth: Math.min(window.width, 640)
-    readonly property bool docPanel: docMenu.opened || versionsDialog.opened || asideDialog.opened || thumbs.opened
-    readonly property bool backCloses: docPanel
-                                       || ((searching || sel !== null || picked !== null || drawing
-                                        || (unsaved && !reader.saving))
-                                       && !results.opened && !outlinePanel.opened && !goTo.opened
-                                       && !tones.opened && !penColours.opened && !noteEditor.opened
-                                       && !saveQuestion.opened && !docPanel)
+    // Everything that opens over the page. None closes with Android's Back by
+    // itself (seen in the emulator: the app went to the background), so goBack
+    // closes them, the one on top first.
+    readonly property var panels: [passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion,
+                                   noteEditor, goTo, thumbs, docMenu, tones, penColours, results, outlinePanel]
+    readonly property var openPanel: {
+        for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
+        return null
+    }
+    readonly property bool backCloses: openPanel !== null || searching || sel !== null || picked !== null
+                                       || drawing || (unsaved && !reader.saving)
     function goBack() {
-        if (thumbs.opened) thumbs.close()
-        else if (docMenu.opened) docMenu.close()
-        else if (versionsDialog.opened) versionsDialog.close()
-        else if (asideDialog.opened) asideDialog.close()
+        if (openPanel !== null) {
+            var name = openPanel.objectName
+            openPanel.close()
+            reader.log("Atrás cierra: " + name)
+        }
         else if (sel !== null) clearSelection()
         else if (picked !== null) picked = null
         else if (searching) closeSearch()
@@ -185,6 +194,8 @@ ApplicationWindow {
             window.report("volver", backButton)
             window.report("abrir", openButton)
             window.report("documento", nameButton)
+            for (i = 0; i < searchOptions.children.length; i++)
+                window.report(searchOptions.children[i].objectName, searchOptions.children[i])
         }
     }
     onStatusBarChanged: reportBars.restart()
@@ -220,17 +231,41 @@ ApplicationWindow {
         interval: 1000
         onTriggered: window.savePlace()
     }
+    // What hides the top of the page: the bar (with the search's options).
+    readonly property real topCover: barsShown ? topBar.height : safeTop
     // The inverse of showPlace: the point it puts 30 % down the screen.
     function savePlace() {
         var page = pages.currentPage
         var item = pages.itemAtIndex(page)
         if (!item) { reader.savePage(page); return }
-        var covered = barsShown ? topBar.height : safeTop
+        var covered = topCover
         var fromTop = (pages.contentY + covered + (pages.height - covered) * 0.3 - item.y) / item.height
         var fromLeft = zoom > 1.01 ? (pages.contentX + pages.width * 0.25 - item.x) / item.width : 0
         reader.savePlace(page, Math.max(0, Math.min(1, fromTop)), zoom, Math.max(0, Math.min(1, fromLeft)))
     }
 
+    // Turning the phone (or another size of window) keeps the place read: the
+    // pages change size, and the list would stay at the same height, which is
+    // another page. The place is noted each time the pages stop.
+    property var held: null
+    function holdPlace() {
+        var page = pages.currentPage
+        var item = pages.itemAtIndex(page)
+        if (!item || item.height <= 0) return
+        var covered = topCover
+        held = { page: page, top: (pages.contentY + covered + (pages.height - covered) * 0.3 - item.y) / item.height,
+                 left: (pages.contentX + pages.width * 0.25 - item.x) / item.width }
+    }
+    Timer {
+        id: turned
+        interval: 0
+        onTriggered: {
+            var place = window.held
+            if (!place || restore.running) return
+            pages.forceLayout()
+            window.showPlace(place.page, place.top, place.left)
+        }
+    }
     // Zooms around a point of the view (pinch centre or double tap).
     // The page under the point stays under it: the ListView knows where the
     // pages near the screen are, not the far ones, so the place is taken from
@@ -278,7 +313,7 @@ ApplicationWindow {
     function showPlace(page, fromTop, fromLeft) {
         pages.positionViewAtIndex(page, ListView.Beginning)
         var item = pages.itemAtIndex(page)
-        var covered = barsShown ? topBar.height : safeTop
+        var covered = topCover
         if (!item) return
         if (fromTop === undefined)
             pages.contentY = clampY(item.y - covered - gap)
@@ -409,6 +444,43 @@ ApplicationWindow {
         reader.log("Elegido: " + kindNames[found.kind])
         return true
     }
+    // A touch on a link of the PDF: to its page (with a way back), or out to
+    // the browser, saying where before.
+    function followLink(scenePoint) {
+        var place = placeOf(scenePoint)
+        var link = place ? reader.linkAt(place.page, place.fx, place.fy) : null
+        if (!link) return false
+        if (link.url !== undefined) {
+            linkQuestion.url = link.url
+            linkQuestion.open()
+            return true
+        }
+        holdPlace()
+        var from = held
+        jumpTo(link.page, link.top)
+        offerWayBack(from)
+        return true
+    }
+    // A place of a page, near the top of what is seen.
+    function jumpTo(page, top) {
+        showPlace(page)
+        var item = pages.itemAtIndex(page)
+        if (item && top > 0.02) pages.contentY = clampY(item.y + top * item.height - topCover - 24)
+        reader.log("Ir a la página " + (page + 1))
+    }
+    function offerWayBack(from) {
+        if (!from) return
+        notice.offer(qsTr("Página %1").arg(pages.currentPage + 1), qsTr("Volver"), function () {
+            window.showPlace(from.page, from.top, from.left)
+            window.reader.log("Vuelta a la página " + (from.page + 1))
+        })
+    }
+    function recolorPicked(colour) {
+        if (!picked) return
+        var p = picked
+        picked = null
+        if (marks.recolor(p.page, p.name, colour)) notice.show(qsTr("Color cambiado"))
+    }
     function removePicked() {
         if (!picked) return
         var p = picked
@@ -437,6 +509,15 @@ ApplicationWindow {
     property int searchNumber: 0
     property bool searchDone: true
     property string lastQuery: ""
+    property bool wholeWord: false // «Palabra completa»
+    property bool exactText: false // «Tildes y mayúsculas» count
+    onWholeWordChanged: searchAgain()
+    onExactTextChanged: searchAgain()
+    function searchAgain() {
+        var query = lastQuery
+        lastQuery = ""
+        if (searching) runSearch(query)
+    }
     property int searchFrom: 0     // the page where the search started
 
     function openSearch() {
@@ -460,7 +541,7 @@ ApplicationWindow {
         hitIndex = -1
         searchFrom = pages.currentPage
         searchDone = query.trim() === ""
-        searchNumber = reader.search(query)
+        searchNumber = reader.search(query, wholeWord, exactText)
     }
     function showHit(i) {
         if (i < 0 || i >= hits.length) return
@@ -553,7 +634,7 @@ ApplicationWindow {
         onCurrentPageChanged: savePage.restart()
         onContentXChanged: settleTimer.restart()
         onContentYChanged: settleTimer.restart()
-        onWidthChanged: settleTimer.restart()
+        onWidthChanged: { turned.restart(); settleTimer.restart() }
 
         delegate: Rectangle {
             id: pageItem
@@ -757,6 +838,7 @@ ApplicationWindow {
                     return
                 }
                 if (window.pick(where)) return
+                if (window.followLink(where)) return
                 window.barsShown = !window.barsShown
                 window.reader.log(window.barsShown ? "Barras: se ven" : "Barras: ocultas")
             }
@@ -954,12 +1036,15 @@ ApplicationWindow {
     Rectangle {
         id: topBar
         width: parent.width
-        height: 56 + window.statusBar
+        // While searching, one more row: how to search.
+        readonly property real extra: window.searching ? window.touch : 0
+        height: 56 + window.statusBar + extra
         y: window.barsShown ? 0 : -height
         Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         color: window.barColor
         Item {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom
+                      leftMargin: window.safeLeft; rightMargin: window.safeRight; bottomMargin: topBar.extra }
             height: 56
             visible: !window.searching
             IconButton {
@@ -1022,7 +1107,8 @@ ApplicationWindow {
             }
         }
         Item {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom
+                      leftMargin: window.safeLeft; rightMargin: window.safeRight; bottomMargin: topBar.extra }
             height: 56
             visible: window.searching
             IconButton {
@@ -1064,6 +1150,48 @@ ApplicationWindow {
         }
     }
 
+    component SearchOption: ToolButton {
+        id: option
+        checkable: true
+        height: window.touch
+        leftPadding: 12; rightPadding: 12
+        contentItem: Label {
+            text: (option.checked ? "✓ " : "") + option.text
+            font.pixelSize: 14
+            color: option.checked ? window.accentColor : window.mutedColor
+            verticalAlignment: Text.AlignVCenter
+        }
+        background: Item {
+            Rectangle {
+                anchors { fill: parent; topMargin: 7; bottomMargin: 7; leftMargin: 2; rightMargin: 2 }
+                radius: height / 2
+                color: option.checked ? Qt.alpha(window.accentColor, 0.15) : "transparent"
+                border.width: 1
+                border.color: option.checked ? window.accentColor : Qt.alpha(window.mutedColor, 0.5)
+            }
+        }
+    }
+    Row {
+        id: searchOptions
+        parent: topBar
+        visible: window.searching
+        x: 8 + window.safeLeft
+        anchors.bottom: parent.bottom
+        spacing: 4
+        SearchOption {
+            objectName: "palabra-completa"
+            text: qsTr("Palabra completa")
+            checked: window.wholeWord
+            onToggled: window.wholeWord = checked
+        }
+        SearchOption {
+            objectName: "tildes-mayusculas"
+            text: qsTr("Tildes y mayúsculas")
+            checked: window.exactText
+            onToggled: window.exactText = checked
+        }
+    }
+
     // Bottom bar, at the thumb: the reading tools, or the search results.
     Rectangle {
         id: bottomBar
@@ -1076,7 +1204,8 @@ ApplicationWindow {
         Row {
             id: tools
             readonly property int buttons: 5
-            width: parent.width
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
             height: 64
             visible: !window.searching && !window.drawing
             BarButton {
@@ -1110,7 +1239,8 @@ ApplicationWindow {
         Row {
             id: drawTools
             readonly property int buttons: 6
-            width: parent.width
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
             height: 64
             visible: window.drawing && !window.searching
             BarButton {
@@ -1168,7 +1298,8 @@ ApplicationWindow {
             }
         }
         Item {
-            width: parent.width
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
             height: 64
             visible: window.searching
             // The count; touching it lists every result with its sentence.
@@ -1213,6 +1344,7 @@ ApplicationWindow {
         id: fastScroll
         width: window.touch
         anchors { right: parent.right; top: parent.top; bottom: parent.bottom
+                  rightMargin: window.safeRight
                   topMargin: window.barsShown ? topBar.height : window.safeTop + 8
                   bottomMargin: 8 + (window.barsShown ? bottomBar.height : window.safeBottom) }
         readonly property bool shown: pages.moving || drag.active || bubbleTimer.running
@@ -1753,8 +1885,42 @@ ApplicationWindow {
             return a && b ? { top: a.y, bottom: b.y } : null
         }
         onVisibleChanged: if (visible) reportPicked.restart()
-        Timer { id: reportPicked; interval: 300; onTriggered: window.report("borrar", removeButton) }
+        Timer {
+            id: reportPicked
+            interval: 300
+            onTriggered: {
+                window.report("borrar", removeButton)
+                for (var i = 0; i < markColours.count; i++) window.report("cambiar-" + i, markColours.itemAt(i))
+            }
+        }
+        Column {
+        // Another colour with one touch; the one it has is marked.
         Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            Repeater {
+                id: markColours
+                model: window.picked && window.picked.colors ? window.picked.colors : []
+                delegate: ToolButton {
+                    required property string modelData
+                    required property int index
+                    readonly property bool now: window.picked !== null && window.picked.color === modelData
+                    objectName: "cambiar-" + index
+                    width: window.touch + 8; height: window.touch + 8
+                    contentItem: Item {
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 32; height: 32; radius: 16
+                            color: modelData
+                            border.width: now ? 3 : 1
+                            border.color: now ? window.accentColor : "#33000000"
+                        }
+                    }
+                    onClicked: window.recolorPicked(modelData)
+                }
+            }
+        }
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
             spacing: 8
             Label {
                 anchors.verticalCenter: parent.verticalCenter
@@ -1772,6 +1938,7 @@ ApplicationWindow {
                 icon.source: ""
                 onClicked: window.removePicked()
             }
+        }
         }
     }
 
@@ -1827,6 +1994,7 @@ ApplicationWindow {
         objectName: "noteEditor"
         property var place: null  // a new note: {page, fx, fy}
         property var note: null   // a note that is there: {page, name, text}
+        property bool thrownAway: false  // "Cancelar" or "Borrar", on purpose
         function openNew(at) {
             place = at
             note = null
@@ -1847,6 +2015,7 @@ ApplicationWindow {
         width: Math.min(window.width - 32, 420)
         title: note ? qsTr("Nota") : qsTr("Nota nueva")
         background: Rectangle { color: window.barColor; radius: 16 }
+        onAboutToShow: thrownAway = false
         onOpened: {
             // Later: the popup gives the focus back to the last button pressed in it.
             Qt.callLater(function () {
@@ -1859,6 +2028,8 @@ ApplicationWindow {
         onClosed: {
             Qt.inputMethod.hide()
             draftTimer.stop()
+            // Closed with Back or touching outside: what was written stays.
+            if (!thrownAway && noteText.text.trim() !== "") keep()
             window.marks.noteDraft(-1, 0, 0, "", "")  // kept or thrown away: no draft any more
         }
         Timer {
@@ -1901,12 +2072,15 @@ ApplicationWindow {
                 DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
                 onClicked: {
                     var n = noteEditor.note
+                    noteEditor.thrownAway = true
                     noteEditor.close()
                     if (window.marks.remove(n.page, n.name)) notice.show(qsTr("Nota borrada"))
                 }
             }
             Button {
                 text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
+                onPressed: noteEditor.thrownAway = true
+                onCanceled: noteEditor.thrownAway = false
                 DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
             }
             Button {
@@ -1917,11 +2091,13 @@ ApplicationWindow {
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
             }
         }
-        onAccepted: {
+        onAccepted: if (note && noteText.text.trim() === "") {
+            thrownAway = true
+            if (window.marks.remove(note.page, note.name)) notice.show(qsTr("Nota borrada"))
+        }
+        function keep() {
             if (note) {
-                if (noteText.text.trim() === "") {
-                    if (window.marks.remove(note.page, note.name)) notice.show(qsTr("Nota borrada"))
-                } else if (noteText.text.trim() !== note.text.trim()
+                if (noteText.text.trim() !== note.text.trim()
                            && window.marks.editNote(note.page, note.name, noteText.text)) {
                     notice.show(qsTr("Nota cambiada"))
                 }
@@ -1944,8 +2120,9 @@ ApplicationWindow {
         width: window.width; height: window.height
         padding: 0
         background: Rectangle { color: window.night ? "#121316" : "#ecebe6" }
-        readonly property int columns: Math.max(3, Math.floor((width - 16) / 130))
-        readonly property real cell: (width - 16) / columns
+        readonly property int columns: Math.max(3, Math.floor(room / 130))
+        readonly property real room: width - 16 - window.safeLeft - window.safeRight
+        readonly property real cell: room / columns
         onOpened: {
             grid.positionViewAtIndex(pages.currentPage, GridView.Center)
             window.reader.log("Miniaturas: página " + (pages.currentPage + 1))
@@ -1970,7 +2147,7 @@ ApplicationWindow {
             IconButton {
                 id: closeThumbs
                 objectName: "cerrar-miniaturas"
-                anchors { left: parent.left; leftMargin: 4; bottom: parent.bottom; bottomMargin: 0 }
+                anchors { left: parent.left; leftMargin: 4 + window.safeLeft; bottom: parent.bottom }
                 iconPath: window.icons.back
                 onClicked: thumbs.close()
                 Accessible.name: qsTr("Volver al documento")
@@ -1985,7 +2162,7 @@ ApplicationWindow {
             ToolButton {
                 id: typePage
                 objectName: "ir-numero"
-                anchors { right: parent.right; rightMargin: 4; verticalCenter: closeThumbs.verticalCenter }
+                anchors { right: parent.right; rightMargin: 4 + window.safeRight; verticalCenter: closeThumbs.verticalCenter }
                 height: window.touch + 8
                 text: qsTr("Ir a…")
                 font.pixelSize: 16
@@ -1998,7 +2175,8 @@ ApplicationWindow {
             id: grid
             objectName: "grid"
             anchors { top: thumbsBar.bottom; left: parent.left; right: parent.right; bottom: parent.bottom
-                      leftMargin: 8; rightMargin: 8; bottomMargin: window.safeBottom }
+                      leftMargin: 8 + window.safeLeft; rightMargin: 8 + window.safeRight
+                      bottomMargin: window.safeBottom }
             clip: true
             cellWidth: thumbs.cell
             cellHeight: thumbs.cell * 1.414 + 28
@@ -2375,15 +2553,140 @@ ApplicationWindow {
         }
     }
 
+    // ---- A link to the web: where it goes, before leaving the app. ----
+    Dialog {
+        id: linkQuestion
+        objectName: "linkQuestion"
+        property string url
+        modal: true
+        x: (window.width - width) / 2
+        y: (window.height - height) / 2
+        width: Math.min(window.width - 32, 420)
+        title: url.toLowerCase().startsWith("http") ? qsTr("¿Abrir en el navegador?") : qsTr("¿Abrir el enlace?")
+        background: Rectangle { color: window.barColor; radius: 16 }
+        onOpened: window.reader.log("Enlace fuera: " + url)
+        Label {
+            width: parent.width
+            text: linkQuestion.url
+            wrapMode: Text.WrapAnywhere
+            maximumLineCount: 5
+            elide: Text.ElideRight
+            color: window.inkColor
+            font.pixelSize: 15
+        }
+        footer: DialogButtonBox {
+            Button {
+                text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            Button {
+                objectName: "abrir-enlace"
+                text: qsTr("Abrir"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
+        onAccepted: if (!window.reader.openLink(url)) notice.show(qsTr("No se ha podido abrir el enlace"), false)
+    }
+
+    // ---- A PDF that asks for its password. ----
+    Connections {
+        target: window.reader
+        function onPasswordNeeded(name, tried) {
+            passwordDialog.name = name
+            passwordDialog.wrong = tried
+            passwordDialog.open()
+        }
+        function onOpenFailed(name, why) {
+            notice.show(why === "other" ? qsTr("«%1» no es un PDF").arg(name)
+                        : why === "missing" ? qsTr("No se encuentra «%1»").arg(name)
+                        : why === "space" ? qsTr("No queda sitio en el móvil para «%1»").arg(name)
+                        : qsTr("«%1» está dañado y no se puede abrir").arg(name), false)
+        }
+    }
+    Dialog {
+        id: passwordDialog
+        objectName: "passwordDialog"
+        property string name
+        property bool wrong: false
+        modal: true
+        x: (window.width - width) / 2
+        y: window.statusBar + 56
+        width: Math.min(window.width - 32, 420)
+        title: qsTr("PDF con contraseña")
+        background: Rectangle { color: window.barColor; radius: 16 }
+        onOpened: {
+            passwordField.text = ""
+            passwordField.forceActiveFocus()
+            Qt.inputMethod.show()
+            reportPassword.restart()
+        }
+        onClosed: { passwordField.text = ""; Qt.inputMethod.hide() }
+        Timer { id: reportPassword; interval: 400; onTriggered: window.report("abrir-contrasena", unlockButton) }
+        onAccepted: window.reader.unlock(passwordField.text)
+        Column {
+            width: parent.width
+            spacing: 12
+            Label {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: passwordDialog.wrong ? qsTr("Esa contraseña no es. Prueba otra vez con «%1».").arg(passwordDialog.name)
+                                           : qsTr("Escribe la contraseña de «%1».").arg(passwordDialog.name)
+                color: passwordDialog.wrong ? (window.night ? "#f2a19a" : "#b3261e") : window.inkColor
+                font.pixelSize: 16
+            }
+            TextField {
+                id: passwordField
+                objectName: "passwordField"
+                width: parent.width
+                placeholderText: qsTr("Contraseña")
+                echoMode: showPassword.checked ? TextInput.Normal : TextInput.Password
+                inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                font.pixelSize: 18
+                onAccepted: if (text !== "") passwordDialog.accept()
+            }
+            CheckBox {
+                id: showPassword
+                objectName: "ver-contrasena"
+                text: qsTr("Ver la contraseña")
+                focusPolicy: Qt.NoFocus
+            }
+        }
+        footer: DialogButtonBox {
+            Button {
+                text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            Button {
+                id: unlockButton
+                objectName: "abrir-contrasena"
+                text: qsTr("Abrir"); flat: true; focusPolicy: Qt.NoFocus
+                enabled: passwordField.text !== ""
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
+    }
+
     // ---- A short notice at the bottom, with Deshacer after a change. ----
     Pane {
         id: notice
         objectName: "notice"
         property string message
         property bool undoable: true
+        property string actionText: ""
+        property var action: null  // instead of Deshacer: what its button does
         function show(text, canUndo) {
+            actionText = qsTr("Deshacer")
+            action = null
+            say(text, canUndo !== false)
+        }
+        function offer(text, label, what) {
+            actionText = label
+            action = what
+            say(text, true)
+        }
+        function say(text, button) {
             message = text
-            undoable = canUndo !== false
+            undoable = button
             noticeTimer.restart()
             window.reader.log("Aviso: " + text)
             reportNotice.restart()
@@ -2410,12 +2713,13 @@ ApplicationWindow {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             visible: notice.undoable
             flat: true
-            text: qsTr("Deshacer")
+            text: notice.actionText
             font.capitalization: Font.MixedCase
             Material.foreground: window.night ? "#3b6ea8" : "#8db4e2"
             onClicked: {
                 noticeTimer.stop()
-                window.marks.undo()
+                if (notice.action) notice.action()
+                else window.marks.undo()
             }
         }
         implicitHeight: Math.max(window.touch, noticeUndo.implicitHeight) + 8

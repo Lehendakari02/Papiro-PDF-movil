@@ -14,11 +14,13 @@ Every change is an order kept in a list, so it can be undone and done again
 """
 
 import threading
+from dataclasses import replace
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 from PySide6.QtGui import QGuiApplication
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from app.core.annotation_list import color_key, same_color
 from app.core.commands import HIGHLIGHT, MARKUP_KINDS, STRIKEOUT, UNDERLINE, CommandError, markup_for_selection
 from app.core.journal import net
 from app.core.drawing import INK, drawing_at, new_ink, page_drawings
@@ -318,7 +320,7 @@ class Annotations(QObject):
                      n.rect[1] - REACH <= y <= n.rect[3] + REACH), None)
         if note is not None:
             return {"kind": note.kind, "name": note.name, "text": note.text,
-                    "editable": note.kind == NOTE and note.ours,
+                    "editable": note.kind == NOTE and note.ours, "color": "", "colors": [],
                     "rects": self._fractions(page, (note.rect,))}
         # A finger is wide: a mark on the text counts a little around it too.
         item = drawing_at(drawings, x, y, REACH) or next(
@@ -328,7 +330,31 @@ class Annotations(QObject):
         if item is None or not item.removable:
             return None
         return {"kind": item.kind, "name": item.name, "text": "", "editable": False,
+                "color": color_key(item.color), "colors": self._colors_for(item),
                 "rects": self._fractions(page, item.rects or (item.rect,))}
+
+    @staticmethod
+    def _colors_for(item):
+        """The colours a mark can change to: the ones it could be made with."""
+        if not item.ours or item.kind not in (*MARKUP_KINDS, INK):
+            return []
+        return COLORS if item.kind == HIGHLIGHT else PEN_COLORS
+
+    @Slot(int, str, str, result=bool)
+    def recolor(self, page, name, color):
+        """Another colour for something marked or drawn (it can be undone)."""
+        with self.lock:
+            item = next((d for d in page_drawings(self.document, page) if d.name == name), None)
+        if item is None or not self._colors_for(item):
+            return False
+        wanted = to_color(color)
+        if same_color(item.color, wanted):
+            return True
+        old = item.order()
+        if not self._do(Replace(old, replace(old, color=wanted))):
+            return False
+        print(f"Color cambiado en la página {page + 1}: {color}", flush=True)
+        return True
 
     @Slot(int, str, result=bool)
     def remove(self, page, name):

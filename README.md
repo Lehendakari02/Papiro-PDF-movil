@@ -3,7 +3,7 @@
 La app de Android (y, más adelante, iPhone) de [Papiro PDF](https://github.com/Lehendakari02/Papiro-PDF): leer,
 estudiar, rellenar y firmar PDF sin cuentas, sin nube y sin anuncios. Software libre (AGPL-3.0).
 
-Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado, falta abrir PDF desde otras apps (ver
+Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder nada, hechos (ver
 `PLAN.md`).
 
 ## Cómo funciona
@@ -33,6 +33,12 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
     «Anotar» en la barra de abajo pone un dedo a dibujar (dos dedos mueven y amplían), con color, grosor, goma,
     Deshacer, Rehacer y Listo; un lápiz dibuja siempre. Tras cada cambio sale un aviso con «Deshacer». Lo marcado son
     anotaciones PDF normales, con los mismos nombres que en el ordenador: se ven igual allí y en cualquier lector.
+    Tocar algo marcado también ofrece otros colores.
+  - **Enlaces**: tocar un enlace del PDF lleva a su página, con un aviso para volver; uno de internet enseña la dirección
+    y pregunta antes de salir de la app. **Contraseña**: un PDF protegido la pide (se recuerda solo mientras la app está
+    abierta) y se guarda con ella. Lo que no se puede abrir dice por qué.
+  - Al girar el móvil se sigue en el mismo sitio de la página (`held` en `Main.qml`). Atrás cierra siempre el panel de
+    encima: un panel nuevo se añade a la lista `panels`.
   - **No perder nada** (M.4), con las piezas del ordenador (`app/core/journal.py`, `saving.py`, `versions.py`): cada
     cambio se apunta al momento en el diario (`diario/` de la app), y una nota a medio escribir cada 2 s. Si Android
     cierra la app, o se abre otro PDF, al volver a abrir ese PDF vuelve todo, con un aviso. El PDF solo cambia con
@@ -53,6 +59,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
 - En el ordenador se prueba con `python app/main.py [archivo.pdf]` (PySide6 6.12 y PyMuPDF 2.1).
 - `pruebas/probar_gestos.py`: prueba los gestos en el ordenador con toques de verdad (pellizco con dos dedos, mover,
   doble toque) y la barra de abajo (buscar, índice, página, aspecto), y guarda capturas. `QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py [carpeta]`.
+  `pruebas/probar_lector.py`: lo demás del lector (contraseña, girar, enlaces, buscar, colores, atrás), con las
+  piezas comunes de `pruebas/pantalla.py`.
   `PAPIRO_PRUEBA_TAMANO=915x412` prueba otro tamaño de pantalla (GitHub la pasa también en 360x640, 915x412 y 800x1280).
 - `.github/workflows/motor-android.yml`, en cada PR:
   0. **Gestos en el ordenador**: `pruebas/probar_gestos.py` (un minuto).
@@ -73,6 +81,13 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; M.2 (leer) casi terminado
      registro del trabajo, entre `=== screenshot NOMBRE ===` y `=== end NOMBRE ===`.
 
 ## Fallos conocidos (síntoma → causa → arreglo)
+
+- Atrás con un panel abierto mandaba la app al fondo → los paneles de Qt no se cierran solos con la tecla de Android →
+  `goBack` cierra el de encima; todo panel nuevo va en `panels`.
+- Al girar el móvil se saltaba a otra página → las páginas cambian de alto y la lista sigue a la misma altura → se
+  apunta el sitio cada vez que se para y se vuelve a él.
+- La prueba «un toque oculta las barras» falló al poner los enlaces → el índice de la primera página del BOE son enlaces
+  → se toca en el margen.
 
 - Al abrir otro PDF se veían las páginas del anterior → Qt guarda las imágenes por su dirección para toda la app, y la
   dirección era la misma («página 1, claro, 1080 px») → la dirección lleva un número por documento (`reader.key`) y

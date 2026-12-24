@@ -25,7 +25,7 @@ from urllib.parse import unquote
 import pymupdf
 from PySide6.QtCore import (QEvent, QFile, QFileInfo, QIODevice, QMetaObject, QObject, Property, QSettings,
                             QTimer, Signal, Slot, QUrl, Qt)
-from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter
+from PySide6.QtGui import QColor, QDesktopServices, QGuiApplication, QImage, QPainter
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickImageProvider
 
@@ -35,7 +35,7 @@ from app.core.outline import read_outline
 from app.core.save_checks import is_signed
 from app.core.saving import SaveError, write_copy
 from app.core.versions import VersionError, Versions
-from app.core.search import search_document
+from app.core.search import SearchOptions, search_document
 from anotar import Annotations
 from documentos import ARRIVING, place_received, save_in_place
 
@@ -51,6 +51,9 @@ JOURNAL = DATA / "diario"           # every change, the moment it is made (app.c
 VERSIONS = DATA / "versiones"       # each file as it was before saving (app.core.versions)
 SHARED = DATA / "compartir"         # the copy being shared; the Java side lends it to the other app
 SHARE = DATA / "papiro-compartir.txt"  # written here: the Java side opens Android's "Compartir"
+
+
+LINK_REACH = 6.0  # how far from a link a finger still touches it, in points
 
 
 def settings():
@@ -144,12 +147,17 @@ class Reader(QObject):
     savedDone = Signal(bool, str)
     _saveOver = Signal(int, str)  # from the saving thread to the screen's
     autoSaveChanged = Signal()
+    # Another PDF could not be opened: its name, and why (Opener.why).
+    openFailed = Signal(str, str)
+    # Another PDF asks for its password: its name, and whether one was tried.
+    passwordNeeded = Signal(str, bool)
 
     first = True  # the first PDF shown since the app started
     opened = 0    # PDFs opened so far: each one's images have their own addresses
 
-    def __init__(self, document, path, opener=None, lock=None):
+    def __init__(self, document, path, opener=None, lock=None, password=None):
         super().__init__()
+        self.password = password  # kept while it is open, to search and save
         self.lock = lock or threading.RLock()
         self._marks = Annotations(document, self.lock, Journal(JOURNAL).of(path))
         self._saving = False
@@ -207,7 +215,7 @@ class Reader(QObject):
     def signed(self):
         """Signed with a certificate: never saved by itself, as on the computer."""
         if self._signed is None:
-            self._signed = is_signed(self.path)
+            self._signed = is_signed(self.path, self.password)
         return self._signed
 
     @Slot()
@@ -225,7 +233,8 @@ class Reader(QObject):
         with self.lock:  # nothing changes while it is written
             count = self._marks.unsaved_count
             try:
-                save_in_place(self.document, self.path, None if self._kept_version else VERSIONS)
+                save_in_place(self.document, self.path, None if self._kept_version else VERSIONS,
+                              self.password)
                 self._kept_version = True
                 error = ""
             except SaveError as failed:
@@ -326,7 +335,7 @@ class Reader(QObject):
         address = QUrl(url)
         try:
             with self.lock:
-                temp = write_copy(self.document, DATA / "copia.pdf")
+                temp = write_copy(self.document, DATA / "copia.pdf", self.password)
             data = temp.read_bytes()
             temp.unlink(missing_ok=True)
         except (SaveError, OSError) as error:
@@ -356,7 +365,7 @@ class Reader(QObject):
             for old in SHARED.iterdir():  # only the last one is kept
                 old.unlink(missing_ok=True)
             with self.lock:
-                temp = write_copy(self.document, SHARED / name)
+                temp = write_copy(self.document, SHARED / name, self.password)
             temp.replace(SHARED / name)
             partial = SHARE.with_name(SHARE.name + ".parcial")
             partial.write_text(name + "\n", encoding="utf-8")
@@ -436,6 +445,7 @@ class Reader(QObject):
             source = QFile(url)
             if not source.open(QIODevice.OpenModeFlag.ReadOnly):
                 print(f"No se puede abrir {url}", flush=True)
+                self.openFailed.emit(document_name(url), "missing")
                 return
             data = bytes(source.readAll().data())
             source.close()
@@ -443,14 +453,71 @@ class Reader(QObject):
             # only a number).
             shown = QFileInfo(url).fileName()
             arrived = DOCUMENTS / ARRIVING / document_name(shown if shown and "/" not in shown else url)
-            arrived.parent.mkdir(parents=True, exist_ok=True)
-            arrived.write_bytes(data)
-            # Its own copy, never one with things saved in it (documentos.py).
-            path = place_received(arrived, DOCUMENTS)
+            try:
+                arrived.parent.mkdir(parents=True, exist_ok=True)
+                arrived.write_bytes(data)
+                # Its own copy, never one with things saved in it (documentos.py).
+                path = place_received(arrived, DOCUMENTS)
+            except OSError as error:  # no room left on the phone
+                print(f"No se puede guardar lo elegido: {error}", flush=True)
+                self.openFailed.emit(arrived.name, "space")
+                return
         print(f"Abrir: {path.name}", flush=True)
         if self.opener:
             # After this call returns: the screen that called it goes away.
             QTimer.singleShot(0, lambda: self.opener.open(path))
+
+    @Slot(str)
+    def unlock(self, password):
+        """The password written for the PDF that asked for it."""
+        if self.opener:
+            QTimer.singleShot(0, lambda: self.opener.unlock(password))
+
+    @Slot(int, float, float, result="QVariant")
+    def linkAt(self, page_number, fx, fy):
+        """The link of the PDF under a finger, or None: {"page", "top"} (a place
+        of this document, ``top`` as a fraction of the page) or {"url"}."""
+        if not 0 <= page_number < self.document.page_count:
+            return None
+        with self.lock:
+            page = self.document[page_number]
+            r = page.rect
+            x, y = r.x0 + fx * r.width, r.y0 + fy * r.height
+            near = None
+            for link in page.get_links():
+                box = link["from"]
+                # Links are a line of text high: a finger reaches around them.
+                away = max(box.x0 - x, x - box.x1, box.y0 - y, y - box.y1, 0)
+                if away <= LINK_REACH and (near is None or away < near[0]):
+                    near = (away, link)
+            if near is None:
+                return None
+            link = near[1]
+            if link["kind"] == pymupdf.LINK_URI:
+                url = str(link.get("uri") or "")
+                # Only what a link should open: never a file or a command.
+                return {"url": url} if url.lower().startswith(("http://", "https://", "mailto:", "tel:")) else None
+            target = link.get("page", -1)
+            if link["kind"] not in (pymupdf.LINK_GOTO, pymupdf.LINK_NAMED) or not isinstance(target, int) \
+                    or not 0 <= target < self.document.page_count:
+                return None
+            return {"page": target, "top": self._link_top(target, link.get("to"))}
+
+    def _link_top(self, target, point):
+        """How far down its page a link leads (0 to 1). Links say it in the
+        PDF's own coordinates, which go up from the bottom."""
+        if point is None:
+            return 0.0
+        page = self.document[target]
+        shown = pymupdf.Point(point) * page.transformation_matrix * page.rotation_matrix
+        top = (shown.y - page.rect.y0) / page.rect.height
+        return top if 0 <= top < 1 else 0.0
+
+    @Slot(str, result=bool)
+    def openLink(self, url):
+        """Out to the browser (or the mail app), once the person says so."""
+        print(f"Enlace: {url}", flush=True)
+        return QDesktopServices.openUrl(QUrl(url))
 
     @Property(str, notify=toneChanged)
     def tone(self):
@@ -461,6 +528,7 @@ class Reader(QObject):
         if tone in TONES and tone != self._tone:
             self._tone = tone
             self.settings.setValue("papel", tone)
+            dark_system_bars(tone)
             self.toneChanged.emit()
             print(f"Aspecto: {tone}", flush=True)
 
@@ -483,23 +551,31 @@ class Reader(QObject):
         print(f"Índice: {len(entries)} apartados", flush=True)
         return entries
 
-    @Slot(str, result=int)
-    def search(self, query):
+    @Slot(str, bool, bool, result=int)
+    def search(self, query, whole_word=False, exact=False):
         """Starts looking for ``query`` (without accents or capitals, as on the
         computer) and returns the search's number. Results come in
-        ``searchFound``; an empty query just stops the search in progress."""
+        ``searchFound``; an empty query just stops the search in progress.
+        ``whole_word`` and ``exact`` (accents and capitals count), as on the computer."""
         self._search += 1
         number = self._search
         if query.strip():
-            threading.Thread(target=self._run_search, args=(number, query), daemon=True).start()
+            threading.Thread(target=self._run_search, args=(number, query, SearchOptions(whole_word, exact)),
+                             daemon=True).start()
         return number
 
-    def _run_search(self, number, query):
+    def stop(self):
+        """Another PDF takes over: a search still going stops."""
+        self._search += 1
+
+    def _run_search(self, number, query, options):
         started = time.perf_counter()
         # Its own copy of the document: the screen keeps drawing with the other.
         document = pymupdf.open(self.path)
+        if document.needs_pass:
+            document.authenticate(self.password or "")
         total = 0
-        for page_number, hits in search_document(document, query):
+        for page_number, hits in search_document(document, query, options):
             if number != self._search:
                 return  # a newer search took over
             if not hits:
@@ -543,25 +619,67 @@ def document_name(url):
     return name if name.lower().endswith(".pdf") else name + ".pdf"
 
 
+class Locked(Exception):
+    """The PDF asks for a password (or the one given is not right)."""
+
+
+class NotPdf(Exception):
+    """The file is something else, whatever its name says."""
+
+
+def dark_system_bars(tone):
+    """Night paper: Android's own icons (clock, battery) turn light, or they
+    would be dark on the dark bar."""
+    QGuiApplication.styleHints().setColorScheme(
+        Qt.ColorScheme.Dark if tone == "noche" else Qt.ColorScheme.Light)
+
+
 class Opener(QObject):
     """Shows one PDF at a time; opening another replaces the screen."""
 
     def __init__(self):
         super().__init__()
         self.engine = None
+        self.asking = None    # the PDF waiting for its password
+        self.failed = None    # (name, why) of one that could not be opened with no screen yet
+        self.passwords = {}   # path -> password, only while the app is open
         self.inbox = QTimer(self, interval=700)
         self.inbox.timeout.connect(self.check_inbox)
         self.inbox.start()
 
     def first(self):
         """At start: a PDF sent from another app, else the last one read,
-        else the sample."""
+        else the sample. One that asks for its password does it over the
+        sample: there must be a screen to ask on."""
         if self.check_inbox():
             return True
+        if self.asking is not None:  # the one received
+            return self._ask_over_sample()
         last = settings().value("ultimo", "")
         if last and Path(last).exists() and self.open(Path(last)):
             return True
+        if self.asking is not None:
+            return self._ask_over_sample()
         return self.open(sample())
+
+    def _ask_over_sample(self):
+        path = self.asking
+        if not self.open(sample(), remember=False):
+            return False
+        self.asking = path
+        QTimer.singleShot(500, lambda: self._ask(False))
+        return True
+
+    def _ask(self, tried):
+        if self.asking is not None and self.engine is not None:
+            print(f"Pide contraseña: {self.asking.name}", flush=True)
+            self.engine.reader.passwordNeeded.emit(self.asking.stem, tried)
+
+    def unlock(self, password):
+        path = self.asking
+        if path is None:
+            return False
+        return self.open(path, password)
 
     def check_inbox(self):
         if not INBOX.exists():
@@ -580,21 +698,39 @@ class Opener(QObject):
         print(f"Recibido de otra app: {path.name}", flush=True)
         return self.open(path)
 
-    def open(self, path):
+    def open(self, path, password=None, remember=True):
+        path = Path(path)
         old = self.engine
+        self.asking = None
         try:
-            engine = load(path, self)
-        except Exception as error:  # a damaged or locked PDF: keep what was open
-            print(f"No se puede abrir {Path(path).name}: {error}", flush=True)
+            engine = load(path, self, password or self.passwords.get(str(path)))
+        except Locked:
+            self.asking = path
+            self._ask(password is not None)
+            return False
+        except Exception as error:  # a damaged PDF: keep what was open, and say it
+            why = ("missing" if not path.exists() else "other" if isinstance(error, NotPdf) else "damaged")
+            print(f"No se puede abrir {path.name}: {error} ({why})", flush=True)
+            if old is not None:
+                old.reader.openFailed.emit(path.name, why)
+            else:
+                self.failed = (path.name, why)
             return False
         if not engine.rootObjects():
             return False
         self.engine = engine
-        last = settings()
-        last.setValue("ultimo", str(path))
-        last.sync()  # now: Android may close the app by force at any moment
-        print(f"Abierto: {Path(path).name}", flush=True)
+        if self.failed is not None:
+            failed, self.failed = self.failed, None
+            QTimer.singleShot(500, lambda: engine.reader.openFailed.emit(*failed))
+        if engine.reader.password:
+            self.passwords[str(path)] = engine.reader.password
+        if remember:
+            last = settings()
+            last.setValue("ultimo", str(path))
+            last.sync()  # now: Android may close the app by force at any moment
+        print(f"Abierto: {path.name}", flush=True)
         if old is not None:
+            old.reader.stop()
             for window in old.rootObjects():
                 window.close()
             old.deleteLater()
@@ -636,15 +772,31 @@ class BackKey(QObject):
         return True
 
 
-def load(path, opener=None):
+def open_document(path, password=None):
+    """The PDF, open and ready to be read. Raises ``Locked`` or ``NotPdf``.
+
+    Asked for as a PDF: the engine opens pictures and web pages too, and the
+    orders that mark a page close the whole app on them."""
+    document = pymupdf.open(path, filetype="pdf")
+    if not document.is_pdf:
+        raise NotPdf(Path(path).name)
+    if document.needs_pass and not (password and document.authenticate(password)):
+        raise Locked(Path(path).name)
+    if document.page_count < 1:
+        raise ValueError("no pages")
+    return document
+
+
+def load(path, opener=None, password=None):
     """Opens the PDF and the reading screen; returns the QML engine."""
     # Material, Android's own look, also when testing on the computer.
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Material")
-    document = pymupdf.open(path)
+    document = open_document(path, password)
     engine = QQmlApplicationEngine()
     lock = threading.RLock()
     engine.addImageProvider("pdf", PageImages(document, lock))
-    reader = Reader(document, path, opener, lock)
+    reader = Reader(document, path, opener, lock, password if document.is_encrypted or password else None)
+    dark_system_bars(reader.tone)
     engine.setInitialProperties({"reader": reader})
     engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
     engine.reader = reader  # keeps it alive as long as the screen
@@ -656,6 +808,8 @@ def load(path, opener=None):
 
 def main(argv):
     app = QGuiApplication(argv)
+    # What was set aside with "No guardar" is kept some days, not for ever.
+    Journal(JOURNAL).forget_old()
     opener = Opener()
     if not (opener.open(Path(argv[1])) if len(argv) > 1 else opener.first()):
         return 1
