@@ -28,12 +28,14 @@ jobs:
           export QT_QPA_PLATFORM=offscreen
           python pruebas/probar_gestos.py capturas
           python pruebas/probar_lector.py capturas
+          python pruebas/probar_estudiar.py capturas
           # The same on a small phone, on its side and on a tablet: nothing out of place.
           for size in 360x640 915x412 800x1280; do
             echo "=== $size ==="
             export PAPIRO_PRUEBA_TAMANO=$size
             python pruebas/probar_gestos.py "capturas/$size"
             python pruebas/probar_lector.py "capturas/$size"
+            python pruebas/probar_estudiar.py "capturas/$size"
           done
       - uses: actions/upload-artifact@v4
         if: always()

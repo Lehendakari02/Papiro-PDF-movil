@@ -211,6 +211,27 @@ adb shell input keyevent 66
 desc="Página: escribir 20 lleva a la página 20"; check wait_for "Ir a la página 20" 15
 sleep 3
 
+# Going to an article, a bookmark there, and back to page 20.
+press pagina 4
+press ir-numero 4
+write "art.14"
+adb shell input keyevent 66
+desc="«art.14» lleva al artículo 14"; check wait_for "Ir a «article 14»: página" 20
+sleep 3
+shot articulo-14
+press indice 3
+press tab-marcadores 2
+press poner-marcador 3
+desc="se pone un marcador"; check wait_for "Marcador en la página" 10
+shot marcadores
+adb shell input keyevent 4
+desc="atrás cierra el índice"; check wait_for "Atrás cierra: outlinePanel" 10
+press pagina 4
+press ir-numero 4
+write 20
+adb shell input keyevent 66
+sleep 3
+
 press aspecto 3
 press papel-sepia
 desc="Aspecto: papel sepia"; check wait_for "Aspecto: sepia" 10
@@ -327,6 +348,27 @@ press borrar 3
 desc="«Borrar» lo quita"; check wait_for "Borrado en la página" 15
 sleep 3
 shot borrado
+# Modo repaso: what is highlighted, covered; a touch uncovers it.
+# shellcheck disable=SC2086
+hold $word
+sleep 3
+press color-1 3
+press indice 3
+press tab-anotaciones 2
+shot anotado
+press repasar 3
+desc="«Repasar» tapa lo resaltado"; check wait_for "Modo repaso: sí" 10
+shot repaso
+# shellcheck disable=SC2086
+taps $word 1
+desc="un toque lo destapa"; check wait_for "Repaso: destapado" 15
+shot repaso-destapado
+press fin-repaso 3
+desc="«Listo» sale del repaso"; check wait_for "Modo repaso: no" 10
+# shellcheck disable=SC2086
+taps $word 1
+sleep 3
+press borrar 3
 # Notes: one from the menu of a word, written with the keyboard, then opened,
 # changed and removed.
 # shellcheck disable=SC2086
@@ -396,7 +438,10 @@ sleep 3
 
 # "Abrir": Android's own file chooser; the PDF is found by its name on the
 # screen (uiautomator) and touched.
-press abrir 5
+press abrir 4
+desc="la carpeta enseña «Tus documentos»"; check wait_for "Tus documentos: [1-9]" 10
+shot tus-documentos
+press abrir-otro 5
 shot elegir-archivo
 find_text() {  # find_text TEXT: centre of what shows TEXT on the screen, or nothing
   adb shell uiautomator dump /sdcard/pantalla.xml > /dev/null 2>&1
@@ -539,7 +584,7 @@ desc="y la app sigue abierta"; check still_open
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

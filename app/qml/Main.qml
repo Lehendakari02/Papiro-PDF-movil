@@ -110,13 +110,13 @@ ApplicationWindow {
     // itself (seen in the emulator: the app went to the background), so goBack
     // closes them, the one on top first.
     readonly property var panels: [passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion,
-                                   noteEditor, goTo, thumbs, docMenu, tones, penColours, results, outlinePanel]
+                                   documents.question, outlinePanel.rename, documents, noteEditor, goTo, thumbs, docMenu, tones, penColours, results, outlinePanel]
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
         return null
     }
     readonly property bool backCloses: openPanel !== null || searching || sel !== null || picked !== null
-                                       || drawing || (unsaved && !reader.saving)
+                                       || drawing || reviewing || (unsaved && !reader.saving)
     function goBack() {
         if (openPanel !== null) {
             var name = openPanel.objectName
@@ -127,6 +127,7 @@ ApplicationWindow {
         else if (picked !== null) picked = null
         else if (searching) closeSearch()
         else if (drawing) stopDrawing()
+        else if (reviewing) stopReview()
         else if (marks.changed && autoSaving) {
             saveQuestion.leaving = true  // saved by itself, then out
             reader.save()
@@ -180,6 +181,8 @@ ApplicationWindow {
                 window.report(tools.children[i].objectName, tools.children[i])
             for (i = 0; i < drawTools.children.length; i++)
                 window.report(drawTools.children[i].objectName, drawTools.children[i])
+            for (i = 0; i < reviewTools.children.length; i++)
+                window.report(reviewTools.children[i].objectName, reviewTools.children[i])
             // A word in the middle of the screen, for a long press.
             var place = window.placeOf(Qt.point(window.width / 2, window.height / 2))
             if (place) {
@@ -501,6 +504,7 @@ ApplicationWindow {
         reader.log("Anotar: listo")
     }
     onDrawingChanged: reportBars.restart()
+    onReviewingChanged: reportBars.restart()
 
     // ---- Search: as in the desktop program, "articulo" finds "Artículo". ----
     property bool searching: false
@@ -703,6 +707,31 @@ ApplicationWindow {
             }
             Component.onCompleted: if (window.zoom > 1.05) settleTimer.restart()
 
+            // Modo repaso: a cover over each thing highlighted.
+            Repeater {
+                z: 2
+                model: {
+                    if (!window.reviewing) return []
+                    window.revisions[pageItem.index]  // read again after a change
+                    var list = []
+                    window.marks.highlights(pageItem.index).forEach(function (mark) {
+                        mark.rects.forEach(function (r) { list.push({ name: mark.name, r: r }) })
+                    })
+                    return list
+                }
+                delegate: Rectangle {
+                    required property var modelData
+                    z: 2
+                    objectName: "tapado"
+                    visible: !window.uncovered[modelData.name]
+                    x: modelData.r[0] * pageItem.width - 1; y: modelData.r[1] * pageItem.height - 1
+                    width: (modelData.r[2] - modelData.r[0]) * pageItem.width + 2
+                    height: (modelData.r[3] - modelData.r[1]) * pageItem.height + 2
+                    radius: 3
+                    color: window.night ? "#5a6472" : "#8fa3b8"
+                }
+            }
+
             component Detail: Image {
                 property int turn
                 property real x0; property real y0; property real x1; property real y1
@@ -830,6 +859,7 @@ ApplicationWindow {
                     return
                 }
                 if (window.drawing) return
+                if (window.reviewing && window.uncover(where)) return
                 // A tap lets go of what is selected or touched; on something
                 // marked, it offers to remove it.
                 if (window.sel !== null || window.picked !== null) {
@@ -837,7 +867,7 @@ ApplicationWindow {
                     window.picked = null
                     return
                 }
-                if (window.pick(where)) return
+                if (!window.reviewing && window.pick(where)) return
                 if (window.followLink(where)) return
                 window.barsShown = !window.barsShown
                 window.reader.log(window.barsShown ? "Barras: se ven" : "Barras: ocultas")
@@ -956,25 +986,7 @@ ApplicationWindow {
         }
     }
 
-    // A line icon drawn on a 24 x 24 grid (paths in SVG notation), so it is
-    // sharp at any size and takes the bars' colour.
-    component Icon: Shape {
-        id: icon
-        property string path
-        property string filled: ""
-        property color colour: window.inkColor
-        width: 24; height: 24
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeColor: icon.colour; strokeWidth: 2; fillColor: "transparent"
-            capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
-            PathSvg { path: icon.path }
-        }
-        ShapePath {
-            strokeColor: "transparent"; fillColor: icon.filled ? icon.colour : "transparent"
-            PathSvg { path: icon.filled || "M0 0" }
-        }
-    }
+    component Icon: LineIcon { colour: window.inkColor }
     readonly property var icons: ({
         search: "M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13z M15.3 15.3L20 20",
         outline: "M4 6.5h1.5 M8.5 6.5H20 M4 12h1.5 M8.5 12H20 M4 17.5h1.5 M8.5 17.5H20",
@@ -1052,7 +1064,8 @@ ApplicationWindow {
                 objectName: "abrir"
                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                 iconPath: window.icons.open
-                onClicked: picker.open()
+                onClicked: documents.open()
+                Accessible.name: qsTr("Tus documentos")
             }
             // The document's name: touching it opens the document's menu.
             ItemDelegate {
@@ -1207,7 +1220,7 @@ ApplicationWindow {
             x: window.safeLeft
             width: parent.width - window.safeLeft - window.safeRight
             height: 64
-            visible: !window.searching && !window.drawing
+            visible: !window.searching && !window.drawing && !window.reviewing
             BarButton {
                 objectName: "buscar"
                 iconPath: window.icons.search; label: qsTr("Buscar")
@@ -1232,6 +1245,39 @@ ApplicationWindow {
                 objectName: "aspecto"
                 iconPath: window.icons.tone; iconFill: window.icons.toneFill; label: qsTr("Aspecto")
                 onClicked: tones.open()
+            }
+        }
+        // Modo repaso: cover everything again, or back to reading.
+        Row {
+            id: reviewTools
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
+            height: 64
+            visible: window.reviewing && !window.searching && !window.drawing
+            Label {
+                width: parent.width - coverAll.width - reviewDone.width
+                height: parent.height
+                leftPadding: 16
+                verticalAlignment: Text.AlignVCenter
+                wrapMode: Text.WordWrap
+                text: qsTr("Toca lo tapado para verlo")
+                font.pixelSize: 15
+                color: window.inkColor
+            }
+            ToolButton {
+                id: coverAll
+                objectName: "tapar-todo"
+                height: parent.height
+                text: qsTr("Tapar todo"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+                onClicked: window.uncovered = ({})
+            }
+            ToolButton {
+                id: reviewDone
+                objectName: "fin-repaso"
+                height: parent.height
+                text: qsTr("Listo"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+                Material.foreground: Material.accent
+                onClicked: window.stopReview()
             }
         }
         // Anotar: the pen's colour and thickness, the eraser, Deshacer,
@@ -1435,85 +1481,50 @@ ApplicationWindow {
         onAccepted: window.reader.openUrl(selectedFile.toString())
     }
 
-    // ---- Índice: the document's sections, from the left. ----
-    // Opened with its button only: the edges belong to Android's back gesture.
-    property var outlineEntries: null
-    Drawer {
-        id: outlinePanel
-        objectName: "outlinePanel"
-        edge: Qt.LeftEdge
-        width: Math.min(window.width * 0.86, 380)
-        height: window.height
-        dragMargin: 0
-        background: Rectangle { color: window.barColor }
-        topPadding: window.safeTop
-        bottomPadding: window.safeBottom
-        // The section where the reader is: the last one that starts before.
-        property int current: -1
-        onAboutToShow: {
-            if (window.outlineEntries === null) window.outlineEntries = window.reader.outline()
-            var here = -1
-            for (var i = 0; i < window.outlineEntries.length; i++)
-                if (window.outlineEntries[i].page <= pages.currentPage) here = i
-            current = here
-            if (here >= 0) outlineList.positionViewAtIndex(here, ListView.Center)
-        }
-        onOpened: reportOutline.restart()
-        Timer {
-            id: reportOutline
-            interval: 300
-            // The entry in the middle of the list, for the emulator test.
-            onTriggered: {
-                var middle = outlineList.itemAt(10, outlineList.contentY + outlineList.height / 2)
-                if (!middle) return
-                window.report("apartado", middle)
-                window.reader.log("Apartado en la página " + (middle.page + 1))
+    // ---- Índice, Marcadores and what is marked, from the left. ----
+    OutlinePanel { id: outlinePanel; app: window; page: pages.currentPage }
+    Documents { id: documents; app: window; onChooseAnother: picker.open() }
+    function bookmarkHere() {
+        holdPlace()
+        var page = pages.currentPage
+        var item = pages.itemAtIndex(page)
+        var top = item ? (pages.contentY + topCover + 20 - item.y) / item.height : 0
+        var title = marks.addBookmark(page, Math.max(0, top), qsTr("Página %1").arg(page + 1))
+        if (title !== "") notice.show(qsTr("Marcador puesto: %1").arg(title))
+    }
+    function removeBookmark(name) {
+        if (marks.removeBookmark(name)) notice.show(qsTr("Marcador quitado"))
+    }
+    // Modo repaso: what is highlighted is covered, to try to remember it; a
+    // touch uncovers it (another covers it again).
+    property bool reviewing: false
+    property var uncovered: ({})  // names of the marks being seen
+    function startReview() {
+        reviewing = true
+        uncovered = ({})
+        barsShown = true
+        reader.log("Modo repaso: sí")
+    }
+    function stopReview() {
+        reviewing = false
+        reader.log("Modo repaso: no")
+    }
+    function uncover(scenePoint) {
+        var place = placeOf(scenePoint)
+        if (!place) return false
+        var covered = marks.highlights(place.page), near = 8 / pages.width
+        for (var i = 0; i < covered.length; i++)
+            for (var j = 0; j < covered[i].rects.length; j++) {
+                var r = covered[i].rects[j]
+                if (place.fx < r[0] - near || place.fx > r[2] + near || place.fy < r[1] - near || place.fy > r[3] + near) continue
+                var copy = Object.assign({}, uncovered)
+                if (copy[covered[i].name]) delete copy[covered[i].name]
+                else copy[covered[i].name] = true
+                uncovered = copy
+                reader.log(copy[covered[i].name] ? "Repaso: destapado" : "Repaso: tapado")
+                return true
             }
-        }
-        Label {
-            id: outlineTitle
-            x: 20; height: 56
-            verticalAlignment: Text.AlignVCenter
-            text: qsTr("Índice")
-            font.pixelSize: 20; font.bold: true
-        }
-        Label {
-            anchors { top: outlineTitle.bottom; left: parent.left; right: parent.right; margins: 20 }
-            visible: window.outlineEntries !== null && window.outlineEntries.length === 0
-            text: qsTr("Este documento no tiene índice. Puedes ir a una página con «Página».")
-            wrapMode: Text.WordWrap
-            color: window.mutedColor
-        }
-        ListView {
-            id: outlineList
-            objectName: "outlineList"
-            anchors { top: outlineTitle.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
-            clip: true
-            model: window.outlineEntries || []
-            delegate: ItemDelegate {
-                required property var modelData
-                required property int index
-                objectName: "apartado-" + index
-                property int page: modelData.page
-                width: outlineList.width
-                height: Math.max(window.touch, implicitHeight)
-                leftPadding: 20 + (modelData.level - 1) * 18
-                highlighted: index === outlinePanel.current
-                contentItem: Label {
-                    text: modelData.title
-                    font.pixelSize: modelData.level === 1 ? 17 : 16
-                    font.bold: modelData.level === 1
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
-                    verticalAlignment: Text.AlignVCenter
-                }
-                onClicked: {
-                    outlinePanel.close()
-                    window.goToPage(modelData.page)
-                }
-            }
-        }
+        return false
     }
 
     // ---- Página: which page to go to. Near the top, clear of the keyboard. ----
@@ -1524,28 +1535,73 @@ ApplicationWindow {
         x: (window.width - width) / 2
         y: window.statusBar + 72
         width: Math.min(window.width - 48, 360)
-        title: qsTr("Ir a la página")
+        property int asked: 0      // number of the article being looked for
+        property string complaint  // why it did not go
+        title: qsTr("Ir a…")
         background: Rectangle { color: window.barColor; radius: 16 }
         onOpened: {
             pageField.text = ""
+            asked = 0
+            complaint = ""
             pageField.forceActiveFocus()
             Qt.inputMethod.show()
         }
-        onAccepted: {
-            var number = parseInt(pageField.text)
-            if (number >= 1) window.goToPage(number - 1)
-            Qt.inputMethod.hide()
+        // A number is a page; the rest, a place of the document ("art. 14").
+        function look() {
+            var text = pageField.text.trim()
+            if (text === "" || asked > 0) return
+            if (/^[0-9]+$/.test(text)) {
+                var number = parseInt(text)
+                if (number < 1 || number > window.pageCount) {
+                    complaint = qsTr("Hay páginas de la 1 a la %1").arg(window.pageCount)
+                    return
+                }
+                goTo.close()
+                window.goToPage(number - 1)
+                return
+            }
+            asked = window.reader.goTo(text)
+            complaint = asked > 0 ? "" : qsTr("Escribe un número de página o un sitio, como «art. 14»")
         }
-        onRejected: Qt.inputMethod.hide()
-        TextField {
-            id: pageField
-            objectName: "pageField"
+        Connections {
+            target: window.reader
+            function onPlaceFound(number, page, top) {
+                if (!goTo.opened || number !== goTo.asked) return
+                goTo.asked = 0
+                if (page < 0) {
+                    goTo.complaint = qsTr("«%1» no está en el documento").arg(pageField.text.trim())
+                    return
+                }
+                window.holdPlace()
+                var from = window.held
+                goTo.close()
+                window.jumpTo(page, top)
+                window.offerWayBack(from)
+            }
+        }
+        onClosed: { asked = 0; Qt.inputMethod.hide() }
+        Column {
             width: parent.width
-            font.pixelSize: 20
-            placeholderText: qsTr("De 1 a %1").arg(window.pageCount)
-            inputMethodHints: Qt.ImhDigitsOnly
-            validator: IntValidator { bottom: 1; top: window.pageCount }
-            onAccepted: goTo.accept()
+            spacing: 8
+            TextField {
+                id: pageField
+                objectName: "pageField"
+                width: parent.width
+                font.pixelSize: 20
+                placeholderText: qsTr("Página o artículo")
+                inputMethodHints: Qt.ImhPreferNumbers | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                onTextEdited: { goTo.asked = 0; goTo.complaint = "" }
+                onAccepted: goTo.look()
+            }
+            Label {
+                objectName: "goToHelp"
+                width: parent.width
+                wrapMode: Text.WordWrap
+                font.pixelSize: 14
+                color: goTo.complaint !== "" ? (window.night ? "#f2a19a" : "#b3261e") : window.mutedColor
+                text: goTo.asked > 0 ? qsTr("Buscando…") : goTo.complaint !== "" ? goTo.complaint
+                      : qsTr("Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2».").arg(window.pageCount)
+            }
         }
         footer: DialogButtonBox {
             Button {
@@ -1553,9 +1609,10 @@ ApplicationWindow {
                 DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
             }
             Button {
-                text: qsTr("Ir"); flat: true
-                enabled: pageField.acceptableInput
-                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                objectName: "ir"
+                text: qsTr("Ir"); flat: true; focusPolicy: Qt.NoFocus
+                enabled: pageField.text.trim() !== "" && goTo.asked === 0
+                onClicked: goTo.look()
             }
         }
     }

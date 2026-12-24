@@ -35,9 +35,10 @@ from app.core.outline import read_outline
 from app.core.save_checks import is_signed
 from app.core.saving import SaveError, write_copy
 from app.core.versions import VersionError, Versions
-from app.core.search import SearchOptions, search_document
+from app.core.places import PlaceSearch, parse_wanted
+from app.core.search import SearchOptions, read_page_text, search_document
 from anotar import Annotations
-from documentos import ARRIVING, place_received, save_in_place
+from documentos import ARRIVING, forget_document, kept_documents, place_received, save_in_place
 
 HERE = Path(__file__).resolve().parent
 STARTED = time.perf_counter()
@@ -142,6 +143,7 @@ class Reader(QObject):
     # (search number, page, [{"page", "rects", "nextRects", "before", "match", "after"}]).
     searchFound = Signal(int, int, "QVariantList")
     searchFinished = Signal(int, int)  # search number, how many results
+    placeFound = Signal(int, int, float)  # an article looked for: number, page, top
     savingChanged = Signal()
     # Saving finished: True and "" if it worked, else False and why.
     savedDone = Signal(bool, str)
@@ -173,6 +175,7 @@ class Reader(QObject):
         tone = self.settings.value("papel", "claro")
         self._tone = tone if tone in TONES else "claro"
         self._search = 0  # number of the search in progress; a new one stops the old
+        self._place = 0   # the same, looking for an article
         Reader.opened += 1
         self._key = Reader.opened
 
@@ -433,6 +436,40 @@ class Reader(QObject):
             return []
         return [page, min(max(from_top, 0.0), 1.0), min(max(zoom, 1.0), 6.0), min(max(from_left, 0.0), 1.0)]
 
+    # ---- Tus documentos: the PDF kept in the app. ----
+    @Slot(result="QVariantList")
+    def documents(self):
+        """The PDF in the app, the last one read first: [{"path", "name",
+        "when" (ms; 0: never), "page" (from 1), "pages" (0: not known), "size", "now"}]."""
+        found = []
+        for path in kept_documents(DOCUMENTS):
+            key = str(path).replace("/", "|")
+            facts = path.stat()
+            when = float(self.settings.value("leido/" + key, 0) or 0)
+            found.append({"path": str(path), "name": path.stem, "size": facts.st_size,
+                          "when": (when or facts.st_mtime) * 1000,
+                          "page": int(self.settings.value("paginas/" + key, 0) or 0) + 1,
+                          "pages": int(self.settings.value("hojas/" + key, 0) or 0),
+                          "now": str(path) == self.path})
+        found.sort(key=lambda d: d["when"], reverse=True)
+        print(f"Tus documentos: {len(found)}", flush=True)
+        return found
+
+    @Slot(str)
+    def openKept(self, path):
+        if self.opener and path != self.path:
+            QTimer.singleShot(0, lambda: self.opener.open(Path(path)))
+
+    @Slot(str, result=bool)
+    def forget(self, path):
+        """Takes a PDF out of the app (never the one being read)."""
+        if path == self.path or not forget_document(path, DOCUMENTS, VERSIONS, JOURNAL):
+            return False
+        for kind in ("paginas/", "sitio/", "leido/", "hojas/"):
+            self.settings.remove(kind + path.replace("/", "|"))
+        print(f"Quitado: {Path(path).name}", flush=True)
+        return True
+
     @Slot(str)
     def openUrl(self, url):
         """Opens the PDF chosen with "Abrir". On the phone it comes as a
@@ -545,9 +582,10 @@ class Reader(QObject):
 
     @Slot(result="QVariantList")
     def outline(self):
-        """The document's sections: [{"level", "title", "page"}], page from 0."""
+        """The document's own sections: [{"level", "title", "page"}], page from
+        0 (the person's bookmarks are apart: ``marks.bookmarks``)."""
         entries = [{"level": e.level, "title": e.title, "page": e.page}
-                   for e in read_outline(self.document) if e.page >= 0]
+                   for e in read_outline(self.document) if e.page >= 0 and not e.group and not e.bookmark]
         print(f"Índice: {len(entries)} apartados", flush=True)
         return entries
 
@@ -567,13 +605,11 @@ class Reader(QObject):
     def stop(self):
         """Another PDF takes over: a search still going stops."""
         self._search += 1
+        self._place += 1
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()
-        # Its own copy of the document: the screen keeps drawing with the other.
-        document = pymupdf.open(self.path)
-        if document.needs_pass:
-            document.authenticate(self.password or "")
+        document = self._own_copy()
         total = 0
         for page_number, hits in search_document(document, query, options):
             if number != self._search:
@@ -585,6 +621,47 @@ class Reader(QObject):
         document.close()
         print(f"Buscar «{query}»: {total} resultados en {time.perf_counter() - started:.2f} s", flush=True)
         self.searchFinished.emit(number, total)
+
+    @Slot(str, result=int)
+    def goTo(self, text):
+        """"art. 14", "capítulo II", "3.2": looks for it at the start of the
+        lines, as on the computer. Returns 0 if that is not a place; else the
+        answer comes in ``placeFound``: page (-1: not there), top (0 to 1)."""
+        wanted = parse_wanted(text)
+        if wanted is None:
+            return 0
+        self._place += 1
+        threading.Thread(target=self._find_place, args=(self._place, wanted), daemon=True).start()
+        return self._place
+
+    def _find_place(self, number, wanted):
+        document = self._own_copy()
+        search = PlaceSearch(wanted, document.page_count)
+        while not search.done:
+            if number != self._place:
+                return
+            page = search.next_page()
+            try:
+                text = read_page_text(document[page])
+            except Exception:  # a damaged page: the others are still looked at
+                text = None
+            search.take(text)
+        found = search.answer
+        top = 0.0
+        if found is not None:
+            r = document[found.page].rect
+            top = (found.rect[1] - r.y0) / r.height
+        document.close()
+        print(f"Ir a «{wanted.word or wanted.kind} {wanted.number}»: "
+              + (f"página {found.page + 1}" if found else "no está"), flush=True)
+        self.placeFound.emit(number, found.page if found else -1, top)
+
+    def _own_copy(self):
+        """The document again, for a thread apart: the screen keeps drawing with the other."""
+        document = pymupdf.open(self.path)
+        if document.needs_pass:
+            document.authenticate(self.password or "")
+        return document
 
     @staticmethod
     def _hit(document, hit):
@@ -727,6 +804,9 @@ class Opener(QObject):
         if remember:
             last = settings()
             last.setValue("ultimo", str(path))
+            key = str(path).replace("/", "|")
+            last.setValue("leido/" + key, time.time())
+            last.setValue("hojas/" + key, engine.reader.pageCount)
             last.sync()  # now: Android may close the app by force at any moment
         print(f"Abierto: {path.name}", flush=True)
         if old is not None:
