@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app"))
 DATA = Path(tempfile.mkdtemp(prefix="papiro-movil-"))
 os.environ["PAPIRO_DATOS"] = str(DATA)  # the app's folder, as on the phone
+os.environ["LANG"] = os.environ["LANGUAGE"] = "es_ES.UTF-8"  # a phone in Spanish
 os.environ["PAPIRO_GUARDAR_SOLO_S"] = "1"  # "Guardar solo" waits 1 s here, not 30
 import main  # noqa: E402
 from app.core.search import search_document  # noqa: E402  (main makes it importable)

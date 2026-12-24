@@ -461,14 +461,16 @@ class Annotations(QObject):
     # Undo and redo.
     def _do(self, order):
         try:
+            # Written down before letting go: Guardar, in its own thread, must
+            # never find the change in the document and not in the list.
             with self.lock:
                 pages = order.apply(self.document)
+                self._record(order)
         except CommandError as error:
             print(f"No se pudo: {error}", flush=True)
             return False
         self._done.append(order)
         self._undone.clear()
-        self._record(order)
         self._changed(pages, order)
         return True
 
@@ -501,8 +503,8 @@ class Annotations(QObject):
         order = self._done.pop()
         with self.lock:
             pages = order.undo(self.document)
+            self._record(order, undone=True)
         self._undone.append(order)
-        self._record(order, undone=True)
         self._changed(pages, order)
         print("Deshacer", flush=True)
         return True
@@ -514,8 +516,8 @@ class Annotations(QObject):
         order = self._undone.pop()
         with self.lock:
             pages = order.apply(self.document)
+            self._record(order)
         self._done.append(order)
-        self._record(order)
         self._changed(pages, order)
         print("Rehacer", flush=True)
         return True

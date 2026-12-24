@@ -40,7 +40,7 @@ changes = {
         '                                 key=lambda m: order.index(m) if m in order else len(order))\n'
         '        modules = ",".join(qt_libs_modules)\n'
         '        os.environ["PAPIRO_QT_LIBS"] = modules\n',
-    'f"{include_exts},qml,js"': 'f"{include_exts},qml,js,pdf"\n'
+    'f"{include_exts},qml,js"': 'f"{include_exts},qml,js,pdf,po"\n'
         '        self.set_value("app", "android.skip_update", "True", raise_warning=False)\n'
         f'        self.set_value("app", "android.manifest.intent_filters", {str(INTENTS)!r}, raise_warning=False)\n'
         '        self.set_value("app", "android.manifest.launch_mode", "singleTask", raise_warning=False)\n'

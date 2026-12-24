@@ -110,13 +110,13 @@ ApplicationWindow {
     // itself (seen in the emulator: the app went to the background), so goBack
     // closes them, the one on top first.
     readonly property var panels: [passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion,
-                                   documents.question, outlinePanel.rename, documents, noteEditor, goTo, thumbs, docMenu, tones, penColours, results, outlinePanel]
+                                   documents.question, outlinePanel.rename, documents, signaturePad, fieldEditor, noteEditor, goTo, thumbs, docMenu, languageMenu, tones, penColours, results, outlinePanel]
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
         return null
     }
     readonly property bool backCloses: openPanel !== null || searching || sel !== null || picked !== null
-                                       || drawing || reviewing || (unsaved && !reader.saving)
+                                       || drawing || reviewing || signing || (unsaved && !reader.saving)
     function goBack() {
         if (openPanel !== null) {
             var name = openPanel.objectName
@@ -128,6 +128,7 @@ ApplicationWindow {
         else if (searching) closeSearch()
         else if (drawing) stopDrawing()
         else if (reviewing) stopReview()
+        else if (signing) signing = false
         else if (marks.changed && autoSaving) {
             saveQuestion.leaving = true  // saved by itself, then out
             reader.save()
@@ -181,8 +182,15 @@ ApplicationWindow {
                 window.report(tools.children[i].objectName, tools.children[i])
             for (i = 0; i < drawTools.children.length; i++)
                 window.report(drawTools.children[i].objectName, drawTools.children[i])
+            for (i = 0; i < signTools.children.length; i++)
+                window.report(signTools.children[i].objectName, signTools.children[i])
             for (i = 0; i < reviewTools.children.length; i++)
                 window.report(reviewTools.children[i].objectName, reviewTools.children[i])
+            window.report("firma-esquina", stampCorner)
+            var sheet = window.hasForm ? pages.itemAtIndex(pages.currentPage) : null
+            for (i = 0; sheet && i < sheet.children.length; i++)
+                if (sheet.children[i].objectName.startsWith("campo-"))
+                    window.report(sheet.children[i].objectName, sheet.children[i])
             // A word in the middle of the screen, for a long press.
             var place = window.placeOf(Qt.point(window.width / 2, window.height / 2))
             if (place) {
@@ -362,7 +370,7 @@ ApplicationWindow {
     readonly property var penPoints: [1.0, 2.0, 4.0]  // as app/anotar.py WIDTHS
     readonly property var kindNames: ({ highlight: qsTr("Resaltado"), underline: qsTr("Subrayado"),
                                         strikeout: qsTr("Tachado"), ink: qsTr("Dibujo"),
-                                        note: qsTr("Nota"), text_box: qsTr("Texto") })
+                                        note: qsTr("Nota"), text_box: qsTr("Texto"), picture: qsTr("Firma") })
 
     // The page and the place on it (fractions) under a point of the window.
     function placeOf(scenePoint) {
@@ -505,6 +513,8 @@ ApplicationWindow {
     }
     onDrawingChanged: reportBars.restart()
     onReviewingChanged: reportBars.restart()
+    onSigningChanged: reportBars.restart()
+    onHasFormChanged: reportBars.restart()
 
     // ---- Search: as in the desktop program, "articulo" finds "Artículo". ----
     property bool searching: false
@@ -707,6 +717,27 @@ ApplicationWindow {
             }
             Component.onCompleted: if (window.zoom > 1.05) settleTimer.restart()
 
+            // The places of a form to fill in, in blue so they are found; what
+            // is touched is handled with the page's other touches (fieldAt).
+            Repeater {
+                model: {
+                    if (!window.hasForm) return []
+                    window.revisions[pageItem.index]
+                    return window.reader.forms.fields(pageItem.index)
+                }
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    objectName: "campo-" + pageItem.index + "-" + index
+                    x: modelData.rect[0] * pageItem.width; y: modelData.rect[1] * pageItem.height
+                    width: (modelData.rect[2] - modelData.rect[0]) * pageItem.width
+                    height: (modelData.rect[3] - modelData.rect[1]) * pageItem.height
+                    color: window.night ? "#308db4e2" : "#263b6ea8"
+                    border.width: 1
+                    border.color: window.night ? "#668db4e2" : "#553b6ea8"
+                }
+            }
+
             // Modo repaso: a cover over each thing highlighted.
             Repeater {
                 z: 2
@@ -840,7 +871,7 @@ ApplicationWindow {
                 singleTap.restart()
             }
             // A long press on a word selects it (not while drawing: the finger draws).
-            onLongPressed: if (!window.drawing && !window.searching) window.select(point.scenePosition)
+            onLongPressed: if (!window.drawing && !window.searching && !window.signing) window.select(point.scenePosition)
             onDoubleTapped: (eventPoint) => {
                 if (window.drawing) return
                 singleTap.stop()
@@ -859,6 +890,7 @@ ApplicationWindow {
                     return
                 }
                 if (window.drawing) return
+                if (window.signing) return
                 if (window.reviewing && window.uncover(where)) return
                 // A tap lets go of what is selected or touched; on something
                 // marked, it offers to remove it.
@@ -868,6 +900,7 @@ ApplicationWindow {
                     return
                 }
                 if (!window.reviewing && window.pick(where)) return
+                if (window.touchField(where)) return
                 if (window.followLink(where)) return
                 window.barsShown = !window.barsShown
                 window.reader.log(window.barsShown ? "Barras: se ven" : "Barras: ocultas")
@@ -1220,7 +1253,7 @@ ApplicationWindow {
             x: window.safeLeft
             width: parent.width - window.safeLeft - window.safeRight
             height: 64
-            visible: !window.searching && !window.drawing && !window.reviewing
+            visible: !window.searching && !window.drawing && !window.reviewing && !window.signing
             BarButton {
                 objectName: "buscar"
                 iconPath: window.icons.search; label: qsTr("Buscar")
@@ -1245,6 +1278,34 @@ ApplicationWindow {
                 objectName: "aspecto"
                 iconPath: window.icons.tone; iconFill: window.icons.toneFill; label: qsTr("Aspecto")
                 onClicked: tones.open()
+            }
+        }
+        // Firmar: what to do with the signature being placed.
+        Row {
+            id: signTools
+            x: window.safeLeft + 4
+            width: parent.width - window.safeLeft - window.safeRight - 8
+            height: 64
+            visible: window.signing
+            readonly property real cell: width / 3
+            ToolButton {
+                objectName: "firma-cancelar"
+                width: parent.cell; height: parent.height
+                text: qsTr("Cancelar"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+                onClicked: window.signing = false
+            }
+            ToolButton {
+                objectName: "firma-otra"
+                width: parent.cell; height: parent.height
+                text: qsTr("Otra firma"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+                onClicked: { window.signing = false; signaturePad.open() }
+            }
+            ToolButton {
+                objectName: "firma-poner"
+                width: parent.cell; height: parent.height
+                text: qsTr("Poner aquí"); font.pixelSize: 15; font.bold: true; font.capitalization: Font.MixedCase
+                Material.foreground: Material.accent
+                onClicked: window.putSignature()
             }
         }
         // Modo repaso: cover everything again, or back to reading.
@@ -1483,6 +1544,8 @@ ApplicationWindow {
 
     // ---- Índice, Marcadores and what is marked, from the left. ----
     OutlinePanel { id: outlinePanel; app: window; page: pages.currentPage }
+    FieldEditor { id: fieldEditor; app: window }
+    SignaturePad { id: signaturePad; app: window; onKept: window.startSigning() }
     Documents { id: documents; app: window; onChooseAnother: picker.open() }
     function bookmarkHere() {
         holdPlace()
@@ -1495,6 +1558,65 @@ ApplicationWindow {
     function removeBookmark(name) {
         if (marks.removeBookmark(name)) notice.show(qsTr("Marcador quitado"))
     }
+    // ---- Forms (app/rellenar.py): a touch on a field fills it in. ----
+    readonly property bool hasForm: reader.forms.any
+    function touchField(scenePoint) {
+        if (!hasForm) return false
+        var place = placeOf(scenePoint)
+        var item = place ? pages.itemAtIndex(place.page) : null
+        if (!item) return false
+        // The nearest one, a finger around it: check boxes are tiny.
+        var fields = reader.forms.fields(place.page), best = null, away = 14
+        for (var i = 0; i < fields.length; i++) {
+            var r = fields[i].rect
+            var dx = Math.max(r[0] - place.fx, place.fx - r[2], 0) * item.width
+            var dy = Math.max(r[1] - place.fy, place.fy - r[3], 0) * item.height
+            if (Math.max(dx, dy) < away) { best = fields[i]; away = Math.max(dx, dy) }
+        }
+        if (best === null) return false
+        if (best.kind === "check" || best.kind === "radio") reader.forms.toggle(best.page, best.index)
+        else { showField(best); fieldEditor.ask(best) }
+        return true
+    }
+    // The field above the keyboard and below its editor, to see it filled.
+    property var fieldPlace: null  // where it is on the screen, for its editor
+    function showField(field) {
+        var item = pages.itemAtIndex(field.page)
+        if (!item) { pages.positionViewAtIndex(field.page, ListView.Beginning); item = pages.itemAtIndex(field.page) }
+        if (item) pages.contentY = clampY(item.y + field.rect[1] * item.height - pages.height * 0.42)
+        var corner = item ? item.mapToItem(null, 0, field.rect[1] * item.height) : null
+        fieldPlace = corner ? Qt.rect(0, corner.y, 1, (field.rect[3] - field.rect[1]) * item.height) : null
+        settleTimer.restart()
+    }
+
+    // ---- Signing: the signature drawn once, dragged where it goes. ----
+    property bool signing: false
+    function startSigning() {
+        if (reader.forms.signature === "") { signaturePad.open(); return }
+        clearSelection()
+        picked = null
+        reviewing = false
+        barsShown = true
+        // Seen whole and big enough for the finger, whatever the zoom.
+        stamp.width = Math.min(220, window.width * 0.5)
+        stamp.x = (window.width - stamp.width) / 2
+        stamp.y = (window.height - stamp.height) / 2
+        signing = true
+        reader.log("Firmar: colocar")
+        reportBars.restart()
+    }
+    function putSignature() {
+        var corner = placeOf(Qt.point(stamp.x + stamp.width / 2, stamp.y + stamp.height / 2))
+        var item = corner ? pages.itemAtIndex(corner.page) : null
+        if (!item) { notice.show(qsTr("Coloca la firma sobre una página"), false); return }
+        var local = item.mapFromItem(null, stamp.x, stamp.y)
+        signing = false
+        if (reader.forms.sign(corner.page, local.x / item.width, local.y / item.height, stamp.width / item.width, qsTr("Firma")))
+            notice.show(qsTr("Firmado"))
+        else notice.show(qsTr("No se ha podido poner la firma"), false)
+        reportBars.restart()
+    }
+
     // Modo repaso: what is highlighted is covered, to try to remember it; a
     // touch uncovers it (another covers it again).
     property bool reviewing: false
@@ -1638,6 +1760,7 @@ ApplicationWindow {
             onTriggered: {
                 for (var i = 0; i < swatches.count; i++)
                     window.report("papel-" + swatches.itemAt(i).modelData.tone, swatches.itemAt(i).children[0])
+                window.report("idioma", languageRow)
             }
         }
         Column {
@@ -1681,6 +1804,64 @@ ApplicationWindow {
                         }
                     }
                 }
+            }
+            ItemDelegate {
+                id: languageRow
+                objectName: "idioma"
+                width: parent.width
+                height: 52
+                text: qsTr("Idioma")
+                onClicked: { tones.close(); languageMenu.open() }
+                Label {
+                    anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                    text: languageMenu.nameOf(window.reader.language)
+                    color: window.mutedColor
+                }
+            }
+        }
+    }
+
+    // ---- The language of the app. ----
+    Popup {
+        id: languageMenu
+        objectName: "languageMenu"
+        modal: true
+        width: Math.min(window.width - 48, 360)
+        x: (window.width - width) / 2
+        y: Math.max(window.statusBar, (window.height - height) / 2)
+        padding: 0; topPadding: 8; bottomPadding: 8
+        background: Rectangle { color: window.barColor; radius: 16 }
+        function nameOf(code) {
+            var all = window.reader.languages
+            for (var i = 0; i < all.length; i++)
+                if (all[i][0] === code) return all[i][1] !== "" ? all[i][1] : qsTr("El del móvil")
+            return ""
+        }
+        onOpened: reportLanguages.restart()
+        Timer {
+            id: reportLanguages
+            interval: 300
+            onTriggered: {
+                for (var i = 0; i < languageList.count; i++)
+                    if (languageList.itemAtIndex(i))
+                        window.report(languageList.itemAtIndex(i).objectName, languageList.itemAtIndex(i))
+            }
+        }
+        ListView {
+            id: languageList
+            width: parent.width
+            implicitHeight: Math.min(contentHeight, window.height - window.statusBar - window.gestureBar - 32)
+            clip: true
+            model: window.reader.languages
+            delegate: RadioDelegate {
+                required property var modelData
+                objectName: "idioma-" + modelData[0]
+                width: languageList.width
+                height: 52
+                text: modelData[1] !== "" ? modelData[1] : qsTr("El del móvil")
+                font.pixelSize: 16
+                checked: window.reader.language === modelData[0]
+                onClicked: { languageMenu.close(); window.reader.setLanguage(modelData[0]) }
             }
         }
     }
@@ -1920,6 +2101,55 @@ ApplicationWindow {
                     text: qsTr("Copiar")
                     font.capitalization: Font.MixedCase
                     onClicked: window.copySelection()
+                }
+            }
+        }
+    }
+
+    // The signature while it is placed: one finger moves it, its corner (or
+    // two fingers) makes it bigger. The page under it can still be moved.
+    Item {
+        id: stamp
+        objectName: "stamp"
+        visible: window.signing
+        height: width * window.reader.forms.signatureRatio
+        readonly property real least: 60
+        function within() {
+            x = Math.max(-width / 3, Math.min(window.width - width * 2 / 3, x))
+            y = Math.max(window.topCover, Math.min(window.height - bottomBar.height - height, y))
+        }
+        Rectangle {
+            anchors { fill: parent; margins: -8 }
+            color: Qt.alpha(window.accentColor, 0.10)
+            border.width: 2; border.color: window.accentColor
+            radius: 6
+        }
+        Image { anchors.fill: parent; source: window.reader.forms.signature; cache: false; smooth: true; mipmap: true }
+        MouseArea {
+            anchors { fill: parent; margins: -12 }
+            preventStealing: true
+            property point from
+            onPressed: (mouse) => from = Qt.point(mouse.x, mouse.y)
+            onPositionChanged: (mouse) => {
+                stamp.x += mouse.x - from.x
+                stamp.y += mouse.y - from.y
+                stamp.within()
+            }
+        }
+        Rectangle {
+            id: stampCorner
+            objectName: "firma-esquina"
+            width: 28; height: 28; radius: 14
+            x: parent.width + 8 - width / 2; y: parent.height + 8 - height / 2
+            color: window.accentColor
+            border.width: 2; border.color: "white"
+            MouseArea {
+                anchors { fill: parent; margins: -12 }
+                preventStealing: true
+                onPositionChanged: (mouse) => {
+                    var p = mapToItem(stamp, mouse.x, mouse.y)
+                    stamp.width = Math.max(stamp.least, Math.min(window.width * 0.95, p.x - 8))
+                    stamp.within()
                 }
             }
         }
@@ -2343,6 +2573,12 @@ ApplicationWindow {
                     visible: window.marks.changed
                     text: qsTr("Guardar")
                     onClicked: { docMenu.close(); window.reader.save() }
+                }
+                ItemDelegate {
+                    objectName: "menu-firmar"
+                    width: parent.width
+                    text: qsTr("Firmar")
+                    onClicked: { docMenu.close(); window.startSigning() }
                 }
                 ItemDelegate {
                     objectName: "menu-copia"

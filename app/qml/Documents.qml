@@ -142,7 +142,11 @@ Popup {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.min(parent.width - 32, 420)
             height: 56
-            highlighted: true
+            background: Rectangle {
+                color: anotherButton.down ? Qt.darker(documents.app.accentColor, 1.15) : documents.app.accentColor
+                radius: height / 2
+            }
+            Material.foreground: documents.app.night ? "#121316" : "white"
             text: qsTr("Abrir un PDF")
             font.pixelSize: 17
             font.capitalization: Font.MixedCase

@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app"))
 DATA = Path(tempfile.mkdtemp(prefix="papiro-movil-"))
 os.environ["PAPIRO_DATOS"] = str(DATA)
+os.environ["LANG"] = os.environ["LANGUAGE"] = "es_ES.UTF-8"  # a phone in Spanish
 
 import main  # noqa: E402
 from PySide6.QtCore import QObject, QPointF, Qt  # noqa: E402

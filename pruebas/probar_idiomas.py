@@ -1,0 +1,92 @@
+"""The app in its five languages: chosen in Aspecto, and every text in its place.
+
+    QT_QPA_PLATFORM=offscreen python pruebas/probar_idiomas.py [CARPETA]
+"""
+
+import sys
+
+from pantalla import ROOT, Screen, check, finish, main, wait
+from PySide6.QtCore import QPointF
+
+from app.core import i18n
+
+s = Screen(sys.argv[1] if len(sys.argv) > 1 else ROOT / "pruebas" / "capturas")
+s.open(main.sample())
+OUTLINE = {title for _level, title, *_rest in s.reader.document.get_toc()}  # the PDF's own: cut with "…"
+
+
+def cut():
+    """The texts on the screen that do not fit in their place."""
+    found, width = [], s.window.width()
+
+    def look(item):
+        if not item.isVisible() or not item.opacity():
+            return
+        text = item.property("text")
+        if text and text not in OUTLINE and item.property("contentWidth") is not None:
+            left = item.mapToScene(QPointF(0, 0)).x()
+            if item.property("truncated") or item.property("contentWidth") > item.width() + 1 \
+                    or left < -1 or left + item.width() > width + 1:
+                found.append(text)
+        for child in item.childItems():
+            look(child)
+
+    look(s.window.contentItem())
+    overlay = s.window.contentItem().parentItem()
+    if overlay is not None:
+        look(overlay)
+    return sorted(set(found))
+
+
+def words(name):
+    return next((i.property("text") for i in s.items(s.item(name)) if i.property("text")), "")
+
+
+def choose(code):
+    s.tap("aspecto", 0.8)
+    s.tap("idioma", 0.8)
+    s.tap(f"idioma-{code}", 0.8)
+
+
+check(i18n.language() == "es", "con el móvil en español, sale en español")
+seen = {}
+for code in ("en", "ca", "eu", "gl", "es"):
+    choose(code)
+    check(i18n.language() == code and s.reader.language == code, f"{code}: se elige en Aspecto")
+    check(not s.popup("languageMenu") and not s.popup("tones"), f"{code}: y se cierra lo de elegir")
+    s.window.setProperty("barsShown", True)
+    wait(0.4)
+    seen[code] = [words(name) for name in ("buscar", "indice", "pagina", "anotar", "aspecto")]
+    check(all(seen[code]), f"{code}: la barra de abajo tiene sus nombres")
+    problems = {"principal": cut()}
+    s.shot(f"i-{code}-1-principal")
+    for name, how in (("aspecto", ("aspecto",)), ("indice", ("indice",)), ("documento", ("documento",)),
+                      ("documentos", ("abrir",)), ("firmar", ("documento", "menu-firmar")),
+                      ("ir", ("pagina", "ir-numero"))):
+        for step in how:
+            s.tap(step, 0.8)
+        problems[name] = cut()
+        if name == "aspecto":
+            paper = s.item("papel-sepia").parentItem().childItems()[1].property("text")
+            check(paper in ("Sepia", "Sèpia"), f"{code}: lo que se dice igual también sale ({paper})")
+        s.shot(f"i-{code}-{name}")
+        while s.state("backCloses"):
+            s.back()
+            wait(0.3)
+    s.tap("buscar", 0.8)
+    problems["buscar"] = cut()
+    s.shot(f"i-{code}-buscar")
+    while s.state("backCloses"):
+        s.back()
+        wait(0.3)
+    s.tap("anotar", 0.8)
+    problems["anotar"] = cut()
+    s.shot(f"i-{code}-dibujar")
+    s.tap("listo", 0.6)
+    problems = {where: texts for where, texts in problems.items() if texts}
+    check(not problems, f"{code}: todo cabe {problems or ''}")
+check(len({tuple(words) for words in seen.values()}) == 5, f"cada idioma, el suyo {seen}")
+choose("sistema")
+check(i18n.language() == "es" and s.reader.language == "sistema", "y se vuelve al del móvil")
+
+finish()

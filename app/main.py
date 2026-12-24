@@ -37,7 +37,10 @@ from app.core.saving import SaveError, write_copy
 from app.core.versions import VersionError, Versions
 from app.core.places import PlaceSearch, parse_wanted
 from app.core.search import SearchOptions, read_page_text, search_document
+import idioma
+from app.core import i18n
 from anotar import Annotations
+from rellenar import Forms
 from documentos import ARRIVING, forget_document, kept_documents, place_received, save_in_place
 
 HERE = Path(__file__).resolve().parent
@@ -51,6 +54,7 @@ DOCUMENTS = DATA / "documentos"     # copies of the PDF received or chosen
 JOURNAL = DATA / "diario"           # every change, the moment it is made (app.core.journal)
 VERSIONS = DATA / "versiones"       # each file as it was before saving (app.core.versions)
 SHARED = DATA / "compartir"         # the copy being shared; the Java side lends it to the other app
+SIGNATURE = DATA / "firma"          # the signature drawn once, only here
 SHARE = DATA / "papiro-compartir.txt"  # written here: the Java side opens Android's "Compartir"
 
 
@@ -139,6 +143,8 @@ class Reader(QObject):
 
     changed = Signal()
     toneChanged = Signal()
+    languageChanged = Signal()
+    engine = None  # the screen's
     # Search results arrive page by page, so the first ones show at once:
     # (search number, page, [{"page", "rects", "nextRects", "before", "match", "after"}]).
     searchFound = Signal(int, int, "QVariantList")
@@ -162,6 +168,7 @@ class Reader(QObject):
         self.password = password  # kept while it is open, to search and save
         self.lock = lock or threading.RLock()
         self._marks = Annotations(document, self.lock, Journal(JOURNAL).of(path))
+        self._forms = Forms(self._marks, SIGNATURE)
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -183,6 +190,11 @@ class Reader(QObject):
     def marks(self):
         """Selecting, marking and drawing (app/anotar.py)."""
         return self._marks
+
+    @Property(QObject, constant=True)
+    def forms(self):
+        """Filling in forms and signing (app/rellenar.py)."""
+        return self._forms
 
     @Property(int, constant=True)
     def recovered(self):
@@ -569,6 +581,25 @@ class Reader(QObject):
             self.toneChanged.emit()
             print(f"Aspecto: {tone}", flush=True)
 
+    # ---- The language (app/idioma.py). ----
+    @Property("QVariantList", constant=True)
+    def languages(self):
+        """[code, name] of each; the first one is the phone's own, without name."""
+        return [[i18n.SYSTEM, ""], *([code, name] for code, name in i18n.LANGUAGES.items())]
+
+    @Property(str, notify=languageChanged)
+    def language(self):
+        """What is chosen: a code, or "sistema"."""
+        return str(self.settings.value(i18n.SETTING, i18n.SYSTEM))
+
+    @Slot(str)
+    def setLanguage(self, code):
+        self.settings.setValue(i18n.SETTING, code)
+        idioma.use(code)
+        if self.engine is not None:
+            self.engine.retranslate()  # every text on the screen, at once
+        self.languageChanged.emit()
+
     @Slot(result="QVariantList")
     def ratios(self):
         """Height divided by width of every page, to size them before they are
@@ -879,6 +910,7 @@ def load(path, opener=None, password=None):
     dark_system_bars(reader.tone)
     engine.setInitialProperties({"reader": reader})
     engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
+    reader.engine = engine
     engine.reader = reader  # keeps it alive as long as the screen
     for window in engine.rootObjects():
         engine.back = BackKey(window)
@@ -890,6 +922,7 @@ def main(argv):
     app = QGuiApplication(argv)
     # What was set aside with "No guardar" is kept some days, not for ever.
     Journal(JOURNAL).forget_old()
+    idioma.use(settings().value(i18n.SETTING, i18n.SYSTEM))
     opener = Opener()
     if not (opener.open(Path(argv[1])) if len(argv) > 1 else opener.first()):
         return 1

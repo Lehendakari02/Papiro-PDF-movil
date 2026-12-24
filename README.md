@@ -37,6 +37,16 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
   - **Enlaces**: tocar un enlace del PDF lleva a su página, con un aviso para volver; uno de internet enseña la dirección
     y pregunta antes de salir de la app. **Contraseña**: un PDF protegido la pide (se recuerda solo mientras la app está
     abierta) y se guarda con ella. Lo que no se puede abrir dice por qué.
+  - **Tus documentos** (la carpeta de arriba, `Documents.qml`): los PDF que guarda la app, con su página, para abrirlos o
+    quitarlos, y «Abrir un PDF» con el selector de Android. **Índice** (`OutlinePanel.qml`) tiene tres pestañas: el
+    índice, los marcadores (los del ordenador: van en el PDF) y lo anotado, por colores, con «Repasar»: tapa lo
+    resaltado y un toque lo destapa. «Página» admite también un sitio: «art. 14».
+  - **Rellenar y firmar** (`app/rellenar.py`, con `forms.py`, `my_signature.py` y `pictures.py` del ordenador): los
+    huecos de un formulario salen en azul; tocarlos escribe, marca o elige. «Firmar», en el menú del documento: la firma
+    se dibuja una vez (`firma/`, solo en la app) y se coloca con el dedo; la esquina la agranda.
+  - **Idiomas** (`app/idioma.py`): español, inglés, catalán, euskera y gallego; el del móvil, u otro en «Aspecto». Los
+    textos se escriben en español con `qsTr("…")`; tras añadir uno, `python herramientas/idiomas.py` y traducirlo en
+    `app/idiomas/*.po` (las pruebas fallan si falta).
   - Al girar el móvil se sigue en el mismo sitio de la página (`held` en `Main.qml`). Atrás cierra siempre el panel de
     encima: un panel nuevo se añade a la lista `panels`.
   - **No perder nada** (M.4), con las piezas del ordenador (`app/core/journal.py`, `saving.py`, `versions.py`): cada
@@ -60,10 +70,11 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
 - `pruebas/probar_gestos.py`: prueba los gestos en el ordenador con toques de verdad (pellizco con dos dedos, mover,
   doble toque) y la barra de abajo (buscar, índice, página, aspecto), y guarda capturas. `QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py [carpeta]`.
   `pruebas/probar_lector.py`: lo demás del lector (contraseña, girar, enlaces, buscar, colores, atrás), con las
-  piezas comunes de `pruebas/pantalla.py`.
+  piezas comunes de `pruebas/pantalla.py`. `probar_estudiar.py`, `probar_rellenar.py` y `probar_idiomas.py`: lo suyo.
+  `bash pruebas/todas.sh [carpeta]` las pasa todas en los cuatro tamaños, varias a la vez.
   `PAPIRO_PRUEBA_TAMANO=915x412` prueba otro tamaño de pantalla (GitHub la pasa también en 360x640, 915x412 y 800x1280).
 - `.github/workflows/motor-android.yml`, en cada PR:
-  0. **Gestos en el ordenador**: `pruebas/probar_gestos.py` (un minuto).
+  0. **Gestos en el ordenador**: `pruebas/todas.sh`.
   1. **PyMuPDF para Android**, para `x86_64` (el emulador) y `arm64-v8a` (los móviles de verdad): compila PyMuPDF 2.1 (y MuPDF) para Android con cibuildwheel. Los apaños para que
      compile están comentados en el propio flujo y en `android/motor/`. La rueda se guarda en la caché de GitHub
      mientras no cambie `android/motor/` (ver su `LEEME.md`).
@@ -89,6 +100,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
 - La prueba «un toque oculta las barras» falló al poner los enlaces → el índice de la primera página del BOE son enlaces
   → se toca en el margen.
 
+- Un texto que se escribe igual en otro idioma («Sepia») salía vacío → un traductor de Qt que devuelve "" dice «la
+  traducción es vacía», no «no la tengo» → devuelve siempre el texto.
 - Al abrir otro PDF se veían las páginas del anterior → Qt guarda las imágenes por su dirección para toda la app, y la
   dirección era la misma («página 1, claro, 1080 px») → la dirección lleva un número por documento (`reader.key`) y
   otro por cambio de la página (al marcar).

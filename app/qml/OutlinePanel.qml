@@ -84,15 +84,15 @@ Drawer {
         onCurrentIndexChanged: if (panel.opened) panel.refresh()
         TabButton {
             id: tab0; objectName: "tab-indice"
-            text: qsTr("Índice"); font.capitalization: Font.MixedCase; font.pixelSize: 15; height: 52
+            text: qsTr("Índice"); font.capitalization: Font.MixedCase; font.pixelSize: 14; height: 52; leftPadding: 4; rightPadding: 4
         }
         TabButton {
             id: tab1; objectName: "tab-marcadores"
-            text: qsTr("Marcadores"); font.capitalization: Font.MixedCase; font.pixelSize: 15; height: 52
+            text: qsTr("Marcadores"); font.capitalization: Font.MixedCase; font.pixelSize: 14; height: 52; leftPadding: 4; rightPadding: 4
         }
         TabButton {
             id: tab2; objectName: "tab-anotaciones"
-            text: qsTr("Anotado"); font.capitalization: Font.MixedCase; font.pixelSize: 15; height: 52
+            text: qsTr("Anotado"); font.capitalization: Font.MixedCase; font.pixelSize: 14; height: 52; leftPadding: 4; rightPadding: 4
         }
     }
 
@@ -140,6 +140,8 @@ Drawer {
         Button {
             id: addButton
             objectName: "poner-marcador"
+            Material.background: Qt.tint(panel.app.barColor, Qt.alpha(panel.app.accentColor, 0.18))
+            Material.elevation: 0
             anchors { left: parent.left; right: parent.right; margins: 16 }
             height: 56
             text: qsTr("Marcar donde estoy")
@@ -219,6 +221,8 @@ Drawer {
             Button {
                 id: reviewButton
                 objectName: "repasar"
+            Material.background: Qt.tint(panel.app.barColor, Qt.alpha(panel.app.accentColor, 0.18))
+            Material.elevation: 0
                 visible: panel.highlighted > 0
                 anchors { left: parent.left; right: parent.right; leftMargin: 16; rightMargin: 16 }
                 height: 56

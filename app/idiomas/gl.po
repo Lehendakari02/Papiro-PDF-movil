@@ -1,0 +1,608 @@
+# Papiro PDF para el móvil: Galego
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: gl\nX-Source-Language: es\n"
+
+#: app/qml/Main.qml
+msgid "%1 cambios"
+msgstr "%1 cambios"
+
+#: app/qml/Main.qml
+msgid "%1 de %2"
+msgstr "%1 de %2"
+
+#: app/qml/Main.qml
+msgid "%1 kB"
+msgstr "%1 kB"
+
+#: app/qml/Main.qml
+msgid "%1 MB"
+msgstr "%1 MB"
+
+#: app/qml/Main.qml
+msgid "%1 resultados"
+msgstr "%1 resultados"
+
+#: app/qml/Main.qml
+msgid "1 cambio"
+msgstr "1 cambio"
+
+#: app/qml/Documents.qml
+msgid "Abierto ahora"
+msgstr "Aberto agora"
+
+#: app/qml/Main.qml
+msgid "Abrir"
+msgstr "Abrir"
+
+#: app/qml/Documents.qml
+#: app/qml/Main.qml
+msgid "Abrir un PDF"
+msgstr "Abrir un PDF"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+msgid "Anotación"
+msgstr "Anotación"
+
+#: app/qml/OutlinePanel.qml
+msgid "Anotado"
+msgstr "Anotado"
+
+#: app/qml/Main.qml
+msgid "Anotar"
+msgstr "Anotar"
+
+#: app/qml/OutlinePanel.qml
+msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
+msgstr "Aquí sae todo o que marques, debuxes ou escribas. Para empezar, deixa o dedo sobre unha palabra."
+
+#: app/qml/Documents.qml
+msgid "Aquí salen los PDF que abras. Elige uno con «Abrir un PDF», o mándalo desde otra app con «Compartir»."
+msgstr "Aquí saen os PDF que abras. Escolle un con «Abrir un PDF», ou mándao desde outra app con «Compartir»."
+
+#: app/qml/Main.qml
+msgid "Aspecto"
+msgstr "Aspecto"
+
+#: app/qml/Main.qml
+msgid "Aspecto de la página"
+msgstr "Aspecto da páxina"
+
+#: app/qml/Main.qml
+msgid "Borrado"
+msgstr "Borrado"
+
+#: app/qml/Main.qml
+msgid "Borrar"
+msgstr "Borrar"
+
+#: app/qml/Main.qml
+msgid "Buscando…"
+msgstr "Buscando…"
+
+#: app/qml/Main.qml
+msgid "Buscar"
+msgstr "Buscar"
+
+#: app/qml/Main.qml
+msgid "Buscar en el documento"
+msgstr "Buscar no documento"
+
+#: app/qml/OutlinePanel.qml
+msgid "Cambiar el nombre"
+msgstr "Cambiar o nome"
+
+#: app/qml/Main.qml
+msgid "Cambios que no guardaste"
+msgstr "Cambios que non gardaches"
+
+#: app/qml/Main.qml
+msgid "Cambios que no guardaste (%1)"
+msgstr "Cambios que non gardaches (%1)"
+
+#: app/qml/Documents.qml
+#: app/qml/FieldEditor.qml
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+#: app/qml/SignaturePad.qml
+msgid "Cancelar"
+msgstr "Cancelar"
+
+#: app/qml/Main.qml
+msgid "Cerrar"
+msgstr "Pechar"
+
+#: app/qml/Main.qml
+msgid "Claro"
+msgstr "Claro"
+
+#: app/qml/Main.qml
+msgid "Coloca la firma sobre una página"
+msgstr "Coloca a sinatura sobre unha páxina"
+
+#: app/qml/Main.qml
+msgid "Color"
+msgstr "Cor"
+
+#: app/qml/Main.qml
+msgid "Color cambiado"
+msgstr "Cor cambiada"
+
+#: app/qml/Main.qml
+msgid "Compartir…"
+msgstr "Compartir…"
+
+#: app/qml/Main.qml
+msgid "Contraseña"
+msgstr "Contrasinal"
+
+#: app/qml/Main.qml
+msgid "Copia guardada"
+msgstr "Copia gardada"
+
+#: app/qml/Main.qml
+msgid "Copiado"
+msgstr "Copiado"
+
+#: app/qml/Main.qml
+msgid "Copiar"
+msgstr "Copiar"
+
+#: app/qml/Main.qml
+msgid "Cómo estaba el PDF antes de guardar. Toca una para volver a ella."
+msgstr "Como estaba o PDF antes de gardar. Toca unha para volver a ela."
+
+#: app/qml/Main.qml
+msgid "Cómo está ahora se guarda también como versión, así que puedes volver."
+msgstr "Como está agora gárdase tamén como versión, así que podes volver."
+
+#: app/qml/Main.qml
+msgid "Deshacer"
+msgstr "Desfacer"
+
+#: app/qml/Main.qml
+msgid "Dibuja con un dedo. Con dos, mueve y amplía."
+msgstr "Debuxa cun dedo. Con dous, move e amplía."
+
+#: app/qml/Main.qml
+msgid "Dibujo"
+msgstr "Debuxo"
+
+#: app/qml/Main.qml
+msgid "Documento: %1"
+msgstr "Documento: %1"
+
+#: app/qml/Main.qml
+msgid "Documentos PDF (*.pdf)"
+msgstr "Documentos PDF (*.pdf)"
+
+#: app/qml/Main.qml
+msgid "El del móvil"
+msgstr "O do móbil"
+
+#: app/qml/Main.qml
+msgid "El PDF volverá a como estaba el %1."
+msgstr "O PDF volverá a como estaba o %1."
+
+#: app/qml/Main.qml
+msgid "Esa contraseña no es. Prueba otra vez con «%1»."
+msgstr "Ese contrasinal non é. Proba outra vez con «%1»."
+
+#: app/qml/Main.qml
+msgid "Escribe la contraseña de «%1»."
+msgstr "Escribe o contrasinal de «%1»."
+
+#: app/qml/Main.qml
+msgid "Escribe la nota"
+msgstr "Escribe a nota"
+
+#: app/qml/Main.qml
+msgid "Escribe lo que buscas"
+msgstr "Escribe o que buscas"
+
+#: app/qml/Main.qml
+msgid "Escribe un número de página o un sitio, como «art. 14»"
+msgstr "Escribe un número de páxina ou un sitio, como «art. 14»"
+
+#: app/qml/Main.qml
+msgid "Escribir el número de la página"
+msgstr "Escribir o número da páxina"
+
+#: app/qml/OutlinePanel.qml
+msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
+msgstr "Este documento non ten índice. Podes ir a unha páxina con «Páxina» ou poñer os teus marcadores."
+
+#: app/qml/Main.qml
+msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
+msgstr "Este PDF está asinado: só se garda cando ti o pides."
+
+#: app/qml/Main.qml
+msgid "Fino"
+msgstr "Fino"
+
+#: app/qml/Main.qml
+msgid "Firma"
+msgstr "Sinatura"
+
+#: app/qml/SignaturePad.qml
+msgid "Firma con el dedo"
+msgstr "Asina co dedo"
+
+#: app/qml/Main.qml
+msgid "Firmado"
+msgstr "Asinado"
+
+#: app/qml/Main.qml
+msgid "Firmar"
+msgstr "Asinar"
+
+#: app/qml/Main.qml
+msgid "Grueso"
+msgstr "Groso"
+
+#: app/qml/Main.qml
+msgid "Guarda el PDF tras un rato sin cambios y al salir de la app. Siempre puedes volver a una versión anterior."
+msgstr "Garda o PDF tras un anaco sen cambios e ao saír da app. Sempre podes volver a unha versión anterior."
+
+#: app/qml/Main.qml
+msgid "Guardado"
+msgstr "Gardado"
+
+#: app/qml/Main.qml
+msgid "Guardando…"
+msgstr "Gardando…"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+#: app/qml/SignaturePad.qml
+msgid "Guardar"
+msgstr "Gardar"
+
+#: app/qml/Main.qml
+msgid "Guardar solo mientras trabajo"
+msgstr "Gardar só mentres traballo"
+
+#: app/qml/Main.qml
+msgid "Guardar una copia"
+msgstr "Gardar unha copia"
+
+#: app/qml/Main.qml
+msgid "Guardar una copia…"
+msgstr "Gardar unha copia…"
+
+#: app/qml/Main.qml
+msgid "Hay páginas de la 1 a la %1"
+msgstr "Hai páxinas da 1 á %1"
+
+#: app/qml/Main.qml
+msgid "Idioma"
+msgstr "Idioma"
+
+#: app/qml/Main.qml
+msgid "Ir"
+msgstr "Ir"
+
+#: app/qml/Main.qml
+msgid "Ir a…"
+msgstr "Ir a…"
+
+#: app/qml/Main.qml
+msgid "Lista"
+msgstr "Lista"
+
+#: app/qml/FieldEditor.qml
+#: app/qml/Main.qml
+msgid "Listo"
+msgstr "Feito"
+
+#: app/qml/Main.qml
+msgid "Lo que has marcado en «%1» todavía no está en el PDF."
+msgstr "O que marcaches en «%1» aínda non está no PDF."
+
+#: app/qml/Main.qml
+msgid "Lo que no has guardado se aparta y lo puedes recuperar."
+msgstr "O que non gardaches apártase e podes recuperalo."
+
+#: app/qml/Main.qml
+msgid "Marcador puesto: %1"
+msgstr "Marcador posto: %1"
+
+#: app/qml/Main.qml
+msgid "Marcador quitado"
+msgstr "Marcador quitado"
+
+#: app/qml/OutlinePanel.qml
+msgid "Marcadores"
+msgstr "Marcadores"
+
+#: app/qml/OutlinePanel.qml
+msgid "Marcar donde estoy"
+msgstr "Marcar onde estou"
+
+#: app/qml/Main.qml
+msgid "Medio"
+msgstr "Medio"
+
+#: app/qml/Main.qml
+msgid "No está en el documento"
+msgstr "Non está no documento"
+
+#: app/qml/Main.qml
+msgid "No guardar"
+msgstr "Non gardar"
+
+#: app/qml/Main.qml
+msgid "No queda sitio en el móvil para «%1»"
+msgstr "Non queda sitio no móbil para «%1»"
+
+#: app/qml/Main.qml
+msgid "No se encuentra «%1»"
+msgstr "Non se atopa «%1»"
+
+#: app/qml/Main.qml
+msgid "No se ha podido abrir el enlace"
+msgstr "Non se puido abrir a ligazón"
+
+#: app/qml/Main.qml
+msgid "No se ha podido compartir"
+msgstr "Non se puido compartir"
+
+#: app/qml/Main.qml
+msgid "No se ha podido guardar la copia"
+msgstr "Non se puido gardar a copia"
+
+#: app/qml/Main.qml
+msgid "No se ha podido guardar. Los cambios siguen aquí, no se pierden."
+msgstr "Non se puido gardar. Os cambios seguen aquí, non se perden."
+
+#: app/qml/Main.qml
+msgid "No se ha podido poner la firma"
+msgstr "Non se puido poñer a sinatura"
+
+#: app/qml/Main.qml
+msgid "No se ha podido recuperar"
+msgstr "Non se puido recuperar"
+
+#: app/qml/Main.qml
+msgid "No se ha podido volver a esa versión"
+msgstr "Non se puido volver a esa versión"
+
+#: app/qml/Main.qml
+msgid "Noche"
+msgstr "Noite"
+
+#: app/qml/OutlinePanel.qml
+msgid "Nombre del marcador"
+msgstr "Nome do marcador"
+
+#: app/qml/Main.qml
+msgid "Nota"
+msgstr "Nota"
+
+#: app/qml/Main.qml
+msgid "Nota borrada"
+msgstr "Nota borrada"
+
+#: app/qml/Main.qml
+msgid "Nota cambiada"
+msgstr "Nota cambiada"
+
+#: app/qml/Main.qml
+msgid "Nota nueva"
+msgstr "Nota nova"
+
+#: app/qml/Main.qml
+msgid "Nota puesta"
+msgstr "Nota posta"
+
+#: app/qml/Main.qml
+msgid "Otra firma"
+msgstr "Outra sinatura"
+
+#: app/qml/SignaturePad.qml
+msgid "Otra vez"
+msgstr "Outra vez"
+
+#: app/qml/Main.qml
+msgid "Palabra completa"
+msgstr "Palabra completa"
+
+#: app/qml/Main.qml
+msgid "PDF con contraseña"
+msgstr "PDF con contrasinal"
+
+#: app/qml/OutlinePanel.qml
+msgid "Pon un marcador para volver a un sitio de un toque. Se guardan en el PDF y también salen en otros lectores."
+msgstr "Pon un marcador para volver a un sitio cun toque. Gárdanse no PDF e tamén saen noutros lectores."
+
+#: app/qml/Main.qml
+msgid "Poner aquí"
+msgstr "Poñer aquí"
+
+#: app/qml/Main.qml
+msgid "Página"
+msgstr "Páxina"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+msgid "Página %1"
+msgstr "Páxina %1"
+
+#: app/qml/Documents.qml
+msgid "Página %1 de %2"
+msgstr "Páxina %1 de %2"
+
+#: app/qml/Main.qml
+msgid "Página o artículo"
+msgstr "Páxina ou artigo"
+
+#: app/qml/Main.qml
+msgid "Páginas"
+msgstr "Páxinas"
+
+#: app/qml/Documents.qml
+msgid "Quitar"
+msgstr "Quitar"
+
+#: app/qml/OutlinePanel.qml
+msgid "Quitar el marcador"
+msgstr "Quitar o marcador"
+
+#: app/qml/Documents.qml
+msgid "Quitar «%1»"
+msgstr "Quitar «%1»"
+
+#: app/qml/Main.qml
+msgid "Rehacer"
+msgstr "Refacer"
+
+#: app/qml/OutlinePanel.qml
+msgid "Repasar: tapar lo resaltado"
+msgstr "Repasar: tapar o resaltado"
+
+#: app/qml/Main.qml
+msgid "Resaltado"
+msgstr "Resaltado"
+
+#: app/qml/Documents.qml
+msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
+msgstr "Bórrase a copia de «%1» que garda Papiro, co que marcases nela. Non se pode desfacer. O ficheiro orixinal do teu móbil non se toca."
+
+#: app/qml/SignaturePad.qml
+msgid "Se guarda solo en este móvil. Es una firma dibujada, no un certificado digital."
+msgstr "Gárdase só neste móbil. É unha sinatura debuxada, non un certificado dixital."
+
+#: app/qml/Main.qml
+msgid "Se guardan unos días por si pulsaste «No guardar» con prisa. Toca uno para ponerlo otra vez en el documento."
+msgstr "Gárdanse uns días por se premiches «Non gardar» con présa. Toca un para poñelo outra vez no documento."
+
+#: app/qml/Main.qml
+msgid "Se ha recuperado 1 cambio"
+msgstr "Recuperouse 1 cambio"
+
+#: app/qml/Main.qml
+msgid "Se ha recuperado 1 cambio sin guardar"
+msgstr "Recuperouse 1 cambio sen gardar"
+
+#: app/qml/Main.qml
+msgid "Se han recuperado %1 cambios"
+msgstr "Recuperáronse %1 cambios"
+
+#: app/qml/Main.qml
+msgid "Se han recuperado %1 cambios sin guardar"
+msgstr "Recuperáronse %1 cambios sen gardar"
+
+#: app/qml/Main.qml
+msgid "Sepia"
+msgstr "Sepia"
+
+#: app/qml/FieldEditor.qml
+msgid "Siguiente"
+msgstr "Seguinte"
+
+#: app/qml/Main.qml
+msgid "Subrayado"
+msgstr "Subliñado"
+
+#: app/qml/Main.qml
+msgid "Subrayar"
+msgstr "Subliñar"
+
+#: app/qml/Main.qml
+msgid "Tachado"
+msgstr "Riscado"
+
+#: app/qml/Main.qml
+msgid "Tachar"
+msgstr "Riscar"
+
+#: app/qml/Main.qml
+msgid "Tapar todo"
+msgstr "Tapar todo"
+
+#: app/qml/Main.qml
+msgid "Texto"
+msgstr "Texto"
+
+#: app/qml/Main.qml
+msgid "Tildes y mayúsculas"
+msgstr "Tiles e maiúsculas"
+
+#: app/qml/Main.qml
+msgid "Toca lo tapado para verlo"
+msgstr "Toca o tapado para velo"
+
+#: app/qml/Main.qml
+msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."
+msgstr "Aínda non hai ningunha. A primeira vez que gardas despois de abrir o documento, gárdase á parte como estaba."
+
+#: app/qml/Documents.qml
+#: app/qml/Main.qml
+msgid "Tus documentos"
+msgstr "Os teus documentos"
+
+#: app/qml/Main.qml
+msgid "Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2»."
+msgstr "Unha páxina da 1 á %1, ou un sitio: «art. 14», «capítulo II», «3.2»."
+
+#: app/qml/Main.qml
+msgid "Ver la contraseña"
+msgstr "Ver o contrasinal"
+
+#: app/qml/OutlinePanel.qml
+msgid "Ver solo este color"
+msgstr "Ver só esta cor"
+
+#: app/qml/Main.qml
+msgid "Versiones anteriores"
+msgstr "Versións anteriores"
+
+#: app/qml/Main.qml
+msgid "Volver"
+msgstr "Volver"
+
+#: app/qml/Main.qml
+msgid "Volver a esta"
+msgstr "Volver a esta"
+
+#: app/qml/Documents.qml
+#: app/qml/Main.qml
+msgid "Volver al documento"
+msgstr "Volver ao documento"
+
+#: app/qml/Main.qml
+msgid "«%1» está dañado y no se puede abrir"
+msgstr "«%1» está danado e non se pode abrir"
+
+#: app/qml/Main.qml
+msgid "«%1» no es un PDF"
+msgstr "«%1» non é un PDF"
+
+#: app/qml/Main.qml
+msgid "«%1» no está en el documento"
+msgstr "«%1» non está no documento"
+
+#: app/qml/Main.qml
+msgid "¿Abrir el enlace?"
+msgstr "Abrir a ligazón?"
+
+#: app/qml/Main.qml
+msgid "¿Abrir en el navegador?"
+msgstr "Abrir no navegador?"
+
+#: app/qml/Main.qml
+msgid "¿Guardar los cambios?"
+msgstr "Gardar os cambios?"
+
+#: app/qml/Documents.qml
+msgid "¿Quitar este PDF?"
+msgstr "Quitar este PDF?"
+
+#: app/qml/Main.qml
+msgid "¿Volver a esta versión?"
+msgstr "Volver a esta versión?"
+
+#: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
+msgid "Índice"
+msgstr "Índice"
