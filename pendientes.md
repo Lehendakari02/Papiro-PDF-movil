@@ -9,8 +9,7 @@
   prueba sin ellos falló, pero seguramente fue el cierre por el orden de carga (ver «Fallos conocidos»): repetirla.
 - Firmar el `.apk` con una llave propia (M.1) en lugar de la de depuración: hace falta guardar la llave como secreto.
 - Probar en un móvil de verdad.
-- M.6, lo que falta: perfiles en «Mis datos» (empresa, otras personas), iniciales y sellos (✓, fecha…). La firma con certificado,
-  más adelante.
+- M.6, lo que falta: la firma con certificado, más adelante.
 - M.3, lo que falta: la ronda de pulido con el dedo en un móvil de verdad.
 - M.4, lo que falta: guardar también en el archivo de la otra app (pedir permiso de escritura), si hace falta: hoy
   se guarda en la copia de Papiro y se saca con «Guardar una copia» o «Compartir».
