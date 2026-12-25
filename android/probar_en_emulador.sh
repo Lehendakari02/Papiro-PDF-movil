@@ -532,6 +532,22 @@ shot colocar-firma
 press firma-poner 4
 desc="«Poner aquí» firma la página"; check wait_for "Firmado en la página 1" 15
 shot firmado
+press documento 3
+press menu-sellos 4
+shot sellos
+press sello-check 4
+adb shell input tap $((width * 30 / 100)) $((height * 55 / 100))
+sleep 3
+shot colocar-visto
+press firma-poner 4
+desc="un ✓ se pone donde se toca"; check wait_for "Puesto check en la página 1" 15
+press firma-cancelar 3
+press documento 3
+press menu-sellos 4
+press sello-today 4
+press firma-poner 4
+desc="y la fecha de hoy"; check wait_for "Puesto today en la página 1" 15
+shot sellos-puestos
 adb shell am start -a android.intent.action.VIEW -d "$uri" -t application/pdf \
   --grant-read-uri-permission -p "$package" > /dev/null
 sleep 6
@@ -662,7 +678,7 @@ log; grep -E "Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Idioma|Mis datos|Rellenado" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

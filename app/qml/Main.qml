@@ -110,7 +110,7 @@ ApplicationWindow {
     // itself (seen in the emulator: the app went to the background), so goBack
     // closes them, the one on top first.
     readonly property var panels: [passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion,
-                                   documents.question, outlinePanel.rename, documents, myData, signaturePad, fieldEditor, noteEditor, goTo, thumbs, docMenu, languageMenu, tones, penColours, results, outlinePanel]
+                                   documents.question, outlinePanel.rename, documents, myData.addMenu, myData.removeQuestion, myData, signaturePad, fieldEditor, noteEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu, tones, penColours, results, outlinePanel]
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
         return null
@@ -128,7 +128,7 @@ ApplicationWindow {
         else if (searching) closeSearch()
         else if (drawing) stopDrawing()
         else if (reviewing) stopReview()
-        else if (signing) signing = false
+        else if (signing) placing = ""
         else if (marks.changed && autoSaving) {
             saveQuestion.leaving = true  // saved by itself, then out
             reader.save()
@@ -891,7 +891,7 @@ ApplicationWindow {
                     return
                 }
                 if (window.drawing) return
-                if (window.signing) return
+                if (window.signing) { stamp.goTo(where); return }
                 if (window.reviewing && window.uncover(where)) return
                 // A tap lets go of what is selected or touched; on something
                 // marked, it offers to remove it.
@@ -1303,21 +1303,31 @@ ApplicationWindow {
             ToolButton {
                 objectName: "firma-cancelar"
                 width: parent.cell; height: parent.height
-                text: qsTr("Cancelar"); font.pixelSize: 15; font.capitalization: Font.MixedCase
-                onClicked: window.signing = false
+                text: window.placingMark ? qsTr("Listo") : qsTr("Cancelar")
+                font.pixelSize: 15; font.capitalization: Font.MixedCase
+                onClicked: window.placing = ""
             }
             ToolButton {
                 objectName: "firma-otra"
                 width: parent.cell; height: parent.height
-                text: qsTr("Otra firma"); font.pixelSize: 15; font.capitalization: Font.MixedCase
-                onClicked: { window.signing = false; signaturePad.open() }
+                text: window.placing === "firma" ? qsTr("Otra firma")
+                      : window.placing === "iniciales" ? qsTr("En todas") : qsTr("Cambiar")
+                font.pixelSize: 15; font.capitalization: Font.MixedCase
+                onClicked: {
+                    if (window.placing === "iniciales") { window.putStamp(true); return }
+                    var signature = window.placing === "firma"
+                    window.placing = ""
+                    if (signature) window.drawSignature("firma")
+                    else stampMenu.open()
+                }
             }
             ToolButton {
                 objectName: "firma-poner"
                 width: parent.cell; height: parent.height
                 text: qsTr("Poner aquí"); font.pixelSize: 15; font.bold: true; font.capitalization: Font.MixedCase
                 Material.foreground: Material.accent
-                onClicked: window.putSignature()
+                enabled: stamp.visible
+                onClicked: window.putStamp(false)
             }
         }
         // Modo repaso: cover everything again, or back to reading.
@@ -1558,7 +1568,7 @@ ApplicationWindow {
     // ---- Índice, Marcadores and what is marked, from the left. ----
     OutlinePanel { id: outlinePanel; app: window; page: pages.currentPage }
     FieldEditor { id: fieldEditor; app: window }
-    SignaturePad { id: signaturePad; app: window; onKept: window.startSigning() }
+    SignaturePad { id: signaturePad; app: window; onKept: window.startPlacing(kind) }
     Documents { id: documents; app: window; onChooseAnother: picker.open() }
     MyData {
         id: myData
@@ -1567,7 +1577,14 @@ ApplicationWindow {
     }
     function fillWithData() {
         if (!reader.forms.hasData) { myData.thenFill = true; myData.open(); return }
-        var done = reader.forms.fillWithData()
+        var given = []
+        reader.forms.profiles.forEach((p, i) => { if (!p.empty) given.push({ who: i, title: p.title || qsTr("Yo") }) })
+        if (given.length === 1) { fillWithDataOf(given[0].who); return }
+        whoseData.given = given
+        whoseData.open()
+    }
+    function fillWithDataOf(who) {
+        var done = reader.forms.fillWithData(who)
         if (done > 0) notice.show(done === 1 ? qsTr("1 hueco rellenado") : qsTr("%1 huecos rellenados").arg(done))
         else tell(qsTr("No hay campos vacíos que pidan estos datos."))
     }
@@ -1614,31 +1631,47 @@ ApplicationWindow {
         settleTimer.restart()
     }
 
-    // ---- Signing: the signature drawn once, dragged where it goes. ----
-    property bool signing: false
-    function startSigning() {
-        if (reader.forms.signature === "") { signaturePad.open(); return }
+    // ---- Signing and stamps: the signature or the initials, drawn once,
+    // ✓, ✗, ● and today's date; dragged (or touched) where they go. ----
+    property string placing: ""      // "firma", "iniciales", "check", "cross", "dot", "today"; "": nothing
+    readonly property bool signing: placing !== ""
+    readonly property bool placingMark: placing === "check" || placing === "cross" || placing === "dot"
+    function drawSignature(kind) { signaturePad.kind = kind; signaturePad.open() }
+    function startPlacing(kind) {
+        var drawn = kind === "firma" || kind === "iniciales"
+        if (drawn && reader.forms.picture(kind) === "") { drawSignature(kind); return }
         clearSelection()
         picked = null
         reviewing = false
         barsShown = true
-        // Seen whole and big enough for the finger, whatever the zoom.
-        stamp.width = Math.min(220, window.width * 0.5)
-        stamp.x = (window.width - stamp.width) / 2
-        stamp.y = (window.height - stamp.height) / 2
-        signing = true
-        reader.log("Firmar: colocar")
+        stamp.source = drawn ? reader.forms.picture(kind) : ""
+        stamp.ratio = reader.forms.ratio(kind)
+        // As big as on the computer, but whole and big enough for the finger, whatever the zoom.
+        var usual = reader.forms.firstWidth(pages.currentPage, kind) * pages.width * zoom
+        stamp.least = { firma: 60, iniciales: 36, today: 40 }[kind] || 10
+        stamp.width = kind === "firma" ? Math.min(220, window.width * 0.5)
+                    : Math.min(window.width * 0.6, Math.max({ iniciales: 72, today: 84 }[kind] || 20, usual))
+        stamp.resting = false
+        placing = kind
+        stamp.goTo(Qt.point(window.width / 2, window.height / 2))
+        reader.log(kind === "firma" ? "Firmar: colocar" : "Sello: " + kind)
         reportBars.restart()
     }
-    function putSignature() {
+    function putStamp(everywhere) {
         var corner = placeOf(Qt.point(stamp.x + stamp.width / 2, stamp.y + stamp.height / 2))
         var item = corner ? pages.itemAtIndex(corner.page) : null
-        if (!item) { notice.show(qsTr("Coloca la firma sobre una página"), false); return }
-        var local = item.mapFromItem(null, stamp.x, stamp.y)
-        signing = false
-        if (reader.forms.sign(corner.page, local.x / item.width, local.y / item.height, stamp.width / item.width, qsTr("Firma")))
-            notice.show(qsTr("Firmado"))
-        else notice.show(qsTr("No se ha podido poner la firma"), false)
+        if (!item) { notice.show(qsTr("Colócalo sobre una página"), false); return }
+        var local = item.mapFromItem(null, stamp.x, stamp.y), kind = placing
+        var what = kind === "firma" ? qsTr("Firma") : kind === "iniciales" ? qsTr("Iniciales") : ""
+        var mark = placingMark
+        // One mark is seldom alone: the next touch says where another goes.
+        if (mark) stamp.resting = true
+        else placing = ""
+        if (reader.forms.put(kind, corner.page, local.x / item.width, local.y / item.height, stamp.width / item.width,
+                             everywhere, what))
+            notice.show(everywhere ? qsTr("Iniciales en todas las páginas") : kind === "firma" ? qsTr("Firmado")
+                        : mark ? qsTr("Puesto. Toca donde vaya el siguiente") : qsTr("Puesto"))
+        else notice.show(qsTr("No se ha podido poner"), false)
         reportBars.restart()
     }
 
@@ -2131,27 +2164,46 @@ ApplicationWindow {
         }
     }
 
-    // The signature while it is placed: one finger moves it, its corner (or
-    // two fingers) makes it bigger. The page under it can still be moved.
+    // What is being placed: one finger moves it, a touch on the page brings it
+    // there, its corner makes it bigger. The page under it can still be moved.
     Item {
         id: stamp
         objectName: "stamp"
-        visible: window.signing
-        height: width * window.reader.forms.signatureRatio
-        readonly property real least: 60
+        visible: window.signing && !resting
+        height: width * ratio
+        property real ratio: 0.4
+        property real least: 60
+        property string source: ""
+        property bool resting: false  // a mark was just put: hidden till the next touch
+        readonly property bool small: width < 56 || height < 40  // for a finger: more room around it
+        function goTo(point) {
+            x = point.x - width / 2
+            y = point.y - height / 2
+            within()
+            if (resting) { resting = false; reportBars.restart() }
+        }
         function within() {
             x = Math.max(-width / 3, Math.min(window.width - width * 2 / 3, x))
             y = Math.max(window.topCover, Math.min(window.height - bottomBar.height - height, y))
         }
         Rectangle {
-            anchors { fill: parent; margins: -8 }
+            anchors { fill: parent; margins: stamp.small ? -5 : -8 }
             color: Qt.alpha(window.accentColor, 0.10)
             border.width: 2; border.color: window.accentColor
             radius: 6
         }
-        Image { anchors.fill: parent; source: window.reader.forms.signature; cache: false; smooth: true; mipmap: true }
+        Image { anchors.fill: parent; source: stamp.source; cache: false; smooth: true; mipmap: true }
+        MarkIcon { anchors.fill: parent; visible: window.placingMark; kind: window.placing }
+        Label {
+            anchors.fill: parent
+            visible: window.placing === "today"
+            text: window.reader.forms.today
+            color: "#1a1a1a"
+            font.pixelSize: 100; fontSizeMode: Text.Fit; minimumPixelSize: 4
+            verticalAlignment: Text.AlignVCenter
+        }
         MouseArea {
-            anchors { fill: parent; margins: -12 }
+            anchors { fill: parent; margins: stamp.small ? -28 : -12 }
             preventStealing: true
             property point from
             onPressed: (mouse) => from = Qt.point(mouse.x, mouse.y)
@@ -2165,7 +2217,8 @@ ApplicationWindow {
             id: stampCorner
             objectName: "firma-esquina"
             width: 28; height: 28; radius: 14
-            x: parent.width + 8 - width / 2; y: parent.height + 8 - height / 2
+            readonly property real away: stamp.small ? 22 : 8  // clear of a small one
+            x: parent.width + away - width / 2; y: parent.height + away - height / 2
             color: window.accentColor
             border.width: 2; border.color: "white"
             MouseArea {
@@ -2173,7 +2226,7 @@ ApplicationWindow {
                 preventStealing: true
                 onPositionChanged: (mouse) => {
                     var p = mapToItem(stamp, mouse.x, mouse.y)
-                    stamp.width = Math.max(stamp.least, Math.min(window.width * 0.95, p.x - 8))
+                    stamp.width = Math.max(stamp.least, Math.min(window.width * 0.95, p.x - stampCorner.away))
                     stamp.within()
                 }
             }
@@ -2552,6 +2605,115 @@ ApplicationWindow {
     }
     property var versionList: []
     property var asideList: []
+    // Rellenar con mis datos, when there are those of more than one.
+    Popup {
+        id: whoseData
+        objectName: "whoseData"
+        property var given: []
+        modal: true
+        x: (window.width - window.sheetWidth) / 2
+        y: window.height - height
+        width: window.sheetWidth
+        height: Math.min(implicitHeight, window.height - window.statusBar - 24)
+        padding: 8
+        bottomPadding: 8 + window.gestureBar
+        background: Rectangle { color: window.barColor; radius: 16 }
+        contentItem: ListView {
+            implicitHeight: contentHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            header: Label {
+                width: ListView.view.width
+                padding: 12
+                text: qsTr("¿Con los datos de quién?")
+                wrapMode: Text.WordWrap
+                font.pixelSize: 18; font.bold: true
+                color: window.inkColor
+            }
+            model: whoseData.given
+            delegate: ItemDelegate {
+                required property var modelData
+                objectName: "datos-de-" + modelData.who
+                width: ListView.view.width
+                text: modelData.title
+                onClicked: { whoseData.close(); window.fillWithDataOf(modelData.who) }
+            }
+        }
+    }
+    // Sellos e iniciales: what to put on the page.
+    Popup {
+        id: stampMenu
+        objectName: "stampMenu"
+        modal: true
+        x: (window.width - window.sheetWidth) / 2
+        y: window.height - height
+        width: window.sheetWidth
+        padding: 8
+        bottomPadding: 8 + window.gestureBar
+        background: Rectangle { color: window.barColor; radius: 16 }
+        property bool initials: false
+        onAboutToShow: initials = window.reader.forms.picture("iniciales") !== ""
+        onOpened: reportStamps.restart()
+        function choose(kind) { close(); window.startPlacing(kind) }
+        Timer {
+            id: reportStamps
+            interval: 300
+            onTriggered: {
+                for (var i = 0; i < stampRow.count; i++) window.report("sello-" + stampRow.itemAt(i).modelData, stampRow.itemAt(i))
+                window.report("sello-today", stampToday)
+                window.report("sello-iniciales", stampInitials)
+            }
+        }
+        Column {
+            width: parent.width
+            Label {
+                width: parent.width
+                padding: 12
+                text: qsTr("Sellos e iniciales")
+                font.pixelSize: 18; font.bold: true
+                color: window.inkColor
+            }
+            Row {
+                width: parent.width
+                Repeater {
+                    id: stampRow
+                    model: ["check", "cross", "dot"]
+                    delegate: ItemDelegate {
+                        required property string modelData
+                        objectName: "sello-" + modelData
+                        width: parent.width / 3
+                        height: 64
+                        contentItem: Item {
+                            MarkIcon { anchors.centerIn: parent; width: 28; height: 28; kind: modelData; colour: window.inkColor }
+                        }
+                        onClicked: stampMenu.choose(modelData)
+                        Accessible.name: ({ check: qsTr("Marca de visto"), cross: qsTr("Aspa"), dot: qsTr("Punto") })[modelData]
+                    }
+                }
+            }
+            ItemDelegate {
+                id: stampToday
+                objectName: "sello-today"
+                width: parent.width
+                text: qsTr("Fecha de hoy: %1").arg(window.reader.forms.today)
+                onClicked: stampMenu.choose("today")
+            }
+            ItemDelegate {
+                id: stampInitials
+                objectName: "sello-iniciales"
+                width: parent.width
+                text: qsTr("Mis iniciales")
+                onClicked: stampMenu.choose("iniciales")
+            }
+            ItemDelegate {
+                objectName: "sello-otras-iniciales"
+                width: parent.width
+                visible: stampMenu.initials
+                text: qsTr("Dibujar otras iniciales")
+                onClicked: { stampMenu.close(); window.drawSignature("iniciales") }
+            }
+        }
+    }
     Popup {
         id: docMenu
         objectName: "docMenu"
@@ -2616,7 +2778,13 @@ ApplicationWindow {
                     objectName: "menu-firmar"
                     width: parent.width
                     text: qsTr("Firmar")
-                    onClicked: { docMenu.close(); window.startSigning() }
+                    onClicked: { docMenu.close(); window.startPlacing("firma") }
+                }
+                ItemDelegate {
+                    objectName: "menu-sellos"
+                    width: parent.width
+                    text: qsTr("Sellos e iniciales")
+                    onClicked: { docMenu.close(); stampMenu.open() }
                 }
                 ItemDelegate {
                     objectName: "menu-copia"
