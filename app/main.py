@@ -56,6 +56,7 @@ DOCUMENTS = DATA / "documentos"     # copies of the PDF received or chosen
 JOURNAL = DATA / "diario"           # every change, the moment it is made (app.core.journal)
 VERSIONS = DATA / "versiones"       # each file as it was before saving (app.core.versions)
 SHARED = DATA / "compartir"         # the copy being shared; the Java side lends it to the other app
+MY_DATA = DATA / "mis-datos.json"   # what forms ask for, only here
 SIGNATURE = DATA / "firma"          # the signature drawn once, only here
 SHARE = DATA / "papiro-compartir.txt"  # written here: the Java side opens Android's "Compartir"
 
@@ -170,7 +171,7 @@ class Reader(QObject):
         self.password = password  # kept while it is open, to search and save
         self.lock = lock or threading.RLock()
         self._marks = Annotations(document, self.lock, Journal(JOURNAL).of(path))
-        self._forms = Forms(self._marks, SIGNATURE)
+        self._forms = Forms(self._marks, SIGNATURE, MY_DATA)
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -179,6 +180,7 @@ class Reader(QObject):
         self.document = document
         self.path = str(path)
         self.opener = opener
+        self._welcome = opener is not None and opener.welcome
         self._name = Path(path).stem
         self.settings = settings()
         tone = self.settings.value("papel", "claro")
@@ -598,6 +600,11 @@ class Reader(QObject):
             self.toneChanged.emit()
             print(f"Aspecto: {tone}", flush=True)
 
+    @Property(bool, constant=True)
+    def welcome(self):
+        """Nothing read yet: the screen offers to open a PDF."""
+        return self._welcome
+
     # ---- The language (app/idioma.py). ----
     @Property("QVariantList", constant=True)
     def languages(self):
@@ -765,6 +772,7 @@ class Opener(QObject):
     def __init__(self):
         super().__init__()
         self.engine = None
+        self.welcome = False
         self.asking = None    # the PDF waiting for its password
         self.failed = None    # (name, why) of one that could not be opened with no screen yet
         self.passwords = {}   # path -> password, only while the app is open
@@ -785,7 +793,12 @@ class Opener(QObject):
             return True
         if self.asking is not None:
             return self._ask_over_sample()
-        return self.open(sample())
+        # The first time: a welcome, with the sample behind.
+        self.welcome = True
+        try:
+            return self.open(sample(), remember=False)
+        finally:
+            self.welcome = False
 
     def _ask_over_sample(self):
         path = self.asking

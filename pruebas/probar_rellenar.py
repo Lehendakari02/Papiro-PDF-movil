@@ -87,6 +87,42 @@ check(wait(8, lambda: not s.state("unsaved")), "se guarda")
 with pymupdf.open(work) as doc:
     check(any(f.value == "Ane Ibarra Ruiz" for f in page_fields(doc, 0)), "y está en el PDF, como en el ordenador")
 
+# ---- Mis datos. ----
+shutil.copy(ROOT / "papiro" / "tests" / "ejemplos" / "formulario.pdf", work)
+s.open(work)
+forms = s.reader.forms
+s.tap("documento", 0.8)
+s.tap("menu-rellenar", 0.9)
+check(s.popup("myData"), "sin datos todavía, los pide")
+s.shot("r8-mis-datos")
+s.tap("dato-name", 0.4)
+s.write("Ane")
+s.enter()
+s.write("Ibarra Ruiz")
+s.enter()
+s.write("12345678A")
+s.enter()
+wait(0.4)
+s.shot("r8-mis-datos-escritos")
+check(s.seen("dato-birth") and s.middle(s.item("dato-birth")).y() < s.window.height() * 0.6,
+      "lo que se escribe queda por encima del teclado")
+check(forms.looksWrong("id", "12345678A") and not forms.looksWrong("id", "12345678Z"), "avisa de un DNI que no cuadra")
+s.back()
+wait(0.5)
+done = {f["title"]: f["value"] for f in forms.fields(0)}
+check(done["Nombre y apellidos"] == "Ane Ibarra Ruiz" and done["DNI"] == "12345678A", f"y al volver rellena ({done})")
+s.shot("r8-relleno-con-mis-datos")
+s.reader.marks.undo()
+check(not any(f["value"] for f in forms.fields(0) if f["kind"] == "text"), "se deshace de una vez")
+touch_field(field("text"))
+s.tap("campo-mio", 0.4)
+s.shot("r8-campo-mio")
+s.tap("campo-listo", 0.8)
+check(field("text")["value"] == "Ane Ibarra Ruiz", "y al tocar un hueco se ofrece el suyo")
+check(b"12345678A" in main.MY_DATA.read_bytes(), "se guardan en la app")
+s.open(work)
+check(s.reader.forms.hasData, "y siguen ahí en otro PDF")
+
 # ---- Signing. ----
 s.open(main.sample())
 check(not s.state("hasForm"), "un PDF sin formulario no lo tiene")

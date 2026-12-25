@@ -11,6 +11,10 @@ msgid "%1 de %2"
 msgstr "%1 de %2"
 
 #: app/qml/Main.qml
+msgid "%1 huecos rellenados"
+msgstr "%1 camps emplenats"
+
+#: app/qml/Main.qml
 msgid "%1 kB"
 msgstr "%1 kB"
 
@@ -25,6 +29,10 @@ msgstr "%1 resultats"
 #: app/qml/Main.qml
 msgid "1 cambio"
 msgstr "1 canvi"
+
+#: app/qml/Main.qml
+msgid "1 hueco rellenado"
+msgstr "1 camp emplenat"
 
 #: app/qml/Documents.qml
 msgid "Abierto ahora"
@@ -51,6 +59,10 @@ msgstr "Anotat"
 #: app/qml/Main.qml
 msgid "Anotar"
 msgstr "Anotar"
+
+#: app/qml/MyData.qml
+msgid "Apellidos"
+msgstr "Cognoms"
 
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
@@ -152,6 +164,14 @@ msgstr "Copiat"
 msgid "Copiar"
 msgstr "Copiar"
 
+#: app/qml/MyData.qml
+msgid "Correo electrónico"
+msgstr "Correu electrònic"
+
+#: app/qml/MyData.qml
+msgid "Código postal"
+msgstr "Codi postal"
+
 #: app/qml/Main.qml
 msgid "Cómo estaba el PDF antes de guardar. Toca una para volver a ella."
 msgstr "Com estava el PDF abans de desar. Toca'n una per tornar-hi."
@@ -171,6 +191,14 @@ msgstr "Dibuixa amb un dit. Amb dos, mou i amplia."
 #: app/qml/Main.qml
 msgid "Dibujo"
 msgstr "Dibuix"
+
+#: app/qml/MyData.qml
+msgid "Dirección"
+msgstr "Adreça"
+
+#: app/qml/MyData.qml
+msgid "DNI / NIE"
+msgstr "DNI / NIE"
 
 #: app/qml/Main.qml
 msgid "Documento: %1"
@@ -219,6 +247,10 @@ msgstr "Aquest document no té índex. Pots anar a una pàgina amb «Pàgina» o
 #: app/qml/Main.qml
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
 msgstr "Aquest PDF està signat: només es desa quan tu ho demanes."
+
+#: app/qml/MyData.qml
+msgid "Fecha de nacimiento"
+msgstr "Data de naixement"
 
 #: app/qml/Main.qml
 msgid "Fino"
@@ -278,6 +310,10 @@ msgstr "Desar una còpia…"
 msgid "Hay páginas de la 1 a la %1"
 msgstr "Hi ha pàgines de l'1 a la %1"
 
+#: app/qml/MyData.qml
+msgid "IBAN (cuenta)"
+msgstr "IBAN (compte)"
+
 #: app/qml/Main.qml
 msgid "Idioma"
 msgstr "Idioma"
@@ -289,6 +325,10 @@ msgstr "Anar-hi"
 #: app/qml/Main.qml
 msgid "Ir a…"
 msgstr "Anar a…"
+
+#: app/qml/Documents.qml
+msgid "Lee, subraya, rellena y firma tus PDF. Todo se queda en tu móvil."
+msgstr "Llegeix, subratlla, emplena i signa els teus PDF. Tot es queda al teu mòbil."
 
 #: app/qml/Main.qml
 msgid "Lista"
@@ -311,6 +351,10 @@ msgstr "El que no has desat s'aparta i ho pots recuperar."
 msgid "Lo subrayado y anotado, página a página."
 msgstr "El que està subratllat i anotat, pàgina a pàgina."
 
+#: app/qml/MyData.qml
+msgid "Localidad"
+msgstr "Localitat"
+
 #: app/qml/Main.qml
 msgid "Marcador puesto: %1"
 msgstr "Marcador posat: %1"
@@ -332,12 +376,21 @@ msgid "Medio"
 msgstr "Mitjà"
 
 #: app/qml/Main.qml
+#: app/qml/MyData.qml
+msgid "Mis datos"
+msgstr "Les meves dades"
+
+#: app/qml/Main.qml
 msgid "No está en el documento"
 msgstr "No és al document"
 
 #: app/qml/Main.qml
 msgid "No guardar"
 msgstr "No desar"
+
+#: app/qml/Main.qml
+msgid "No hay campos vacíos que pidan estos datos."
+msgstr "No hi ha camps buits que demanin aquestes dades."
 
 #: app/qml/Main.qml
 msgid "No queda sitio en el móvil para «%1»"
@@ -379,6 +432,10 @@ msgstr "No s'ha pogut tornar a aquesta versió"
 #: app/qml/Main.qml
 msgid "Noche"
 msgstr "Nit"
+
+#: app/qml/MyData.qml
+msgid "Nombre"
+msgstr "Nom"
 
 #: app/qml/OutlinePanel.qml
 msgid "Nombre del marcador"
@@ -429,6 +486,10 @@ msgstr "Posa un marcador per tornar a un lloc amb un toc. Es desen al PDF i tamb
 msgid "Poner aquí"
 msgstr "Posar aquí"
 
+#: app/qml/MyData.qml
+msgid "Provincia"
+msgstr "Província"
+
 #: app/qml/Main.qml
 msgid "Página"
 msgstr "Pàgina"
@@ -470,6 +531,10 @@ msgstr "Treure «%1»"
 msgid "Rehacer"
 msgstr "Refer"
 
+#: app/qml/Main.qml
+msgid "Rellenar con mis datos"
+msgstr "Emplenar amb les meves dades"
+
 #: app/qml/OutlinePanel.qml
 msgid "Repasar: tapar lo resaltado"
 msgstr "Repassar: tapar el ressaltat"
@@ -483,6 +548,14 @@ msgstr "Ressaltat"
 msgid "Resumen de {0}"
 msgstr "Resum de {0}"
 
+#: app/qml/MyData.qml
+msgid "Revisa el IBAN: los números no cuadran."
+msgstr "Revisa l'IBAN: els números no quadren."
+
+#: app/qml/MyData.qml
+msgid "Revisa el número: la letra o el dígito de control no cuadra."
+msgstr "Revisa el número: la lletra o el dígit de control no quadra."
+
 #: app/qml/Documents.qml
 msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
 msgstr "S'esborra la còpia de «%1» que desa Papiro, amb el que hi hagis marcat. No es pot desfer. El fitxer original del teu mòbil no es toca."
@@ -490,6 +563,10 @@ msgstr "S'esborra la còpia de «%1» que desa Papiro, amb el que hi hagis marca
 #: app/qml/SignaturePad.qml
 msgid "Se guarda solo en este móvil. Es una firma dibujada, no un certificado digital."
 msgstr "Es desa només en aquest mòbil. És una signatura dibuixada, no un certificat digital."
+
+#: app/qml/MyData.qml
+msgid "Se guardan solo en este móvil, para rellenar formularios de un toque. Escribe los que quieras."
+msgstr "Es desen només en aquest mòbil, per emplenar formularis amb un toc. Escriu les que vulguis."
 
 #: app/qml/Main.qml
 msgid "Se guardan unos días por si pulsaste «No guardar» con prisa. Toca uno para ponerlo otra vez en el documento."
@@ -541,6 +618,10 @@ msgstr "Ratllar"
 msgid "Tapar todo"
 msgstr "Tapar-ho tot"
 
+#: app/qml/MyData.qml
+msgid "Teléfono"
+msgstr "Telèfon"
+
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Texto"
@@ -575,6 +656,10 @@ msgstr "Veure la contrasenya"
 msgid "Ver solo este color"
 msgstr "Veure només aquest color"
 
+#: app/qml/Documents.qml
+msgid "Ver un documento de ejemplo"
+msgstr "Veure un document d'exemple"
+
 #: app/qml/Main.qml
 msgid "Versiones anteriores"
 msgstr "Versions anteriors"
@@ -589,6 +674,7 @@ msgstr "Tornar a aquesta"
 
 #: app/qml/Documents.qml
 #: app/qml/Main.qml
+#: app/qml/MyData.qml
 msgid "Volver al documento"
 msgstr "Tornar al document"
 

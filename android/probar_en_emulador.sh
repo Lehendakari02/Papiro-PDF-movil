@@ -49,7 +49,7 @@ desc="se abre y enseña la primera página"; check wait_for "Primera página" 90
 echo "Abierta en unos $(echo "$(date +%s.%N) - $start" | bc) s (desde que se pulsa el icono)"
 # Let the first pages finish drawing before touching (a slow emulator).
 sleep 8
-shot inicio
+shot bienvenida
 
 # Two fingers: adb input only sends one, so the touches are written straight
 # to the emulator's touchscreen (Linux multi-touch protocol B).
@@ -82,6 +82,12 @@ taps() {  # taps X Y N: one tap (N=1) or a double tap (N=2)
   fi
 }
 cx=$((width / 2)); cy=$((height / 2))
+# The first time the app says hello; the sample is behind.
+desc="la primera vez da la bienvenida"; check wait_for "Sitio ver-ejemplo" 10
+# shellcheck disable=SC2046
+taps $(grep -o "Sitio ver-ejemplo [0-9]* [0-9]*" /tmp/registro.txt | tail -1 | awk '{print $3, $4}') 1
+sleep 3
+shot inicio
 pinch $cx $cy 200 900
 desc="el pellizco con dos dedos amplía"; check wait_for "Pellizco: zoom [2-6]" 20
 desc="al ampliar se dibuja solo el trozo que se ve"; check wait_for "Trozo de la página" 60
@@ -505,6 +511,14 @@ press campo-0-4 3
 desc="un toque marca la casilla"; check wait_for "Campo rellenado en la página 1: Acepto" 15
 shot formulario
 press documento 3
+press menu-rellenar 4
+press dato-id 3
+write 12345678Z
+shot mis-datos
+press cerrar-datos 4
+desc="«Rellenar con mis datos» rellena lo que pide el formulario"; check wait_for "Rellenado con mis datos: 1 huecos" 15
+shot relleno-con-mis-datos
+press documento 3
 press menu-firmar 4
 desc="«Firmar» pide dibujar la firma la primera vez"; check wait_for "Sitio papel-firma" 15
 read -r px py <<< "$(place papel-firma)"
@@ -628,7 +642,7 @@ desc="y la app sigue abierta"; check still_open
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Idioma" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Idioma|Mis datos|Rellenado" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

@@ -11,6 +11,10 @@ msgid "%1 de %2"
 msgstr "%1/%2"
 
 #: app/qml/Main.qml
+msgid "%1 huecos rellenados"
+msgstr "%1 eremu beteta"
+
+#: app/qml/Main.qml
 msgid "%1 kB"
 msgstr "%1 kB"
 
@@ -25,6 +29,10 @@ msgstr "%1 emaitza"
 #: app/qml/Main.qml
 msgid "1 cambio"
 msgstr "Aldaketa bat"
+
+#: app/qml/Main.qml
+msgid "1 hueco rellenado"
+msgstr "Eremu bat beteta"
 
 #: app/qml/Documents.qml
 msgid "Abierto ahora"
@@ -51,6 +59,10 @@ msgstr "Oharrak"
 #: app/qml/Main.qml
 msgid "Anotar"
 msgstr "Oharrak"
+
+#: app/qml/MyData.qml
+msgid "Apellidos"
+msgstr "Abizenak"
 
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
@@ -152,6 +164,14 @@ msgstr "Kopiatuta"
 msgid "Copiar"
 msgstr "Kopiatu"
 
+#: app/qml/MyData.qml
+msgid "Correo electrónico"
+msgstr "Helbide elektronikoa"
+
+#: app/qml/MyData.qml
+msgid "Código postal"
+msgstr "Posta-kodea"
+
 #: app/qml/Main.qml
 msgid "Cómo estaba el PDF antes de guardar. Toca una para volver a ella."
 msgstr "Nola zegoen PDFa gorde aurretik. Ukitu bat hartara itzultzeko."
@@ -171,6 +191,14 @@ msgstr "Marraztu hatz batekin. Birekin, mugitu eta handitu."
 #: app/qml/Main.qml
 msgid "Dibujo"
 msgstr "Marrazkia"
+
+#: app/qml/MyData.qml
+msgid "Dirección"
+msgstr "Helbidea"
+
+#: app/qml/MyData.qml
+msgid "DNI / NIE"
+msgstr "NAN / AIZ"
 
 #: app/qml/Main.qml
 msgid "Documento: %1"
@@ -219,6 +247,10 @@ msgstr "Dokumentu honek ez du aurkibiderik. Orrialde batera joan zaitezke «Orri
 #: app/qml/Main.qml
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
 msgstr "PDF hau sinatuta dago: zuk eskatzean bakarrik gordetzen da."
+
+#: app/qml/MyData.qml
+msgid "Fecha de nacimiento"
+msgstr "Jaiotze-data"
 
 #: app/qml/Main.qml
 msgid "Fino"
@@ -278,6 +310,10 @@ msgstr "Gorde kopia bat…"
 msgid "Hay páginas de la 1 a la %1"
 msgstr "Orrialdeak 1etik %1(e)ra doaz"
 
+#: app/qml/MyData.qml
+msgid "IBAN (cuenta)"
+msgstr "IBAN (kontua)"
+
 #: app/qml/Main.qml
 msgid "Idioma"
 msgstr "Hizkuntza"
@@ -289,6 +325,10 @@ msgstr "Joan"
 #: app/qml/Main.qml
 msgid "Ir a…"
 msgstr "Joan hona…"
+
+#: app/qml/Documents.qml
+msgid "Lee, subraya, rellena y firma tus PDF. Todo se queda en tu móvil."
+msgstr "Irakurri, azpimarratu, bete eta sinatu zure PDFak. Dena zure mugikorrean geratzen da."
 
 #: app/qml/Main.qml
 msgid "Lista"
@@ -311,6 +351,10 @@ msgstr "Gorde ez duzuna aparte uzten da eta berreskura dezakezu."
 msgid "Lo subrayado y anotado, página a página."
 msgstr "Azpimarratutakoa eta oharrak, orrialdez orrialde."
 
+#: app/qml/MyData.qml
+msgid "Localidad"
+msgstr "Herria"
+
 #: app/qml/Main.qml
 msgid "Marcador puesto: %1"
 msgstr "Laster-marka jarrita: %1"
@@ -332,12 +376,21 @@ msgid "Medio"
 msgstr "Ertaina"
 
 #: app/qml/Main.qml
+#: app/qml/MyData.qml
+msgid "Mis datos"
+msgstr "Nire datuak"
+
+#: app/qml/Main.qml
 msgid "No está en el documento"
 msgstr "Ez dago dokumentuan"
 
 #: app/qml/Main.qml
 msgid "No guardar"
 msgstr "Ez gorde"
+
+#: app/qml/Main.qml
+msgid "No hay campos vacíos que pidan estos datos."
+msgstr "Ez dago datu hauek eskatzen dituen eremu hutsik."
 
 #: app/qml/Main.qml
 msgid "No queda sitio en el móvil para «%1»"
@@ -379,6 +432,10 @@ msgstr "Ezin izan da bertsio horretara itzuli"
 #: app/qml/Main.qml
 msgid "Noche"
 msgstr "Gaua"
+
+#: app/qml/MyData.qml
+msgid "Nombre"
+msgstr "Izena"
 
 #: app/qml/OutlinePanel.qml
 msgid "Nombre del marcador"
@@ -429,6 +486,10 @@ msgstr "Jarri laster-marka bat leku batera ukitu batez itzultzeko. PDFan gordetz
 msgid "Poner aquí"
 msgstr "Jarri hemen"
 
+#: app/qml/MyData.qml
+msgid "Provincia"
+msgstr "Probintzia"
+
 #: app/qml/Main.qml
 msgid "Página"
 msgstr "Orrialdea"
@@ -470,6 +531,10 @@ msgstr "Kendu «%1»"
 msgid "Rehacer"
 msgstr "Berregin"
 
+#: app/qml/Main.qml
+msgid "Rellenar con mis datos"
+msgstr "Bete nire datuekin"
+
 #: app/qml/OutlinePanel.qml
 msgid "Repasar: tapar lo resaltado"
 msgstr "Errepasatu: estali nabarmendutakoa"
@@ -483,6 +548,14 @@ msgstr "Nabarmendua"
 msgid "Resumen de {0}"
 msgstr "{0}(r)en laburpena"
 
+#: app/qml/MyData.qml
+msgid "Revisa el IBAN: los números no cuadran."
+msgstr "Berrikusi IBANa: zenbakiak ez datoz bat."
+
+#: app/qml/MyData.qml
+msgid "Revisa el número: la letra o el dígito de control no cuadra."
+msgstr "Berrikusi zenbakia: letra edo kontrol-digitua ez dator bat."
+
 #: app/qml/Documents.qml
 msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
 msgstr "Papirok gordetzen duen «%1» dokumentuaren kopia ezabatuko da, bertan markatutakoarekin. Ezin da desegin. Zure mugikorreko jatorrizko fitxategia ez da ukitzen."
@@ -490,6 +563,10 @@ msgstr "Papirok gordetzen duen «%1» dokumentuaren kopia ezabatuko da, bertan m
 #: app/qml/SignaturePad.qml
 msgid "Se guarda solo en este móvil. Es una firma dibujada, no un certificado digital."
 msgstr "Mugikor honetan bakarrik gordetzen da. Marraztutako sinadura da, ez ziurtagiri digitala."
+
+#: app/qml/MyData.qml
+msgid "Se guardan solo en este móvil, para rellenar formularios de un toque. Escribe los que quieras."
+msgstr "Mugikor honetan bakarrik gordetzen dira, formularioak ukitu batez betetzeko. Idatzi nahi dituzunak."
 
 #: app/qml/Main.qml
 msgid "Se guardan unos días por si pulsaste «No guardar» con prisa. Toca uno para ponerlo otra vez en el documento."
@@ -541,6 +618,10 @@ msgstr "Marratu"
 msgid "Tapar todo"
 msgstr "Estali dena"
 
+#: app/qml/MyData.qml
+msgid "Teléfono"
+msgstr "Telefonoa"
+
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Texto"
@@ -575,6 +656,10 @@ msgstr "Ikusi pasahitza"
 msgid "Ver solo este color"
 msgstr "Ikusi kolore hau bakarrik"
 
+#: app/qml/Documents.qml
+msgid "Ver un documento de ejemplo"
+msgstr "Ikusi adibidezko dokumentu bat"
+
 #: app/qml/Main.qml
 msgid "Versiones anteriores"
 msgstr "Aurreko bertsioak"
@@ -589,6 +674,7 @@ msgstr "Itzuli honetara"
 
 #: app/qml/Documents.qml
 #: app/qml/Main.qml
+#: app/qml/MyData.qml
 msgid "Volver al documento"
 msgstr "Itzuli dokumentura"
 

@@ -8,7 +8,7 @@
 | M.3 | Anotar con el dedo y el lápiz | 🔶 Seleccionar con pulsación larga y asas; resaltar (5 colores), subrayar, tachar, copiar; tocar para borrar; dibujar con el dedo (modo Anotar) o con el lápiz, color, grosor, goma, deshacer y rehacer (PR 7); notas, presión del lápiz y seleccionar entre páginas (PR 8). Falta la ronda de pulido en un móvil de verdad |
 | M.4 | No perder nada (diario, guardar seguro, versiones) | 🔶 Diario, recuperar al abrir, Guardar, copia de cómo estaba, pregunta al salir, nota a medio escribir (PR 9); menú del documento con Guardar una copia, Versiones anteriores y Cambios que no guardaste (PR 10); Compartir y Guardar solo mientras trabajo (PR 11). Falta guardar en el archivo de la otra app |
 | M.5 | Estudiar (repaso, marcadores, ir a artículo) | 🔶 Tus documentos, marcadores, lista de lo anotado por colores, ir a «art. 14», modo repaso y compartir el resumen (24/12/2026). Falta probarlo en un móvil de verdad |
-| M.6 | Rellenar y firmar | 🔶 Rellenar formularios y firmar con el dedo (24/12/2026). Falta «Mis datos», iniciales y sellos |
+| M.6 | Rellenar y firmar | 🔶 Rellenar formularios, «Mis datos» y firmar con el dedo (24/12/2026). Faltan perfiles, iniciales y sellos |
 | M.7 | Cámara a PDF y OCR | ⏳ |
 | M.8 | Publicar en Android | ⏳ |
 | M.9 | iPhone (si se paga la cuenta de Apple) | ⏳ |

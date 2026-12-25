@@ -78,6 +78,11 @@ class Screen:
         else:
             self.opener.open(path)
         self.fit()
+        if path is None:
+            self.shot("0-bienvenida")
+            check(self.popup("documents") and self.whole("ver-ejemplo") and self.whole("abrir-otro"),
+                  "la primera vez, una bienvenida")
+            self.tap("ver-ejemplo")
 
     # What is open now.
     @property

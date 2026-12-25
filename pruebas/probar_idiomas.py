@@ -63,7 +63,7 @@ for code in CODES:
     problems = {"principal": cut()}
     s.shot(f"i-{code}-1-principal")
     for name, how in (("aspecto", ("aspecto",)), ("indice", ("indice",)), ("documento", ("documento",)),
-                      ("documentos", ("abrir",)), ("firmar", ("documento", "menu-firmar")),
+                      ("documentos", ("abrir",)), ("datos", ("documento", "menu-datos")), ("firmar", ("documento", "menu-firmar")),
                       ("ir", ("pagina", "ir-numero"))):
         for step in how:
             s.tap(step, 0.8)
