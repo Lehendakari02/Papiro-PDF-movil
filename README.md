@@ -105,6 +105,11 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
 
 - Android copiaba la carpeta de la app (documentos, diario, firma) a la cuenta de Google → las apps lo permiten de serie →
   `android.allow_backup` apagado en `android/preparar_pyside.py`; la prueba del emulador lo comprueba.
+- «Laster-markak» y «Gorde berez lanean ari naizela» salían cortados en GitHub y no en el ordenador de pruebas → cada
+  aparato tiene su letra y algunas son más anchas → la pestaña encoge la letra y el interruptor usa dos líneas. Para
+  verlo aquí: `PAPIRO_PRUEBA_LETRA="DejaVu Sans" PAPIRO_PRUEBA_IDIOMAS=eu PAPIRO_PRUEBA_TAMANO=360x640`.
+- En el emulador «un formulario se abre» fallaba y la app estaba bien → ese trabajo de GitHub bajaba el repositorio sin
+  `papiro/`, donde está el formulario de ejemplo → `submodules: true` también en el trabajo `emulador`.
 - Un texto que se escribe igual en otro idioma («Sepia») salía vacío → un traductor de Qt que devuelve "" dice «la
   traducción es vacía», no «no la tengo» → devuelve siempre el texto.
 - Al abrir otro PDF se veían las páginas del anterior → Qt guarda las imágenes por su dirección para toda la app, y la
