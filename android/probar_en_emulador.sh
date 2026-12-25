@@ -673,7 +673,7 @@ desc="un PDF de 520 páginas se abre"; check wait_for "Abierto: largo.pdf" 30
 sleep 4
 shot largo
 echo "=== tiempos ==="
-log; grep -E "Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
+log; grep -E "Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
 
 echo "=== registro ==="
 kill $logger 2>/dev/null

@@ -746,11 +746,28 @@ class Reader(QObject):
         Reader.first = False
         now = time.perf_counter()
         if started is STARTED:  # where the start goes, for android/probar_en_emulador.sh
+            print(f"Pasos del arranque: {steps_told()}", flush=True)
             print(f"Arranque: antes de Python {before_python():.2f}, módulos {STARTED - BEGAN:.2f}, "
                   f"documento y pantalla {self.created_screen - STARTED:.2f}, "
                   f"primera página {now - self.created_screen:.2f}, "
                   f"total {before_python() + now - BEGAN:.2f} s", flush=True)
         print(f"Primera página en {now - started:.2f} s", flush=True)
+
+
+STEPS = []  # (what, when) while the app starts, for "Pasos del arranque"
+
+
+def step(what):
+    if Reader.first:
+        STEPS.append((what, time.perf_counter()))
+
+
+def steps_told():
+    last, told = STARTED, []
+    for what, when in STEPS:
+        told.append(f"{what} {when - last:.2f}")
+        last = when
+    return ", ".join(told)
 
 
 def before_python():
@@ -951,13 +968,17 @@ def load(path, opener=None, password=None):
     # Material, Android's own look, also when testing on the computer.
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Material")
     document = open_document(path, password)
+    step("abrir el PDF")
     engine = QQmlApplicationEngine()
+    step("motor")
     lock = threading.RLock()
     engine.addImageProvider("pdf", PageImages(document, lock))
     reader = Reader(document, path, opener, lock, password if document.is_encrypted or password else None)
     dark_system_bars(reader.tone)
+    step("lector")
     engine.setInitialProperties({"reader": reader})
     engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
+    step("pantalla")
     reader.engine = engine
     reader.created_screen = time.perf_counter()
     engine.reader = reader  # keeps it alive as long as the screen
@@ -969,10 +990,12 @@ def load(path, opener=None, password=None):
 
 def main(argv):
     app = QGuiApplication(argv)
+    step("Qt")
     # What was set aside with "No guardar" is kept some days, not for ever.
     Journal(JOURNAL).forget_old()
     idioma.use(settings().value(i18n.SETTING, i18n.SYSTEM))
     opener = Opener()
+    step("ajustes")
     if not (opener.open(Path(argv[1])) if len(argv) > 1 else opener.first()):
         return 1
     return app.exec()
