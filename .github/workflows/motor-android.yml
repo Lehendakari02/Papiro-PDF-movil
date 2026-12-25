@@ -218,6 +218,13 @@ jobs:
           mkdir -p app/papiro/app
           cp papiro/app/__init__.py app/papiro/app/
           cp -r papiro/app/core app/papiro/app/
+          # The screens already compiled (.qmlc next to each .qml): the phone
+          # does not compile them at the first start. Same Qt version in both.
+          libexec=$(python -c 'import PySide6, pathlib; print(pathlib.Path(PySide6.__file__).parent / "Qt/libexec")')
+          for screen in app/qml/*.qml; do
+            "$libexec/qmlcachegen" --only-bytecode -o "${screen}c" "$screen"
+          done
+          rm -f app/qml/*.aotstats
           export PAPIRO_PYMUPDF_WHEEL=$(ls "$PWD"/piezas/*.whl | head -1)
           cd app
           pyside6-android-deploy -f --verbose --name PapiroPDF \

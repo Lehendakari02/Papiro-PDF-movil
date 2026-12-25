@@ -3,11 +3,12 @@ import QtQuick.Controls
 import QtQuick.Controls.Material
 import QtQuick.Shapes
 
-// Drawing one's signature with the finger, once: it is kept in the app and
-// then put on any PDF with a touch.
+// Drawing one's signature (or initials) with the finger, once: it is kept in
+// the app and then put on any PDF with a touch.
 Popup {
     id: pad
     required property var app
+    property string kind: "firma"        // or "iniciales"
     signal kept()
     objectName: "signaturePad"
     modal: true
@@ -33,7 +34,7 @@ Popup {
         width: parent.width
         spacing: 10
         Label {
-            text: qsTr("Firma con el dedo")
+            text: pad.kind === "iniciales" ? qsTr("Iniciales con el dedo") : qsTr("Firma con el dedo")
             font.pixelSize: 20
             color: pad.app.inkColor
         }
@@ -81,7 +82,8 @@ Popup {
         Label {
             width: parent.width
             wrapMode: Text.WordWrap
-            text: qsTr("Se guarda solo en este móvil. Es una firma dibujada, no un certificado digital.")
+            text: pad.kind === "iniciales" ? qsTr("Se guardan solo en este móvil.")
+                  : qsTr("Se guarda solo en este móvil. Es una firma dibujada, no un certificado digital.")
             font.pixelSize: 13
             color: pad.app.mutedColor
         }
@@ -106,7 +108,7 @@ Popup {
                 enabled: pad.strokes.length > 0
                 Material.foreground: Material.accent
                 onClicked: {
-                    if (!pad.app.reader.forms.keepSignature(pad.strokes, paper.width, paper.height)) return
+                    if (!pad.app.reader.forms.keepSignature(pad.kind, pad.strokes, paper.width, paper.height)) return
                     pad.close()
                     pad.kept()
                 }

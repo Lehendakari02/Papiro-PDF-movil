@@ -123,6 +123,77 @@ check(b"12345678A" in main.MY_DATA.read_bytes(), "se guardan en la app")
 s.open(work)
 check(s.reader.forms.hasData, "y siguen ahí en otro PDF")
 
+# ---- Whose: other people and companies. ----
+work = DATA / "formulario-2.pdf"  # another one: the changes pending in that come back
+shutil.copy(ROOT / "papiro" / "tests" / "ejemplos" / "formulario.pdf", work)
+s.open(work)
+forms = s.reader.forms
+
+
+def titles():
+    return [p["title"] for p in s.reader.forms.profiles]
+
+
+def my_data():
+    s.tap("documento", 0.8)
+    s.tap("menu-datos", 0.9)
+
+
+my_data()
+s.tap("perfil-nuevo", 0.7)
+check(s.whole("perfil-persona") and s.whole("perfil-empresa"), "se puede añadir a otra persona o una empresa")
+s.shot("r10-anadir")
+s.back()
+check(s.popup("myData"), "atrás cierra solo ese menú")
+s.tap("perfil-nuevo", 0.7)
+s.tap("perfil-persona", 0.9)
+check(titles() == ["", "Otra persona"] and s.item("dato-name").property("text") == "", "la otra persona empieza vacía")
+s.item("perfil-nombre").setProperty("text", "Aita")
+s.tap("dato-name", 0.4)
+s.write("Jon")
+s.enter()
+s.write("Ibarra")
+s.back()
+wait(0.3)
+if s.popup("myData"):
+    s.back()
+wait(0.5)
+check(titles() == ["", "Aita"], f"se guarda con su nombre ({titles()})")
+my_data()
+check(s.item("dato-name").property("text") == "Ane", "al abrirlo, los de uno")
+s.tap("perfil-nuevo", 0.7)
+s.tap("perfil-empresa", 0.9)
+check(s.seen("dato-company_name") and s.item("dato-birth") is None, "una empresa tiene sus propios datos")
+s.shot("r10-empresa")
+s.back()
+wait(0.5)
+check(titles() == ["", "Aita"], "la que se deja vacía no se queda")
+s.tap("documento", 0.8)
+s.tap("menu-rellenar", 0.9)
+check(s.popup("whoseData") and s.whole("datos-de-1"), "con más de uno, pregunta con los de quién")
+s.shot("r10-de-quien")
+s.tap("datos-de-1", 1)
+done = {f["title"]: f["value"] for f in forms.fields(0)}
+check(done["Nombre y apellidos"] == "Jon Ibarra", f"y rellena con los suyos ({done['Nombre y apellidos']})")
+s.reader.marks.undo()
+my_data()
+s.tap("perfil-1", 0.9)
+check(s.item("dato-name").property("text") == "Jon", "se cambia de uno a otro")
+s.shot("r10-otra-persona")
+s.item("dataList").setProperty("contentY", s.item("dataList").property("contentHeight") - s.item("dataList").height())
+wait(0.4)
+s.tap("perfil-quitar", 0.8)
+check(s.popup("removeProfile"), "quitar uno pregunta antes")
+s.shot("r10-quitar")
+s.tap("perfil-quitar-si", 0.9)
+check(titles() == [""] and s.item("dato-name").property("text") == "Ane", "y se queda uno con los suyos")
+s.back()
+wait(0.5)
+main.MY_DATA.write_text('{"name": "Ane", "id": "12345678Z"}', encoding="utf-8")
+s.open(work)
+forms = s.reader.forms
+check(forms.datum(0, "id") == "12345678Z" and titles() == [""], "lo guardado antes de haber perfiles se lee igual")
+
 # ---- Signing. ----
 s.open(main.sample())
 check(not s.state("hasForm"), "un PDF sin formulario no lo tiene")
@@ -174,5 +245,72 @@ s.tap("firma-otra", 0.9)
 check(s.popup("signaturePad"), "«Otra firma» la cambia")
 s.back()
 check(kept.exists(), "y si se deja a medias, sigue la de antes")
+
+# ---- Stamps and initials. ----
+marks = s.reader.marks
+
+
+def stamps_menu(which):
+    s.tap("documento", 0.8)
+    s.tap("menu-sellos", 0.9)
+    s.tap(f"sello-{which}", 0.9)
+
+
+s.go(2)
+s.tap("documento", 0.8)
+s.tap("menu-sellos", 0.9)
+check(s.popup("stampMenu") and s.whole("sello-check") and s.whole("sello-iniciales"), "los sellos caben en la pantalla")
+s.shot("r9-sellos")
+s.tap("sello-check", 0.9)
+check(s.state("signing") and s.seen("stamp"), "✓ sale para colocarlo")
+stamp = s.item("stamp")
+target = QPoint(int(s.window.width() * 0.3), int(s.window.height() * 0.4))
+s.tap_at(target, 0.9)
+check((s.middle(stamp) - target).manhattanLength() < 6, "tocar la página lo lleva ahí")
+s.shot("r9-colocar-visto")
+before = marks.count(s.page)
+s.tap("firma-poner", 0.9)
+check(marks.count(s.page) == before + 1, "«Poner aquí» lo pone")
+check(s.state("signing") and not s.seen("stamp"), "y espera al siguiente, sin tapar el puesto")
+s.shot("r9-puesto")
+s.tap_at(target + QPoint(60, 40), 0.9)
+at = s.middle(stamp)
+s.drag([at + QPoint(3 * i, 2 * i) for i in range(12)])
+check((s.middle(stamp) - at).manhattanLength() > 25, "uno pequeño también se arrastra")
+wide = stamp.width()
+corner = s.middle(s.item("firma-esquina"))
+s.drag([corner + QPoint(4 * i, 4 * i) for i in range(10)])
+check(stamp.width() > wide + 15, f"y se agranda ({wide:.0f} → {stamp.width():.0f})")
+s.tap("firma-poner", 0.9)
+check(marks.count(s.page) == before + 2, "y se ponen varios seguidos")
+s.tap("firma-cancelar", 0.6)
+check(not s.state("signing"), "«Listo» termina")
+s.tap_at(target, 1.2)
+check(s.seen("borrar"), "tocar un sello puesto ofrece borrarlo")
+s.back()
+stamps_menu("today")
+s.shot("r9-colocar-fecha")
+s.tap("firma-poner", 0.9)
+check(marks.count(s.page) == before + 3 and not s.state("signing"), "la fecha se pone")
+with s.reader.lock:
+    texts = [a.info["content"] for a in s.reader.document[s.page].annots()]
+check(any(forms.today in t for t in texts), f"y es la de hoy ({texts})")
+s.shot("r9-fecha")
+stamps_menu("iniciales")
+check(s.popup("signaturePad"), "la primera vez, las iniciales se dibujan")
+paper = s.item("papel-firma")
+left = paper.mapToScene(paper.boundingRect().topLeft()).toPoint()
+s.drag([left + QPoint(int(w * (0.3 + 0.02 * i)), int(h * (0.7 - 0.4 * abs((i % 8) - 4) / 4))) for i in range(18)])
+s.shot("r9-dibujar-iniciales")
+s.tap("guardar-firma", 1)
+check(s.state("signing") and (main.SIGNATURE / "iniciales.png").exists() and kept.exists(), "se guardan aparte de la firma")
+s.shot("r9-colocar-iniciales")
+page = s.page
+counts = [marks.count(n) for n in range(s.reader.pageCount)]
+s.tap("firma-otra", 1.5)
+check([marks.count(n) for n in range(s.reader.pageCount)] == [n + 1 for n in counts], "«En todas» las pone en cada página")
+s.shot("r9-iniciales-en-todas")
+marks.undo()
+check([marks.count(n) for n in range(s.reader.pageCount)] == counts, "y se deshace de una vez")
 
 finish()

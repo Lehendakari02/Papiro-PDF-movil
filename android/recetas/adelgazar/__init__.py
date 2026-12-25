@@ -7,6 +7,9 @@ after the PySide6 and PyMuPDF recipes and, before the app is packed:
 - in the Python bundle, deletes the second copy of Qt's libraries, the
   Python modules and QML modules the app does not import, and what is only
   for building (headers, type descriptions...); strips the libraries;
+- also there, Qt's own .qml files: its libraries carry them inside, compiled,
+  and use those ("prefer" in each qmldir). Hundreds of small files fewer to
+  unpack the first time the app starts;
 - in the app's libraries, keeps only the Qt libraries that something kept
   needs (followed through each library's NEEDED list).
 Keeping a QML module or Qt piece = adding it to the lists below.
@@ -54,10 +57,19 @@ def needed(library):
 
 
 class ThinRecipe(PythonRecipe):
-    version = "1"
+    version = "2"
     depends = ["PySide6", "pymupdf"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
+
+    def drop_inside(self, folder, drop):
+        """What a QML module's library carries inside, up to the next module."""
+        for path in list(folder.iterdir()):
+            if path.is_dir():
+                if not (path / "qmldir").exists():
+                    self.drop_inside(path, drop)
+            elif path.suffix in (".qml", ".js", ".mjs", ".png"):
+                drop(path)
 
     def build_arch(self, arch):
         site = Path(self.ctx.get_python_install_dir(arch.arch)).resolve()
@@ -98,6 +110,9 @@ class ThinRecipe(PythonRecipe):
         for pattern in ("*.qmltypes", "*.metainfo", "designer"):
             for path in list(qml.rglob(pattern)):
                 drop(path)
+        for qmldir in list(qml.rglob("qmldir")):
+            if "\nprefer :/" in qmldir.read_text(encoding="utf-8"):
+                self.drop_inside(qmldir.parent, drop)
         for folder in (pyside / "Qt" / "plugins").glob("*"):
             if folder.name not in PLUGINS_KEEP:
                 drop(folder)
