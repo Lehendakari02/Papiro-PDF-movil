@@ -53,3 +53,7 @@ Una línea por PR.
 - PR 17 (24-dic-2026): «Mis datos»: se escriben una vez y rellenan un formulario de un toque. Bienvenida la primera vez, en
   vez del BOE de ejemplo.
   La lógica de PDF (`papiro/`), al día con la 1.3.2 del ordenador: sus arreglos de deshacer y guardar llegan al móvil.
+- PR 18 (25-dic-2026): más rápida. Las pantallas van compiladas de antemano, los paneles se crean al abrirlos, al volver a un
+  PDF se dibuja solo la página donde se dejó y el primer arranque desempaqueta menos. El emulador mide el arranque por partes.
+  Nuevo: «Sellos e iniciales» (✓, ✗, ●, fecha de hoy, iniciales en una página o en todas) y, en «Mis datos», perfiles de
+  otras personas y empresas.
