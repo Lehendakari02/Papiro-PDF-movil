@@ -77,10 +77,12 @@ ApplicationWindow {
     property real gestureBar: 0
     onSafeTopChanged: if (safeTop > statusBar) {
         var atStart = pages.contentY <= pages.originY + 1
+        var untouched = pages.contentY === restore.left  // left there by restore, not moved since
         statusBar = safeTop
         // Known only once the window is on the screen: the first page must
         // not start under the bar.
         if (atStart && !restore.running && reader.startPage === 0 && reader.startPlace.length === 0) Qt.callLater(pages.positionViewAtBeginning)
+        else if (untouched) restore.restart()
     }
     onSafeBottomChanged: if (safeBottom > gestureBar) gestureBar = safeBottom
     // Hiding the bars also hides Android's (swiping from the edge brings them
@@ -221,10 +223,13 @@ ApplicationWindow {
                                                : qsTr("Se han recuperado %1 cambios sin guardar").arg(reader.recovered),
                         false)
     }
-    // Back where this document was left (once the pages are laid out).
+    // Back where this document was left (once the pages are laid out). Until
+    // then no page is drawn: the first ones would be, only to leave them.
+    property bool placed: reader.startPage === 0 && reader.startPlace.length === 0
     Timer {
         id: restore
-        interval: 100
+        interval: 30
+        property real left: NaN
         // The exact place and zoom when they were kept; else the page's top.
         onTriggered: {
             var place = window.reader.startPlace
@@ -236,6 +241,8 @@ ApplicationWindow {
             else window.showPlace(window.reader.startPage)
             window.reader.log("Vuelve a la página " + (window.reader.startPage + 1)
                               + (place.length === 4 ? " (zoom " + window.zoom.toFixed(2) + ")" : ""))
+            window.placed = true
+            left = pages.contentY
         }
     }
     Timer {
@@ -671,9 +678,9 @@ ApplicationWindow {
                 asynchronous: true
                 retainWhileLoading: true  // after a mark, the old image until the new one
                 sourceSize.width: pixels
-                source: "image://pdf/page/" + window.tone + "/" + pageItem.index + "/" + pixels
+                source: !window.placed ? "" : "image://pdf/page/" + window.tone + "/" + pageItem.index + "/" + pixels
                     + "/" + (window.revisions[pageItem.index] || 0) + "/" + window.reader.key
-                onStatusChanged: if (status === Image.Ready && pageItem.index === 0) window.reader.firstPageShown()
+                onStatusChanged: if (status === Image.Ready) window.reader.firstPageShown()
             }
 
             // The sharp piece: only what is on the screen (and a bit around,

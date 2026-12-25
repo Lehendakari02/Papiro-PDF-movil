@@ -133,7 +133,7 @@ class PageImages(QQuickImageProvider):
             clip = pymupdf.Rect(r.x0 + x0 * r.width, r.y0 + y0 * r.height,
                                 r.x0 + x1 * r.width, r.y0 + y1 * r.height)
         pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip, alpha=False)
-        image = QImage(pixmap.samples, pixmap.width, pixmap.height,
+        image = QImage(pixmap.samples_mv, pixmap.width, pixmap.height,
                        pixmap.stride, QImage.Format.Format_RGB888).copy()
         image = tinted(image, tone)
         size.setWidth(image.width())
