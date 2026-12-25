@@ -14,11 +14,14 @@ android/recetas/actividad), one chosen with "Abrir", or else the last one
 read, each at the page where it was left.
 """
 
-import contextlib
+import time
+
+BEGAN = time.perf_counter()  # before the imports: they count too
+
+import contextlib  # noqa: E402
 import os
 import sys
 import threading
-import time
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -46,7 +49,7 @@ from rellenar import Forms
 from documentos import ARRIVING, forget_document, kept_documents, place_received, save_in_place
 
 HERE = Path(__file__).resolve().parent
-STARTED = time.perf_counter()
+STARTED = time.perf_counter()  # the imports done
 # The app's own folder: on the phone, its private files (ANDROID_PRIVATE).
 DATA = Path(os.environ.get("PAPIRO_DATOS") or os.environ.get("ANDROID_PRIVATE")
             or Path.home() / ".papiro-movil")
@@ -176,7 +179,7 @@ class Reader(QObject):
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
         self._saveOver.connect(self._saved)
-        self.created = time.perf_counter()
+        self.created = self.created_screen = time.perf_counter()
         self.document = document
         self.path = str(path)
         self.opener = opener
@@ -741,7 +744,22 @@ class Reader(QObject):
         self._shown = True
         started = STARTED if Reader.first else self.created  # since the app or since this PDF
         Reader.first = False
-        print(f"Primera página en {time.perf_counter() - started:.2f} s", flush=True)
+        now = time.perf_counter()
+        if started is STARTED:  # where the start goes, for android/probar_en_emulador.sh
+            print(f"Arranque: antes de Python {before_python():.2f}, módulos {STARTED - BEGAN:.2f}, "
+                  f"documento y pantalla {self.created_screen - STARTED:.2f}, "
+                  f"primera página {now - self.created_screen:.2f}, "
+                  f"total {before_python() + now - BEGAN:.2f} s", flush=True)
+        print(f"Primera página en {now - started:.2f} s", flush=True)
+
+
+def before_python():
+    """Seconds between Android starting the app's process and this file."""
+    try:
+        born = int(Path("/proc/self/stat").read_text().rsplit(")", 1)[1].split()[19]) / os.sysconf("SC_CLK_TCK")
+        return max(0.0, time.clock_gettime(time.CLOCK_BOOTTIME) - born - (time.perf_counter() - BEGAN))
+    except (OSError, ValueError, IndexError, AttributeError):
+        return 0.0
 
 
 def document_name(url):
@@ -941,6 +959,7 @@ def load(path, opener=None, password=None):
     engine.setInitialProperties({"reader": reader})
     engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
     reader.engine = engine
+    reader.created_screen = time.perf_counter()
     engine.reader = reader  # keeps it alive as long as the screen
     for window in engine.rootObjects():
         engine.back = BackKey(window)

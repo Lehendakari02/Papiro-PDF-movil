@@ -639,6 +639,26 @@ adb shell input keyevent 4; sleep 2
 desc="atrás cierra el menú del documento"; check wait_for "Menú del documento cerrado" 5
 desc="y la app sigue abierta"; check still_open
 
+# How long it takes: a start with everything already unpacked (what one meets
+# every day), three times, and a PDF of 520 pages opened from another app.
+for n in 1 2 3; do
+  adb shell am force-stop "$package"; sleep 2
+  starts=$(times "Arranque:")
+  adb shell am start -W -n "$(adb shell cmd package resolve-activity --brief "$package" | tail -1 | tr -d '\r')" | grep -E "TotalTime"
+  for i in $(seq 1 40); do [ "$(times "Arranque:")" -gt "$starts" ] && break; sleep 0.5; done
+done
+sleep 3
+adb push "$here/../papiro/tests/ejemplos/largo.pdf" /data/local/tmp/largo.pdf > /dev/null
+adb shell chmod 644 /data/local/tmp/largo.pdf
+adb shell run-as "$package" cp /data/local/tmp/largo.pdf files/entrada/largo.pdf
+adb shell am start -a android.intent.action.VIEW -d "file://$own/largo.pdf" -t application/pdf \
+  --grant-read-uri-permission -p "$package" > /dev/null
+desc="un PDF de 520 páginas se abre"; check wait_for "Abierto: largo.pdf" 30
+sleep 4
+shot largo
+echo "=== tiempos ==="
+log; grep -E "Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
+
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
