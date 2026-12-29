@@ -84,6 +84,7 @@ Popup {
         app.showUnder(what, y + height)
         places.restart()
     }
+    onHeightChanged: if (opened) places.restart()  // its lower buttons are elsewhere now
     onClosed: {
         Qt.inputMethod.hide()
         draftTimer.stop()
