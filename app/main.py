@@ -69,6 +69,9 @@ SHARE = DATA / "papiro-compartir.txt"  # written here: the Java side opens Andro
 LINK_REACH = 6.0  # how far from a link a finger still touches it, in points
 
 
+SEARCH_PAUSE = 0.25  # seconds between one lot of results and the next
+
+
 def settings():
     return QSettings("Papiro PDF", "Papiro PDF movil")
 
@@ -181,7 +184,7 @@ class Reader(QObject):
     engine = None  # the screen's
     # Search results arrive page by page, so the first ones show at once:
     # (search number, page, [{"page", "rects", "nextRects", "before", "match", "after"}]).
-    searchFound = Signal(int, int, "QVariantList")
+    searchFound = Signal(int, "QVariantList")
     searchFinished = Signal(int, int)  # search number, how many results
     placeFound = Signal(int, int, float)  # an article looked for: number, page, top
     savingChanged = Signal()
@@ -807,14 +810,20 @@ class Reader(QObject):
     def _run_search(self, number, query, options):
         started = time.perf_counter()
         document = self._own_copy()
-        total = 0
-        for page_number, hits in search_document(document, query, options):
+        total, waiting, sent = 0, [], 0.0
+        sizes = {}  # of the pages, looked up once: a common word is on them thousands of times
+        for _page, hits in search_document(document, query, options):
             if number != self._search:
                 return  # a newer search took over
-            if not hits:
-                continue
             total += len(hits)
-            self.searchFound.emit(number, page_number, [self._hit(document, h) for h in hits])
+            waiting += [self._hit(document, h, sizes) for h in hits]
+            # A few times a second, not page by page: each time, the screen
+            # works out again everything that hangs from the results.
+            if waiting and time.perf_counter() - sent > SEARCH_PAUSE:
+                self.searchFound.emit(number, waiting)
+                waiting, sent = [], time.perf_counter()
+        if waiting:
+            self.searchFound.emit(number, waiting)
         document.close()
         print(f"Buscar «{query}»: {total} resultados en {time.perf_counter() - started:.2f} s", flush=True)
         self.searchFinished.emit(number, total)
@@ -864,9 +873,9 @@ class Reader(QObject):
         return document
 
     @staticmethod
-    def _hit(document, hit):
+    def _hit(document, hit, sizes):
         def fractions(page_number, rects):
-            r = document[page_number].rect
+            r = sizes.get(page_number) or sizes.setdefault(page_number, document[page_number].rect)
             return [[(x0 - r.x0) / r.width, (y0 - r.y0) / r.height,
                      (x1 - r.x0) / r.width, (y1 - r.y0) / r.height] for x0, y0, x1, y1 in rects]
         following = hit.page + 1 if hit.next_rects and hit.page + 1 < document.page_count else -1

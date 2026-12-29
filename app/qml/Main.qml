@@ -678,6 +678,7 @@ ApplicationWindow {
     // ---- Search: as in the desktop program, "articulo" finds "Artículo". ----
     property bool searching: false
     property var hits: []          // [{page, rects, nextRects, before, match, after}]
+    property var hitStarts: ({})   // page -> the first of its results in ``hits``
     property int hitIndex: -1
     property int searchNumber: 0
     property bool searchDone: true
@@ -736,6 +737,7 @@ ApplicationWindow {
     function runSearch(query) {
         if (query === lastQuery) return
         lastQuery = query
+        hitStarts = {}
         hits = []
         hitIndex = -1
         searchFrom = pages.currentPage
@@ -755,7 +757,8 @@ ApplicationWindow {
     // The marks of one page: [{r: [x0, y0, x1, y1], current}], fractions of the page.
     function marksOn(page) {
         var marks = []
-        for (var i = 0; i < hits.length; i++) {
+        var count = hits.length, start = hitStarts[page - 1] !== undefined ? hitStarts[page - 1] : hitStarts[page]
+        for (var i = start === undefined ? count : start; i < count; i++) {
             var hit = hits[i], rects = []
             if (hit.page === page) rects = hit.rects
             else if (hit.page === page - 1) rects = hit.nextRects
@@ -775,15 +778,19 @@ ApplicationWindow {
             window.quietSave = false
             if (ok && window.autoSaving && window.marks.changed) autoSaveTimer.restart()  // changed while saving
         }
-        function onSearchFound(number, page, found) {
+        function onSearchFound(number, found) {
             if (number !== window.searchNumber) return
-            var first = window.hits.length
+            var here = -1  // the first one from where the reader was
+            for (var i = 0; i < found.length; i++) {
+                var page = found[i].page, at = window.hits.length + i
+                if (window.hitStarts[page] === undefined) window.hitStarts[page] = at
+                if (here < 0 && page >= window.searchFrom) here = at
+            }
             window.hits = window.hits.concat(found)
-            // Go to the first result from where the reader was.
             if (window.resumeAt >= 0) {
                 if (window.hits.length > window.resumeAt) { window.showHit(window.resumeAt); window.resumeAt = -1 }
             }
-            else if (window.hitIndex < 0 && page >= window.searchFrom) window.showHit(first)
+            else if (window.hitIndex < 0 && here >= 0) window.showHit(here)
         }
         function onSearchFinished(number, total) {
             if (number !== window.searchNumber) return
@@ -2664,7 +2671,7 @@ ApplicationWindow {
             id: resultList
             anchors { top: resultsTitle.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
             clip: true
-            model: window.hits
+            model: results.visible ? window.hits : []  // not made again and again while it is not seen
             delegate: ItemDelegate {
                 required property var modelData
                 required property int index

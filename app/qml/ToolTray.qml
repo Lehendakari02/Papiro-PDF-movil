@@ -22,7 +22,7 @@ Popup {
     }
     contentItem: ScrollView {
         contentWidth: availableWidth
-        implicitWidth: Math.min(tray.app.width - 32, 400)
+        implicitWidth: Math.min(tray.app.width - 32, tray.app.width < tray.app.height ? 400 : 520)  // on its side, room for the longest names
         implicitHeight: Math.min(grid.implicitHeight, tray.app.height - tray.app.barHeight - tray.app.topCover - 40)
         Grid {
             id: grid

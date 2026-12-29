@@ -48,7 +48,7 @@ s.window.setProperty("searching", True)
 s.write("")
 number = s.reader.search("secreto")
 found = []
-s.reader.searchFound.connect(lambda n, p, h: found.append(p))
+s.reader.searchFound.connect(lambda n, h: found.extend(one["page"] for one in h))
 check(wait(5, lambda: len(found) == 3), "se puede buscar en él")
 s.window.setProperty("searching", False)
 s.reader.marks.addNote(0, 0.5, 0.5, "Con clave")
