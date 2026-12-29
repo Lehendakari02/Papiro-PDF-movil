@@ -70,3 +70,5 @@ Una línea por PR.
   cambio tarda menos de medio segundo en el ordenador.
 - PR 23 (29-dic-2026): «Lectura» (antes «Aspecto»): leer en voz alta con las voces del móvil, ver solo el texto con la letra al gusto y
   desplazamiento automático. En el menú del documento, contar palabras y capas de planos y mapas.
+- PR 23 (29-dic-2026): «Escanear»: fotos de hojas de papel, con la cámara del móvil o de las que ya hay, a un PDF nuevo o al que se lee.
+  Encuentra la hoja, la endereza y la limpia. Papiro no pide permiso de cámara: usa la aplicación de cámara del móvil.

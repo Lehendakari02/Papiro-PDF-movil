@@ -768,13 +768,44 @@ shot solo-texto
 press letra-mas 3
 press texto-fin 3
 desc="y se vuelve a las páginas"; check wait_for "Solo el texto: no" 5
+# Escanear: a photo with the phone's camera app (the emulator has a make-believe
+# room in front of it), straight into a PDF.
+on_screen() {  # on_screen WHAT...: touches the first of those of another app (by its id or description)
+  local box what
+  adb shell uiautomator dump /sdcard/vista.xml > /dev/null 2>&1; adb shell cat /sdcard/vista.xml > /tmp/vista.xml
+  for what in "$@"; do
+    box=$(grep -oE "<node [^>]*(resource-id|content-desc|text)=\"[^\"]*$what[^\"]*\"[^>]*>" /tmp/vista.xml | grep -oE 'bounds="[^"]*"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')
+    [ -z "$box" ] && continue
+    # shellcheck disable=SC2086
+    set -- $box
+    adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); return 0
+  done
+  return 1
+}
+press abrir 4
+press escanear 4
+shot escanear
+press escanear-camara 8
+on_screen "NEXT" "confirm_button" "permission_allow_foreground" "Allow" && sleep 4  # what a camera asks the first time
+shot camara
+on_screen "shutter_button" "Shutter" "Take photo" || adb shell input keyevent KEYCODE_CAMERA
+sleep 6
+shot camara-hecha
+on_screen "done_button" "Done" "OK"
+desc="la foto de la cámara vuelve a Papiro"; check wait_for "Cámara: si, con foto" 20
+desc="y sale como hoja"; check wait_for "Hoja vista en" 40
+sleep 3; shot escaneada
+press escanear-crear 3
+press escanear-nombre-si 5
+desc="y se crea el PDF"; check wait_for "Abierto: Escaneado" 40
+sleep 4; shot escaneado
 echo "=== tiempos ==="
-log; grep -E "Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
+log; grep -E "Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
 
 echo "=== registro ==="
 kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Hoja vista|Escaneado" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

@@ -7,7 +7,7 @@ import os
 import sys
 
 from pantalla import ROOT, Screen, check, finish, main, wait
-from PySide6.QtCore import Q_ARG, QMetaObject, QPoint, QPointF
+from PySide6.QtCore import Q_ARG, QMetaObject, QPoint, QPointF, QUrl
 
 import leer
 from app.core import i18n, voices
@@ -235,6 +235,27 @@ for code in CODES:
         problems[name] = cut()
         s.shot(f"i-{code}-{name}")
         s.back()
+    s.window.scanPaper(-1)
+    wait(0.8)
+    problems["escanear"] = cut()
+    s.shot(f"i-{code}-escanear")
+    s.reader.scan.addPhotos([QUrl.fromLocalFile(str(ROOT / "android" / "icono.png")).toString()])
+    wait(6, lambda: s.reader.scan.pages and s.reader.scan.pages[0]["page"])
+    wait(0.5)
+    problems["escaneada"] = cut()
+    s.shot(f"i-{code}-escaneada")
+    s.tap("escanear-crear", 0.8)
+    problems["escanear-nombre"] = cut()
+    s.back()
+    s.tap("escanear-aspecto", 0.6)
+    problems["escanear-aspecto"] = cut()
+    s.back()
+    s.tap("escanear-bordes", 0.8)
+    problems["bordes"] = cut()
+    s.back()
+    s.back()
+    problems["descartar"] = cut()
+    s.tap("escanear-descartar", 0.6)
     problems = {where: texts for where, texts in problems.items() if texts}
     check(not problems, f"{code}: todo cabe {problems or ''}")
 check(len({tuple(words) for words in seen.values()}) == len(CODES), f"cada idioma, el suyo {seen}")

@@ -153,6 +153,7 @@ msgid "Aspa"
 msgstr "Cross"
 
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 msgid "Aspecto"
 msgstr "Look"
 
@@ -164,6 +165,22 @@ msgstr "Look of the page"
 #: app/qml/PagesPanel.qml
 msgid "Añadir"
 msgstr "Add"
+
+#: app/qml/ScanScreen.qml
+msgid "Añadir al PDF"
+msgstr "Add to the PDF"
+
+#: app/qml/ScanScreen.qml
+msgid "Blanco y negro"
+msgstr "Black and white"
+
+#: app/qml/ScanScreen.qml
+msgid "Bordes"
+msgstr "Edges"
+
+#: app/qml/ScanScreen.qml
+msgid "Bordes de la hoja"
+msgstr "Edges of the sheet"
 
 #: app/qml/Conversation.qml
 #: app/qml/Main.qml
@@ -231,6 +248,7 @@ msgstr "Changes you did not save (%1)"
 #: app/qml/MyData.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/ScanScreen.qml
 #: app/qml/SignaturePad.qml
 #: app/qml/TextEditor.qml
 msgid "Cancelar"
@@ -352,6 +370,14 @@ msgstr "Correct"
 msgid "Correo electrónico"
 msgstr "Email"
 
+#: app/qml/ScanScreen.qml
+msgid "Creando el PDF…"
+msgstr "Creating the PDF…"
+
+#: app/qml/ScanScreen.qml
+msgid "Crear PDF"
+msgstr "Create PDF"
+
 #: app/qml/TextEditor.qml
 msgid "Cursiva"
 msgstr "Italic"
@@ -380,7 +406,12 @@ msgstr "Typewriter"
 msgid "Dejar de elegir"
 msgstr "Stop choosing"
 
+#: app/qml/ScanScreen.qml
+msgid "Descartar"
+msgstr "Discard"
+
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
 msgid "Deshacer"
 msgstr "Undo"
@@ -428,6 +459,10 @@ msgstr "Representative's ID"
 #: app/qml/Main.qml
 msgid "Doble flecha"
 msgstr "Double arrow"
+
+#: app/qml/ScanScreen.qml
+msgid "Documento"
+msgstr "Document"
 
 #: app/qml/Main.qml
 msgid "Documento: %1"
@@ -485,6 +520,7 @@ msgstr "Choose a PDF"
 
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/ScanScreen.qml
 msgid "Elegir una imagen"
 msgstr "Choose a picture"
 
@@ -524,6 +560,15 @@ msgstr "That is not the password. Try again with “%1”."
 #: app/qml/Main.qml
 msgid "Esa imagen no se puede leer"
 msgstr "That picture can’t be read"
+
+#: app/qml/ScanScreen.qml
+msgid "Escaneado"
+msgstr "Scanned"
+
+#: app/qml/Documents.qml
+#: app/qml/ScanScreen.qml
+msgid "Escanear"
+msgstr "Scan"
 
 #: app/qml/Conversation.qml
 msgid "Escribe el comentario"
@@ -590,6 +635,10 @@ msgstr "This one"
 msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
 msgstr "This document has no contents. You can go to a page with “Page” or add your own bookmarks."
 
+#: app/qml/ScanScreen.qml
+msgid "Este móvil no tiene aplicación de cámara. Elige la foto en «Fotos»."
+msgstr "This phone has no camera app. Choose the photo in “Photos”."
+
 #: app/qml/Main.qml
 msgid "Este móvil no tiene voces. Se añaden en los ajustes de Android, en «Salida de texto a voz»."
 msgstr "This phone has no voices. You can add them in Android’s settings, under “Text-to-speech output”."
@@ -643,6 +692,14 @@ msgstr "Sign"
 msgid "Flecha"
 msgstr "Arrow"
 
+#: app/qml/ScanScreen.qml
+msgid "Foto sin retocar"
+msgstr "Untouched photo"
+
+#: app/qml/ScanScreen.qml
+msgid "Fotos"
+msgstr "Photos"
+
 #: app/qml/DressDialog.qml
 msgid "Fuerte"
 msgstr "Strong"
@@ -653,6 +710,7 @@ msgstr "Rotated"
 
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/ScanScreen.qml
 msgid "Girar"
 msgstr "Rotate"
 
@@ -663,6 +721,10 @@ msgstr "Rotate left"
 #: app/qml/Main.qml
 msgid "Globo"
 msgstr "Callout"
+
+#: app/qml/ScanScreen.qml
+msgid "Gris"
+msgstr "Grey"
 
 #: app/qml/LookPanel.qml
 msgid "Grueso"
@@ -699,6 +761,10 @@ msgstr "Save a copy"
 msgid "Guardar una copia…"
 msgstr "Save a copy…"
 
+#: app/qml/ScanScreen.qml
+msgid "Hacer foto"
+msgstr "Take photo"
+
 #: app/qml/Main.qml
 msgid "Has llegado al final"
 msgstr "You’ve reached the end"
@@ -712,6 +778,10 @@ msgstr "Letters from other lines lie on top: nothing has changed, so as not to d
 msgid "Hay páginas de la 1 a la %1"
 msgstr "There are pages from 1 to %1"
 
+#: app/qml/ScanScreen.qml
+msgid "Haz una foto a cada hoja, mejor sobre algo oscuro. Papiro la endereza y la limpia, sin que salga de tu móvil."
+msgstr "Take a photo of each sheet, best on something dark. Papiro straightens and cleans it, and it never leaves your phone."
+
 #: app/qml/PagesPanel.qml
 msgid "Hecho: «%1»"
 msgstr "Done: “%1”"
@@ -719,6 +789,10 @@ msgstr "Done: “%1”"
 #: app/qml/PagesPanel.qml
 msgid "Hechos %1 PDF, en «Tus documentos»"
 msgstr "%1 PDFs made, in “Your documents”"
+
+#: app/qml/ScanScreen.qml
+msgid "Hoja %1 de %2"
+msgstr "Sheet %1 of %2"
 
 #: app/qml/PagesPanel.qml
 msgid "Hoja añadida"
@@ -735,6 +809,14 @@ msgstr "Ruled sheet"
 #: app/qml/PagesPanel.qml
 msgid "Hoja en blanco"
 msgstr "Blank sheet"
+
+#: app/qml/ScanScreen.qml
+msgid "Hoja quitada"
+msgstr "Sheet removed"
+
+#: app/qml/PagesPanel.qml
+msgid "Hojas de papel, con la cámara"
+msgstr "Paper sheets, with the camera"
 
 #: app/qml/MyData.qml
 msgid "IBAN (cuenta)"
@@ -754,6 +836,7 @@ msgstr "Picture added"
 
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/ScanScreen.qml
 msgid "Imágenes (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
 msgstr "Pictures (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
 
@@ -794,6 +877,10 @@ msgstr "Justified"
 msgid "La voz del móvil ha fallado. Prueba otra vez."
 msgstr "The phone’s voice failed. Try again."
 
+#: app/qml/ScanScreen.qml
+msgid "Las hojas que has fotografiado aún no están en ningún PDF."
+msgstr "The sheets you photographed are not in any PDF yet."
+
 #: app/qml/PagesPanel.qml
 msgid "Las páginas de otro PDF"
 msgstr "The pages of another PDF"
@@ -833,6 +920,7 @@ msgstr "List"
 
 #: app/qml/FieldEditor.qml
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
 msgid "Listo"
 msgstr "Done"
@@ -1028,6 +1116,10 @@ msgstr "The text could not be changed"
 msgid "No se ha podido compartir"
 msgstr "It could not be shared"
 
+#: app/qml/ScanScreen.qml
+msgid "No se ha podido crear el PDF"
+msgstr "The PDF could not be created"
+
 #: app/qml/Main.qml
 msgid "No se ha podido guardar la copia"
 msgstr "The copy could not be saved"
@@ -1039,6 +1131,10 @@ msgstr "It could not be saved. Your changes are still here, nothing is lost."
 #: app/qml/PagesPanel.qml
 msgid "No se ha podido hacer. El PDF sigue como estaba."
 msgstr "It couldn’t be done. The PDF is as it was."
+
+#: app/qml/ScanScreen.qml
+msgid "No se ha podido leer esa foto"
+msgstr "That photo could not be read"
 
 #: app/qml/Main.qml
 msgid "No se ha podido poner"
@@ -1067,6 +1163,10 @@ msgstr "Name"
 #: app/qml/OutlinePanel.qml
 msgid "Nombre del marcador"
 msgstr "Name of the bookmark"
+
+#: app/qml/ScanScreen.qml
+msgid "Nombre del PDF"
+msgstr "Name of the PDF"
 
 #: app/qml/MyData.qml
 msgid "Nombre del perfil"
@@ -1131,6 +1231,10 @@ msgstr "Order reversed"
 #: app/qml/Main.qml
 msgid "Otra firma"
 msgstr "Another signature"
+
+#: app/qml/ScanScreen.qml
+msgid "Otra foto"
+msgstr "Another photo"
 
 #: app/qml/MyData.qml
 msgid "Otra persona"
@@ -1291,6 +1395,7 @@ msgstr "Removed"
 #: app/qml/Documents.qml
 #: app/qml/LinkEditor.qml
 #: app/qml/MyData.qml
+#: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
 msgid "Quitar"
 msgstr "Remove"
@@ -1453,6 +1558,7 @@ msgid "Se lee en unos %1 min"
 msgstr "About %1 min to read"
 
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 msgid "Seguir"
 msgstr "Continue"
 
@@ -1578,6 +1684,10 @@ msgstr "Touch what is covered to see it"
 msgid "Toca un párrafo para cambiarlo"
 msgstr "Touch a paragraph to change it"
 
+#: app/qml/ScanScreen.qml
+msgid "Toda la foto"
+msgstr "Whole photo"
+
 #: app/qml/PagesPanel.qml
 msgid "Todas"
 msgstr "All"
@@ -1653,6 +1763,7 @@ msgid "Versiones anteriores"
 msgstr "Previous versions"
 
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 msgid "Volver"
 msgstr "Back"
 
@@ -1708,6 +1819,10 @@ msgstr "Open in the browser?"
 #: app/qml/Main.qml
 msgid "¿Con los datos de quién?"
 msgstr "Whose details?"
+
+#: app/qml/ScanScreen.qml
+msgid "¿Descartar lo escaneado?"
+msgstr "Discard the scan?"
 
 #: app/qml/PagesPanel.qml
 msgid "¿Detrás de cuál?"

@@ -153,6 +153,7 @@ msgid "Aspa"
 msgstr "Gurutzea"
 
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 msgid "Aspecto"
 msgstr "Itxura"
 
@@ -164,6 +165,22 @@ msgstr "Orrialdearen itxura"
 #: app/qml/PagesPanel.qml
 msgid "Añadir"
 msgstr "Gehitu"
+
+#: app/qml/ScanScreen.qml
+msgid "Añadir al PDF"
+msgstr "Gehitu PDFari"
+
+#: app/qml/ScanScreen.qml
+msgid "Blanco y negro"
+msgstr "Zuri-beltza"
+
+#: app/qml/ScanScreen.qml
+msgid "Bordes"
+msgstr "Ertzak"
+
+#: app/qml/ScanScreen.qml
+msgid "Bordes de la hoja"
+msgstr "Orriaren ertzak"
 
 #: app/qml/Conversation.qml
 #: app/qml/Main.qml
@@ -231,6 +248,7 @@ msgstr "Gorde ez zenituen aldaketak (%1)"
 #: app/qml/MyData.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/ScanScreen.qml
 #: app/qml/SignaturePad.qml
 #: app/qml/TextEditor.qml
 msgid "Cancelar"
@@ -352,6 +370,14 @@ msgstr "Zuzendu"
 msgid "Correo electrónico"
 msgstr "Helbide elektronikoa"
 
+#: app/qml/ScanScreen.qml
+msgid "Creando el PDF…"
+msgstr "PDFa sortzen…"
+
+#: app/qml/ScanScreen.qml
+msgid "Crear PDF"
+msgstr "Sortu PDFa"
+
 #: app/qml/TextEditor.qml
 msgid "Cursiva"
 msgstr "Etzana"
@@ -380,7 +406,12 @@ msgstr "Makinazkoa"
 msgid "Dejar de elegir"
 msgstr "Utzi aukeratzeari"
 
+#: app/qml/ScanScreen.qml
+msgid "Descartar"
+msgstr "Baztertu"
+
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
 msgid "Deshacer"
 msgstr "Desegin"
@@ -428,6 +459,10 @@ msgstr "Ordezkariaren NANa"
 #: app/qml/Main.qml
 msgid "Doble flecha"
 msgstr "Gezi bikoitza"
+
+#: app/qml/ScanScreen.qml
+msgid "Documento"
+msgstr "Dokumentua"
 
 #: app/qml/Main.qml
 msgid "Documento: %1"
@@ -485,6 +520,7 @@ msgstr "Aukeratu PDF bat"
 
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/ScanScreen.qml
 msgid "Elegir una imagen"
 msgstr "Aukeratu irudi bat"
 
@@ -524,6 +560,15 @@ msgstr "Pasahitz hori ez da. Saiatu berriro «%1» irekitzen."
 #: app/qml/Main.qml
 msgid "Esa imagen no se puede leer"
 msgstr "Irudi hori ezin da irakurri"
+
+#: app/qml/ScanScreen.qml
+msgid "Escaneado"
+msgstr "Eskaneatua"
+
+#: app/qml/Documents.qml
+#: app/qml/ScanScreen.qml
+msgid "Escanear"
+msgstr "Eskaneatu"
 
 #: app/qml/Conversation.qml
 msgid "Escribe el comentario"
@@ -590,6 +635,10 @@ msgstr "Hau"
 msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
 msgstr "Dokumentu honek ez du aurkibiderik. Orrialde batera joan zaitezke «Orrialdea» sakatuta, edo zure laster-markak jarri."
 
+#: app/qml/ScanScreen.qml
+msgid "Este móvil no tiene aplicación de cámara. Elige la foto en «Fotos»."
+msgstr "Mugikor honek ez du kamera-aplikaziorik. Aukeratu argazkia «Argazkiak» botoian."
+
 #: app/qml/Main.qml
 msgid "Este móvil no tiene voces. Se añaden en los ajustes de Android, en «Salida de texto a voz»."
 msgstr "Mugikor honek ez du ahotsik. Android-en ezarpenetan gehitzen dira, «Testua ahots bihurtzea» atalean."
@@ -643,6 +692,14 @@ msgstr "Sinatu"
 msgid "Flecha"
 msgstr "Gezia"
 
+#: app/qml/ScanScreen.qml
+msgid "Foto sin retocar"
+msgstr "Ukitu gabeko argazkia"
+
+#: app/qml/ScanScreen.qml
+msgid "Fotos"
+msgstr "Argazkiak"
+
 #: app/qml/DressDialog.qml
 msgid "Fuerte"
 msgstr "Indartsua"
@@ -653,6 +710,7 @@ msgstr "Biratuta"
 
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/ScanScreen.qml
 msgid "Girar"
 msgstr "Biratu"
 
@@ -663,6 +721,10 @@ msgstr "Biratu ezkerrera"
 #: app/qml/Main.qml
 msgid "Globo"
 msgstr "Bunbuiloa"
+
+#: app/qml/ScanScreen.qml
+msgid "Gris"
+msgstr "Grisa"
 
 #: app/qml/LookPanel.qml
 msgid "Grueso"
@@ -699,6 +761,10 @@ msgstr "Gorde kopia bat"
 msgid "Guardar una copia…"
 msgstr "Gorde kopia bat…"
 
+#: app/qml/ScanScreen.qml
+msgid "Hacer foto"
+msgstr "Egin argazkia"
+
 #: app/qml/Main.qml
 msgid "Has llegado al final"
 msgstr "Amaierara iritsi zara"
@@ -712,6 +778,10 @@ msgstr "Beste lerro batzuetako letrak daude gainean: ez da ezer aldatu, ez honda
 msgid "Hay páginas de la 1 a la %1"
 msgstr "Orrialdeak 1etik %1(e)ra doaz"
 
+#: app/qml/ScanScreen.qml
+msgid "Haz una foto a cada hoja, mejor sobre algo oscuro. Papiro la endereza y la limpia, sin que salga de tu móvil."
+msgstr "Egin argazki bat orri bakoitzari, hobe gauza ilun baten gainean. Papirok zuzendu eta garbitzen du, zure mugikorretik atera gabe."
+
 #: app/qml/PagesPanel.qml
 msgid "Hecho: «%1»"
 msgstr "Eginda: «%1»"
@@ -719,6 +789,10 @@ msgstr "Eginda: «%1»"
 #: app/qml/PagesPanel.qml
 msgid "Hechos %1 PDF, en «Tus documentos»"
 msgstr "%1 PDF eginda, «Zure dokumentuak» atalean"
+
+#: app/qml/ScanScreen.qml
+msgid "Hoja %1 de %2"
+msgstr "%1. orria, %2(e)tik"
 
 #: app/qml/PagesPanel.qml
 msgid "Hoja añadida"
@@ -735,6 +809,14 @@ msgstr "Orri marraduna"
 #: app/qml/PagesPanel.qml
 msgid "Hoja en blanco"
 msgstr "Orri zuria"
+
+#: app/qml/ScanScreen.qml
+msgid "Hoja quitada"
+msgstr "Orria kenduta"
+
+#: app/qml/PagesPanel.qml
+msgid "Hojas de papel, con la cámara"
+msgstr "Paperezko orriak, kamerarekin"
 
 #: app/qml/MyData.qml
 msgid "IBAN (cuenta)"
@@ -754,6 +836,7 @@ msgstr "Irudia jarrita"
 
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/ScanScreen.qml
 msgid "Imágenes (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
 msgstr "Irudiak (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
 
@@ -794,6 +877,10 @@ msgstr "Justifikatua"
 msgid "La voz del móvil ha fallado. Prueba otra vez."
 msgstr "Mugikorraren ahotsak huts egin du. Saiatu berriro."
 
+#: app/qml/ScanScreen.qml
+msgid "Las hojas que has fotografiado aún no están en ningún PDF."
+msgstr "Argazkia egin diezun orriak ez daude oraindik inongo PDFtan."
+
 #: app/qml/PagesPanel.qml
 msgid "Las páginas de otro PDF"
 msgstr "Beste PDF baten orrialdeak"
@@ -833,6 +920,7 @@ msgstr "Zerrenda"
 
 #: app/qml/FieldEditor.qml
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
 msgid "Listo"
 msgstr "Eginda"
@@ -1028,6 +1116,10 @@ msgstr "Ezin izan da testua aldatu"
 msgid "No se ha podido compartir"
 msgstr "Ezin izan da partekatu"
 
+#: app/qml/ScanScreen.qml
+msgid "No se ha podido crear el PDF"
+msgstr "Ezin izan da PDFa sortu"
+
 #: app/qml/Main.qml
 msgid "No se ha podido guardar la copia"
 msgstr "Ezin izan da kopia gorde"
@@ -1039,6 +1131,10 @@ msgstr "Ezin izan da gorde. Aldaketak hemen daude oraindik, ez dira galtzen."
 #: app/qml/PagesPanel.qml
 msgid "No se ha podido hacer. El PDF sigue como estaba."
 msgstr "Ezin izan da egin. PDFa zegoen bezala dago."
+
+#: app/qml/ScanScreen.qml
+msgid "No se ha podido leer esa foto"
+msgstr "Ezin izan da argazki hori irakurri"
 
 #: app/qml/Main.qml
 msgid "No se ha podido poner"
@@ -1067,6 +1163,10 @@ msgstr "Izena"
 #: app/qml/OutlinePanel.qml
 msgid "Nombre del marcador"
 msgstr "Laster-markaren izena"
+
+#: app/qml/ScanScreen.qml
+msgid "Nombre del PDF"
+msgstr "PDFaren izena"
 
 #: app/qml/MyData.qml
 msgid "Nombre del perfil"
@@ -1131,6 +1231,10 @@ msgstr "Ordena alderantzikatuta"
 #: app/qml/Main.qml
 msgid "Otra firma"
 msgstr "Beste sinadura bat"
+
+#: app/qml/ScanScreen.qml
+msgid "Otra foto"
+msgstr "Beste bat"
 
 #: app/qml/MyData.qml
 msgid "Otra persona"
@@ -1291,6 +1395,7 @@ msgstr "Kenduta"
 #: app/qml/Documents.qml
 #: app/qml/LinkEditor.qml
 #: app/qml/MyData.qml
+#: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
 msgid "Quitar"
 msgstr "Kendu"
@@ -1453,6 +1558,7 @@ msgid "Se lee en unos %1 min"
 msgstr "%1 min inguru irakurtzeko"
 
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 msgid "Seguir"
 msgstr "Jarraitu"
 
@@ -1578,6 +1684,10 @@ msgstr "Ukitu estalitakoa ikusteko"
 msgid "Toca un párrafo para cambiarlo"
 msgstr "Ukitu paragrafo bat aldatzeko"
 
+#: app/qml/ScanScreen.qml
+msgid "Toda la foto"
+msgstr "Argazki osoa"
+
 #: app/qml/PagesPanel.qml
 msgid "Todas"
 msgstr "Guztiak"
@@ -1653,6 +1763,7 @@ msgid "Versiones anteriores"
 msgstr "Aurreko bertsioak"
 
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 msgid "Volver"
 msgstr "Itzuli"
 
@@ -1708,6 +1819,10 @@ msgstr "Nabigatzailean ireki?"
 #: app/qml/Main.qml
 msgid "¿Con los datos de quién?"
 msgstr "Noren datuekin?"
+
+#: app/qml/ScanScreen.qml
+msgid "¿Descartar lo escaneado?"
+msgstr "Dena baztertu?"
 
 #: app/qml/PagesPanel.qml
 msgid "¿Detrás de cuál?"

@@ -295,6 +295,7 @@ Popup {
         id: pill
         property bool strong: true
         height: 52
+        leftPadding: 10; rightPadding: 10
         focusPolicy: Qt.NoFocus
         font.pixelSize: 16; font.capitalization: Font.MixedCase
         Material.foreground: !strong ? scanning.app.accentColor : scanning.app.night ? "#121316" : "white"

@@ -58,7 +58,8 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
    contar palabras, capas, volver tras un enlace (PR 23). Falta: seguir leyendo con la pantalla apagada (hace falta un
    servicio de Android con su aviso) y marcar desde «Solo el texto». Girar la vista no se hace: el móvil ya se tumba,
    y «Páginas» → «Girar» endereza las torcidas.
-5. **Cámara a PDF y reconocer texto** (M.7) en los cinco idiomas: hay que compilar el motor de Android con Tesseract.
+5. **Cámara a PDF**: ✅ con la cámara del móvil o con sus fotos, bordes que se encuentran solos y se corrigen con el dedo, y aspecto (PR 23).
+   **Reconocer texto** (M.7) en los cinco idiomas: hay que compilar el motor de Android con Tesseract.
 6. **Tapar datos**, buscar y tapar por tipo de dato, comprimir, contraseña, proteger, preparar para enviar.
 7. **Formularios**: vaciar, guardar y traer sus datos, rellenar en serie, crear formularios.
 8. **Convertir**: imagen, texto, Word, PowerPoint, Excel, sacar imágenes. Comparar, adjuntos, medir, imprimir.

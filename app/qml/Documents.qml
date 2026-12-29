@@ -201,6 +201,7 @@ Popup {
         id: way
         property bool strong: true
         height: 56
+        leftPadding: 10; rightPadding: 10
         background: Rectangle {
             radius: height / 2
             color: !way.strong ? "transparent" : way.down ? Qt.darker(documents.app.accentColor, 1.15) : documents.app.accentColor
