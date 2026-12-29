@@ -1,7 +1,7 @@
 # Pendientes
 
 - Decisiones de Julen 1 a 5 del plan (iPhone, registro en Google, Play, cuándo, repositorio público).
-- El primer arranque sigue lento (unos 23 s la primera vez en el emulador, al desempaquetar el paquete de Python). Mirar
+- El primer arranque sigue lento (11-19 s la primera vez en el emulador, el 24-dic; antes 23 s; al desempaquetar el paquete de Python). Mirar
   si se puede desempaquetar menos o en segundo plano con una pantalla de bienvenida.
 - Seguir adelgazando: las fuentes de reserva de MuPDF (chino, japonés, coreano…) son buena parte de `libmupdf.so` (32 MB). Quitarlas
   cambia lo que se ve en PDF sin fuentes incluidas en esas escrituras: decisión de Julen (igual en el ordenador).
@@ -9,12 +9,12 @@
   prueba sin ellos falló, pero seguramente fue el cierre por el orden de carga (ver «Fallos conocidos»): repetirla.
 - Firmar el `.apk` con una llave propia (M.1) en lugar de la de depuración: hace falta guardar la llave como secreto.
 - Probar en un móvil de verdad.
-- M.6, lo que falta: perfiles en «Mis datos» (empresa, otras personas), iniciales y sellos (✓, fecha…). La firma con certificado,
-  más adelante.
+- M.6, lo que falta: la firma con certificado, más adelante.
 - M.3, lo que falta: la ronda de pulido con el dedo en un móvil de verdad.
 - M.4, lo que falta: guardar también en el archivo de la otra app (pedir permiso de escritura), si hace falta: hoy
   se guarda en la copia de Papiro y se saca con «Guardar una copia» o «Compartir».
 - Rapidez en móviles modestos (requisito de Papiro-PDF, 18-dic): fijar cifras (abrir la app, abrir un PDF de cientos
   de páginas y uno escaneado, pasar páginas) y medirlas en un Android modesto y un iPhone. El primer arranque tarda
-  23-26 s en el emulador (desempaquetar): bajarlo.
+  11-19 s en el emulador (desempaquetar): medirlo varias veces y bajarlo.
 - Probar en móviles de verdad de varios tamaños (el ordenador ya prueba 360x640, 915x412 y 800x1280 en cada PR).
+- Volver a poner `papiro/` al día cuando salga la versión final del ordenador (funciones H.1 a H.15).

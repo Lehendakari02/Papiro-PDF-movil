@@ -73,12 +73,20 @@ msgid "Aquí salen los PDF que abras. Elige uno con «Abrir un PDF», o mándalo
 msgstr "Aquí saen os PDF que abras. Escolle un con «Abrir un PDF», ou mándao desde outra app con «Compartir»."
 
 #: app/qml/Main.qml
+msgid "Aspa"
+msgstr "Aspa"
+
+#: app/qml/Main.qml
 msgid "Aspecto"
 msgstr "Aspecto"
 
 #: app/qml/Main.qml
 msgid "Aspecto de la página"
 msgstr "Aspecto da páxina"
+
+#: app/qml/MyData.qml
+msgid "Añadir"
+msgstr "Engadir"
 
 #: app/qml/Main.qml
 msgid "Borrado"
@@ -100,6 +108,10 @@ msgstr "Buscar"
 msgid "Buscar en el documento"
 msgstr "Buscar no documento"
 
+#: app/qml/Main.qml
+msgid "Cambiar"
+msgstr "Cambiar"
+
 #: app/qml/OutlinePanel.qml
 msgid "Cambiar el nombre"
 msgstr "Cambiar o nome"
@@ -115,22 +127,27 @@ msgstr "Cambios que non gardaches (%1)"
 #: app/qml/Documents.qml
 #: app/qml/FieldEditor.qml
 #: app/qml/Main.qml
+#: app/qml/MyData.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/SignaturePad.qml
 msgid "Cancelar"
 msgstr "Cancelar"
 
+#: app/qml/MyData.qml
+msgid "Cargo del representante"
+msgstr "Cargo do representante"
+
 #: app/qml/Main.qml
 msgid "Cerrar"
 msgstr "Pechar"
 
+#: app/qml/MyData.qml
+msgid "CIF / NIF"
+msgstr "CIF / NIF"
+
 #: app/qml/Main.qml
 msgid "Claro"
 msgstr "Claro"
-
-#: app/qml/Main.qml
-msgid "Coloca la firma sobre una página"
-msgstr "Coloca a sinatura sobre unha páxina"
 
 #: app/qml/Main.qml
 msgid "Color"
@@ -139,6 +156,10 @@ msgstr "Cor"
 #: app/qml/Main.qml
 msgid "Color cambiado"
 msgstr "Cor cambiada"
+
+#: app/qml/Main.qml
+msgid "Colócalo sobre una página"
+msgstr "Colócao sobre unha páxina"
 
 #: app/qml/OutlinePanel.qml
 msgid "Compartir el resumen"
@@ -189,6 +210,10 @@ msgid "Dibuja con un dedo. Con dos, mueve y amplía."
 msgstr "Debuxa cun dedo. Con dous, move e amplía."
 
 #: app/qml/Main.qml
+msgid "Dibujar otras iniciales"
+msgstr "Debuxar outras iniciais"
+
+#: app/qml/Main.qml
 msgid "Dibujo"
 msgstr "Debuxo"
 
@@ -199,6 +224,10 @@ msgstr "Enderezo"
 #: app/qml/MyData.qml
 msgid "DNI / NIE"
 msgstr "DNI / NIE"
+
+#: app/qml/MyData.qml
+msgid "DNI del representante"
+msgstr "DNI do representante"
 
 #: app/qml/Main.qml
 msgid "Documento: %1"
@@ -215,6 +244,14 @@ msgstr "O do móbil"
 #: app/qml/Main.qml
 msgid "El PDF volverá a como estaba el %1."
 msgstr "O PDF volverá a como estaba o %1."
+
+#: app/qml/MyData.qml
+msgid "Empresa"
+msgstr "Empresa"
+
+#: app/qml/Main.qml
+msgid "En todas"
+msgstr "En todas"
 
 #: app/qml/Main.qml
 msgid "Esa contraseña no es. Prueba otra vez con «%1»."
@@ -247,6 +284,10 @@ msgstr "Este documento non ten índice. Podes ir a unha páxina con «Páxina» 
 #: app/qml/Main.qml
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
 msgstr "Este PDF está asinado: só se garda cando ti o pides."
+
+#: app/qml/Main.qml
+msgid "Fecha de hoy: %1"
+msgstr "Data de hoxe: %1"
 
 #: app/qml/MyData.qml
 msgid "Fecha de nacimiento"
@@ -319,6 +360,18 @@ msgid "Idioma"
 msgstr "Idioma"
 
 #: app/qml/Main.qml
+msgid "Iniciales"
+msgstr "Iniciais"
+
+#: app/qml/SignaturePad.qml
+msgid "Iniciales con el dedo"
+msgstr "Iniciais co dedo"
+
+#: app/qml/Main.qml
+msgid "Iniciales en todas las páginas"
+msgstr "Iniciais en todas as páxinas"
+
+#: app/qml/Main.qml
 msgid "Ir"
 msgstr "Ir"
 
@@ -356,6 +409,10 @@ msgid "Localidad"
 msgstr "Localidade"
 
 #: app/qml/Main.qml
+msgid "Marca de visto"
+msgstr "Marca de visto"
+
+#: app/qml/Main.qml
 msgid "Marcador puesto: %1"
 msgstr "Marcador posto: %1"
 
@@ -379,6 +436,10 @@ msgstr "Medio"
 #: app/qml/MyData.qml
 msgid "Mis datos"
 msgstr "Os meus datos"
+
+#: app/qml/Main.qml
+msgid "Mis iniciales"
+msgstr "As miñas iniciais"
 
 #: app/qml/Main.qml
 msgid "No está en el documento"
@@ -418,8 +479,8 @@ msgid "No se ha podido guardar. Los cambios siguen aquí, no se pierden."
 msgstr "Non se puido gardar. Os cambios seguen aquí, non se perden."
 
 #: app/qml/Main.qml
-msgid "No se ha podido poner la firma"
-msgstr "Non se puido poñer a sinatura"
+msgid "No se ha podido poner"
+msgstr "Non se puido poñer"
 
 #: app/qml/Main.qml
 msgid "No se ha podido recuperar"
@@ -440,6 +501,10 @@ msgstr "Nome"
 #: app/qml/OutlinePanel.qml
 msgid "Nombre del marcador"
 msgstr "Nome do marcador"
+
+#: app/qml/MyData.qml
+msgid "Nombre del perfil"
+msgstr "Nome do perfil"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -466,6 +531,10 @@ msgstr "Nota posta"
 msgid "Otra firma"
 msgstr "Outra sinatura"
 
+#: app/qml/MyData.qml
+msgid "Otra persona"
+msgstr "Outra persoa"
+
 #: app/qml/SignaturePad.qml
 msgid "Otra vez"
 msgstr "Outra vez"
@@ -489,6 +558,18 @@ msgstr "Poñer aquí"
 #: app/qml/MyData.qml
 msgid "Provincia"
 msgstr "Provincia"
+
+#: app/qml/Main.qml
+msgid "Puesto"
+msgstr "Posto"
+
+#: app/qml/Main.qml
+msgid "Puesto. Toca donde vaya el siguiente"
+msgstr "Posto. Toca onde vaia o seguinte"
+
+#: app/qml/Main.qml
+msgid "Punto"
+msgstr "Punto"
 
 #: app/qml/Main.qml
 msgid "Página"
@@ -516,6 +597,7 @@ msgid "Páginas"
 msgstr "Páxinas"
 
 #: app/qml/Documents.qml
+#: app/qml/MyData.qml
 msgid "Quitar"
 msgstr "Quitar"
 
@@ -523,9 +605,17 @@ msgstr "Quitar"
 msgid "Quitar el marcador"
 msgstr "Quitar o marcador"
 
+#: app/qml/MyData.qml
+msgid "Quitar este perfil"
+msgstr "Quitar este perfil"
+
 #: app/qml/Documents.qml
 msgid "Quitar «%1»"
 msgstr "Quitar «%1»"
+
+#: app/qml/MyData.qml
+msgid "Razón social"
+msgstr "Razón social"
 
 #: app/qml/Main.qml
 msgid "Rehacer"
@@ -538,6 +628,10 @@ msgstr "Cubrir cos meus datos"
 #: app/qml/OutlinePanel.qml
 msgid "Repasar: tapar lo resaltado"
 msgstr "Repasar: tapar o resaltado"
+
+#: app/qml/MyData.qml
+msgid "Representante"
+msgstr "Representante"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -568,6 +662,10 @@ msgstr "Gárdase só neste móbil. É unha sinatura debuxada, non un certificado
 msgid "Se guardan solo en este móvil, para rellenar formularios de un toque. Escribe los que quieras."
 msgstr "Gárdanse só neste móbil, para cubrir formularios cun toque. Escribe os que queiras."
 
+#: app/qml/SignaturePad.qml
+msgid "Se guardan solo en este móvil."
+msgstr "Gárdanse só neste móbil."
+
 #: app/qml/Main.qml
 msgid "Se guardan unos días por si pulsaste «No guardar» con prisa. Toca uno para ponerlo otra vez en el documento."
 msgstr "Gárdanse uns días por se premiches «Non gardar» con présa. Toca un para poñelo outra vez no documento."
@@ -587,6 +685,10 @@ msgstr "Recuperáronse %1 cambios"
 #: app/qml/Main.qml
 msgid "Se han recuperado %1 cambios sin guardar"
 msgstr "Recuperáronse %1 cambios sen gardar"
+
+#: app/qml/Main.qml
+msgid "Sellos e iniciales"
+msgstr "Selos e iniciais"
 
 #: app/qml/Main.qml
 msgid "Sepia"
@@ -679,6 +781,11 @@ msgid "Volver al documento"
 msgstr "Volver ao documento"
 
 #: app/qml/Main.qml
+#: app/qml/MyData.qml
+msgid "Yo"
+msgstr "Eu"
+
+#: app/qml/Main.qml
 msgid "«%1» está dañado y no se puede abrir"
 msgstr "«%1» está danado e non se pode abrir"
 
@@ -699,12 +806,20 @@ msgid "¿Abrir en el navegador?"
 msgstr "Abrir no navegador?"
 
 #: app/qml/Main.qml
+msgid "¿Con los datos de quién?"
+msgstr "Cos datos de quen?"
+
+#: app/qml/Main.qml
 msgid "¿Guardar los cambios?"
 msgstr "Gardar os cambios?"
 
 #: app/qml/Documents.qml
 msgid "¿Quitar este PDF?"
 msgstr "Quitar este PDF?"
+
+#: app/qml/MyData.qml
+msgid "¿Quitar «%1» y sus datos?"
+msgstr "Quitar «%1» e os seus datos?"
 
 #: app/qml/Main.qml
 msgid "¿Volver a esta versión?"

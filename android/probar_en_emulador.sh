@@ -532,6 +532,22 @@ shot colocar-firma
 press firma-poner 4
 desc="«Poner aquí» firma la página"; check wait_for "Firmado en la página 1" 15
 shot firmado
+press documento 3
+press menu-sellos 4
+shot sellos
+press sello-check 4
+adb shell input tap $((width * 30 / 100)) $((height * 55 / 100))
+sleep 3
+shot colocar-visto
+press firma-poner 4
+desc="un ✓ se pone donde se toca"; check wait_for "Puesto check en la página 1" 15
+press firma-cancelar 3
+press documento 3
+press menu-sellos 4
+press sello-today 4
+press firma-poner 4
+desc="y la fecha de hoy"; check wait_for "Puesto today en la página 1" 15
+shot sellos-puestos
 adb shell am start -a android.intent.action.VIEW -d "$uri" -t application/pdf \
   --grant-read-uri-permission -p "$package" > /dev/null
 sleep 6
@@ -639,10 +655,30 @@ adb shell input keyevent 4; sleep 2
 desc="atrás cierra el menú del documento"; check wait_for "Menú del documento cerrado" 5
 desc="y la app sigue abierta"; check still_open
 
+# How long it takes: a start with everything already unpacked (what one meets
+# every day), three times, and a PDF of 520 pages opened from another app.
+for n in 1 2 3; do
+  adb shell am force-stop "$package"; sleep 2
+  starts=$(times "Arranque:")
+  adb shell am start -W -n "$(adb shell cmd package resolve-activity --brief "$package" | tail -1 | tr -d '\r')" | grep -E "TotalTime"
+  for i in $(seq 1 40); do [ "$(times "Arranque:")" -gt "$starts" ] && break; sleep 0.5; done
+done
+sleep 3
+adb push "$here/../papiro/tests/ejemplos/largo.pdf" /data/local/tmp/largo.pdf > /dev/null
+adb shell chmod 644 /data/local/tmp/largo.pdf
+adb shell run-as "$package" cp /data/local/tmp/largo.pdf files/entrada/largo.pdf
+adb shell am start -a android.intent.action.VIEW -d "file://$own/largo.pdf" -t application/pdf \
+  --grant-read-uri-permission -p "$package" > /dev/null
+desc="un PDF de 520 páginas se abre"; check wait_for "Abierto: largo.pdf" 30
+sleep 4
+shot largo
+echo "=== tiempos ==="
+log; grep -E "Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
+
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Idioma|Mis datos|Rellenado" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

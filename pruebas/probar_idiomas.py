@@ -64,6 +64,7 @@ for code in CODES:
     s.shot(f"i-{code}-1-principal")
     for name, how in (("aspecto", ("aspecto",)), ("indice", ("indice",)), ("documento", ("documento",)),
                       ("documentos", ("abrir",)), ("datos", ("documento", "menu-datos")), ("firmar", ("documento", "menu-firmar")),
+                      ("sellos", ("documento", "menu-sellos")),
                       ("ir", ("pagina", "ir-numero"))):
         for step in how:
             s.tap(step, 0.8)
@@ -75,6 +76,14 @@ for code in CODES:
         while s.state("backCloses"):
             s.back()
             wait(0.3)
+    for name, how in (("colocar", ("documento", "menu-sellos", "sello-check")), ("puesto", ("firma-poner",))):
+        for step in how:
+            s.tap(step, 0.8)
+        problems[name] = cut()
+        s.shot(f"i-{code}-{name}")
+    s.tap("firma-cancelar", 0.5)
+    s.reader.marks.undo()  # with nothing pending, going back asks nothing
+    wait(0.5)
     s.tap("buscar", 0.8)
     problems["buscar"] = cut()
     s.shot(f"i-{code}-buscar")

@@ -21,6 +21,10 @@ the copy of the bootstrap that goes into the app, before it is packed:
   the manifest), which lends only that folder, only for reading.
 - Results of other screens reach Qt: the activity kept them for its own
   listeners only, so Android's file chooser ("Abrir") came back with nothing.
+
+And in AssetExtract, which unpacks the Python bundle the first time the app
+starts: it wrote a line in Android's log for every file and read the packed
+data 512 bytes at a time.
 """
 
 import re
@@ -208,14 +212,22 @@ MANIFEST_PROVIDER = (
     '                  android:exported="false" android:grantUriPermissions="true" />\n')
 
 
+# (old, new, what) in AssetExtract.java.
+UNPACK = (
+    ('            Log.v("python", "extracting " + entry.getName());\n', "", "a log line per file"),
+    ("new GZIPInputStream(new BufferedInputStream(assetStream, 8192))",
+     "new GZIPInputStream(assetStream, 1 << 16)", "the size of what is read"),
+)
+
+
 def replace_once(text, old, new, what):
     if text.count(old) != 1:
-        raise RuntimeError(f"PythonActivity.java changed: {what} not found once")
+        raise RuntimeError(f"python-for-android's Java changed: {what} not found once")
     return text.replace(old, new)
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "5"
+    version = "6"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
@@ -238,6 +250,12 @@ class ActivityRecipe(PythonRecipe):
         activity.unlink()  # it may be a link to python-for-android's own copy
         activity.write_text(text, encoding="utf-8")
         (activity.parent / "PapiroShare.java").write_text(PROVIDER, encoding="utf-8")
+        extract = activity.parents[2] / "renpy" / "android" / "AssetExtract.java"
+        text = extract.read_text(encoding="utf-8")
+        for old, new, what in UNPACK:
+            text = replace_once(text, old, new, what)
+        extract.unlink()
+        extract.write_text(text, encoding="utf-8")
         manifest = Path(self.ctx.bootstrap.build_dir, "templates", "AndroidManifest.tmpl.xml")
         text = replace_once(manifest.read_text(encoding="utf-8"), MANIFEST_END,
                             MANIFEST_PROVIDER + MANIFEST_END, "</application> in the manifest")

@@ -43,7 +43,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
     resaltado y un toque lo destapa; «Compartir el resumen» manda un PDF con lo marcado y escrito, página a página. «Página» admite también un sitio: «art. 14».
   - **Rellenar y firmar** (`app/rellenar.py`, con `forms.py`, `my_signature.py` y `pictures.py` del ordenador): los
     huecos de un formulario salen en azul; tocarlos escribe, marca o elige. «Firmar», en el menú del documento: la firma
-    se dibuja una vez (`firma/`, solo en la app) y se coloca con el dedo; la esquina la agranda.
+    se dibuja una vez (`firma/`, solo en la app) y se coloca con el dedo; la esquina la agranda. «Sellos e iniciales»: ✓, ✗,
+    ● (se ponen varios seguidos, tocando dónde), la fecha de hoy y las iniciales, en una página o en todas.
     **Mis datos** (`MyData.qml`, con `my_data.py` del ordenador; `mis-datos.json`, solo en la app): «Rellenar con mis
     datos» pone los que pida el formulario, y al tocar un hueco se ofrece el suyo.
   - La primera vez sale una bienvenida (`Documents.qml`, `greeting`): abrir un PDF o ver el de ejemplo.
@@ -51,7 +52,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
     textos se escriben en español con `qsTr("…")`; tras añadir uno, `python herramientas/idiomas.py` y traducirlo en
     `app/idiomas/*.po` (las pruebas fallan si falta).
   - Al girar el móvil se sigue en el mismo sitio de la página (`held` en `Main.qml`). Atrás cierra siempre el panel de
-    encima: un panel nuevo se añade a la lista `panels`.
+    encima: un panel nuevo se añade a la lista `panels`. Los grandes van dentro de `Later { … }`: se crean al
+    abrirlos por primera vez, para que un PDF se abra antes.
   - **No perder nada** (M.4), con las piezas del ordenador (`app/core/journal.py`, `saving.py`, `versions.py`): cada
     cambio se apunta al momento en el diario (`diario/` de la app), y una nota a medio escribir cada 2 s. Si Android
     cierra la app, o se abre otro PDF, al volver a abrir ese PDF vuelve todo, con un aviso. El PDF solo cambia con
@@ -105,6 +107,11 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
 
 - Android copiaba la carpeta de la app (documentos, diario, firma) a la cuenta de Google → las apps lo permiten de serie →
   `android.allow_backup` apagado en `android/preparar_pyside.py`; la prueba del emulador lo comprueba.
+- «Laster-markak» y «Gorde berez lanean ari naizela» salían cortados en GitHub y no en el ordenador de pruebas → cada
+  aparato tiene su letra y algunas son más anchas → la pestaña encoge la letra y el interruptor usa dos líneas. Para
+  verlo aquí: `PAPIRO_PRUEBA_LETRA="DejaVu Sans" PAPIRO_PRUEBA_IDIOMAS=eu PAPIRO_PRUEBA_TAMANO=360x640`.
+- En el emulador «un formulario se abre» fallaba y la app estaba bien → ese trabajo de GitHub bajaba el repositorio sin
+  `papiro/`, donde está el formulario de ejemplo → `submodules: true` también en el trabajo `emulador`.
 - Un texto que se escribe igual en otro idioma («Sepia») salía vacío → un traductor de Qt que devuelve "" dice «la
   traducción es vacía», no «no la tengo» → devuelve siempre el texto.
 - Al abrir otro PDF se veían las páginas del anterior → Qt guarda las imágenes por su dirección para toda la app, y la

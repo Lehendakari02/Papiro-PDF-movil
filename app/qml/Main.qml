@@ -77,10 +77,12 @@ ApplicationWindow {
     property real gestureBar: 0
     onSafeTopChanged: if (safeTop > statusBar) {
         var atStart = pages.contentY <= pages.originY + 1
+        var untouched = pages.contentY === restore.left  // left there by restore, not moved since
         statusBar = safeTop
         // Known only once the window is on the screen: the first page must
         // not start under the bar.
         if (atStart && !restore.running && reader.startPage === 0 && reader.startPlace.length === 0) Qt.callLater(pages.positionViewAtBeginning)
+        else if (untouched) restore.restart()
     }
     onSafeBottomChanged: if (safeBottom > gestureBar) gestureBar = safeBottom
     // Hiding the bars also hides Android's (swiping from the edge brings them
@@ -109,8 +111,14 @@ ApplicationWindow {
     // Everything that opens over the page. None closes with Android's Back by
     // itself (seen in the emulator: the app went to the background), so goBack
     // closes them, the one on top first.
-    readonly property var panels: [passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion,
-                                   documents.question, outlinePanel.rename, documents, myData, signaturePad, fieldEditor, noteEditor, goTo, thumbs, docMenu, languageMenu, tones, penColours, results, outlinePanel]
+    readonly property var panels: {
+        var within = (later, name) => later.panel === null ? [] : [later.panel[name]]
+        return [passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion].concat(
+            within(documents, "question"), within(outlinePanel, "rename"), [documents],
+            within(myData, "addMenu"), within(myData, "removeQuestion"),
+            [myData, signaturePad, fieldEditor, noteEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
+             tones, penColours, results, outlinePanel])
+    }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
         return null
@@ -119,7 +127,7 @@ ApplicationWindow {
                                        || drawing || reviewing || signing || (unsaved && !reader.saving)
     function goBack() {
         if (openPanel !== null) {
-            var name = openPanel.objectName
+            var name = (openPanel.panel || openPanel).objectName
             openPanel.close()
             reader.log("Atrás cierra: " + name)
         }
@@ -128,9 +136,9 @@ ApplicationWindow {
         else if (searching) closeSearch()
         else if (drawing) stopDrawing()
         else if (reviewing) stopReview()
-        else if (signing) signing = false
+        else if (signing) placing = ""
         else if (marks.changed && autoSaving) {
-            saveQuestion.leaving = true  // saved by itself, then out
+            saveQuestion.made().leaving = true  // saved by itself, then out
             reader.save()
         }
         else if (marks.changed) saveQuestion.open()
@@ -214,17 +222,20 @@ ApplicationWindow {
     onSearchingChanged: reportBars.restart()
     Component.onCompleted: {
         reportBars.restart()
-        if (reader.welcome) documents.greet()
+        if (reader.welcome) documents.made().greet()
         if (reader.startPage > 0 || reader.startPlace.length === 4) restore.start()
         if (reader.recovered > 0)
             notice.show(reader.recovered === 1 ? qsTr("Se ha recuperado 1 cambio sin guardar")
                                                : qsTr("Se han recuperado %1 cambios sin guardar").arg(reader.recovered),
                         false)
     }
-    // Back where this document was left (once the pages are laid out).
+    // Back where this document was left (once the pages are laid out). Until
+    // then no page is drawn: the first ones would be, only to leave them.
+    property bool placed: reader.startPage === 0 && reader.startPlace.length === 0
     Timer {
         id: restore
-        interval: 100
+        interval: 30
+        property real left: NaN
         // The exact place and zoom when they were kept; else the page's top.
         onTriggered: {
             var place = window.reader.startPlace
@@ -236,6 +247,8 @@ ApplicationWindow {
             else window.showPlace(window.reader.startPage)
             window.reader.log("Vuelve a la página " + (window.reader.startPage + 1)
                               + (place.length === 4 ? " (zoom " + window.zoom.toFixed(2) + ")" : ""))
+            window.placed = true
+            left = pages.contentY
         }
     }
     Timer {
@@ -397,7 +410,7 @@ ApplicationWindow {
         if (!word) {
             // Where there is no text, a long press puts a note.
             clearSelection()
-            noteEditor.openNew(place)
+            noteEditor.made().openNew(place)
             return true
         }
         setSelection({ page: place.page, start: word.start, endPage: place.page, stop: word.stop })
@@ -440,7 +453,7 @@ ApplicationWindow {
         if (!sel || !selFirst) return
         var at = { page: selFirst.page, fx: Math.min(selFirst.r[2] + 0.02, 0.97), fy: selFirst.r[1] }
         clearSelection()
-        noteEditor.openNew(at)
+        noteEditor.made().openNew(at)
     }
     // A touch on the page: is something marked or drawn there?
     function pick(scenePoint) {
@@ -449,7 +462,7 @@ ApplicationWindow {
         if (!found) return false
         found.page = place.page
         if (found.editable) {  // a note of this program: it opens, to read or change it
-            noteEditor.openNote(found)
+            noteEditor.made().openNote(found)
             return true
         }
         picked = found
@@ -463,7 +476,7 @@ ApplicationWindow {
         var link = place ? reader.linkAt(place.page, place.fx, place.fy) : null
         if (!link) return false
         if (link.url !== undefined) {
-            linkQuestion.url = link.url
+            linkQuestion.made().url = link.url
             linkQuestion.open()
             return true
         }
@@ -586,8 +599,8 @@ ApplicationWindow {
         function onSavedDone(ok, why) {
             if (ok && !window.quietSave) notice.show(qsTr("Guardado"), false)
             else if (!ok) notice.show(qsTr("No se ha podido guardar. Los cambios siguen aquí, no se pierden."), false)
-            if (ok && saveQuestion.leaving) window.reader.leave()
-            saveQuestion.leaving = false
+            if (ok && saveQuestion.panel && saveQuestion.panel.leaving) window.reader.leave()
+            if (saveQuestion.panel) saveQuestion.panel.leaving = false
             window.quietSave = false
             if (ok && window.autoSaving && window.marks.changed) autoSaveTimer.restart()  // changed while saving
         }
@@ -671,9 +684,9 @@ ApplicationWindow {
                 asynchronous: true
                 retainWhileLoading: true  // after a mark, the old image until the new one
                 sourceSize.width: pixels
-                source: "image://pdf/page/" + window.tone + "/" + pageItem.index + "/" + pixels
+                source: !window.placed ? "" : "image://pdf/page/" + window.tone + "/" + pageItem.index + "/" + pixels
                     + "/" + (window.revisions[pageItem.index] || 0) + "/" + window.reader.key
-                onStatusChanged: if (status === Image.Ready && pageItem.index === 0) window.reader.firstPageShown()
+                onStatusChanged: if (status === Image.Ready) window.reader.firstPageShown()
             }
 
             // The sharp piece: only what is on the screen (and a bit around,
@@ -891,7 +904,7 @@ ApplicationWindow {
                     return
                 }
                 if (window.drawing) return
-                if (window.signing) return
+                if (window.signing) { stamp.goTo(where); return }
                 if (window.reviewing && window.uncover(where)) return
                 // A tap lets go of what is selected or touched; on something
                 // marked, it offers to remove it.
@@ -1303,21 +1316,31 @@ ApplicationWindow {
             ToolButton {
                 objectName: "firma-cancelar"
                 width: parent.cell; height: parent.height
-                text: qsTr("Cancelar"); font.pixelSize: 15; font.capitalization: Font.MixedCase
-                onClicked: window.signing = false
+                text: window.placingMark ? qsTr("Listo") : qsTr("Cancelar")
+                font.pixelSize: 15; font.capitalization: Font.MixedCase
+                onClicked: window.placing = ""
             }
             ToolButton {
                 objectName: "firma-otra"
                 width: parent.cell; height: parent.height
-                text: qsTr("Otra firma"); font.pixelSize: 15; font.capitalization: Font.MixedCase
-                onClicked: { window.signing = false; signaturePad.open() }
+                text: window.placing === "firma" ? qsTr("Otra firma")
+                      : window.placing === "iniciales" ? qsTr("En todas") : qsTr("Cambiar")
+                font.pixelSize: 15; font.capitalization: Font.MixedCase
+                onClicked: {
+                    if (window.placing === "iniciales") { window.putStamp(true); return }
+                    var signature = window.placing === "firma"
+                    window.placing = ""
+                    if (signature) window.drawSignature("firma")
+                    else stampMenu.open()
+                }
             }
             ToolButton {
                 objectName: "firma-poner"
                 width: parent.cell; height: parent.height
                 text: qsTr("Poner aquí"); font.pixelSize: 15; font.bold: true; font.capitalization: Font.MixedCase
                 Material.foreground: Material.accent
-                onClicked: window.putSignature()
+                enabled: stamp.visible
+                onClicked: window.putStamp(false)
             }
         }
         // Modo repaso: cover everything again, or back to reading.
@@ -1552,22 +1575,32 @@ ApplicationWindow {
         title: qsTr("Abrir un PDF")
         nameFilters: [qsTr("Documentos PDF (*.pdf)")]
         onAccepted: window.reader.openUrl(selectedFile.toString())
-        onRejected: if (documents.greeting) documents.open()
+        onRejected: if (documents.panel && documents.panel.greeting) documents.open()
     }
 
     // ---- Índice, Marcadores and what is marked, from the left. ----
-    OutlinePanel { id: outlinePanel; app: window; page: pages.currentPage }
-    FieldEditor { id: fieldEditor; app: window }
-    SignaturePad { id: signaturePad; app: window; onKept: window.startSigning() }
-    Documents { id: documents; app: window; onChooseAnother: picker.open() }
-    MyData {
+    Later { id: outlinePanel; OutlinePanel { app: window; page: pages.currentPage } }
+    Later { id: fieldEditor; FieldEditor { app: window } }
+    Later { id: signaturePad; SignaturePad { app: window; onKept: window.startPlacing(kind) } }
+    Later { id: documents; Documents { app: window; onChooseAnother: picker.open() } }
+    Later {
         id: myData
-        app: window
-        onKept: (fill) => { if (fill && window.reader.forms.hasData) window.fillWithData() }
+        MyData {
+            id: myDataPanel
+            app: window
+            onKept: (fill) => { if (fill && window.reader.forms.hasData) window.fillWithData() }
+        }
     }
     function fillWithData() {
-        if (!reader.forms.hasData) { myData.thenFill = true; myData.open(); return }
-        var done = reader.forms.fillWithData()
+        if (!reader.forms.hasData) { myData.made().thenFill = true; myData.open(); return }
+        var given = []
+        reader.forms.profiles.forEach((p, i) => { if (!p.empty) given.push({ who: i, title: p.title || qsTr("Yo") }) })
+        if (given.length === 1) { fillWithDataOf(given[0].who); return }
+        whoseData.given = given
+        whoseData.open()
+    }
+    function fillWithDataOf(who) {
+        var done = reader.forms.fillWithData(who)
         if (done > 0) notice.show(done === 1 ? qsTr("1 hueco rellenado") : qsTr("%1 huecos rellenados").arg(done))
         else tell(qsTr("No hay campos vacíos que pidan estos datos."))
     }
@@ -1600,7 +1633,7 @@ ApplicationWindow {
         }
         if (best === null) return false
         if (best.kind === "check" || best.kind === "radio") reader.forms.toggle(best.page, best.index)
-        else { showField(best); fieldEditor.ask(best) }
+        else { showField(best); fieldEditor.made().ask(best) }
         return true
     }
     // The field above the keyboard and below its editor, to see it filled.
@@ -1614,31 +1647,47 @@ ApplicationWindow {
         settleTimer.restart()
     }
 
-    // ---- Signing: the signature drawn once, dragged where it goes. ----
-    property bool signing: false
-    function startSigning() {
-        if (reader.forms.signature === "") { signaturePad.open(); return }
+    // ---- Signing and stamps: the signature or the initials, drawn once,
+    // ✓, ✗, ● and today's date; dragged (or touched) where they go. ----
+    property string placing: ""      // "firma", "iniciales", "check", "cross", "dot", "today"; "": nothing
+    readonly property bool signing: placing !== ""
+    readonly property bool placingMark: placing === "check" || placing === "cross" || placing === "dot"
+    function drawSignature(kind) { signaturePad.made().kind = kind; signaturePad.open() }
+    function startPlacing(kind) {
+        var drawn = kind === "firma" || kind === "iniciales"
+        if (drawn && reader.forms.picture(kind) === "") { drawSignature(kind); return }
         clearSelection()
         picked = null
         reviewing = false
         barsShown = true
-        // Seen whole and big enough for the finger, whatever the zoom.
-        stamp.width = Math.min(220, window.width * 0.5)
-        stamp.x = (window.width - stamp.width) / 2
-        stamp.y = (window.height - stamp.height) / 2
-        signing = true
-        reader.log("Firmar: colocar")
+        stamp.source = drawn ? reader.forms.picture(kind) : ""
+        stamp.ratio = reader.forms.ratio(kind)
+        // As big as on the computer, but whole and big enough for the finger, whatever the zoom.
+        var usual = reader.forms.firstWidth(pages.currentPage, kind) * pages.width * zoom
+        stamp.least = { firma: 60, iniciales: 36, today: 40 }[kind] || 10
+        stamp.width = kind === "firma" ? Math.min(220, window.width * 0.5)
+                    : Math.min(window.width * 0.6, Math.max({ iniciales: 72, today: 84 }[kind] || 20, usual))
+        stamp.resting = false
+        placing = kind
+        stamp.goTo(Qt.point(window.width / 2, window.height / 2))
+        reader.log(kind === "firma" ? "Firmar: colocar" : "Sello: " + kind)
         reportBars.restart()
     }
-    function putSignature() {
+    function putStamp(everywhere) {
         var corner = placeOf(Qt.point(stamp.x + stamp.width / 2, stamp.y + stamp.height / 2))
         var item = corner ? pages.itemAtIndex(corner.page) : null
-        if (!item) { notice.show(qsTr("Coloca la firma sobre una página"), false); return }
-        var local = item.mapFromItem(null, stamp.x, stamp.y)
-        signing = false
-        if (reader.forms.sign(corner.page, local.x / item.width, local.y / item.height, stamp.width / item.width, qsTr("Firma")))
-            notice.show(qsTr("Firmado"))
-        else notice.show(qsTr("No se ha podido poner la firma"), false)
+        if (!item) { notice.show(qsTr("Colócalo sobre una página"), false); return }
+        var local = item.mapFromItem(null, stamp.x, stamp.y), kind = placing
+        var what = kind === "firma" ? qsTr("Firma") : kind === "iniciales" ? qsTr("Iniciales") : ""
+        var mark = placingMark
+        // One mark is seldom alone: the next touch says where another goes.
+        if (mark) stamp.resting = true
+        else placing = ""
+        if (reader.forms.put(kind, corner.page, local.x / item.width, local.y / item.height, stamp.width / item.width,
+                             everywhere, what))
+            notice.show(everywhere ? qsTr("Iniciales en todas las páginas") : kind === "firma" ? qsTr("Firmado")
+                        : mark ? qsTr("Puesto. Toca donde vaya el siguiente") : qsTr("Puesto"))
+        else notice.show(qsTr("No se ha podido poner"), false)
         reportBars.restart()
     }
 
@@ -1675,91 +1724,94 @@ ApplicationWindow {
     }
 
     // ---- Página: which page to go to. Near the top, clear of the keyboard. ----
-    Dialog {
+    Later {
         id: goTo
-        objectName: "goTo"
-        modal: true
-        x: (window.width - width) / 2
-        y: window.statusBar + 72
-        width: Math.min(window.width - 48, 360)
-        property int asked: 0      // number of the article being looked for
-        property string complaint  // why it did not go
-        title: qsTr("Ir a…")
-        background: Rectangle { color: window.barColor; radius: 16 }
-        onOpened: {
-            pageField.text = ""
-            asked = 0
-            complaint = ""
-            pageField.forceActiveFocus()
-            Qt.inputMethod.show()
-        }
-        // A number is a page; the rest, a place of the document ("art. 14").
-        function look() {
-            var text = pageField.text.trim()
-            if (text === "" || asked > 0) return
-            if (/^[0-9]+$/.test(text)) {
-                var number = parseInt(text)
-                if (number < 1 || number > window.pageCount) {
-                    complaint = qsTr("Hay páginas de la 1 a la %1").arg(window.pageCount)
+        Dialog {
+            id: goToPanel
+            objectName: "goTo"
+            modal: true
+            x: (window.width - width) / 2
+            y: window.statusBar + 72
+            width: Math.min(window.width - 48, 360)
+            property int asked: 0      // number of the article being looked for
+            property string complaint  // why it did not go
+            title: qsTr("Ir a…")
+            background: Rectangle { color: window.barColor; radius: 16 }
+            onOpened: {
+                pageField.text = ""
+                asked = 0
+                complaint = ""
+                pageField.forceActiveFocus()
+                Qt.inputMethod.show()
+            }
+            // A number is a page; the rest, a place of the document ("art. 14").
+            function look() {
+                var text = pageField.text.trim()
+                if (text === "" || asked > 0) return
+                if (/^[0-9]+$/.test(text)) {
+                    var number = parseInt(text)
+                    if (number < 1 || number > window.pageCount) {
+                        complaint = qsTr("Hay páginas de la 1 a la %1").arg(window.pageCount)
+                        return
+                    }
+                    goToPanel.close()
+                    window.goToPage(number - 1)
                     return
                 }
-                goTo.close()
-                window.goToPage(number - 1)
-                return
+                asked = window.reader.goTo(text)
+                complaint = asked > 0 ? "" : qsTr("Escribe un número de página o un sitio, como «art. 14»")
             }
-            asked = window.reader.goTo(text)
-            complaint = asked > 0 ? "" : qsTr("Escribe un número de página o un sitio, como «art. 14»")
-        }
-        Connections {
-            target: window.reader
-            function onPlaceFound(number, page, top) {
-                if (!goTo.opened || number !== goTo.asked) return
-                goTo.asked = 0
-                if (page < 0) {
-                    goTo.complaint = qsTr("«%1» no está en el documento").arg(pageField.text.trim())
-                    return
+            Connections {
+                target: window.reader
+                function onPlaceFound(number, page, top) {
+                    if (!goToPanel.opened || number !== goToPanel.asked) return
+                    goToPanel.asked = 0
+                    if (page < 0) {
+                        goToPanel.complaint = qsTr("«%1» no está en el documento").arg(pageField.text.trim())
+                        return
+                    }
+                    window.holdPlace()
+                    var from = window.held
+                    goToPanel.close()
+                    window.jumpTo(page, top)
+                    window.offerWayBack(from)
                 }
-                window.holdPlace()
-                var from = window.held
-                goTo.close()
-                window.jumpTo(page, top)
-                window.offerWayBack(from)
             }
-        }
-        onClosed: { asked = 0; Qt.inputMethod.hide() }
-        Column {
-            width: parent.width
-            spacing: 8
-            TextField {
-                id: pageField
-                objectName: "pageField"
+            onClosed: { asked = 0; Qt.inputMethod.hide() }
+            Column {
                 width: parent.width
-                font.pixelSize: 20
-                placeholderText: qsTr("Página o artículo")
-                inputMethodHints: Qt.ImhPreferNumbers | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
-                onTextEdited: { goTo.asked = 0; goTo.complaint = "" }
-                onAccepted: goTo.look()
+                spacing: 8
+                TextField {
+                    id: pageField
+                    objectName: "pageField"
+                    width: parent.width
+                    font.pixelSize: 20
+                    placeholderText: qsTr("Página o artículo")
+                    inputMethodHints: Qt.ImhPreferNumbers | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                    onTextEdited: { goToPanel.asked = 0; goToPanel.complaint = "" }
+                    onAccepted: goToPanel.look()
+                }
+                Label {
+                    objectName: "goToHelp"
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: 14
+                    color: goToPanel.complaint !== "" ? (window.night ? "#f2a19a" : "#b3261e") : window.mutedColor
+                    text: goToPanel.asked > 0 ? qsTr("Buscando…") : goToPanel.complaint !== "" ? goToPanel.complaint
+                          : qsTr("Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2».").arg(window.pageCount)
+                }
             }
-            Label {
-                objectName: "goToHelp"
-                width: parent.width
-                wrapMode: Text.WordWrap
-                font.pixelSize: 14
-                color: goTo.complaint !== "" ? (window.night ? "#f2a19a" : "#b3261e") : window.mutedColor
-                text: goTo.asked > 0 ? qsTr("Buscando…") : goTo.complaint !== "" ? goTo.complaint
-                      : qsTr("Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2».").arg(window.pageCount)
-            }
-        }
-        footer: DialogButtonBox {
-            Button {
-                text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
-                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
-            }
-            Button {
-                objectName: "ir"
-                text: qsTr("Ir"); flat: true; focusPolicy: Qt.NoFocus
-                enabled: pageField.text.trim() !== "" && goTo.asked === 0
-                onClicked: goTo.look()
+            footer: DialogButtonBox {
+                Button {
+                    text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                }
+                Button {
+                    objectName: "ir"
+                    text: qsTr("Ir"); flat: true; focusPolicy: Qt.NoFocus
+                    enabled: pageField.text.trim() !== "" && goToPanel.asked === 0
+                    onClicked: goToPanel.look()
+                }
             }
         }
     }
@@ -2131,27 +2183,46 @@ ApplicationWindow {
         }
     }
 
-    // The signature while it is placed: one finger moves it, its corner (or
-    // two fingers) makes it bigger. The page under it can still be moved.
+    // What is being placed: one finger moves it, a touch on the page brings it
+    // there, its corner makes it bigger. The page under it can still be moved.
     Item {
         id: stamp
         objectName: "stamp"
-        visible: window.signing
-        height: width * window.reader.forms.signatureRatio
-        readonly property real least: 60
+        visible: window.signing && !resting
+        height: width * ratio
+        property real ratio: 0.4
+        property real least: 60
+        property string source: ""
+        property bool resting: false  // a mark was just put: hidden till the next touch
+        readonly property bool small: width < 56 || height < 40  // for a finger: more room around it
+        function goTo(point) {
+            x = point.x - width / 2
+            y = point.y - height / 2
+            within()
+            if (resting) { resting = false; reportBars.restart() }
+        }
         function within() {
             x = Math.max(-width / 3, Math.min(window.width - width * 2 / 3, x))
             y = Math.max(window.topCover, Math.min(window.height - bottomBar.height - height, y))
         }
         Rectangle {
-            anchors { fill: parent; margins: -8 }
+            anchors { fill: parent; margins: stamp.small ? -5 : -8 }
             color: Qt.alpha(window.accentColor, 0.10)
             border.width: 2; border.color: window.accentColor
             radius: 6
         }
-        Image { anchors.fill: parent; source: window.reader.forms.signature; cache: false; smooth: true; mipmap: true }
+        Image { anchors.fill: parent; source: stamp.source; cache: false; smooth: true; mipmap: true }
+        MarkIcon { anchors.fill: parent; visible: window.placingMark; kind: window.placing }
+        Label {
+            anchors.fill: parent
+            visible: window.placing === "today"
+            text: window.reader.forms.today
+            color: "#1a1a1a"
+            font.pixelSize: 100; fontSizeMode: Text.Fit; minimumPixelSize: 4
+            verticalAlignment: Text.AlignVCenter
+        }
         MouseArea {
-            anchors { fill: parent; margins: -12 }
+            anchors { fill: parent; margins: stamp.small ? -28 : -12 }
             preventStealing: true
             property point from
             onPressed: (mouse) => from = Qt.point(mouse.x, mouse.y)
@@ -2165,7 +2236,8 @@ ApplicationWindow {
             id: stampCorner
             objectName: "firma-esquina"
             width: 28; height: 28; radius: 14
-            x: parent.width + 8 - width / 2; y: parent.height + 8 - height / 2
+            readonly property real away: stamp.small ? 22 : 8  // clear of a small one
+            x: parent.width + away - width / 2; y: parent.height + away - height / 2
             color: window.accentColor
             border.width: 2; border.color: "white"
             MouseArea {
@@ -2173,7 +2245,7 @@ ApplicationWindow {
                 preventStealing: true
                 onPositionChanged: (mouse) => {
                     var p = mapToItem(stamp, mouse.x, mouse.y)
-                    stamp.width = Math.max(stamp.least, Math.min(window.width * 0.95, p.x - 8))
+                    stamp.width = Math.max(stamp.least, Math.min(window.width * 0.95, p.x - stampCorner.away))
                     stamp.within()
                 }
             }
@@ -2301,123 +2373,126 @@ ApplicationWindow {
 
     // ---- A note: write it, read it, change it or remove it. Near the top,
     // clear of the keyboard. ----
-    Dialog {
+    Later {
         id: noteEditor
-        objectName: "noteEditor"
-        property var place: null  // a new note: {page, fx, fy}
-        property var note: null   // a note that is there: {page, name, text}
-        property bool thrownAway: false  // "Cancelar" or "Borrar", on purpose
-        function openNew(at) {
-            place = at
-            note = null
-            noteText.text = ""
-            open()
-            window.reader.log("Nota nueva en la página " + (at.page + 1))
-        }
-        function openNote(found) {
-            place = null
-            note = found
-            noteText.text = found.text
-            open()
-            window.reader.log("Nota abierta: «" + found.text.slice(0, 40) + "»")
-        }
-        modal: true
-        x: (window.width - width) / 2
-        y: window.statusBar + 56
-        width: Math.min(window.width - 32, 420)
-        title: note ? qsTr("Nota") : qsTr("Nota nueva")
-        background: Rectangle { color: window.barColor; radius: 16 }
-        onAboutToShow: thrownAway = false
-        onOpened: {
-            // Later: the popup gives the focus back to the last button pressed in it.
-            Qt.callLater(function () {
-                noteText.forceActiveFocus()
-                noteText.cursorPosition = noteText.length
-            })
-            Qt.inputMethod.show()
-            reportNote.restart()
-        }
-        onClosed: {
-            Qt.inputMethod.hide()
-            draftTimer.stop()
-            // Closed with Back or touching outside: what was written stays.
-            if (!thrownAway && noteText.text.trim() !== "") keep()
-            window.marks.noteDraft(-1, 0, 0, "", "")  // kept or thrown away: no draft any more
-        }
-        Timer {
-            id: draftTimer
-            interval: 2000
-            onTriggered: {
-                var n = noteEditor.note, p = noteEditor.place
-                if (n) window.marks.noteDraft(n.page, 0, 0, n.name, noteText.text)
-                else if (p) window.marks.noteDraft(p.page, p.fx, p.fy, "", noteText.text)
+        Dialog {
+            id: noteEditorPanel
+            objectName: "noteEditor"
+            property var place: null  // a new note: {page, fx, fy}
+            property var note: null   // a note that is there: {page, name, text}
+            property bool thrownAway: false  // "Cancelar" or "Borrar", on purpose
+            function openNew(at) {
+                place = at
+                note = null
+                noteText.text = ""
+                open()
+                window.reader.log("Nota nueva en la página " + (at.page + 1))
             }
-        }
-        Timer {
-            id: reportNote
-            interval: 400
-            onTriggered: {
-                window.report("guardarNota", saveNote)
-                window.report("borrarNota", removeNote)
+            function openNote(found) {
+                place = null
+                note = found
+                noteText.text = found.text
+                open()
+                window.reader.log("Nota abierta: «" + found.text.slice(0, 40) + "»")
             }
-        }
-        ScrollView {
-            width: parent.width
-            height: Math.min(200, Math.max(96, noteText.implicitHeight))
-            TextArea {
-                id: noteText
-                objectName: "noteText"
-                // What is written is kept apart every two seconds: if the app
-                // is closed by force, the note comes back.
-                onTextChanged: if (noteEditor.opened) draftTimer.restart()
-                placeholderText: qsTr("Escribe la nota")
-                wrapMode: TextEdit.Wrap
-                font.pixelSize: 17
+            modal: true
+            x: (window.width - width) / 2
+            y: window.statusBar + 56
+            width: Math.min(window.width - 32, 420)
+            title: note ? qsTr("Nota") : qsTr("Nota nueva")
+            background: Rectangle { color: window.barColor; radius: 16 }
+            onAboutToShow: thrownAway = false
+            onOpened: {
+                // Later: the popup gives the focus back to the last button pressed in it.
+                Qt.callLater(function () {
+                    noteText.forceActiveFocus()
+                    noteText.cursorPosition = noteText.length
+                })
+                Qt.inputMethod.show()
+                reportNote.restart()
             }
-        }
-        footer: DialogButtonBox {
-            Button {
-                id: removeNote
-                objectName: "borrarNota"
-                visible: noteEditor.note !== null
-                text: qsTr("Borrar"); flat: true; focusPolicy: Qt.NoFocus
-                DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
-                onClicked: {
-                    var n = noteEditor.note
-                    noteEditor.thrownAway = true
-                    noteEditor.close()
-                    if (window.marks.remove(n.page, n.name)) notice.show(qsTr("Nota borrada"))
+            onClosed: {
+                Qt.inputMethod.hide()
+                draftTimer.stop()
+                // Closed with Back or touching outside: what was written stays.
+                if (!thrownAway && noteText.text.trim() !== "") keep()
+                window.marks.noteDraft(-1, 0, 0, "", "")  // kept or thrown away: no draft any more
+            }
+            Timer {
+                id: draftTimer
+                interval: 2000
+                onTriggered: {
+                    var n = noteEditorPanel.note, p = noteEditorPanel.place
+                    if (n) window.marks.noteDraft(n.page, 0, 0, n.name, noteText.text)
+                    else if (p) window.marks.noteDraft(p.page, p.fx, p.fy, "", noteText.text)
                 }
             }
-            Button {
-                text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
-                onPressed: noteEditor.thrownAway = true
-                onCanceled: noteEditor.thrownAway = false
-                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
-            }
-            Button {
-                id: saveNote
-                objectName: "guardarNota"
-                text: qsTr("Guardar"); flat: true; focusPolicy: Qt.NoFocus
-                enabled: noteText.text.trim() !== "" || noteEditor.note !== null
-                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
-            }
-        }
-        onAccepted: if (note && noteText.text.trim() === "") {
-            thrownAway = true
-            if (window.marks.remove(note.page, note.name)) notice.show(qsTr("Nota borrada"))
-        }
-        function keep() {
-            if (note) {
-                if (noteText.text.trim() !== note.text.trim()
-                           && window.marks.editNote(note.page, note.name, noteText.text)) {
-                    notice.show(qsTr("Nota cambiada"))
+            Timer {
+                id: reportNote
+                interval: 400
+                onTriggered: {
+                    window.report("guardarNota", saveNote)
+                    window.report("borrarNota", removeNote)
                 }
-            } else if (place && window.marks.addNote(place.page, place.fx, place.fy, noteText.text)) {
-                notice.show(qsTr("Nota puesta"))
-                var at = window.sceneOf(place.page, place.fx, place.fy)  // for the emulator test
-                if (at) window.reader.log("Sitio nota " + Math.round(at.x * window.dpr) + " "
-                                          + Math.round(at.y * window.dpr))
+            }
+            ScrollView {
+                width: parent.width
+                height: Math.min(200, Math.max(96, noteText.implicitHeight))
+                TextArea {
+                    id: noteText
+                    objectName: "noteText"
+                    // What is written is kept apart every two seconds: if the app
+                    // is closed by force, the note comes back.
+                    onTextChanged: if (noteEditorPanel.opened) draftTimer.restart()
+                    placeholderText: qsTr("Escribe la nota")
+                    wrapMode: TextEdit.Wrap
+                    font.pixelSize: 17
+                }
+            }
+            footer: DialogButtonBox {
+                Button {
+                    id: removeNote
+                    objectName: "borrarNota"
+                    visible: noteEditorPanel.note !== null
+                    text: qsTr("Borrar"); flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
+                    onClicked: {
+                        var n = noteEditorPanel.note
+                        noteEditorPanel.thrownAway = true
+                        noteEditorPanel.close()
+                        if (window.marks.remove(n.page, n.name)) notice.show(qsTr("Nota borrada"))
+                    }
+                }
+                Button {
+                    text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
+                    onPressed: noteEditorPanel.thrownAway = true
+                    onCanceled: noteEditorPanel.thrownAway = false
+                    DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                }
+                Button {
+                    id: saveNote
+                    objectName: "guardarNota"
+                    text: qsTr("Guardar"); flat: true; focusPolicy: Qt.NoFocus
+                    enabled: noteText.text.trim() !== "" || noteEditorPanel.note !== null
+                    DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                }
+            }
+            onAccepted: if (note && noteText.text.trim() === "") {
+                thrownAway = true
+                if (window.marks.remove(note.page, note.name)) notice.show(qsTr("Nota borrada"))
+            }
+            function keep() {
+                if (note) {
+                    if (noteText.text.trim() !== note.text.trim()
+                               && window.marks.editNote(note.page, note.name, noteText.text)) {
+                        notice.show(qsTr("Nota cambiada"))
+                    }
+                } else if (place && window.marks.addNote(place.page, place.fx, place.fy, noteText.text)) {
+                    notice.show(qsTr("Nota puesta"))
+                    var at = window.sceneOf(place.page, place.fx, place.fy)  // for the emulator test
+                    if (at) window.reader.log("Sitio nota " + Math.round(at.x * window.dpr) + " "
+                                              + Math.round(at.y * window.dpr))
+                }
             }
         }
     }
@@ -2552,6 +2627,115 @@ ApplicationWindow {
     }
     property var versionList: []
     property var asideList: []
+    // Rellenar con mis datos, when there are those of more than one.
+    Popup {
+        id: whoseData
+        objectName: "whoseData"
+        property var given: []
+        modal: true
+        x: (window.width - window.sheetWidth) / 2
+        y: window.height - height
+        width: window.sheetWidth
+        height: Math.min(implicitHeight, window.height - window.statusBar - 24)
+        padding: 8
+        bottomPadding: 8 + window.gestureBar
+        background: Rectangle { color: window.barColor; radius: 16 }
+        contentItem: ListView {
+            implicitHeight: contentHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            header: Label {
+                width: ListView.view.width
+                padding: 12
+                text: qsTr("¿Con los datos de quién?")
+                wrapMode: Text.WordWrap
+                font.pixelSize: 18; font.bold: true
+                color: window.inkColor
+            }
+            model: whoseData.given
+            delegate: ItemDelegate {
+                required property var modelData
+                objectName: "datos-de-" + modelData.who
+                width: ListView.view.width
+                text: modelData.title
+                onClicked: { whoseData.close(); window.fillWithDataOf(modelData.who) }
+            }
+        }
+    }
+    // Sellos e iniciales: what to put on the page.
+    Popup {
+        id: stampMenu
+        objectName: "stampMenu"
+        modal: true
+        x: (window.width - window.sheetWidth) / 2
+        y: window.height - height
+        width: window.sheetWidth
+        padding: 8
+        bottomPadding: 8 + window.gestureBar
+        background: Rectangle { color: window.barColor; radius: 16 }
+        property bool initials: false
+        onAboutToShow: initials = window.reader.forms.picture("iniciales") !== ""
+        onOpened: reportStamps.restart()
+        function choose(kind) { close(); window.startPlacing(kind) }
+        Timer {
+            id: reportStamps
+            interval: 300
+            onTriggered: {
+                for (var i = 0; i < stampRow.count; i++) window.report("sello-" + stampRow.itemAt(i).modelData, stampRow.itemAt(i))
+                window.report("sello-today", stampToday)
+                window.report("sello-iniciales", stampInitials)
+            }
+        }
+        Column {
+            width: parent.width
+            Label {
+                width: parent.width
+                padding: 12
+                text: qsTr("Sellos e iniciales")
+                font.pixelSize: 18; font.bold: true
+                color: window.inkColor
+            }
+            Row {
+                width: parent.width
+                Repeater {
+                    id: stampRow
+                    model: ["check", "cross", "dot"]
+                    delegate: ItemDelegate {
+                        required property string modelData
+                        objectName: "sello-" + modelData
+                        width: parent.width / 3
+                        height: 64
+                        contentItem: Item {
+                            MarkIcon { anchors.centerIn: parent; width: 28; height: 28; kind: modelData; colour: window.inkColor }
+                        }
+                        onClicked: stampMenu.choose(modelData)
+                        Accessible.name: ({ check: qsTr("Marca de visto"), cross: qsTr("Aspa"), dot: qsTr("Punto") })[modelData]
+                    }
+                }
+            }
+            ItemDelegate {
+                id: stampToday
+                objectName: "sello-today"
+                width: parent.width
+                text: qsTr("Fecha de hoy: %1").arg(window.reader.forms.today)
+                onClicked: stampMenu.choose("today")
+            }
+            ItemDelegate {
+                id: stampInitials
+                objectName: "sello-iniciales"
+                width: parent.width
+                text: qsTr("Mis iniciales")
+                onClicked: stampMenu.choose("iniciales")
+            }
+            ItemDelegate {
+                objectName: "sello-otras-iniciales"
+                width: parent.width
+                visible: stampMenu.initials
+                text: qsTr("Dibujar otras iniciales")
+                onClicked: { stampMenu.close(); window.drawSignature("iniciales") }
+            }
+        }
+    }
     Popup {
         id: docMenu
         objectName: "docMenu"
@@ -2616,7 +2800,13 @@ ApplicationWindow {
                     objectName: "menu-firmar"
                     width: parent.width
                     text: qsTr("Firmar")
-                    onClicked: { docMenu.close(); window.startSigning() }
+                    onClicked: { docMenu.close(); window.startPlacing("firma") }
+                }
+                ItemDelegate {
+                    objectName: "menu-sellos"
+                    width: parent.width
+                    text: qsTr("Sellos e iniciales")
+                    onClicked: { docMenu.close(); stampMenu.open() }
                 }
                 ItemDelegate {
                     objectName: "menu-copia"
@@ -2700,239 +2890,251 @@ ApplicationWindow {
     }
     // Earlier versions: how the PDF was before each first Guardar of a day of
     // work. Going back to one keeps how it is now as one more version.
-    Dialog {
+    Later {
         id: versionsDialog
-        objectName: "versionsDialog"
-        property int chosen: -1
-        modal: true
-        x: (window.width - width) / 2
-        y: window.statusBar + 56
-        width: Math.min(window.width - 32, 420)
-        title: chosen < 0 ? qsTr("Versiones anteriores") : qsTr("¿Volver a esta versión?")
-        background: Rectangle { color: window.barColor; radius: 16 }
-        onAboutToShow: chosen = -1
-        onOpened: reportVersions.restart()
-        Timer {
-            id: reportVersions
-            interval: 300
-            onTriggered: {
-                if (versionRows.count > 0) window.report("version-0", versionRows.itemAtIndex(0))
-                window.report("volver-version", backToVersion)
-            }
-        }
-        Column {
-            width: parent.width
-            spacing: 8
-            Label {
-                width: parent.width
-                wrapMode: Text.WordWrap
-                color: window.inkColor
-                visible: versionsDialog.chosen < 0
-                text: window.versionList.length === 0
-                      ? qsTr("Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba.")
-                      : qsTr("Cómo estaba el PDF antes de guardar. Toca una para volver a ella.")
-            }
-            ListView {
-                id: versionRows
-                width: parent.width
-                height: Math.min(contentHeight, window.height * 0.45)
-                clip: true
-                visible: versionsDialog.chosen < 0
-                model: window.versionList
-                delegate: ItemDelegate {
-                    required property var modelData
-                    required property int index
-                    objectName: "version-" + index
-                    width: versionRows.width
-                    text: window.whenText(modelData.when) + " · " + window.sizeText(modelData.size)
-                    onClicked: versionsDialog.chosen = modelData.index
+        Dialog {
+            id: versionsDialogPanel
+            objectName: "versionsDialog"
+            property int chosen: -1
+            modal: true
+            x: (window.width - width) / 2
+            y: window.statusBar + 56
+            width: Math.min(window.width - 32, 420)
+            title: chosen < 0 ? qsTr("Versiones anteriores") : qsTr("¿Volver a esta versión?")
+            background: Rectangle { color: window.barColor; radius: 16 }
+            onAboutToShow: chosen = -1
+            onOpened: reportVersions.restart()
+            Timer {
+                id: reportVersions
+                interval: 300
+                onTriggered: {
+                    if (versionRows.count > 0) window.report("version-0", versionRows.itemAtIndex(0))
+                    window.report("volver-version", backToVersion)
                 }
             }
-            Label {
+            Column {
                 width: parent.width
-                wrapMode: Text.WordWrap
-                color: window.inkColor
-                visible: versionsDialog.chosen >= 0
-                text: (versionsDialog.chosen >= 0
-                       ? qsTr("El PDF volverá a como estaba el %1.").arg(window.whenText(window.versionList[versionsDialog.chosen].when))
-                       : "")
-                      + " " + qsTr("Cómo está ahora se guarda también como versión, así que puedes volver.")
-                      + (window.marks.changed ? " " + qsTr("Lo que no has guardado se aparta y lo puedes recuperar.") : "")
+                spacing: 8
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    color: window.inkColor
+                    visible: versionsDialogPanel.chosen < 0
+                    text: window.versionList.length === 0
+                          ? qsTr("Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba.")
+                          : qsTr("Cómo estaba el PDF antes de guardar. Toca una para volver a ella.")
+                }
+                ListView {
+                    id: versionRows
+                    width: parent.width
+                    height: Math.min(contentHeight, window.height * 0.45)
+                    clip: true
+                    visible: versionsDialogPanel.chosen < 0
+                    model: window.versionList
+                    delegate: ItemDelegate {
+                        required property var modelData
+                        required property int index
+                        objectName: "version-" + index
+                        width: versionRows.width
+                        text: window.whenText(modelData.when) + " · " + window.sizeText(modelData.size)
+                        onClicked: versionsDialogPanel.chosen = modelData.index
+                    }
+                }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    color: window.inkColor
+                    visible: versionsDialogPanel.chosen >= 0
+                    text: (versionsDialogPanel.chosen >= 0
+                           ? qsTr("El PDF volverá a como estaba el %1.").arg(window.whenText(window.versionList[versionsDialogPanel.chosen].when))
+                           : "")
+                          + " " + qsTr("Cómo está ahora se guarda también como versión, así que puedes volver.")
+                          + (window.marks.changed ? " " + qsTr("Lo que no has guardado se aparta y lo puedes recuperar.") : "")
+                }
             }
-        }
-        footer: DialogButtonBox {
-            Button {
-                text: versionsDialog.chosen < 0 ? qsTr("Cerrar") : qsTr("Cancelar")
-                flat: true; focusPolicy: Qt.NoFocus
-                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
-            }
-            Button {
-                id: backToVersion
-                objectName: "volver-version"
-                visible: versionsDialog.chosen >= 0
-                text: qsTr("Volver a esta"); flat: true; focusPolicy: Qt.NoFocus
-                onVisibleChanged: if (visible) reportVersions.restart()
-                onClicked: {
-                    var which = versionsDialog.chosen
-                    versionsDialog.close()
-                    if (!window.reader.restoreVersion(which)) notice.show(qsTr("No se ha podido volver a esa versión"), false)
+            footer: DialogButtonBox {
+                Button {
+                    text: versionsDialogPanel.chosen < 0 ? qsTr("Cerrar") : qsTr("Cancelar")
+                    flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                }
+                Button {
+                    id: backToVersion
+                    objectName: "volver-version"
+                    visible: versionsDialogPanel.chosen >= 0
+                    text: qsTr("Volver a esta"); flat: true; focusPolicy: Qt.NoFocus
+                    onVisibleChanged: if (visible) reportVersions.restart()
+                    onClicked: {
+                        var which = versionsDialogPanel.chosen
+                        versionsDialogPanel.close()
+                        if (!window.reader.restoreVersion(which)) notice.show(qsTr("No se ha podido volver a esa versión"), false)
+                    }
                 }
             }
         }
     }
     // Changes set aside with "No guardar": kept some days, as on the computer.
-    Dialog {
+    Later {
         id: asideDialog
-        objectName: "asideDialog"
-        modal: true
-        x: (window.width - width) / 2
-        y: window.statusBar + 56
-        width: Math.min(window.width - 32, 420)
-        title: qsTr("Cambios que no guardaste")
-        background: Rectangle { color: window.barColor; radius: 16 }
-        onOpened: reportAside.restart()
-        Timer {
-            id: reportAside
-            interval: 300
-            onTriggered: if (asideRows.count > 0) window.report("apartado-0", asideRows.itemAtIndex(0))
-        }
-        Column {
-            width: parent.width
-            spacing: 8
-            Label {
-                width: parent.width
-                wrapMode: Text.WordWrap
-                color: window.inkColor
-                text: qsTr("Se guardan unos días por si pulsaste «No guardar» con prisa. Toca uno para ponerlo otra vez en el documento.")
+        Dialog {
+            id: asideDialogPanel
+            objectName: "asideDialog"
+            modal: true
+            x: (window.width - width) / 2
+            y: window.statusBar + 56
+            width: Math.min(window.width - 32, 420)
+            title: qsTr("Cambios que no guardaste")
+            background: Rectangle { color: window.barColor; radius: 16 }
+            onOpened: reportAside.restart()
+            Timer {
+                id: reportAside
+                interval: 300
+                onTriggered: if (asideRows.count > 0) window.report("apartado-0", asideRows.itemAtIndex(0))
             }
-            ListView {
-                id: asideRows
+            Column {
                 width: parent.width
-                height: Math.min(contentHeight, window.height * 0.45)
-                clip: true
-                model: window.asideList
-                delegate: ItemDelegate {
-                    required property var modelData
-                    required property int index
-                    objectName: "apartado-" + index
-                    width: asideRows.width
-                    text: window.whenText(modelData.when) + " · "
-                          + (modelData.count === 1 ? qsTr("1 cambio") : qsTr("%1 cambios").arg(modelData.count))
-                    onClicked: {
-                        asideDialog.close()
-                        var brought = window.reader.bringBack(modelData.index)
-                        if (brought > 0)
-                            notice.show(brought === 1 ? qsTr("Se ha recuperado 1 cambio")
-                                                      : qsTr("Se han recuperado %1 cambios").arg(brought), false)
-                        else notice.show(qsTr("No se ha podido recuperar"), false)
+                spacing: 8
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    color: window.inkColor
+                    text: qsTr("Se guardan unos días por si pulsaste «No guardar» con prisa. Toca uno para ponerlo otra vez en el documento.")
+                }
+                ListView {
+                    id: asideRows
+                    width: parent.width
+                    height: Math.min(contentHeight, window.height * 0.45)
+                    clip: true
+                    model: window.asideList
+                    delegate: ItemDelegate {
+                        required property var modelData
+                        required property int index
+                        objectName: "apartado-" + index
+                        width: asideRows.width
+                        text: window.whenText(modelData.when) + " · "
+                              + (modelData.count === 1 ? qsTr("1 cambio") : qsTr("%1 cambios").arg(modelData.count))
+                        onClicked: {
+                            asideDialogPanel.close()
+                            var brought = window.reader.bringBack(modelData.index)
+                            if (brought > 0)
+                                notice.show(brought === 1 ? qsTr("Se ha recuperado 1 cambio")
+                                                          : qsTr("Se han recuperado %1 cambios").arg(brought), false)
+                            else notice.show(qsTr("No se ha podido recuperar"), false)
+                        }
                     }
                 }
             }
-        }
-        footer: DialogButtonBox {
-            Button {
-                text: qsTr("Cerrar"); flat: true; focusPolicy: Qt.NoFocus
-                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            footer: DialogButtonBox {
+                Button {
+                    text: qsTr("Cerrar"); flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                }
             }
         }
     }
 
     // ---- Back with changes not saved: save them in the PDF or not. ----
-    Dialog {
+    Later {
         id: saveQuestion
-        objectName: "saveQuestion"
-        property bool leaving: false  // saving to leave: out of the app once saved
-        modal: true
-        x: (window.width - width) / 2
-        y: (window.height - height) / 2
-        width: Math.min(window.width - 32, 420)
-        title: qsTr("¿Guardar los cambios?")
-        background: Rectangle { color: window.barColor; radius: 16 }
-        onOpened: reportQuestion.restart()
-        Timer {
-            id: reportQuestion
-            interval: 400
-            onTriggered: {
-                window.report("pregunta-guardar", askSave)
-                window.report("pregunta-no-guardar", askDiscard)
-            }
-        }
-        Label {
-            width: parent.width
-            wrapMode: Text.WordWrap
-            text: qsTr("Lo que has marcado en «%1» todavía no está en el PDF.").arg(window.reader.name)
-            color: window.inkColor
-            font.pixelSize: 16
-        }
-        footer: DialogButtonBox {
-            Button {
-                id: askDiscard
-                objectName: "pregunta-no-guardar"
-                text: qsTr("No guardar"); flat: true; focusPolicy: Qt.NoFocus
-                DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
-                onClicked: {
-                    saveQuestion.close()
-                    window.reader.discard(true)
+        Dialog {
+            id: saveQuestionPanel
+            objectName: "saveQuestion"
+            property bool leaving: false  // saving to leave: out of the app once saved
+            modal: true
+            x: (window.width - width) / 2
+            y: (window.height - height) / 2
+            width: Math.min(window.width - 32, 420)
+            title: qsTr("¿Guardar los cambios?")
+            background: Rectangle { color: window.barColor; radius: 16 }
+            onOpened: reportQuestion.restart()
+            Timer {
+                id: reportQuestion
+                interval: 400
+                onTriggered: {
+                    window.report("pregunta-guardar", askSave)
+                    window.report("pregunta-no-guardar", askDiscard)
                 }
             }
-            Button {
-                text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
-                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            Label {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: qsTr("Lo que has marcado en «%1» todavía no está en el PDF.").arg(window.reader.name)
+                color: window.inkColor
+                font.pixelSize: 16
             }
-            Button {
-                id: askSave
-                objectName: "pregunta-guardar"
-                text: qsTr("Guardar"); flat: true; focusPolicy: Qt.NoFocus
-                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            footer: DialogButtonBox {
+                Button {
+                    id: askDiscard
+                    objectName: "pregunta-no-guardar"
+                    text: qsTr("No guardar"); flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
+                    onClicked: {
+                        saveQuestionPanel.close()
+                        window.reader.discard(true)
+                    }
+                }
+                Button {
+                    text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                }
+                Button {
+                    id: askSave
+                    objectName: "pregunta-guardar"
+                    text: qsTr("Guardar"); flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                }
             }
-        }
-        onAccepted: {
-            leaving = true
-            window.reader.save()
+            onAccepted: {
+                leaving = true
+                window.reader.save()
+            }
         }
     }
 
     // ---- A link to the web: where it goes, before leaving the app. ----
-    Dialog {
+    Later {
         id: linkQuestion
-        objectName: "linkQuestion"
-        property string url
-        modal: true
-        x: (window.width - width) / 2
-        y: (window.height - height) / 2
-        width: Math.min(window.width - 32, 420)
-        title: url.toLowerCase().startsWith("http") ? qsTr("¿Abrir en el navegador?") : qsTr("¿Abrir el enlace?")
-        background: Rectangle { color: window.barColor; radius: 16 }
-        onOpened: window.reader.log("Enlace fuera: " + url)
-        Label {
-            width: parent.width
-            text: linkQuestion.url
-            wrapMode: Text.WrapAnywhere
-            maximumLineCount: 5
-            elide: Text.ElideRight
-            color: window.inkColor
-            font.pixelSize: 15
-        }
-        footer: DialogButtonBox {
-            Button {
-                text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
-                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+        Dialog {
+            id: linkQuestionPanel
+            objectName: "linkQuestion"
+            property string url
+            modal: true
+            x: (window.width - width) / 2
+            y: (window.height - height) / 2
+            width: Math.min(window.width - 32, 420)
+            title: url.toLowerCase().startsWith("http") ? qsTr("¿Abrir en el navegador?") : qsTr("¿Abrir el enlace?")
+            background: Rectangle { color: window.barColor; radius: 16 }
+            onOpened: window.reader.log("Enlace fuera: " + url)
+            Label {
+                width: parent.width
+                text: linkQuestionPanel.url
+                wrapMode: Text.WrapAnywhere
+                maximumLineCount: 5
+                elide: Text.ElideRight
+                color: window.inkColor
+                font.pixelSize: 15
             }
-            Button {
-                objectName: "abrir-enlace"
-                text: qsTr("Abrir"); flat: true; focusPolicy: Qt.NoFocus
-                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            footer: DialogButtonBox {
+                Button {
+                    text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                }
+                Button {
+                    objectName: "abrir-enlace"
+                    text: qsTr("Abrir"); flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                }
             }
+            onAccepted: if (!window.reader.openLink(url)) notice.show(qsTr("No se ha podido abrir el enlace"), false)
         }
-        onAccepted: if (!window.reader.openLink(url)) notice.show(qsTr("No se ha podido abrir el enlace"), false)
     }
 
     // ---- A PDF that asks for its password. ----
     Connections {
         target: window.reader
         function onPasswordNeeded(name, tried) {
-            passwordDialog.name = name
-            passwordDialog.wrong = tried
+            passwordDialog.made().name = name
+            passwordDialog.made().wrong = tried
             passwordDialog.open()
         }
         function onOpenFailed(name, why) {
@@ -2942,65 +3144,68 @@ ApplicationWindow {
                         : qsTr("«%1» está dañado y no se puede abrir").arg(name), false)
         }
     }
-    Dialog {
+    Later {
         id: passwordDialog
-        objectName: "passwordDialog"
-        property string name
-        property bool wrong: false
-        modal: true
-        x: (window.width - width) / 2
-        y: window.statusBar + 56
-        width: Math.min(window.width - 32, 420)
-        title: qsTr("PDF con contraseña")
-        background: Rectangle { color: window.barColor; radius: 16 }
-        onOpened: {
-            passwordField.text = ""
-            passwordField.forceActiveFocus()
-            Qt.inputMethod.show()
-            reportPassword.restart()
-        }
-        onClosed: { passwordField.text = ""; Qt.inputMethod.hide() }
-        Timer { id: reportPassword; interval: 400; onTriggered: window.report("abrir-contrasena", unlockButton) }
-        onAccepted: window.reader.unlock(passwordField.text)
-        Column {
-            width: parent.width
-            spacing: 12
-            Label {
+        Dialog {
+            id: passwordDialogPanel
+            objectName: "passwordDialog"
+            property string name
+            property bool wrong: false
+            modal: true
+            x: (window.width - width) / 2
+            y: window.statusBar + 56
+            width: Math.min(window.width - 32, 420)
+            title: qsTr("PDF con contraseña")
+            background: Rectangle { color: window.barColor; radius: 16 }
+            onOpened: {
+                passwordField.text = ""
+                passwordField.forceActiveFocus()
+                Qt.inputMethod.show()
+                reportPassword.restart()
+            }
+            onClosed: { passwordField.text = ""; Qt.inputMethod.hide() }
+            Timer { id: reportPassword; interval: 400; onTriggered: window.report("abrir-contrasena", unlockButton) }
+            onAccepted: window.reader.unlock(passwordField.text)
+            Column {
                 width: parent.width
-                wrapMode: Text.WordWrap
-                text: passwordDialog.wrong ? qsTr("Esa contraseña no es. Prueba otra vez con «%1».").arg(passwordDialog.name)
-                                           : qsTr("Escribe la contraseña de «%1».").arg(passwordDialog.name)
-                color: passwordDialog.wrong ? (window.night ? "#f2a19a" : "#b3261e") : window.inkColor
-                font.pixelSize: 16
+                spacing: 12
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    text: passwordDialogPanel.wrong ? qsTr("Esa contraseña no es. Prueba otra vez con «%1».").arg(passwordDialogPanel.name)
+                                               : qsTr("Escribe la contraseña de «%1».").arg(passwordDialogPanel.name)
+                    color: passwordDialogPanel.wrong ? (window.night ? "#f2a19a" : "#b3261e") : window.inkColor
+                    font.pixelSize: 16
+                }
+                TextField {
+                    id: passwordField
+                    objectName: "passwordField"
+                    width: parent.width
+                    placeholderText: qsTr("Contraseña")
+                    echoMode: showPassword.checked ? TextInput.Normal : TextInput.Password
+                    inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                    font.pixelSize: 18
+                    onAccepted: if (text !== "") passwordDialogPanel.accept()
+                }
+                CheckBox {
+                    id: showPassword
+                    objectName: "ver-contrasena"
+                    text: qsTr("Ver la contraseña")
+                    focusPolicy: Qt.NoFocus
+                }
             }
-            TextField {
-                id: passwordField
-                objectName: "passwordField"
-                width: parent.width
-                placeholderText: qsTr("Contraseña")
-                echoMode: showPassword.checked ? TextInput.Normal : TextInput.Password
-                inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
-                font.pixelSize: 18
-                onAccepted: if (text !== "") passwordDialog.accept()
-            }
-            CheckBox {
-                id: showPassword
-                objectName: "ver-contrasena"
-                text: qsTr("Ver la contraseña")
-                focusPolicy: Qt.NoFocus
-            }
-        }
-        footer: DialogButtonBox {
-            Button {
-                text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
-                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
-            }
-            Button {
-                id: unlockButton
-                objectName: "abrir-contrasena"
-                text: qsTr("Abrir"); flat: true; focusPolicy: Qt.NoFocus
-                enabled: passwordField.text !== ""
-                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            footer: DialogButtonBox {
+                Button {
+                    text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                }
+                Button {
+                    id: unlockButton
+                    objectName: "abrir-contrasena"
+                    text: qsTr("Abrir"); flat: true; focusPolicy: Qt.NoFocus
+                    enabled: passwordField.text !== ""
+                    DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                }
             }
         }
     }
