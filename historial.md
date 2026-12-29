@@ -91,3 +91,6 @@ Una línea por PR.
   a las líneas del plano. La escala se escribe o sale de algo que se sabe cuánto mide. Lista con totales, para copiarla a una hoja de cálculo.
 - PR 25 (29-dic-2026): «Imprimir», con la pantalla de impresión de Android: todas las páginas, unas o las pares e impares, varias por cara de papel
   o en folleto, con las marcas o sin ellas.
+- PR 26 (29-dic-2026): «Firmar con certificado», con un archivo .p12 o uno instalado en el móvil: vista en la página o sin ver, en los huecos de firma
+  del PDF, con sello de tiempo o cerrando el documento. «Comprobar firmas»: de quién es cada una, cuándo y si vale. Arreglado: el motor pintaba
+  una etiqueta naranja «SIGN» sobre los huecos por firmar.

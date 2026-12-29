@@ -30,6 +30,8 @@ the copy of the bootstrap that goes into the app, before it is packed:
 - Python can print a PDF (files/papiro-imprimir.txt: its path, how many
   sheets it has and what to say if the phone cannot): Android's own printing
   screen opens with it.
+- Python can sign with a certificate installed in the phone, whose key never
+  leaves Android (files/papiro-certificado.txt).
 - Python can keep the screen on while the page goes by itself or is read
   aloud (files/papiro-despierta.txt).
 - Results of other screens reach Qt: the activity kept them for its own
@@ -133,6 +135,10 @@ RECEIVE = r'''
                     papiroPrint(new File(folder, path));
                     return;
                 }
+                if ("papiro-certificado.txt".equals(path)) {
+                    papiroCertificate(new File(folder, path));
+                    return;
+                }
                 if ("papiro-foto.txt".equals(path)) {
                     new File(folder, path).delete();
                     new Thread(new Runnable() {
@@ -219,6 +225,76 @@ RECEIVE = r'''
                 }).start();
             }
         };
+    }
+
+    // Papiro: signing with a certificate installed in the phone. An order is
+    // its number, what to do and, a line each: "elegir" (Android's own list),
+    // "leer" ALIAS, or "firmar" ALIAS ALGORITHM DATA (base64). The answer, in
+    // files/papiro-certificado-hecho.txt: the number, "si" or "no", and the
+    // alias with its certificates, or the signature. The key never leaves
+    // Android, which asks for the PIN if it wants one.
+    private String papiroKeyLast = "";
+
+    private void papiroCertificate(File note) {
+        final String[] order = papiroRead(note).split("\n");
+        synchronized (this) {
+            if (order.length < 2 || order[0].equals(papiroKeyLast)) return;  // the same order seen twice
+            papiroKeyLast = order[0];
+        }
+        note.delete();
+        if ("elegir".equals(order[1])) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        android.security.KeyChain.choosePrivateKeyAlias(PythonActivity.this,
+                            new android.security.KeyChainAliasCallback() {
+                                public void alias(String alias) { papiroKeyDo(new String[] {order[0], "leer", alias}); }
+                            }, new String[] {"RSA", "EC"}, null, null, -1, null);
+                    } catch (Exception e) {
+                        Log.w(TAG, "Papiro: sin certificados", e);
+                        papiroKeyTold(order[0], null);
+                    }
+                }
+            });
+            return;
+        }
+        new Thread(new Runnable() { public void run() { papiroKeyDo(order); } }).start();
+    }
+
+    // (Never on the screen's thread: Android does not let it.)
+    private void papiroKeyDo(String[] order) {
+        StringBuilder told = new StringBuilder();
+        try {
+            if (order.length < 3 || order[2] == null) { papiroKeyTold(order[0], null); return; }
+            if ("leer".equals(order[1])) {
+                java.security.cert.X509Certificate[] chain = android.security.KeyChain.getCertificateChain(this, order[2]);
+                if (chain == null || chain.length == 0) { papiroKeyTold(order[0], null); return; }
+                told.append(order[2]);
+                for (java.security.cert.X509Certificate one : chain)
+                    told.append("\n").append(android.util.Base64.encodeToString(one.getEncoded(), android.util.Base64.NO_WRAP));
+            } else {
+                java.security.Signature signature = java.security.Signature.getInstance(order[3].trim());
+                signature.initSign(android.security.KeyChain.getPrivateKey(this, order[2]));
+                signature.update(android.util.Base64.decode(order[4].trim(), android.util.Base64.DEFAULT));
+                told.append(android.util.Base64.encodeToString(signature.sign(), android.util.Base64.NO_WRAP));
+            }
+            papiroKeyTold(order[0], told.toString());
+        } catch (Exception e) {
+            Log.w(TAG, "Papiro: el certificado del móvil no contesta", e);
+            papiroKeyTold(order[0], null);
+        }
+    }
+
+    private synchronized void papiroKeyTold(String number, String what) {
+        File partial = new File(getFilesDir(), "papiro-certificado-hecho.txt.parcial");
+        try (java.io.FileWriter writer = new java.io.FileWriter(partial)) {
+            writer.write(number + (what == null ? "\nno" : "\nsi\n" + what));
+        } catch (Exception e) {
+            Log.w(TAG, "Papiro: certificado sin apuntar", e);
+            return;
+        }
+        partial.renameTo(new File(getFilesDir(), "papiro-certificado-hecho.txt"));
+        Log.i(TAG, "Papiro: certificado del móvil " + (what == null ? "no" : "sí"));
     }
 
     // Papiro: a photo Qt cannot read (HEIC, mostly), files/foto.entrada, as a
@@ -601,7 +677,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "10"
+    version = "11"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False

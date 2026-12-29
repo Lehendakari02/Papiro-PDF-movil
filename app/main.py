@@ -149,7 +149,13 @@ class PageImages(QQuickImageProvider):
             r = page.rect
             clip = pymupdf.Rect(r.x0 + x0 * r.width, r.y0 + y0 * r.height,
                                 r.x0 + x1 * r.width, r.y0 + y1 * r.height)
-        pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip, alpha=False)
+        # (Without the orange «SIGN» flags the engine puts over the places to sign.)
+        plain = contextlib.nullcontext()
+        if self.document.is_form_pdf:
+            from app.core.forms import without_sign_flags
+            plain = without_sign_flags(self.document, page)
+        with plain:
+            pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip, alpha=False)
         image = QImage(pixmap.samples_mv, pixmap.width, pixmap.height,
                        pixmap.stride, QImage.Format.Format_RGB888).copy()
         self._link_lines(int(number), page, image, zoom, clip)
@@ -228,6 +234,7 @@ class Reader(QObject):
         self._attached = None
         self._measuring = None
         self._printing = None
+        self._certified = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -369,6 +376,14 @@ class Reader(QObject):
             import imprimir
             self._printing = imprimir.Printing(self, DATA / "imprimir", DATA / "papiro-imprimir.txt")
         return self._printing
+
+    @Property(QObject, constant=True)
+    def certified(self):
+        """Signing with a certificate, and checking signatures (app/certificado.py)."""
+        if self._certified is None:
+            import certificado
+            self._certified = certificado.Certified(self, DATA, DOCUMENTS)
+        return self._certified
 
     @Property(QObject, constant=True)
     def sending(self):
@@ -962,6 +977,8 @@ class Reader(QObject):
             self._converting.close()
         if self._comparing is not None:
             self._comparing.close()
+        if self._certified is not None:
+            self._certified.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()

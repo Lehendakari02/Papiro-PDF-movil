@@ -2,6 +2,10 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: en\nX-Source-Language: es\n"
 
+#: app/qml/CertificatePanel.qml
+msgid "%1 (pág. %2)"
+msgstr "%1 (p. %2)"
+
 #: app/qml/ComparePanel.qml
 #: app/qml/Main.qml
 msgid "%1 cambios"
@@ -171,6 +175,14 @@ msgstr "Alignment"
 #: app/qml/TextEditor.qml
 msgid "Alinear y separar líneas"
 msgstr "Line alignment and spacing"
+
+#: app/qml/SignaturesPanel.qml
+msgid "Android no conoce a la autoridad que dio el certificado. Puedes comprobarla en VALIDe, la web del Gobierno."
+msgstr "Android does not know the authority that issued the certificate. You can check it on VALIDe, the Spanish Government’s website."
+
+#: app/qml/CertificatePanel.qml
+msgid "Android no ha firmado con ese certificado."
+msgstr "Android did not sign with that certificate."
 
 #: app/qml/OutlinePanel.qml
 msgid "Anotación"
@@ -368,6 +380,10 @@ msgstr "Each page, an image"
 msgid "Cambiado"
 msgstr "Changed"
 
+#: app/qml/SignaturesPanel.qml
+msgid "Cambiado después de firmar"
+msgstr "Changed after it was signed"
+
 #: app/qml/Main.qml
 msgid "Cambiado. Alguna letra no está en la fuente del documento y va en %1."
 msgstr "Changed. Some letters are not in the document's font and are written in %1."
@@ -442,6 +458,10 @@ msgstr "Centre"
 msgid "Cerrar"
 msgstr "Close"
 
+#: app/qml/SignaturesPanel.qml
+msgid "Certificado de %1."
+msgstr "Certificate from %1."
+
 #: app/qml/MyData.qml
 msgid "CIF / NIF"
 msgstr "Company tax ID"
@@ -503,6 +523,10 @@ msgstr "Share the summary"
 msgid "Compartir…"
 msgstr "Share…"
 
+#: app/qml/Main.qml
+msgid "Comprobar firmas"
+msgstr "Check signatures"
+
 #: app/qml/FieldPanel.qml
 msgid "Con borde"
 msgstr "With a border"
@@ -510,6 +534,10 @@ msgstr "With a border"
 #: app/qml/Main.qml
 msgid "Con codo"
 msgstr "Elbow"
+
+#: app/qml/CertificatePanel.qml
+msgid "Con mi firma dibujada al lado"
+msgstr "With my drawn signature beside it"
 
 #: app/qml/ConvertPanel.qml
 #: app/qml/PrintPanel.qml
@@ -523,6 +551,14 @@ msgstr "Filled"
 #: app/qml/TextEditor.qml
 msgid "Con remates"
 msgstr "Serif"
+
+#: app/qml/CertificatePanel.qml
+msgid "Con sello de tiempo (usa internet; el PDF no sale del móvil)"
+msgstr "With a timestamp (uses the internet; the PDF does not leave the phone)"
+
+#: app/qml/CertificatePanel.qml
+msgid "Con un certificado digital, como el de la FNMT, la firma tiene validez legal. El certificado se queda en este móvil."
+msgstr "With a digital certificate, the signature is legally valid. The certificate stays on this phone."
 
 #: app/qml/PrintPanel.qml
 msgid "Con un marco en cada página"
@@ -554,6 +590,10 @@ msgstr "outline %1"
 #: app/qml/SendPanel.qml
 msgid "Contraseña"
 msgstr "Password"
+
+#: app/qml/CertificatePanel.qml
+msgid "Contraseña del certificado"
+msgstr "Certificate password"
 
 #: app/qml/SendPanel.qml
 msgid "Contraseña, de 4 letras o más"
@@ -675,6 +715,10 @@ msgstr "Data saved"
 msgid "Datos puestos"
 msgstr "Data filled in"
 
+#: app/qml/CertificatePanel.qml
+msgid "De %1. Vale hasta el %2."
+msgstr "From %1. Valid until %2."
+
 #: app/qml/PagesPanel.qml
 msgid "De la 1 a la %1. Con 0, al principio. También puedes dejar el dedo sobre una y llevarla."
 msgstr "From 1 to %1. With 0, at the start. You can also hold your finger on one and drag it."
@@ -716,6 +760,18 @@ msgstr "Automatic scrolling"
 #: app/qml/Main.qml
 msgid "Desplegable"
 msgstr "Drop-down"
+
+#: app/qml/SignaturesPanel.qml
+msgid "Después se han añadido notas o marcas, y está permitido."
+msgstr "Afterwards notes or marks were added, which is allowed."
+
+#: app/qml/SignaturesPanel.qml
+msgid "Después se han rellenado campos o añadido firmas, y está permitido."
+msgstr "Afterwards fields were filled in or signatures added, which is allowed."
+
+#: app/qml/SignaturesPanel.qml
+msgid "Después solo se han añadido otras firmas."
+msgstr "Afterwards only other signatures were added."
 
 #: app/qml/PagesPanel.qml
 msgid "Detrás de la página %1"
@@ -798,9 +854,17 @@ msgstr "Duplicated"
 msgid "Duplicar"
 msgstr "Duplicate"
 
+#: app/qml/CertificatePanel.qml
+msgid "Dónde"
+msgstr "Where"
+
 #: app/qml/Main.qml
 msgid "Editar texto"
 msgstr "Edit text"
+
+#: app/qml/CertificatePanel.qml
+msgid "El autor de este PDF no deja firmarlo."
+msgstr "The author of this PDF does not allow signing it."
 
 #: app/qml/ComparePanel.qml
 msgid "El de antes"
@@ -825,6 +889,10 @@ msgstr "The other one is…"
 #: app/qml/ComparePanel.qml
 msgid "El otro PDF es un escaneado sin texto: ábrelo y pasa antes «Reconocer texto»."
 msgstr "The other PDF is a scan with no text: open it and run “Recognize text” first."
+
+#: app/qml/SignaturesPanel.qml
+msgid "El PDF no ha cambiado desde entonces."
+msgstr "The PDF has not changed since."
 
 #: app/qml/LayersPanel.qml
 msgid "El PDF se abrirá con estas capas"
@@ -855,9 +923,17 @@ msgstr "Choose (%1)"
 msgid "Elegir archivo"
 msgstr "Choose file"
 
+#: app/qml/CertificatePanel.qml
+msgid "Elegir el archivo (.p12 o .pfx)"
+msgstr "Choose the file (.p12 or .pfx)"
+
 #: app/qml/ComparePanel.qml
 msgid "Elegir el otro PDF"
 msgstr "Choose the other PDF"
+
+#: app/qml/CertificatePanel.qml
+msgid "Elegir el sitio"
+msgstr "Choose the place"
 
 #: app/qml/PrintPanel.qml
 msgid "Elegir impresora"
@@ -866,6 +942,10 @@ msgstr "Choose printer"
 #: app/qml/SeriesPanel.qml
 msgid "Elegir la tabla"
 msgstr "Choose the table"
+
+#: app/qml/CertificatePanel.qml
+msgid "Elegir un certificado"
+msgstr "Choose a certificate"
 
 #: app/qml/PagesPanel.qml
 msgid "Elegir un PDF"
@@ -908,6 +988,10 @@ msgstr "On each side of paper"
 #: app/qml/Main.qml
 msgid "En la otra versión: «%1»"
 msgstr "In the other version: “%1”"
+
+#: app/qml/CertificatePanel.qml
+msgid "En otro sitio"
+msgstr "Somewhere else"
 
 #: app/qml/Main.qml
 msgid "En todas"
@@ -953,6 +1037,10 @@ msgstr "That is not the password. Try again with “%1”."
 #: app/qml/Main.qml
 msgid "Esa imagen no se puede leer"
 msgstr "That picture can’t be read"
+
+#: app/qml/CertificatePanel.qml
+msgid "Esa no es la contraseña del certificado."
+msgstr "That is not the certificate’s password."
 
 #: app/qml/ComparePanel.qml
 msgid "Esa no es la contraseña."
@@ -1049,6 +1137,18 @@ msgstr "That file can’t be read. An Excel or CSV table will do, or an FDF."
 msgid "Ese archivo no tiene datos."
 msgstr "That file has no data."
 
+#: app/qml/CertificatePanel.qml
+msgid "Ese certificado está caducado, o todavía no vale."
+msgstr "That certificate has expired, or is not valid yet."
+
+#: app/qml/CertificatePanel.qml
+msgid "Ese certificado no sirve para firmar."
+msgstr "That certificate cannot be used for signing."
+
+#: app/qml/CertificatePanel.qml
+msgid "Ese certificado ya no está en el móvil. Elige otro."
+msgstr "That certificate is no longer on the phone. Choose another."
+
 #: app/qml/ComparePanel.qml
 msgid "Ese PDF pide contraseña."
 msgstr "That PDF asks for a password."
@@ -1064,6 +1164,10 @@ msgstr "That text is slanted: it cannot be changed."
 #: app/qml/Main.qml
 msgid "Ese texto ya no está ahí. Toca el párrafo otra vez."
 msgstr "That text is no longer there. Touch the paragraph again."
+
+#: app/qml/CertificatePanel.qml
+msgid "Eso no es un certificado. El archivo acaba en .p12 o .pfx."
+msgstr "That is not a certificate. The file ends in .p12 or .pfx."
 
 #: app/qml/ConvertPanel.qml
 #: app/qml/PrintPanel.qml
@@ -1183,17 +1287,47 @@ msgstr "Signature"
 msgid "Firma con el dedo"
 msgstr "Sign with your finger"
 
+#: app/qml/SignaturesPanel.qml
+msgid "Firma sin nombre"
+msgstr "Unnamed signature"
+
 #: app/qml/Main.qml
 msgid "Firmado"
 msgstr "Signed"
 
+#: app/qml/SignaturesPanel.qml
+msgid "Firmado el %1, con sello de tiempo."
+msgstr "Signed on %1, with a timestamp."
+
+#: app/qml/SignaturesPanel.qml
+msgid "Firmado el %1, según el reloj de quien firmó."
+msgstr "Signed on %1, by the signer’s clock."
+
+#: app/qml/Main.qml
+msgid "Firmando…"
+msgstr "Signing…"
+
+#: app/qml/CertificatePanel.qml
 #: app/qml/Main.qml
 msgid "Firmar"
 msgstr "Sign"
 
 #: app/qml/Main.qml
+msgid "Firmar aquí"
+msgstr "Sign here"
+
+#: app/qml/CertificatePanel.qml
+#: app/qml/Main.qml
+msgid "Firmar con certificado"
+msgstr "Sign with certificate"
+
+#: app/qml/Main.qml
 msgid "Firmar y rellenar"
 msgstr "Sign and fill in"
+
+#: app/qml/SignaturesPanel.qml
+msgid "Firmas de este PDF"
+msgstr "Signatures in this PDF"
 
 #: app/qml/Main.qml
 msgid "Flecha"
@@ -1813,6 +1947,10 @@ msgstr "There is no voice in this language (%1). The closest one is reading."
 msgid "No imprimir"
 msgstr "No printing"
 
+#: app/qml/CertificatePanel.qml
+msgid "No permitir cambios ni más firmas después"
+msgstr "Allow no changes or signatures afterwards"
+
 #: app/qml/Main.qml
 msgid "No queda sitio en el móvil para «%1»"
 msgstr "There is no space left on the phone for “%1”"
@@ -1824,6 +1962,10 @@ msgstr "No filling in"
 #: app/qml/Main.qml
 msgid "No se encuentra «%1»"
 msgstr "“%1” cannot be found"
+
+#: app/qml/CertificatePanel.qml
+msgid "No se guarda: se pide cada vez que firmas."
+msgstr "It is not saved: you are asked for it each time you sign."
 
 #: app/qml/ConvertPanel.qml
 msgid "No se ha encontrado ninguna tabla."
@@ -1859,6 +2001,10 @@ msgstr "The text could not be changed"
 msgid "No se ha podido compartir"
 msgstr "It could not be shared"
 
+#: app/qml/SignaturesPanel.qml
+msgid "No se ha podido comprobar"
+msgstr "It could not be checked"
+
 #: app/qml/ConvertPanel.qml
 msgid "No se ha podido convertir."
 msgstr "It could not be converted."
@@ -1866,6 +2012,10 @@ msgstr "It could not be converted."
 #: app/qml/ScanScreen.qml
 msgid "No se ha podido crear el PDF"
 msgstr "The PDF could not be created"
+
+#: app/qml/CertificatePanel.qml
+msgid "No se ha podido firmar."
+msgstr "It could not be signed."
 
 #: app/qml/ConvertPanel.qml
 #: app/qml/FilesPanel.qml
@@ -1905,6 +2055,14 @@ msgstr "It could not be printed."
 #: app/qml/ScanScreen.qml
 msgid "No se ha podido leer esa foto"
 msgstr "That photo could not be read"
+
+#: app/qml/CertificatePanel.qml
+msgid "No se ha podido leer ese archivo."
+msgstr "That file could not be read."
+
+#: app/qml/CertificatePanel.qml
+msgid "No se ha podido pedir el sello de tiempo. Mira si hay internet, o firma sin él."
+msgstr "The timestamp could not be requested. Check the internet connection, or sign without it."
 
 #: app/qml/Main.qml
 msgid "No se ha podido poner"
@@ -1950,6 +2108,10 @@ msgstr "The data could not be saved"
 msgid "No se han podido hacer las copias."
 msgstr "The copies could not be made."
 
+#: app/qml/SignaturesPanel.qml
+msgid "No se han podido leer las firmas."
+msgstr "The signatures could not be read."
+
 #: app/qml/FormPanel.qml
 msgid "No se han podido poner los datos."
 msgstr "The data could not be filled in."
@@ -1961,6 +2123,14 @@ msgstr "Can’t be changed when filling in"
 #: app/qml/PagesPanel.qml
 msgid "No se pueden borrar todas las páginas"
 msgstr "You can’t delete all the pages"
+
+#: app/qml/SignaturesPanel.qml
+msgid "No tiene firmas con certificado. Una firma dibujada no se puede comprobar."
+msgstr "It has no certificate signatures. A drawn signature cannot be checked."
+
+#: app/qml/SignaturesPanel.qml
+msgid "No vale: el PDF no es el que se firmó"
+msgstr "Not valid: this is not the PDF that was signed"
 
 #: app/qml/Main.qml
 msgid "Noche"
@@ -2322,6 +2492,10 @@ msgstr "Pages without text, not counted: %1"
 msgid "Párrafo copiado"
 msgstr "Paragraph copied"
 
+#: app/qml/CertificatePanel.qml
+msgid "Que la firma se vea en la página"
+msgstr "Show the signature on the page"
+
 #: app/qml/SeriesPanel.qml
 msgid "Que no se puedan cambiar"
 msgstr "So that they can’t be changed"
@@ -2361,6 +2535,10 @@ msgstr "Remove"
 #: app/qml/SendPanel.qml
 msgid "Quitar datos ocultos: autor, fechas, versiones de antes…"
 msgstr "Remove hidden data: author, dates, earlier versions…"
+
+#: app/qml/CertificatePanel.qml
+msgid "Quitar de la app el que hay"
+msgstr "Remove the current one from the app"
 
 #: app/qml/OutlinePanel.qml
 msgid "Quitar el marcador"
@@ -2537,6 +2715,10 @@ msgstr "Leave without redacting"
 msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
 msgstr "This deletes the copy of “%1” that Papiro keeps, with everything you have marked in it. It cannot be undone. The original file on your phone is not touched."
 
+#: app/qml/CertificatePanel.qml
+msgid "Se firma una copia; este PDF queda como está."
+msgstr "A copy is signed; this PDF stays as it is."
+
 #: app/qml/SignaturePad.qml
 msgid "Se guarda solo en este móvil. Es una firma dibujada, no un certificado digital."
 msgstr "It is kept only on this phone. It is a drawn signature, not a digital certificate."
@@ -2618,6 +2800,10 @@ msgstr "Next"
 #: app/qml/Main.qml
 msgid "Sin cambiar: %1 (página %2). %3"
 msgstr "Not changed: %1 (page %2). %3"
+
+#: app/qml/SignaturesPanel.qml
+msgid "Sin cambios, pero no se sabe de quién es"
+msgstr "Unchanged, but whose it is cannot be confirmed"
 
 #: app/qml/SeriesPanel.qml
 msgid "Sin columna"
@@ -2913,6 +3099,10 @@ msgstr "A PDF/A can’t have a password or attachments."
 msgid "Una casilla para cada letra (DNI, código postal…)"
 msgstr "A box for each letter (ID number, postcode…)"
 
+#: app/qml/CertificatePanel.qml
+msgid "Una firma de este PDF no permite ningún cambio más, tampoco otra firma."
+msgstr "A signature in this PDF allows no more changes, not even another signature."
+
 #: app/qml/Main.qml
 msgid "Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2»."
 msgstr "A page from 1 to %1, or a place: “art. 14”, “chapter II”, “3.2”."
@@ -2929,12 +3119,21 @@ msgstr "Use"
 msgid "Usar esta escala"
 msgstr "Use this scale"
 
+#: app/qml/CertificatePanel.qml
+msgid "Usar otro certificado"
+msgstr "Use another certificate"
+
+#: app/qml/CertificatePanel.qml
+msgid "Usar uno instalado en el móvil"
+msgstr "Use one installed on the phone"
+
 #: app/qml/FormPanel.qml
 msgid "Vaciar el formulario"
 msgstr "Clear the form"
 
 #: app/qml/ComparePanel.qml
 #: app/qml/FormPanel.qml
+#: app/qml/SignaturesPanel.qml
 msgid "Vale"
 msgstr "OK"
 

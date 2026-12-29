@@ -8,7 +8,7 @@
 | M.3 | Anotar con el dedo y el lápiz | 🔶 Seleccionar con pulsación larga y asas; resaltar (5 colores), subrayar, tachar, copiar; tocar para borrar; dibujar con el dedo (modo Anotar) o con el lápiz, color, grosor, goma, deshacer y rehacer (PR 7); notas, presión del lápiz y seleccionar entre páginas (PR 8). Falta la ronda de pulido en un móvil de verdad |
 | M.4 | No perder nada (diario, guardar seguro, versiones) | 🔶 Diario, recuperar al abrir, Guardar, copia de cómo estaba, pregunta al salir, nota a medio escribir (PR 9); menú del documento con Guardar una copia, Versiones anteriores y Cambios que no guardaste (PR 10); Compartir y Guardar solo mientras trabajo (PR 11). Falta guardar en el archivo de la otra app |
 | M.5 | Estudiar (repaso, marcadores, ir a artículo) | 🔶 Tus documentos, marcadores, lista de lo anotado por colores, ir a «art. 14», modo repaso y compartir el resumen (24/12/2026). Falta probarlo en un móvil de verdad |
-| M.6 | Rellenar y firmar | 🔶 Rellenar formularios, «Mis datos» con perfiles (otras personas y empresas), firmar con el dedo, iniciales y sellos (25/12/2026). Falta la firma con certificado, más adelante |
+| M.6 | Rellenar y firmar | 🔶 Rellenar formularios, «Mis datos» con perfiles (otras personas y empresas), firmar con el dedo, iniciales y sellos (25/12/2026). Firma con certificado (PR 26) |
 | M.7 | Cámara a PDF y OCR | ⏳ |
 | M.8 | Publicar en Android | ⏳ |
 | M.10 | Todo lo de Papiro 1.4.0, para el dedo (ver «Comparado con la 1.4.0») | 🔶 Empezado el 29/12/2026 por «Editar texto» |
@@ -64,7 +64,8 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
    comprimir, tamaño máximo, contraseña, proteger y PDF/A (PR 24).
 7. **Formularios**: ✅ vaciar, sacar y traer sus datos, y rellenar en serie (PR 24), y crear formularios (PR 24).
 8. **Convertir**: ✅ imagen, texto, Word, PowerPoint, Excel, sacar imágenes (PR 25), comparar y adjuntos (PR 25), medir (PR 25) e imprimir (PR 25). Falta: imprimir una página en varias hojas (póster).
-9. **Firma con certificado** y comprobar firmas: hay que llevar pyHanko a Android y usar los certificados del móvil.
+9. **Firma con certificado** ✅ con un archivo .p12 o con uno instalado en el móvil, vista o sin ver, en los huecos que traiga el PDF, con
+   sello de tiempo si se quiere, y **comprobar firmas** (PR 26). Falta: firmar varios de una vez y el DNIe por NFC.
 10. **Repaso entero de optimización para móviles**, lo último antes de publicar (Julen, 29/12/2026): arranque, memoria, batería,
     tamaño del `.apk` y fluidez, con medidas de antes y después. El del ordenador se hizo para PC y no basta.
 

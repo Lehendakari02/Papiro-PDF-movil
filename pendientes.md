@@ -12,7 +12,10 @@
 - «Imagen» con una foto HEIC (la convierte Android, en Java): comprobarlo en el emulador o en un móvil de verdad.
 - Probar en un móvil de verdad.
 - Leer en voz alta con la pantalla apagada o en otra app: Android la para. Hace falta un servicio en primer plano.
-- M.6, lo que falta: la firma con certificado, más adelante.
+- Firma con certificado, lo que falta: probarla con el certificado de verdad de Julen (archivo y el instalado en el móvil) y pasar una
+  copia por VALIDe y Adobe; las raíces que Android no trae (la del DNIe) y los intermedios que un PDF no lleva dentro, que en el
+  ordenador pone Windows; firmar varios documentos de una vez. El DNIe
+  por NFC no está hecho: habría que hablar con la tarjeta directamente; mirar si compensa.
 - M.3, lo que falta: la ronda de pulido con el dedo en un móvil de verdad.
 - M.4, lo que falta: guardar también en el archivo de la otra app (pedir permiso de escritura), si hace falta: hoy
   se guarda en la copia de Papiro y se saca con «Guardar una copia» o «Compartir».
