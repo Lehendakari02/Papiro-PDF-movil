@@ -9,6 +9,7 @@ Popup {
     required property var app       // the main window: its reader, colours and sizes
     signal chooseAnother()
     signal scanPaper()
+    signal manyAtOnce()
     objectName: "documents"
     modal: true
     x: 0; y: 0
@@ -28,6 +29,7 @@ Popup {
             documents.app.report("cerrar-documentos", closeButton)
             documents.app.report("abrir-otro", anotherButton)
             documents.app.report("escanear", scanButton)
+            documents.app.report("varios", manyButton)
             documents.app.report("ver-ejemplo", sampleButton)
             for (var i = 0; i < Math.min(list.count, 4); i++) {
                 var row = list.itemAtIndex(i)
@@ -56,10 +58,23 @@ Popup {
             Accessible.name: qsTr("Volver al documento")
         }
         Label {
-            anchors { left: closeButton.right; verticalCenter: closeButton.verticalCenter }
+            anchors { left: closeButton.right; right: manyButton.left; verticalCenter: closeButton.verticalCenter }
+            elide: Text.ElideRight
             text: qsTr("Tus documentos")
             font.pixelSize: 18
             color: documents.app.inkColor
+        }
+        Button {
+            id: manyButton
+            objectName: "varios"
+            anchors { right: parent.right; rightMargin: 8 + documents.app.safeRight; verticalCenter: closeButton.verticalCenter }
+            height: 52
+            flat: true
+            focusPolicy: Qt.NoFocus
+            font.pixelSize: 16; font.capitalization: Font.MixedCase
+            Material.foreground: documents.app.accentColor
+            text: qsTr("Varios a la vez")
+            onClicked: { documents.close(); documents.manyAtOnce() }
         }
     }
     ListView {

@@ -100,3 +100,5 @@ Una línea por PR.
   encima. Se puede apagar. Y todo listo para firmar los `.apk` al publicar, a falta de la clave de Julen.
 - PR 27 (29-dic-2026): «Traducir» una página o lo seleccionado dentro del móvil, con el motor y los idiomas del ordenador. Los paquetes de
   Python de CTranslate2 y SentencePiece no existen para Android: van juntos en una biblioteca nuestra, llamada con `ctypes`.
+- PR 27 (30-dic-2026): «Varios a la vez» en «Tus documentos»: unir, numerar, comprimir, reconocer, contraseña, pasar a Word… muchos archivos de
+  una vez, sobre copias. Compartir manda ya varios archivos juntos.

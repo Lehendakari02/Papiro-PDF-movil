@@ -115,7 +115,7 @@ ApplicationWindow {
     readonly property var panels: {
         var within = (later, name) => later.panel === null ? [] : [later.panel[name]]
         return [colourPanel, passwordDialog, saveQuestion, coverQuestion, asideDialog, versionsDialog, linkQuestion].concat(
-            [scanScreen, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
+            [scanScreen, manyPanel, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
              tones, voicePanel, newsPanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, translatePanel, filesPanel, printPanel, certificatePanel, signaturesPanel, scalePanel, measuresPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
@@ -132,6 +132,7 @@ ApplicationWindow {
             var name = (openPanel.panel || openPanel).objectName
             if (openPanel === textEditor) textEditor.panel.finish()  // what was written stays
             else if (openPanel === scanScreen) scanScreen.panel.goBack()
+            else if (openPanel === manyPanel) manyPanel.panel.back()  // a step, not everything
             else if (openPanel === thumbs) thumbs.panel.goBack()  // it has its own panels
             else if ((openPanel.panel || openPanel).held === true) return  // at work: it closes when it ends
             else openPanel.close()
@@ -824,6 +825,7 @@ ApplicationWindow {
     }
     Later { id: signaturesPanel; SignaturesPanel { app: window } }
     Later { id: translatePanel; TranslatePanel { app: window } }
+    Later { id: manyPanel; ManyPanel { app: window } }
     Later { id: comparePanel; ComparePanel { app: window } }
     Later { id: filesPanel; FilesPanel { app: window; onTold: (text) => notice.show(text, false) } }
     // ---- Medir en un plano: distances, perimeters and areas at its scale (app/medir.py). ----
@@ -2901,7 +2903,7 @@ ApplicationWindow {
     Later { id: outlinePanel; OutlinePanel { app: window; page: pages.currentPage } }
     Later { id: fieldEditor; FieldEditor { app: window } }
     Later { id: signaturePad; SignaturePad { app: window; onKept: window.startPlacing(kind) } }
-    Later { id: documents; Documents { app: window; onChooseAnother: picker.open(); onScanPaper: window.scanPaper(-1) } }
+    Later { id: documents; Documents { app: window; onChooseAnother: picker.open(); onScanPaper: window.scanPaper(-1); onManyAtOnce: manyPanel.made().ask() } }
     Later {
         id: myData
         MyData {

@@ -367,6 +367,24 @@ for code in CODES:
     s.tap("medir-listo", 0.6)
     while s.reader.marks.canUndo:
         s.reader.marks.undo()
+    # Many at once: what to do, and how it went.
+    s.tap("abrir", 1.0)
+    s.tap("varios", 0.8)
+    many = s.window.findChild(QObject, "manyPanel")
+    s.tap("varios-archivo-0", 0.3)
+    problems["varios"] = cut()
+    many.setProperty("works", ["numerar", "contrasena"])
+    s.tap("varios-seguir", 0.6)
+    problems["varios, qué"] = cut()
+    s.shot(f"i-{code}-varios")
+    many.setProperty("works", ["quitar-en-blanco"])
+    s.tap("varios-seguir", 0.4)
+    wait(20, lambda: many.property("step") == 2)
+    wait(0.4)
+    problems["varios, hecho"] = cut()
+    s.shot(f"i-{code}-varios-hecho")
+    many.close()
+    wait(0.5)
     # Translating: what to download first is the longest it says.
     work = s.reader.translating
     s.tap("documento", 1.0)

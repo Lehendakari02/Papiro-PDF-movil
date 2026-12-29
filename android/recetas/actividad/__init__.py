@@ -605,22 +605,33 @@ RECEIVE = r'''
 
     // Papiro: "Compartir" with the copy Python left in files/compartir.
     private void papiroShare(File note) {
-        String name;
+        String[] names;  // one a line
         try {
-            name = new String(java.nio.file.Files.readAllBytes(note.toPath()), "UTF-8").trim();
+            names = new String(java.nio.file.Files.readAllBytes(note.toPath()), "UTF-8").trim().split("\\n");
         } catch (Exception e) {
             Log.e(TAG, "Papiro: no se pudo leer " + note, e);
             return;
         }
         note.delete();
-        android.net.Uri uri = new android.net.Uri.Builder().scheme("content")
-                .authority(getPackageName() + ".compartir").appendPath(name).build();
-        final Intent send = new Intent(Intent.ACTION_SEND);
-        send.setType(PapiroShare.kind(name));
-        send.putExtra(Intent.EXTRA_STREAM, uri);
-        send.setClipData(android.content.ClipData.newRawUri(name, uri));
+        java.util.ArrayList<android.net.Uri> uris = new java.util.ArrayList<android.net.Uri>();
+        android.content.ClipData lent = null;
+        String kind = null;
+        for (String name : names) {
+            android.net.Uri uri = new android.net.Uri.Builder().scheme("content")
+                    .authority(getPackageName() + ".compartir").appendPath(name).build();
+            uris.add(uri);
+            if (lent == null) lent = android.content.ClipData.newRawUri(name, uri);
+            else lent.addItem(new android.content.ClipData.Item(uri));
+            String its = PapiroShare.kind(name);
+            kind = kind == null || kind.equals(its) ? its : "*/*";
+        }
+        final Intent send = new Intent(uris.size() == 1 ? Intent.ACTION_SEND : Intent.ACTION_SEND_MULTIPLE);
+        send.setType(kind);
+        if (uris.size() == 1) send.putExtra(Intent.EXTRA_STREAM, uris.get(0));
+        else send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+        send.setClipData(lent);
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        Log.i(TAG, "Papiro: compartir " + uri);
+        Log.i(TAG, "Papiro: compartir " + (uris.size() == 1 ? uris.get(0) : uris.size() + " archivos"));
         runOnUiThread(new Runnable() {
             public void run() { startActivity(Intent.createChooser(send, null)); }
         });
@@ -729,7 +740,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "12"
+    version = "13"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False

@@ -20,6 +20,7 @@ BEGAN = time.perf_counter()  # before the imports: they count too
 
 import contextlib  # noqa: E402
 import os
+import shutil
 import sys
 import threading
 from pathlib import Path
@@ -33,6 +34,7 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickImageProvider
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from app.core.combine import free_name
 from app.core.doc_links import NAME_KEY, _annots, _shown_rect, _string
 from app.core.journal import Journal
 from app.core.outline import read_outline
@@ -265,6 +267,7 @@ class Reader(QObject):
         self._converting = None
         self._comparing = None
         self._translating = None
+        self._many = None
         self._attached = None
         self._measuring = None
         self._printing = None
@@ -386,6 +389,14 @@ class Reader(QObject):
             import comparar
             self._comparing = comparar.Comparing(self, DATA / "comparar")
         return self._comparing
+
+    @Property(QObject, constant=True)
+    def many(self):
+        """The same done to many files (app/varios.py)."""
+        if self._many is None:
+            import varios
+            self._many = varios.Many(self, DATA / "varios", DOCUMENTS)
+        return self._many
 
     @Property(QObject, constant=True)
     def translating(self):
@@ -750,6 +761,26 @@ class Reader(QObject):
             return target
         return self._lend(document_name(name), make)
 
+    def lendMany(self, paths):
+        """Files already made, all at once (several PDF, a Word…)."""
+        try:
+            SHARED.mkdir(parents=True, exist_ok=True)
+            for old in SHARED.iterdir():
+                old.unlink(missing_ok=True)
+            names = []
+            for path in paths:
+                target = free_name(SHARED / path.name)
+                shutil.copyfile(path, target)
+                names.append(target.name)
+            partial = SHARE.with_name(SHARE.name + ".parcial")
+            partial.write_text("\n".join(names) + "\n", encoding="utf-8")
+            partial.replace(SHARE)
+        except OSError as error:
+            print(f"No se pudo compartir: {error}", flush=True)
+            return False
+        print(f"Compartir: {len(names)} archivos", flush=True)
+        return True
+
     def _lend(self, name, make):
         """Leaves a PDF where the Java side lends it to the app picked."""
         try:
@@ -1041,6 +1072,8 @@ class Reader(QObject):
             self._comparing.close()
         if self._translating is not None:
             self._translating.close()
+        if self._many is not None:
+            self._many.close()
         if self._certified is not None:
             self._certified.close()
 
