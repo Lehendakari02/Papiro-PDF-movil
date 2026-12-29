@@ -30,6 +30,10 @@ msgstr "%1 MB"
 msgid "%1 palabras"
 msgstr "%1 palabras"
 
+#: app/qml/CoverFind.qml
+msgid "%1 páginas"
+msgstr "%1 páxinas"
+
 #: app/qml/Main.qml
 msgid "%1 resultados"
 msgstr "%1 resultados"
@@ -178,6 +182,10 @@ msgstr "Engadir"
 msgid "Añadir al PDF"
 msgstr "Engadir ao PDF"
 
+#: app/qml/Main.qml
+msgid "Aún no se ha tapado"
+msgstr "Aínda non se tapou"
+
 #: app/qml/ScanScreen.qml
 msgid "Blanco y negro"
 msgstr "Branco e negro"
@@ -201,6 +209,7 @@ msgstr "Borrado"
 msgid "Borrar"
 msgstr "Borrar"
 
+#: app/qml/CoverFind.qml
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 msgid "Buscando…"
@@ -209,6 +218,11 @@ msgstr "Buscando…"
 #: app/qml/Main.qml
 msgid "Buscar"
 msgstr "Buscar"
+
+#: app/qml/CoverFind.qml
+#: app/qml/Main.qml
+msgid "Buscar datos"
+msgstr "Buscar datos"
 
 #: app/qml/Main.qml
 msgid "Buscar en el documento"
@@ -378,6 +392,10 @@ msgstr "Corrixir"
 msgid "Correo electrónico"
 msgstr "Correo electrónico"
 
+#: app/qml/CoverFind.qml
+msgid "Correos"
+msgstr "Correos"
+
 #: app/qml/ScanScreen.qml
 msgid "Creando el PDF…"
 msgstr "Creando o PDF…"
@@ -385,6 +403,10 @@ msgstr "Creando o PDF…"
 #: app/qml/ScanScreen.qml
 msgid "Crear PDF"
 msgstr "Crear PDF"
+
+#: app/qml/CoverFind.qml
+msgid "Cuentas bancarias"
+msgstr "Contas bancarias"
 
 #: app/qml/TextEditor.qml
 msgid "Cursiva"
@@ -464,6 +486,10 @@ msgstr "DNI / NIE"
 msgid "DNI del representante"
 msgstr "DNI do representante"
 
+#: app/qml/CoverFind.qml
+msgid "DNI y NIE"
+msgstr "DNI e NIE"
+
 #: app/qml/Main.qml
 msgid "Doble flecha"
 msgstr "Frecha dobre"
@@ -518,9 +544,14 @@ msgstr "O texto novo non cabe aí: non se cambiou nada."
 msgid "Elegidas: %1"
 msgstr "Escollidas: %1"
 
+#: app/qml/CoverFind.qml
 #: app/qml/PagesPanel.qml
 msgid "Elegir"
 msgstr "Escoller"
+
+#: app/qml/CoverFind.qml
+msgid "Elegir (%1)"
+msgstr "Escoller (%1)"
 
 #: app/qml/PagesPanel.qml
 msgid "Elegir un PDF"
@@ -543,6 +574,10 @@ msgstr "Empeza nunha páxina e acaba na seguinte: cámbiao a man con «Editar te
 #: app/qml/MyData.qml
 msgid "Empresa"
 msgstr "Empresa"
+
+#: app/qml/CoverFind.qml
+msgid "Empresas (CIF)"
+msgstr "Empresas (CIF)"
 
 #: app/qml/Main.qml
 msgid "En todas"
@@ -667,6 +702,10 @@ msgstr "Este PDF"
 #: app/qml/TextEditor.qml
 msgid "Este PDF está firmado: si cambias su texto, la firma dejará de valer."
 msgstr "Este PDF está asinado: se cambias o seu texto, a sinatura deixará de valer."
+
+#: app/qml/Main.qml
+msgid "Este PDF está firmado: si tapas algo, la firma dejará de valer."
+msgstr "Este PDF está asinado: se tapas algo, a sinatura deixará de valer."
 
 #: app/qml/Main.qml
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
@@ -798,6 +837,10 @@ msgstr "Hai letras doutras liñas enriba: non se cambiou nada para non estragala
 msgid "Hay páginas de la 1 a la %1"
 msgstr "Hai páxinas da 1 á %1"
 
+#: app/qml/CoverFind.qml
+msgid "Hay páginas que son imágenes: usa antes «Reconocer texto», o tapa pasando el dedo."
+msgstr "Hai páxinas que son imaxes: usa antes «Recoñecer texto», ou tapa pasando o dedo."
+
 #: app/qml/ScanScreen.qml
 msgid "Haz una foto a cada hoja, mejor sobre algo oscuro. Papiro la endereza y la limpia, sin que salga de tu móvil."
 msgstr "Fai unha foto a cada folla, mellor sobre algo escuro. Papiro endereitaa e límpaa, sen que saia do teu móbil."
@@ -905,6 +948,10 @@ msgstr "A voz do móbil fallou. Proba outra vez."
 msgid "Las %1 páginas sin texto"
 msgstr "As %1 páxinas sen texto"
 
+#: app/qml/Main.qml
+msgid "Las cajas solo están marcadas: lo que hay debajo sigue en el PDF hasta que pulses «Tapar»."
+msgstr "As caixas só están marcadas: o que hai debaixo segue no PDF ata que premas «Tapar»."
+
 #: app/qml/ScanScreen.qml
 msgid "Las hojas que has fotografiado aún no están en ningún PDF."
 msgstr "As follas que fotografaches aínda non están en ningún PDF."
@@ -960,6 +1007,10 @@ msgstr "Feito"
 #: app/qml/Main.qml
 msgid "Llave"
 msgstr "Chave"
+
+#: app/qml/CoverFind.qml
+msgid "Lo escrito arriba"
+msgstr "O escrito arriba"
 
 #: app/qml/Main.qml
 msgid "Lo que has marcado en «%1» todavía no está en el PDF."
@@ -1040,6 +1091,10 @@ msgstr "Medio"
 #: app/qml/TextEditor.qml
 msgid "Menos sangría"
 msgstr "Menos sangría"
+
+#: app/qml/Main.qml
+msgid "Mira las cajas y, si están bien, «Tapar»."
+msgstr "Mira as caixas e, se están ben, «Tapar»."
 
 #: app/qml/RecognizePanel.qml
 msgid "Mirando qué páginas son imágenes…"
@@ -1185,8 +1240,16 @@ msgid "No se ha podido recuperar"
 msgstr "Non se puido recuperar"
 
 #: app/qml/Main.qml
+msgid "No se ha podido tapar"
+msgstr "Non se puido tapar"
+
+#: app/qml/Main.qml
 msgid "No se ha podido volver a esa versión"
 msgstr "Non se puido volver a esa versión"
+
+#: app/qml/CoverFind.qml
+msgid "No se han encontrado datos. Escribe arriba lo que quieras tapar."
+msgstr "Non se atoparon datos. Escribe arriba o que queiras tapar."
 
 #: app/qml/Main.qml
 msgid "No se han encontrado letras"
@@ -1318,6 +1381,10 @@ msgid "Pasa el dedo por encima. Sirve también en páginas escaneadas."
 msgstr "Pasa o dedo por riba. Serve tamén en páxinas escaneadas."
 
 #: app/qml/Main.qml
+msgid "Pasa el dedo por lo que quieras tapar. Un toque quita la caja."
+msgstr "Pasa o dedo polo que queiras tapar. Un toque quita a caixa."
+
+#: app/qml/Main.qml
 msgid "Pausa"
 msgstr "Pausa"
 
@@ -1350,6 +1417,10 @@ msgstr "Poñer en orde inversa"
 msgid "Poniendo la imagen…"
 msgstr "Poñendo a imaxe…"
 
+#: app/qml/CoverFind.qml
+msgid "Por comprobar"
+msgstr "Por comprobar"
+
 #: app/qml/Main.qml
 msgid "Por tramos"
 msgstr "Por treitos"
@@ -1381,6 +1452,10 @@ msgstr "Páxina"
 #: app/qml/TextOnly.qml
 msgid "Página %1"
 msgstr "Páxina %1"
+
+#: app/qml/CoverFind.qml
+msgid "página %1"
+msgstr "páxina %1"
 
 #: app/qml/Documents.qml
 msgid "Página %1 de %2"
@@ -1570,6 +1645,10 @@ msgstr "Sacalas a un PDF novo"
 msgid "Saldrán %1 PDF. Este se queda como está."
 msgstr "Sairán %1 PDF. Este queda como está."
 
+#: app/qml/Main.qml
+msgid "Salir sin tapar"
+msgstr "Saír sen tapar"
+
 #: app/qml/Documents.qml
 msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
 msgstr "Bórrase a copia de «%1» que garda Papiro, co que marcases nela. Non se pode desfacer. O ficheiro orixinal do teu móbil non se toca."
@@ -1622,6 +1701,10 @@ msgstr "Lese nuns %1 min"
 #: app/qml/ScanScreen.qml
 msgid "Seguir"
 msgstr "Seguir"
+
+#: app/qml/CoverFind.qml
+msgid "Seguridad Social"
+msgstr "Seguridade Social"
 
 #: app/qml/Main.qml
 msgid "Sellos e iniciales"
@@ -1704,13 +1787,45 @@ msgstr "Riscado"
 msgid "Tachar"
 msgstr "Riscar"
 
+#: app/qml/CoverFind.qml
+msgid "También un nombre, una dirección…"
+msgstr "Tamén un nome, un enderezo…"
+
+#: app/qml/Main.qml
+msgid "Tapado 1 sitio. Guarda para que quede borrado en el archivo."
+msgstr "Tapado 1 sitio. Garda para que quede borrado no ficheiro."
+
+#: app/qml/Main.qml
+msgid "Tapados %1 sitios. Guarda para que queden borrados en el archivo."
+msgstr "Tapados %1 sitios. Garda para que queden borrados no ficheiro."
+
+#: app/qml/Main.qml
+msgid "Tapar"
+msgstr "Tapar"
+
+#: app/qml/Main.qml
+msgid "Tapar (%1)"
+msgstr "Tapar (%1)"
+
+#: app/qml/Main.qml
+msgid "Tapar datos"
+msgstr "Tapar datos"
+
 #: app/qml/Main.qml
 msgid "Tapar todo"
 msgstr "Tapar todo"
 
+#: app/qml/CoverFind.qml
+msgid "Tarjetas"
+msgstr "Tarxetas"
+
 #: app/qml/MyData.qml
 msgid "Teléfono"
 msgstr "Teléfono"
+
+#: app/qml/CoverFind.qml
+msgid "Teléfonos"
+msgstr "Teléfonos"
 
 #: app/qml/Main.qml
 msgid "Terminar"

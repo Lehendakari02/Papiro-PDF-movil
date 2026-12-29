@@ -30,6 +30,10 @@ msgstr "%1 MB"
 msgid "%1 palabras"
 msgstr "%1 hitz"
 
+#: app/qml/CoverFind.qml
+msgid "%1 páginas"
+msgstr "%1 orrialde"
+
 #: app/qml/Main.qml
 msgid "%1 resultados"
 msgstr "%1 emaitza"
@@ -178,6 +182,10 @@ msgstr "Gehitu"
 msgid "Añadir al PDF"
 msgstr "Gehitu PDFari"
 
+#: app/qml/Main.qml
+msgid "Aún no se ha tapado"
+msgstr "Oraindik ez da estali"
+
 #: app/qml/ScanScreen.qml
 msgid "Blanco y negro"
 msgstr "Zuri-beltza"
@@ -201,6 +209,7 @@ msgstr "Ezabatuta"
 msgid "Borrar"
 msgstr "Ezabatu"
 
+#: app/qml/CoverFind.qml
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 msgid "Buscando…"
@@ -209,6 +218,11 @@ msgstr "Bilatzen…"
 #: app/qml/Main.qml
 msgid "Buscar"
 msgstr "Bilatu"
+
+#: app/qml/CoverFind.qml
+#: app/qml/Main.qml
+msgid "Buscar datos"
+msgstr "Bilatu datuak"
 
 #: app/qml/Main.qml
 msgid "Buscar en el documento"
@@ -378,6 +392,10 @@ msgstr "Zuzendu"
 msgid "Correo electrónico"
 msgstr "Helbide elektronikoa"
 
+#: app/qml/CoverFind.qml
+msgid "Correos"
+msgstr "Helbide elektronikoak"
+
 #: app/qml/ScanScreen.qml
 msgid "Creando el PDF…"
 msgstr "PDFa sortzen…"
@@ -385,6 +403,10 @@ msgstr "PDFa sortzen…"
 #: app/qml/ScanScreen.qml
 msgid "Crear PDF"
 msgstr "Sortu PDFa"
+
+#: app/qml/CoverFind.qml
+msgid "Cuentas bancarias"
+msgstr "Banku-kontuak"
 
 #: app/qml/TextEditor.qml
 msgid "Cursiva"
@@ -464,6 +486,10 @@ msgstr "NAN / AIZ"
 msgid "DNI del representante"
 msgstr "Ordezkariaren NANa"
 
+#: app/qml/CoverFind.qml
+msgid "DNI y NIE"
+msgstr "NAN eta AIZ"
+
 #: app/qml/Main.qml
 msgid "Doble flecha"
 msgstr "Gezi bikoitza"
@@ -518,9 +544,14 @@ msgstr "Testu berria ez da hor sartzen: ez da ezer aldatu."
 msgid "Elegidas: %1"
 msgstr "Aukeratuta: %1"
 
+#: app/qml/CoverFind.qml
 #: app/qml/PagesPanel.qml
 msgid "Elegir"
 msgstr "Aukeratu"
+
+#: app/qml/CoverFind.qml
+msgid "Elegir (%1)"
+msgstr "Aukeratu (%1)"
 
 #: app/qml/PagesPanel.qml
 msgid "Elegir un PDF"
@@ -543,6 +574,10 @@ msgstr "Orri batean hasi eta hurrengoan amaitzen da: aldatu eskuz «Editatu test
 #: app/qml/MyData.qml
 msgid "Empresa"
 msgstr "Enpresa"
+
+#: app/qml/CoverFind.qml
+msgid "Empresas (CIF)"
+msgstr "Enpresak (IFK)"
 
 #: app/qml/Main.qml
 msgid "En todas"
@@ -667,6 +702,10 @@ msgstr "PDF hau"
 #: app/qml/TextEditor.qml
 msgid "Este PDF está firmado: si cambias su texto, la firma dejará de valer."
 msgstr "PDF hau sinatuta dago: testua aldatzen baduzu, sinadurak balioa galduko du."
+
+#: app/qml/Main.qml
+msgid "Este PDF está firmado: si tapas algo, la firma dejará de valer."
+msgstr "PDF hau sinatuta dago: zerbait estaltzen baduzu, sinadurak ez du balioko."
 
 #: app/qml/Main.qml
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
@@ -798,6 +837,10 @@ msgstr "Beste lerro batzuetako letrak daude gainean: ez da ezer aldatu, ez honda
 msgid "Hay páginas de la 1 a la %1"
 msgstr "Orrialdeak 1etik %1(e)ra doaz"
 
+#: app/qml/CoverFind.qml
+msgid "Hay páginas que son imágenes: usa antes «Reconocer texto», o tapa pasando el dedo."
+msgstr "Orrialde batzuk irudiak dira: erabili lehenago «Ezagutu testua», edo estali hatza pasatuz."
+
 #: app/qml/ScanScreen.qml
 msgid "Haz una foto a cada hoja, mejor sobre algo oscuro. Papiro la endereza y la limpia, sin que salga de tu móvil."
 msgstr "Egin argazki bat orri bakoitzari, hobe gauza ilun baten gainean. Papirok zuzendu eta garbitzen du, zure mugikorretik atera gabe."
@@ -905,6 +948,10 @@ msgstr "Mugikorraren ahotsak huts egin du. Saiatu berriro."
 msgid "Las %1 páginas sin texto"
 msgstr "Testurik gabeko %1 orrialdeak"
 
+#: app/qml/Main.qml
+msgid "Las cajas solo están marcadas: lo que hay debajo sigue en el PDF hasta que pulses «Tapar»."
+msgstr "Kutxak markatuta baino ez daude: azpian dagoenak PDFan jarraitzen du «Estali» sakatu arte."
+
 #: app/qml/ScanScreen.qml
 msgid "Las hojas que has fotografiado aún no están en ningún PDF."
 msgstr "Argazkia egin diezun orriak ez daude oraindik inongo PDFtan."
@@ -960,6 +1007,10 @@ msgstr "Eginda"
 #: app/qml/Main.qml
 msgid "Llave"
 msgstr "Giltza"
+
+#: app/qml/CoverFind.qml
+msgid "Lo escrito arriba"
+msgstr "Goian idatzitakoa"
 
 #: app/qml/Main.qml
 msgid "Lo que has marcado en «%1» todavía no está en el PDF."
@@ -1040,6 +1091,10 @@ msgstr "Ertaina"
 #: app/qml/TextEditor.qml
 msgid "Menos sangría"
 msgstr "Koska txikiagoa"
+
+#: app/qml/Main.qml
+msgid "Mira las cajas y, si están bien, «Tapar»."
+msgstr "Begiratu kutxak eta, ondo badaude, «Estali»."
 
 #: app/qml/RecognizePanel.qml
 msgid "Mirando qué páginas son imágenes…"
@@ -1185,8 +1240,16 @@ msgid "No se ha podido recuperar"
 msgstr "Ezin izan da berreskuratu"
 
 #: app/qml/Main.qml
+msgid "No se ha podido tapar"
+msgstr "Ezin izan da estali"
+
+#: app/qml/Main.qml
 msgid "No se ha podido volver a esa versión"
 msgstr "Ezin izan da bertsio horretara itzuli"
+
+#: app/qml/CoverFind.qml
+msgid "No se han encontrado datos. Escribe arriba lo que quieras tapar."
+msgstr "Ez da daturik aurkitu. Idatzi goian estali nahi duzuna."
 
 #: app/qml/Main.qml
 msgid "No se han encontrado letras"
@@ -1318,6 +1381,10 @@ msgid "Pasa el dedo por encima. Sirve también en páginas escaneadas."
 msgstr "Pasatu hatza gainetik. Orri eskaneatuetan ere balio du."
 
 #: app/qml/Main.qml
+msgid "Pasa el dedo por lo que quieras tapar. Un toque quita la caja."
+msgstr "Pasatu hatza estali nahi duzunaren gainetik. Ukitu batek kutxa kentzen du."
+
+#: app/qml/Main.qml
 msgid "Pausa"
 msgstr "Pausatu"
 
@@ -1350,6 +1417,10 @@ msgstr "Alderantzizko ordenan jarri"
 msgid "Poniendo la imagen…"
 msgstr "Irudia jartzen…"
 
+#: app/qml/CoverFind.qml
+msgid "Por comprobar"
+msgstr "Egiaztatzeko"
+
 #: app/qml/Main.qml
 msgid "Por tramos"
 msgstr "Zatika"
@@ -1380,6 +1451,10 @@ msgstr "Orrialdea"
 #: app/qml/PagesPanel.qml
 #: app/qml/TextOnly.qml
 msgid "Página %1"
+msgstr "%1. orrialdea"
+
+#: app/qml/CoverFind.qml
+msgid "página %1"
 msgstr "%1. orrialdea"
 
 #: app/qml/Documents.qml
@@ -1570,6 +1645,10 @@ msgstr "Atera PDF berri batera"
 msgid "Saldrán %1 PDF. Este se queda como está."
 msgstr "%1 PDF aterako dira. Hau dagoen bezala geratzen da."
 
+#: app/qml/Main.qml
+msgid "Salir sin tapar"
+msgstr "Irten estali gabe"
+
 #: app/qml/Documents.qml
 msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
 msgstr "Papirok gordetzen duen «%1» dokumentuaren kopia ezabatuko da, bertan markatutakoarekin. Ezin da desegin. Zure mugikorreko jatorrizko fitxategia ez da ukitzen."
@@ -1622,6 +1701,10 @@ msgstr "%1 min inguru irakurtzeko"
 #: app/qml/ScanScreen.qml
 msgid "Seguir"
 msgstr "Jarraitu"
+
+#: app/qml/CoverFind.qml
+msgid "Seguridad Social"
+msgstr "Gizarte Segurantza"
 
 #: app/qml/Main.qml
 msgid "Sellos e iniciales"
@@ -1704,13 +1787,45 @@ msgstr "Marratua"
 msgid "Tachar"
 msgstr "Marratu"
 
+#: app/qml/CoverFind.qml
+msgid "También un nombre, una dirección…"
+msgstr "Izen bat edo helbide bat ere bai…"
+
+#: app/qml/Main.qml
+msgid "Tapado 1 sitio. Guarda para que quede borrado en el archivo."
+msgstr "Leku 1 estalita. Gorde fitxategian ezabatuta gera dadin."
+
+#: app/qml/Main.qml
+msgid "Tapados %1 sitios. Guarda para que queden borrados en el archivo."
+msgstr "%1 leku estali dira. Gorde, fitxategian ezabatuta gera daitezen."
+
+#: app/qml/Main.qml
+msgid "Tapar"
+msgstr "Estali"
+
+#: app/qml/Main.qml
+msgid "Tapar (%1)"
+msgstr "Estali (%1)"
+
+#: app/qml/Main.qml
+msgid "Tapar datos"
+msgstr "Estali datuak"
+
 #: app/qml/Main.qml
 msgid "Tapar todo"
 msgstr "Estali dena"
 
+#: app/qml/CoverFind.qml
+msgid "Tarjetas"
+msgstr "Txartelak"
+
 #: app/qml/MyData.qml
 msgid "Teléfono"
 msgstr "Telefonoa"
+
+#: app/qml/CoverFind.qml
+msgid "Teléfonos"
+msgstr "Telefonoak"
 
 #: app/qml/Main.qml
 msgid "Terminar"

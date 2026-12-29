@@ -219,6 +219,7 @@ class Reader(QObject):
         self._reading = None
         self._scan = None
         self._recognition = None
+        self._covering = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -304,6 +305,14 @@ class Reader(QObject):
             import reconocer
             self._recognition = reconocer.Recognition(self, DATA)
         return self._recognition
+
+    @Property(QObject, constant=True)
+    def covering(self):
+        """Taking data out of the pages (app/tapar.py)."""
+        if self._covering is None:
+            import tapar
+            self._covering = tapar.Covering(self)
+        return self._covering
 
     @Property(QObject, constant=True)
     def scan(self):
@@ -864,6 +873,8 @@ class Reader(QObject):
             self._scan.close()
         if self._recognition is not None:
             self._recognition.close()
+        if self._covering is not None:
+            self._covering.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()

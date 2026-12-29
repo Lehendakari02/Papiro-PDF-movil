@@ -75,3 +75,5 @@ Una línea por PR.
 - PR 23 (29-dic-2026): «Reconocer texto» en páginas escaneadas, dentro del móvil: castellano, inglés, catalán, euskera y gallego. Se ofrece
   al abrir un escaneado; mientras trabaja se puede seguir leyendo, y si Android cierra la app, sigue por donde iba.
   De paso, la app de Android ya sabe leer fotos JPEG, WebP y GIF por sí misma: la herramienta que la empaqueta dejaba esas piezas donde Qt no las busca.
+- PR 24 (29-dic-2026): «Tapar datos»: el dedo marca cajas, o «Buscar datos» encuentra DNI, teléfonos, correos, cuentas y lo que se escriba;
+  se miran y se tapan todas de una vez, borrando de verdad lo de debajo. Salir con cajas sin tapar, avisa.

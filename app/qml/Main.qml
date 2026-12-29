@@ -114,11 +114,11 @@ ApplicationWindow {
     // closes them, the one on top first.
     readonly property var panels: {
         var within = (later, name) => later.panel === null ? [] : [later.panel[name]]
-        return [colourPanel, passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion].concat(
+        return [colourPanel, passwordDialog, saveQuestion, coverQuestion, asideDialog, versionsDialog, linkQuestion].concat(
             [scanScreen], within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, voicePanel, countPanel, layersPanel, recognizePanel, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -140,6 +140,7 @@ ApplicationWindow {
         else if (picked !== null) picked = null
         else if (searching) closeSearch()
         else if (corners.length > 0) dropCorners()
+        else if (covering) leaveCovering()
         else if (drawing) stopDrawing()
         else if (reviewing) stopReview()
         else if (signing) placing = ""
@@ -201,6 +202,8 @@ ApplicationWindow {
                 window.report(tools.children[i].objectName, tools.children[i])
             for (i = 0; i < drawTools.children.length; i++)
                 window.report(drawTools.children[i].objectName, drawTools.children[i])
+            for (i = 0; i < coverTools.children.length; i++)
+                window.report(coverTools.children[i].objectName, coverTools.children[i])
             for (i = 0; i < cornerTools.children.length; i++)
                 window.report(cornerTools.children[i].objectName, cornerTools.children[i])
             for (i = 0; i < signTools.children.length; i++)
@@ -683,6 +686,96 @@ ApplicationWindow {
         picked = null
         if (marks.remove(p.page, p.name)) notice.show(qsTr("Borrado"))
     }
+    // ---- Tapar datos: boxes first, taken out all at once with «Tapar» (app/tapar.py). ----
+    // The finger draws them as it draws a shape: it is one more tool, with its own bar.
+    readonly property bool covering: drawing && tool === "cover"
+    property var covers: []          // [page, x0, y0, x1, y1], as fractions
+    property bool coverMade: false
+    function startCovering() {
+        startDrawing()
+        tool = "cover"
+        covers = []
+        coverMade = true
+        reader.log("Tapar: sí")
+        if (reader.signed) notice.show(qsTr("Este PDF está firmado: si tapas algo, la firma dejará de valer."), false)
+        else notice.show(qsTr("Pasa el dedo por lo que quieras tapar. Un toque quita la caja."), false)
+    }
+    function addCover(page, a, b) {
+        var box = [page, Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]
+        covers = covers.concat([box])
+        reader.log("Tapar: " + covers.length)
+    }
+    // Boxes on the screen cover nothing yet: they must not be taken for done.
+    function leaveCovering() {
+        if (covers.length > 0) { coverQuestion.open(); return }
+        stopDrawing()
+    }
+    Dialog {
+        id: coverQuestion
+        objectName: "coverQuestion"
+        parent: Overlay.overlay
+        modal: true
+        x: (window.width - width) / 2; y: (window.height - height) / 2
+        width: Math.min(window.width - 32, 420)
+        title: qsTr("Aún no se ha tapado")
+        background: Rectangle { color: window.barColor; radius: 16 }
+        contentItem: Label {
+            wrapMode: Text.WordWrap
+            font.pixelSize: 16
+            color: window.inkColor
+            text: qsTr("Las cajas solo están marcadas: lo que hay debajo sigue en el PDF hasta que pulses «Tapar».")
+        }
+        footer: DialogButtonBox {
+            Button {
+                objectName: "tapar-salir"
+                text: qsTr("Salir sin tapar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                onClicked: window.stopDrawing()
+            }
+            Button {
+                objectName: "tapar-si"
+                text: qsTr("Tapar"); flat: true; focusPolicy: Qt.NoFocus
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                onClicked: window.reader.covering.cover(window.covers)
+            }
+        }
+    }
+    function uncoverAt(p) {
+        var at = placeOf(p)
+        if (!at) return
+        for (var i = covers.length - 1; i >= 0; i--) {
+            var c = covers[i], item = pages.itemAtIndex(c[0])
+            var near = item ? 8 / item.width : 0  // a line of text is thin for a finger
+            if (c[0] === at.page && at.fx > c[1] - near && at.fx < c[3] + near && at.fy > c[2] - near && at.fy < c[4] + near) {
+                covers = covers.filter((_, n) => n !== i)
+                reader.log("Tapar: " + covers.length)
+                return
+            }
+        }
+    }
+    Connections {
+        target: window.coverMade ? window.reader.pageWork : null
+        function onDone(what, first, count) {
+            if (what !== "tapadas") return
+            window.covers = []
+            notice.show(count === 1 ? qsTr("Tapado 1 sitio. Guarda para que quede borrado en el archivo.")
+                                    : qsTr("Tapados %1 sitios. Guarda para que queden borrados en el archivo.").arg(count))
+        }
+        function onFailed(why) { if (window.covering) notice.show(qsTr("No se ha podido tapar"), false) }
+    }
+    onCoveringChanged: { if (!covering) covers = []; reportBars.restart() }
+    Later {
+        id: coverFind
+        CoverFind {
+            app: window
+            onChosen: (areas, things) => {
+                window.covers = window.covers.concat(areas.map((one) => [one[0]].concat(one[1])))
+                window.reader.log("Tapar: " + window.covers.length)
+                if (areas.length) pages.positionViewAtIndex(areas[0][0], ListView.Contain)
+                notice.show(qsTr("Mira las cajas y, si están bien, «Tapar»."), false)
+            }
+        }
+    }
     function startDrawing() {
         stopEditing()
         clearSelection()
@@ -698,6 +791,7 @@ ApplicationWindow {
         dropCorners()
         drawing = false
         erasing = false
+        tool = "pen"
         reader.log("Anotar: listo")
     }
     onDrawingChanged: reportBars.restart()
@@ -996,6 +1090,18 @@ ApplicationWindow {
                 }
             }
 
+            // Tapar datos: the boxes, still to be done.
+            Repeater {
+                model: window.covering ? window.covers.filter((c) => c[0] === pageItem.index) : []
+                delegate: Rectangle {
+                    required property var modelData
+                    objectName: "tapar-caja"
+                    x: modelData[1] * pageItem.width; y: modelData[2] * pageItem.height
+                    width: (modelData[3] - modelData[1]) * pageItem.width; height: (modelData[4] - modelData[2]) * pageItem.height
+                    color: "#99000000"
+                    border { width: 2; color: "#e0584f" }
+                }
+            }
             // Leer en voz alta: the sentence, and in it the word.
             Repeater {
                 model: window.saidRects[pageItem.index] || []
@@ -1221,6 +1327,7 @@ ApplicationWindow {
         // A touch without moving: a corner, or something of the page to take.
         function touched(p) {
             if (going) return  // it did move, a little: the drawing has it
+            if (window.covering) { window.uncoverAt(p); return }
             if (window.picked !== null) { window.picked = null; return }
             if (window.byCorners && !window.erasing) {
                 place = window.placeOf(p)
@@ -1271,7 +1378,7 @@ ApplicationWindow {
             if (!shape || window.byCorners) return [points]
             if (window.tool === "text") return []
             var a = points[0], b = points[points.length - 1]
-            return window.reader.pieces.outline(window.tool, a.x, a.y, b.x, b.y, window.penPoints[window.penWidth], scale)
+            return window.reader.pieces.outline(window.covering ? "zone" : window.tool, a.x, a.y, b.x, b.y, window.penPoints[window.penWidth], scale)
                 .map(function (line) { return line.map(function (p) { return Qt.point(p[0], p[1]) }) })
         }
         function begin(p) {
@@ -1363,6 +1470,7 @@ ApplicationWindow {
                 if (points.length && !far && !pinch.active && Date.now() - pinch.endedAt >= 300) {
                     var touched = points[0]
                     inkLayer.points = []
+                    if (window.covering) { window.uncoverAt(touched); return }
                     if (!window.pick(touched) && window.tool === "text" && inkLayer.place) window.writeAt(inkLayer.place)
                     return
                 }
@@ -1376,6 +1484,7 @@ ApplicationWindow {
                 var fractions = points.map(function (p) { return inkLayer.onPage(page, p) })
                 if (inkLayer.shape) {
                     var first = fractions[0], last = fractions[fractions.length - 1]
+                    if (window.covering) { inkLayer.points = []; window.addCover(page, first, last); return }
                     if (window.tool === "text") { inkLayer.points = []; window.writeAt(inkLayer.place) }
                     else if (window.tool === "callout") { inkLayer.points = []; window.calloutAt(page, first, last) }
                     else if (window.tool === "zone") {
@@ -1399,8 +1508,8 @@ ApplicationWindow {
             ShapePath {
                 readonly property bool zone: inkLayer.shape && window.tool === "zone"
                 strokeColor: zone ? "transparent" : window.penColour
-                strokeWidth: zone ? 1 : Math.max(1, window.penPoints[window.penWidth] * inkLayer.scale)
-                fillColor: zone ? Qt.alpha(window.zoneColour, 0.45) : "transparent"
+                strokeWidth: zone || window.covering ? 1 : Math.max(1, window.penPoints[window.penWidth] * inkLayer.scale)
+                fillColor: zone ? Qt.alpha(window.zoneColour, 0.45) : window.covering ? "#99000000" : "transparent"
                 capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
                 strokeStyle: inkLayer.shape && window.penDashed ? ShapePath.DashLine : ShapePath.SolidLine
                 dashPattern: [3, 2]
@@ -1830,6 +1939,40 @@ ApplicationWindow {
                 onClicked: window.putStamp(false)
             }
         }
+        // Tapar datos.
+        Row {
+            id: coverTools
+            readonly property int buttons: 4
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
+            height: 64
+            visible: window.covering
+            BarButton {
+                objectName: "tapar-buscar"
+                iconPath: window.icons.search; label: qsTr("Buscar datos")
+                onClicked: coverFind.made().begin()
+            }
+            BarButton {
+                objectName: "tapar-deshacer"
+                iconPath: window.icons.undo; label: qsTr("Deshacer")
+                enabled: window.covers.length > 0 || window.marks.canUndo
+                opacity: enabled ? 1 : 0.4
+                onClicked: if (window.covers.length > 0) window.covers = window.covers.slice(0, -1); else window.marks.undo()
+            }
+            BarButton {
+                objectName: "tapar-ya"
+                iconPath: "M4 7h16v10H4z"; iconFill: "M4 7h16v10H4z"
+                label: window.covers.length > 0 ? qsTr("Tapar (%1)").arg(window.covers.length) : qsTr("Tapar")
+                enabled: window.covers.length > 0 && !window.reader.pageWork.busy
+                opacity: enabled ? 1 : 0.4
+                onClicked: window.reader.covering.cover(window.covers)
+            }
+            BarButton {
+                objectName: "tapar-listo"
+                iconPath: window.icons.done; label: qsTr("Listo")
+                onClicked: window.leaveCovering()
+            }
+        }
         // Editar texto: what to do, and Listo.
         Row {
             id: editTools
@@ -2035,10 +2178,10 @@ ApplicationWindow {
             x: window.safeLeft
             width: parent.width - window.safeLeft - window.safeRight
             height: 64
-            visible: window.drawing && !window.searching && window.corners.length === 0
+            visible: window.drawing && !window.covering && !window.searching && window.corners.length === 0
             BarButton {
                 objectName: "herramienta"
-                iconPath: window.toolIcons[window.tool]; label: window.toolNames[window.tool]
+                iconPath: window.toolIcons[window.tool] || ""; label: window.toolNames[window.tool] || ""
                 on: !window.erasing
                 onClicked: toolTray.open()
             }
@@ -3966,6 +4109,12 @@ ApplicationWindow {
                         docMenu.close()
                         if (!window.reader.share()) notice.show(qsTr("No se ha podido compartir"), false)
                     }
+                }
+                ItemDelegate {
+                    objectName: "menu-tapar"
+                    width: parent.width
+                    text: qsTr("Tapar datos")
+                    onClicked: { docMenu.close(); window.startCovering() }
                 }
                 ItemDelegate {
                     objectName: "menu-reconocer"
