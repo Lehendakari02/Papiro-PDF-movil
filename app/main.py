@@ -222,6 +222,7 @@ class Reader(QObject):
         self._covering = None
         self._sending = None
         self._tables = None
+        self._designer = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -315,6 +316,14 @@ class Reader(QObject):
             import tablas
             self._tables = tablas.Tables(self, DATA / "tablas")
         return self._tables
+
+    @Property(QObject, constant=True)
+    def designer(self):
+        """Putting the fields of a form (app/disenar.py)."""
+        if self._designer is None:
+            import disenar
+            self._designer = disenar.Designer(self)
+        return self._designer
 
     @Property(QObject, constant=True)
     def sending(self):
@@ -902,6 +911,8 @@ class Reader(QObject):
             self._sending.close()
         if self._tables is not None:
             self._tables.close()
+        if self._designer is not None:
+            self._designer.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()

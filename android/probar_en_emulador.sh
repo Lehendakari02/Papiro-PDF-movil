@@ -541,6 +541,18 @@ check wait_for "Compartir: formulario.xlsx" 15
 shot compartir-datos
 adb shell input keyevent KEYCODE_BACK; sleep 2
 press documento 3
+press menu-crear 5
+desc="«Crear formulario»: hay de dónde elegir"; press campo-tipo 3; check wait_for "Sitio tipo-check" 15
+shot crear-tipos
+press tipo-check 3
+desc="un toque pone una casilla"; adb shell input tap $((width / 2)) $((height * 3 / 4)); check wait_for "Campo puesto en la página" 15
+sleep 2; shot crear-casilla
+desc="y tiene cómo cambiarla"; press campo-cambiar 4; check wait_for "Sitio campo-hecho" 15
+shot crear-como-es
+press campo-hecho 3
+press campo-quitar 3
+press campo-fin 3
+press documento 3
 press menu-firmar 4
 desc="«Firmar» pide dibujar la firma la primera vez"; check wait_for "Sitio papel-firma" 15
 read -r px py <<< "$(place papel-firma)"
@@ -854,7 +866,7 @@ log; grep -E "Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párra
 echo "=== registro ==="
 kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista" /tmp/registro.txt
+grep -E "Trozo|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

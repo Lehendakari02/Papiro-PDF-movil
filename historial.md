@@ -81,3 +81,5 @@ Una línea por PR.
   en lo que pida la sede, con contraseña (para abrirla o para cambiarla) o en PDF/A. Se guarda o se comparte; el PDF abierto no cambia.
 - PR 24 (29-dic-2026): los datos de un formulario salen a Excel, CSV o FDF y vuelven, y se vacía de una vez; «Rellenar en serie» hace una
   copia por cada fila de una tabla, en un .zip o en un solo PDF.
+- PR 24 (29-dic-2026): «Crear formulario»: con el dedo se ponen campos de texto, casillas, opciones, listas, fechas y huecos de firma en
+  cualquier PDF, se mueven y se cambian; «Buscar huecos» los pone solo en todas las páginas, y un «Deshacer» los quita.

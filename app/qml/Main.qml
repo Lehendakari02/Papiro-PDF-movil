@@ -115,7 +115,7 @@ ApplicationWindow {
     readonly property var panels: {
         var within = (later, name) => later.panel === null ? [] : [later.panel[name]]
         return [colourPanel, passwordDialog, saveQuestion, coverQuestion, asideDialog, versionsDialog, linkQuestion].concat(
-            [scanScreen], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
+            [scanScreen, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
              tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
@@ -142,6 +142,8 @@ ApplicationWindow {
         else if (searching) closeSearch()
         else if (corners.length > 0) dropCorners()
         else if (covering) leaveCovering()
+        else if (designing && heldField) reader.designer.letGo()
+        else if (designing) stopDesigning()
         else if (drawing) stopDrawing()
         else if (reviewing) stopReview()
         else if (signing) placing = ""
@@ -205,6 +207,8 @@ ApplicationWindow {
                 window.report(drawTools.children[i].objectName, drawTools.children[i])
             for (i = 0; i < coverTools.children.length; i++)
                 window.report(coverTools.children[i].objectName, coverTools.children[i])
+            for (i = 0; i < designTools.children.length; i++)
+                window.report(designTools.children[i].objectName, designTools.children[i])
             for (i = 0; i < cornerTools.children.length; i++)
                 window.report(cornerTools.children[i].objectName, cornerTools.children[i])
             for (i = 0; i < signTools.children.length; i++)
@@ -764,6 +768,62 @@ ApplicationWindow {
         }
         function onFailed(why) { if (window.covering) notice.show(qsTr("No se ha podido tapar"), false) }
     }
+    // ---- Crear formulario: fields put, moved and taken away (app/disenar.py). ----
+    // One more tool of the finger, as «Tapar datos»: dragging makes a new one,
+    // or moves the one in the hand; a touch takes one, or puts one of the usual size.
+    readonly property bool designing: drawing && tool === "field"
+    property string fieldKind: "text"
+    property var draft: null         // while the finger drags: [page, x0, y0, x1, y1]
+    readonly property var heldField: designing ? reader.designer.held || null : null
+    onHeldFieldChanged: if (designing) reportBars.restart()
+    readonly property var fieldKinds: ["text", "check", "radio", "combo", "list", "date", "signature"]
+    readonly property var fieldNames: ({ text: qsTr("Texto"), check: qsTr("Casilla"), radio: qsTr("Opción"), combo: qsTr("Desplegable"),
+                                         list: qsTr("Lista"), date: qsTr("Fecha"), signature: qsTr("Firma"), button: qsTr("Botón") })
+    readonly property var fieldIcons: ({
+        text: "M3 7h18v10H3z M7 10v4", check: "M5 5h14v14H5z M8.5 12l2.500 2.500l4.500-5",
+        radio: "M12 4a8 8 0 1 0 .01 0z M12 9.500a2.500 2.500 0 1 0 .01 0z", combo: "M3 7h18v10H3z M14 11l2.500 2.500L19 11",
+        list: "M4 4h16v16H4z M7.5 8.500h9 M7.5 12h9 M7.5 15.500h9", date: "M4 6h16v14H4z M4 10.500h16 M8.5 3.500v4 M15.500 3.500v4",
+        signature: "M3 19h18 M5 15c3-1 7-10 5-11s-3 11 0 11s3-4 4.500-4s0 3.500 2 3.500s1.500-1 2.500-1" })
+    function startDesigning() {
+        startDrawing()
+        tool = "field"
+        draft = null
+        reader.designer.setNames(Object.assign({ group: qsTr("Pregunta"), choice: qsTr("Opción") }, fieldNames))
+        reader.log("Crear formulario: sí")
+        if (reader.signed) notice.show(qsTr("Este PDF está firmado: si cambias el formulario, la firma dejará de valer."), false)
+        else notice.show(qsTr("Toca donde vaya el campo, o arrastra para hacerlo a medida."), false)
+    }
+    function stopDesigning() {
+        reader.designer.stop()
+        reader.designer.letGo()
+        stopDrawing()
+        reader.log("Crear formulario: no")
+    }
+    function takeField(kind) {
+        fieldKind = kind
+        reader.log("Campo: " + kind)
+        if (kind === "radio") notice.show(qsTr("Toca una vez por cada opción de la pregunta."), false)
+        else notice.show(qsTr("Toca donde vaya el campo, o arrastra para hacerlo a medida."), false)
+    }
+    function touchDesign(p) {
+        var at = placeOf(p), item = at ? pages.itemAtIndex(at.page) : null
+        if (!item) return
+        var what = reader.designer.tap(at.page, at.fx, at.fy, item.width / pointWidths[at.page], fieldKind)
+        reader.log("Formulario, toque: " + (what || "nada"))
+    }
+    property bool designMade: false
+    Connections {
+        target: window.designMade ? window.reader.designer : null
+        function onFound(count) {
+            window.reader.log("Huecos: " + count)
+            notice.show(count === 0 ? qsTr("No se ha encontrado ningún hueco. Ponlos con un toque.")
+                      : count === 1 ? qsTr("Puesto 1 campo. Repásalo: «Deshacer» lo quita.")
+                                    : qsTr("Puestos %1 campos. Repásalos: «Deshacer» los quita.").arg(count), false)
+        }
+    }
+    onDesigningChanged: { if (designing) designMade = true; reportBars.restart() }
+    Later { id: fieldTray; FieldTray { app: window } }
+    Later { id: fieldPanel; FieldPanel { app: window } }
     onCoveringChanged: { if (!covering) covers = []; reportBars.restart() }
     Later {
         id: coverFind
@@ -1045,7 +1105,7 @@ ApplicationWindow {
             // is touched is handled with the page's other touches (fieldAt).
             Repeater {
                 model: {
-                    if (!window.hasForm) return []
+                    if (!window.hasForm || window.designing) return []
                     window.revisions[pageItem.index]
                     return window.reader.forms.fields(pageItem.index)
                 }
@@ -1101,6 +1161,65 @@ ApplicationWindow {
                     width: (modelData[3] - modelData[1]) * pageItem.width; height: (modelData[4] - modelData[2]) * pageItem.height
                     color: "#99000000"
                     border { width: 2; color: "#e0584f" }
+                }
+            }
+            // Crear formulario: every field in its frame, with its name; the
+            // one in the hand, with the corners that make it bigger or smaller.
+            Loader {
+                anchors.fill: parent
+                active: window.designing
+                sourceComponent: Item {
+                    id: designs
+                    property var fields: []
+                    function look() { fields = window.reader.designer.fields(pageItem.index) }
+                    Component.onCompleted: look()
+                    Connections { target: window.reader.designer; function onChanged() { designs.look() } }
+                    Repeater {
+                        model: designs.fields
+                        delegate: Rectangle {
+                            id: one
+                            required property var modelData
+                            required property int index
+                            readonly property bool mine: modelData.held
+                            // It follows the finger while it is dragged.
+                            readonly property var box: mine && window.draft !== null && window.draft[5] ? window.draft.slice(1, 5) : modelData.box
+                            objectName: "diseno-" + pageItem.index + "-" + index
+                            x: box[0] * pageItem.width; y: box[1] * pageItem.height
+                            width: (box[2] - box[0]) * pageItem.width; height: (box[3] - box[1]) * pageItem.height
+                            color: mine ? "#40e08a3c" : "#263b6ea8"
+                            border.width: mine ? 2 : 1
+                            border.color: mine ? "#d9731a" : "#3b6ea8"
+                            z: mine ? 1 : 0
+                            Label {
+                                anchors { fill: parent; leftMargin: 4; rightMargin: 2 }
+                                visible: parent.width > 44 && parent.height > 11 && one.modelData.kind !== "list"  // a list shows its own
+                                verticalAlignment: Text.AlignVCenter
+                                elide: Text.ElideRight
+                                text: one.modelData.title
+                                font.pixelSize: Math.max(9, Math.min(13, parent.height * 0.6))
+                                color: "#1d3f66"  // over the paper, white also at night
+                            }
+                            Repeater {
+                                model: one.mine ? 4 : 0
+                                Rectangle {
+                                    required property int index
+                                    readonly property real out: Math.max(one.width, one.height) < 44 ? 14 : 0  // clear of a tiny one
+                                    x: (index % 2 ? one.width + out : -out) - 7; y: (index > 1 ? one.height + out : -out) - 7
+                                    width: 14; height: 14; radius: 7
+                                    color: "white"
+                                    border { width: 2; color: "#d9731a" }
+                                }
+                            }
+                        }
+                    }
+                    Rectangle {  // the new one, while the finger makes it
+                        readonly property var at: window.draft !== null && !window.draft[5] && window.draft[0] === pageItem.index ? window.draft : null
+                        visible: at !== null
+                        x: at ? at[1] * pageItem.width : 0; y: at ? at[2] * pageItem.height : 0
+                        width: at ? (at[3] - at[1]) * pageItem.width : 0; height: at ? (at[4] - at[2]) * pageItem.height : 0
+                        color: "#40e08a3c"
+                        border { width: 2; color: "#d9731a" }
+                    }
                 }
             }
             // Leer en voz alta: the sentence, and in it the word.
@@ -1329,6 +1448,7 @@ ApplicationWindow {
         function touched(p) {
             if (going) return  // it did move, a little: the drawing has it
             if (window.covering) { window.uncoverAt(p); return }
+            if (window.designing) { window.touchDesign(p); return }
             if (window.picked !== null) { window.picked = null; return }
             if (window.byCorners && !window.erasing) {
                 place = window.placeOf(p)
@@ -1375,7 +1495,7 @@ ApplicationWindow {
                 if (window.tool === "polygon" && seen.length > 2) seen.push(seen[0])
                 return [seen]
             }
-            if (points.length < 2) return []
+            if (points.length < 2 || window.designing) return []
             if (!shape || window.byCorners) return [points]
             if (window.tool === "text") return []
             var a = points[0], b = points[points.length - 1]
@@ -1388,13 +1508,39 @@ ApplicationWindow {
             place = window.placeOf(p)
             points = window.erasing ? [] : [p]
             shape = window.tool !== "pen" && !window.erasing && window.drawing
+            if (window.designing) {
+                window.draft = null
+                var where = place ? onPage(place.page, p) : null
+                grabbed = where ? window.reader.designer.press(place.page, where[0], where[1], scale, window.fieldKind) : ""
+            }
             if (shape && window.byCorners) addCorner(p)
             pressures = []
             notice.hush()
             going = true
             clearInk.stop()
         }
+        property string grabbed: ""  // Crear formulario: what the finger has
+        function dragField(p) {
+            points = [points[0], p]
+            // A finger on its way to a touch moves a little.
+            if (!grabbed || !place || window.draft === null && Math.hypot(p.x - points[0].x, p.y - points[0].y) < 8) return
+            var at = onPage(place.page, p)
+            var box = at ? window.reader.designer.follow(at[0], at[1]) : []
+            if (box.length) window.draft = [place.page].concat(box, [grabbed !== "new"])
+        }
+        function dropField(cancelled) {
+            var dragged = window.draft !== null, p = points[0]
+            points = []
+            if (cancelled) window.draft = null
+            else if (!dragged) { if (p) window.touchDesign(p) }
+            else {
+                var done = window.reader.designer.drop()
+                window.draft = null
+                window.reader.log("Formulario, " + (grabbed || "nada") + ": " + (done ? "sí" : "no"))
+            }
+        }
         function follow(p, pressure, felt) {
+            if (window.designing) { dragField(p); return }
             if (window.erasing) {
                 if (Date.now() - lastErase < 60) return
                 lastErase = Date.now()
@@ -1460,6 +1606,7 @@ ApplicationWindow {
                 var points = inkLayer.points
                 inkLayer.going = false
                 if (window.erasing) return
+                if (window.designing) { inkLayer.dropField(pinch.active || Date.now() - pinch.endedAt < 300); return }
                 if (inkLayer.shape && window.byCorners) {
                     inkLayer.points = []
                     if (inkLayer.added && (pinch.active || Date.now() - pinch.endedAt < 300)) inkLayer.takeCornerAway()
@@ -1974,6 +2121,88 @@ ApplicationWindow {
                 onClicked: window.leaveCovering()
             }
         }
+        // Crear formulario: what to put; with one in the hand, what to do with it.
+        Row {
+            id: designTools
+            readonly property bool one: window.heldField !== null
+            readonly property int buttons: 4
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
+            height: 64
+            visible: window.designing && !searchingGaps.visible
+            BarButton {
+                objectName: "campo-tipo"
+                visible: !designTools.one
+                iconPath: window.fieldIcons[window.fieldKind]; label: window.fieldNames[window.fieldKind]
+                on: true
+                onClicked: fieldTray.open()
+            }
+            BarButton {
+                objectName: "campo-huecos"
+                visible: !designTools.one
+                iconPath: window.icons.search; label: qsTr("Buscar huecos")
+                onClicked: window.reader.designer.search()
+            }
+            BarButton {
+                objectName: "campo-deshacer"
+                visible: !designTools.one
+                iconPath: window.icons.undo; label: qsTr("Deshacer")
+                enabled: window.marks.canUndo
+                opacity: enabled ? 1 : 0.4
+                onClicked: window.marks.undo()
+            }
+            BarButton {
+                objectName: "campo-cambiar"
+                visible: designTools.one
+                iconPath: window.icons.sliders; label: qsTr("Cómo es")
+                enabled: designTools.one && window.heldField.canChange
+                opacity: enabled ? 1 : 0.4
+                onClicked: fieldPanel.made().ask()
+            }
+            BarButton {
+                objectName: "campo-duplicar"
+                visible: designTools.one
+                iconPath: window.icons.copy; label: qsTr("Duplicar")
+                enabled: designTools.one && window.heldField.canChange
+                opacity: enabled ? 1 : 0.4
+                onClicked: window.reader.designer.duplicate()
+            }
+            BarButton {
+                objectName: "campo-quitar"
+                visible: designTools.one
+                iconPath: window.icons.trash; label: qsTr("Quitar")
+                onClicked: window.reader.designer.remove()
+            }
+            BarButton {
+                objectName: "campo-fin"
+                iconPath: window.icons.done; label: qsTr("Listo")
+                onClicked: if (designTools.one) window.reader.designer.letGo(); else window.stopDesigning()
+            }
+        }
+        Row {
+            id: searchingGaps
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
+            height: 64
+            visible: window.designing && window.reader.designer.toSearch > 0
+            Label {
+                width: parent.width - stopGaps.width
+                height: parent.height
+                leftPadding: 16
+                verticalAlignment: Text.AlignVCenter
+                wrapMode: Text.WordWrap
+                text: qsTr("Buscando huecos: página %1 de %2").arg(searchingGaps.visible ? window.reader.designer.searched : 0).arg(searchingGaps.visible ? window.reader.designer.toSearch : 0)
+                font.pixelSize: 15
+                color: window.inkColor
+            }
+            ToolButton {
+                id: stopGaps
+                objectName: "huecos-parar"
+                height: parent.height
+                text: qsTr("Parar"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+                onClicked: window.reader.designer.stop()
+            }
+        }
         // Editar texto: what to do, and Listo.
         Row {
             id: editTools
@@ -2179,7 +2408,7 @@ ApplicationWindow {
             x: window.safeLeft
             width: parent.width - window.safeLeft - window.safeRight
             height: 64
-            visible: window.drawing && !window.covering && !window.searching && window.corners.length === 0
+            visible: window.drawing && !window.covering && !window.designing && !window.searching && window.corners.length === 0
             BarButton {
                 objectName: "herramienta"
                 iconPath: window.toolIcons[window.tool] || ""; label: window.toolNames[window.tool] || ""
@@ -4107,6 +4336,11 @@ ApplicationWindow {
                         visible: window.hasForm
                         text: qsTr("Datos del formulario…")
                         onClicked: { docMenu.close(); window.formData() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-crear"
+                        text: qsTr("Crear formulario")
+                        onClicked: { docMenu.close(); window.startDesigning() }
                     }
                     MenuEntry {
                         objectName: "menu-serie"

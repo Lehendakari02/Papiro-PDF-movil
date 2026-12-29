@@ -82,6 +82,10 @@ msgstr "Eremu bat beteta"
 msgid "1 sitio cambiado."
 msgstr "Leku 1 aldatu da."
 
+#: app/qml/FieldPanel.qml
+msgid "31 diciembre 2026"
+msgstr "31 abendua 2026"
+
 #: app/qml/TextEditor.qml
 msgid "A la derecha"
 msgstr "Eskuinean"
@@ -123,6 +127,10 @@ msgstr "Orain %1 hartzen du. Kopia bat egiten da: zure PDFa ez da aldatzen."
 #: app/qml/Main.qml
 msgid "Alguno de esos caracteres no está en ninguna letra del móvil."
 msgstr "Karaktere horietakoren bat ez dago mugikorreko letra-tipo batean ere."
+
+#: app/qml/FieldPanel.qml
+msgid "Alineación"
+msgstr "Lerrokatzea"
 
 #: app/qml/TextEditor.qml
 msgid "Alinear y separar líneas"
@@ -205,6 +213,7 @@ msgstr "Itxura"
 msgid "Aspecto de la página"
 msgstr "Orrialdearen itxura"
 
+#: app/qml/FieldPanel.qml
 #: app/qml/RecognizePanel.qml
 msgid "Automático"
 msgstr "Automatikoa"
@@ -245,6 +254,14 @@ msgstr "Ezabatuta"
 msgid "Borrar"
 msgstr "Ezabatu"
 
+#: app/qml/Main.qml
+msgid "Botón"
+msgstr "Botoia"
+
+#: app/qml/Main.qml
+msgid "Buscando huecos: página %1 de %2"
+msgstr "Hutsuneak bilatzen: %1. orria, %2 orritik"
+
 #: app/qml/CoverFind.qml
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
@@ -263,6 +280,10 @@ msgstr "Bilatu datuak"
 #: app/qml/Main.qml
 msgid "Buscar en el documento"
 msgstr "Bilatu dokumentuan"
+
+#: app/qml/Main.qml
+msgid "Buscar huecos"
+msgstr "Bilatu hutsuneak"
 
 #: app/qml/Main.qml
 msgid "Buscar y reemplazar"
@@ -301,6 +322,7 @@ msgstr "Gorde ez zenituen aldaketak (%1)"
 #: app/qml/Documents.qml
 #: app/qml/DressDialog.qml
 #: app/qml/FieldEditor.qml
+#: app/qml/FieldPanel.qml
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
@@ -321,8 +343,16 @@ msgstr "Geruzak"
 msgid "Cargo del representante"
 msgstr "Ordezkariaren kargua"
 
+#: app/qml/Main.qml
+msgid "Casilla"
+msgstr "Laukitxoa"
+
 #: app/qml/TextEditor.qml
 msgid "Centrado"
+msgstr "Erdian"
+
+#: app/qml/FieldPanel.qml
+msgid "Centro"
 msgstr "Erdian"
 
 #: app/qml/Main.qml
@@ -380,6 +410,10 @@ msgstr "Partekatu laburpena"
 #: app/qml/Main.qml
 msgid "Compartir…"
 msgstr "Partekatu…"
+
+#: app/qml/FieldPanel.qml
+msgid "Con borde"
+msgstr "Ertzarekin"
 
 #: app/qml/Main.qml
 msgid "Con codo"
@@ -455,6 +489,10 @@ msgstr "Helbide elektronikoak"
 msgid "Creando el PDF…"
 msgstr "PDFa sortzen…"
 
+#: app/qml/Main.qml
+msgid "Crear formulario"
+msgstr "Sortu inprimakia"
+
 #: app/qml/ScanScreen.qml
 msgid "Crear PDF"
 msgstr "Sortu PDFa"
@@ -478,6 +516,10 @@ msgstr "Zenbat har dezakeen"
 #: app/qml/MyData.qml
 msgid "Código postal"
 msgstr "Posta-kodea"
+
+#: app/qml/Main.qml
+msgid "Cómo es"
+msgstr "Nolakoa den"
 
 #: app/qml/Main.qml
 msgid "Cómo estaba el PDF antes de guardar. Toca una para volver a ella."
@@ -519,6 +561,10 @@ msgstr "Lehen errenkadan eremuen izenak dituen taula batetik, edo FDF batetik."
 msgid "Dejar de elegir"
 msgstr "Utzi aukeratzeari"
 
+#: app/qml/FieldPanel.qml
+msgid "Derecha"
+msgstr "Eskuinean"
+
 #: app/qml/ScanScreen.qml
 msgid "Descartar"
 msgstr "Baztertu"
@@ -532,6 +578,10 @@ msgstr "Desegin"
 #: app/qml/Main.qml
 msgid "Desplazamiento automático"
 msgstr "Korritze automatikoa"
+
+#: app/qml/Main.qml
+msgid "Desplegable"
+msgstr "Zabalgarria"
 
 #: app/qml/PagesPanel.qml
 msgid "Detrás de la página %1"
@@ -824,6 +874,10 @@ msgid "Este PDF está firmado con certificado: en la copia, la firma ya no valdr
 msgstr "PDF hau ziurtagiriarekin sinatuta dago: kopian, sinadurak ez du balioko. Sinatuta bidaltzeko, erabili «Partekatu»."
 
 #: app/qml/Main.qml
+msgid "Este PDF está firmado: si cambias el formulario, la firma dejará de valer."
+msgstr "PDF hau sinatuta dago: inprimakia aldatzen baduzu, sinadurak balioa galduko du."
+
+#: app/qml/Main.qml
 #: app/qml/TextEditor.qml
 msgid "Este PDF está firmado: si cambias su texto, la firma dejará de valer."
 msgstr "PDF hau sinatuta dago: testua aldatzen baduzu, sinadurak balioa galduko du."
@@ -847,6 +901,10 @@ msgstr "PDF honek badu bere testua: ez da behar."
 #: app/qml/PagesPanel.qml
 msgid "Este tiene %1. Se queda como está."
 msgstr "Honek %1 ditu. Dagoen bezala geratzen da."
+
+#: app/qml/Main.qml
+msgid "Fecha"
+msgstr "Data"
 
 #: app/qml/Main.qml
 msgid "Fecha de hoy: %1"
@@ -891,6 +949,10 @@ msgstr "Sinatu eta bete"
 #: app/qml/Main.qml
 msgid "Flecha"
 msgstr "Gezia"
+
+#: app/qml/FieldPanel.qml
+msgid "Formato de la fecha"
+msgstr "Dataren formatua"
 
 #: app/qml/FormPanel.qml
 msgid "Formulario vacío. «Deshacer» lo devuelve."
@@ -999,6 +1061,10 @@ msgstr "Orrialdeak 1etik %1(e)ra doaz"
 msgid "Hay páginas que son imágenes: usa antes «Reconocer texto», o tapa pasando el dedo."
 msgstr "Orrialde batzuk irudiak dira: erabili lehenago «Ezagutu testua», edo estali hatza pasatuz."
 
+#: app/qml/FieldPanel.qml
+msgid "Hay que rellenarlo"
+msgstr "Bete egin behar da"
+
 #: app/qml/ScanScreen.qml
 msgid "Haz una foto a cada hoja, mejor sobre algo oscuro. Papiro la endereza y la limpia, sin que salga de tu móvil."
 msgstr "Egin argazki bat orri bakoitzari, hobe gauza ilun baten gainean. Papirok zuzendu eta garbitzen du, zure mugikorretik atera gabe."
@@ -1090,6 +1156,10 @@ msgstr "Joan"
 msgid "Ir a…"
 msgstr "Joan hona…"
 
+#: app/qml/FieldPanel.qml
+msgid "Izquierda"
+msgstr "Ezkerrean"
+
 #: app/qml/TextEditor.qml
 msgid "Justificado"
 msgstr "Justifikatua"
@@ -1172,6 +1242,7 @@ msgid "Lista"
 msgstr "Zerrenda"
 
 #: app/qml/FieldEditor.qml
+#: app/qml/FieldPanel.qml
 #: app/qml/Main.qml
 #: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
@@ -1336,6 +1407,10 @@ msgstr "Motelago"
 msgid "Más grande"
 msgstr "Handiago"
 
+#: app/qml/FieldPanel.qml
+msgid "Más opciones"
+msgstr "Aukera gehiago"
+
 #: app/qml/Main.qml
 msgid "Más pequeña"
 msgstr "Txikiago"
@@ -1343,6 +1418,10 @@ msgstr "Txikiago"
 #: app/qml/TextEditor.qml
 msgid "Más sangría"
 msgstr "Koska handiagoa"
+
+#: app/qml/FieldPanel.qml
+msgid "Máximo de letras"
+msgstr "Gehienezko letrak"
 
 #: app/qml/TextEditor.qml
 msgid "Negrita"
@@ -1405,8 +1484,16 @@ msgid "No se encuentra «%1»"
 msgstr "Ez da «%1» aurkitzen"
 
 #: app/qml/Main.qml
+msgid "No se ha encontrado ningún hueco. Ponlos con un toque."
+msgstr "Ez da hutsunerik aurkitu. Jarri eremuak ukitu batez."
+
+#: app/qml/Main.qml
 msgid "No se ha podido abrir el enlace"
 msgstr "Ezin izan da esteka ireki"
+
+#: app/qml/FieldPanel.qml
+msgid "No se ha podido cambiar"
+msgstr "Ezin izan da aldatu"
 
 #: app/qml/Main.qml
 msgid "No se ha podido cambiar el texto"
@@ -1497,6 +1584,10 @@ msgstr "Ezin izan dira kopiak egin."
 msgid "No se han podido poner los datos."
 msgstr "Ezin izan dira datuak jarri."
 
+#: app/qml/FieldPanel.qml
+msgid "No se puede cambiar al rellenar"
+msgstr "Betetzean ezin da aldatu"
+
 #: app/qml/PagesPanel.qml
 msgid "No se pueden borrar todas las páginas"
 msgstr "Ezin dira orrialde guztiak ezabatu"
@@ -1505,6 +1596,7 @@ msgstr "Ezin dira orrialde guztiak ezabatu"
 msgid "Noche"
 msgstr "Gaua"
 
+#: app/qml/FieldPanel.qml
 #: app/qml/MyData.qml
 msgid "Nombre"
 msgstr "Izena"
@@ -1584,6 +1676,14 @@ msgstr "Uhinduna"
 #: app/qml/LookPanel.qml
 msgid "Opacidad"
 msgstr "Opakutasuna"
+
+#: app/qml/FieldPanel.qml
+msgid "Opciones, una por línea"
+msgstr "Aukerak, lerro bakoitzean bat"
+
+#: app/qml/Main.qml
+msgid "Opción"
+msgstr "Aukera"
 
 #: app/qml/PagesPanel.qml
 msgid "Orden invertido"
@@ -1696,6 +1796,14 @@ msgstr "Egiaztatzeko"
 msgid "Por tramos"
 msgstr "Zatika"
 
+#: app/qml/Main.qml
+msgid "Pregunta"
+msgstr "Galdera"
+
+#: app/qml/FieldPanel.qml
+msgid "Pregunta (la misma en todas sus opciones)"
+msgstr "Galdera (bera aukera guztietan)"
+
 #: app/qml/SendPanel.qml
 msgid "Preparando…"
 msgstr "Prestatzen…"
@@ -1721,8 +1829,16 @@ msgid "Puesto"
 msgstr "Jarrita"
 
 #: app/qml/Main.qml
+msgid "Puesto 1 campo. Repásalo: «Deshacer» lo quita."
+msgstr "Eremu 1 jarri da. Begiratu: «Desegin» sakatuta kentzen da."
+
+#: app/qml/Main.qml
 msgid "Puesto. Toca donde vaya el siguiente"
 msgstr "Jarrita. Ukitu hurrengoaren lekua"
+
+#: app/qml/Main.qml
+msgid "Puestos %1 campos. Repásalos: «Deshacer» los quita."
+msgstr "%1 eremu jarri dira. Begiratu: «Desegin» sakatuta kentzen dira."
 
 #: app/qml/Main.qml
 msgid "Punto"
@@ -1816,6 +1932,7 @@ msgstr "Kenduta"
 
 #: app/qml/Documents.qml
 #: app/qml/LinkEditor.qml
+#: app/qml/Main.qml
 #: app/qml/MyData.qml
 #: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
@@ -1857,6 +1974,14 @@ msgstr "Kendu «%1»"
 #: app/qml/Main.qml
 msgid "Quitar última"
 msgstr "Kendu azkena"
+
+#: app/qml/FieldPanel.qml
+msgid "Qué hay que poner aquí"
+msgstr "Zer jarri behar den hemen"
+
+#: app/qml/FieldPanel.qml
+msgid "Qué se guarda al marcarla"
+msgstr "Zer gordetzen den markatzean"
 
 #: app/qml/MyData.qml
 msgid "Razón social"
@@ -2020,6 +2145,10 @@ msgstr "%1 h inguru irakurtzeko"
 msgid "Se lee en unos %1 min"
 msgstr "%1 min inguru irakurtzeko"
 
+#: app/qml/FieldPanel.qml
+msgid "Se puede escribir otra cosa"
+msgstr "Beste zerbait idatz daiteke"
+
 #: app/qml/Main.qml
 #: app/qml/ScanScreen.qml
 msgid "Seguir"
@@ -2065,6 +2194,10 @@ msgstr "Egin gabe: %1."
 #: app/qml/TextEditor.qml
 msgid "Sin lista"
 msgstr "Zerrenda gabe"
+
+#: app/qml/FieldPanel.qml
+msgid "Sin límite"
+msgstr "Mugarik gabe"
 
 #: app/qml/DressDialog.qml
 msgid "Sin marca. Por ejemplo, COPIA"
@@ -2130,6 +2263,10 @@ msgstr "Marratua"
 msgid "Tachar"
 msgstr "Marratu"
 
+#: app/qml/FieldPanel.qml
+msgid "Tamaño de la letra"
+msgstr "Letraren tamaina"
+
 #: app/qml/CoverFind.qml
 msgid "También un nombre, una dirección…"
 msgstr "Izen bat edo helbide bat ere bai…"
@@ -2183,6 +2320,10 @@ msgstr "Testua"
 msgid "Texto cambiado"
 msgstr "Testua aldatuta"
 
+#: app/qml/FieldPanel.qml
+msgid "Texto de ayuda (opcional)"
+msgstr "Laguntza-testua (aukerakoa)"
+
 #: app/qml/Main.qml
 msgid "Texto puesto"
 msgstr "Testua jarrita"
@@ -2212,12 +2353,20 @@ msgid "Toca donde quieras escribir."
 msgstr "Ukitu idatzi nahi duzun lekua."
 
 #: app/qml/Main.qml
+msgid "Toca donde vaya el campo, o arrastra para hacerlo a medida."
+msgstr "Ukitu eremua joango den lekuan, edo arrastatu neurrira egiteko."
+
+#: app/qml/Main.qml
 msgid "Toca lo tapado para verlo"
 msgstr "Ukitu estalitakoa ikusteko"
 
 #: app/qml/Main.qml
 msgid "Toca un párrafo para cambiarlo"
 msgstr "Ukitu paragrafo bat aldatzeko"
+
+#: app/qml/Main.qml
+msgid "Toca una vez por cada opción de la pregunta."
+msgstr "Ukitu behin galderaren aukera bakoitzeko."
 
 #: app/qml/ScanScreen.qml
 msgid "Toda la foto"
@@ -2269,6 +2418,10 @@ msgstr "Zure dokumentuak"
 msgid "Un PDF/A no puede llevar contraseña ni adjuntos."
 msgstr "PDF/A batek ezin du pasahitzik ez eranskinik izan."
 
+#: app/qml/FieldPanel.qml
+msgid "Una casilla para cada letra (DNI, código postal…)"
+msgstr "Lauki bat letra bakoitzeko (NAN, posta-kodea…)"
+
 #: app/qml/Main.qml
 msgid "Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2»."
 msgstr "Orrialde bat, 1etik %1(e)ra, edo leku bat: «art. 14», «II. kapitulua», «3.2»."
@@ -2284,6 +2437,10 @@ msgstr "Hustu formularioa"
 #: app/qml/FormPanel.qml
 msgid "Vale"
 msgstr "Ados"
+
+#: app/qml/FieldPanel.qml
+msgid "Varias líneas"
+msgstr "Hainbat lerro"
 
 #: app/qml/VoicePanel.qml
 msgid "Velocidad"
@@ -2344,6 +2501,10 @@ msgstr "Weba edo posta"
 #: app/qml/PagesPanel.qml
 msgid "Ya están ahí"
 msgstr "Hor daude jada"
+
+#: app/qml/FieldPanel.qml
+msgid "Ya hay otro campo que se llama así. Elige otro nombre."
+msgstr "Badago izen hori duen beste eremu bat. Aukeratu beste izen bat."
 
 #: app/qml/Main.qml
 #: app/qml/MyData.qml

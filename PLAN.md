@@ -62,7 +62,7 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
    **Reconocer texto** ✅ en los cinco idiomas, dentro del móvil y sin parar la pantalla (PR 23). Falta: editar el texto de un escaneado.
 6. **Tapar datos** ✅ con el dedo, y buscar y tapar por tipo de dato (PR 24). **Preparar para enviar** ✅ en una sola ventana:
    comprimir, tamaño máximo, contraseña, proteger y PDF/A (PR 24).
-7. **Formularios**: ✅ vaciar, sacar y traer sus datos, y rellenar en serie (PR 24). Falta: crear formularios.
+7. **Formularios**: ✅ vaciar, sacar y traer sus datos, y rellenar en serie (PR 24), y crear formularios (PR 24).
 8. **Convertir**: imagen, texto, Word, PowerPoint, Excel, sacar imágenes. Comparar, adjuntos, medir, imprimir.
 9. **Firma con certificado** y comprobar firmas: hay que llevar pyHanko a Android y usar los certificados del móvil.
 10. **Repaso entero de optimización para móviles**, lo último antes de publicar (Julen, 29/12/2026): arranque, memoria, batería,
