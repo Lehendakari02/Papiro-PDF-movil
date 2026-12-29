@@ -118,7 +118,7 @@ ApplicationWindow {
             [scanScreen, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, filesPanel, scalePanel, measuresPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, filesPanel, printPanel, scalePanel, measuresPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -812,6 +812,7 @@ ApplicationWindow {
                     found.push({ r: changes[i].rects[j].slice(1), kind: changes[i].kind, gap: changes[i].gap, now: i === changeNow })
         return found
     }
+    Later { id: printPanel; PrintPanel { app: window } }
     Later { id: comparePanel; ComparePanel { app: window } }
     Later { id: filesPanel; FilesPanel { app: window; onTold: (text) => notice.show(text, false) } }
     // ---- Medir en un plano: distances, perimeters and areas at its scale (app/medir.py). ----
@@ -4624,6 +4625,11 @@ ApplicationWindow {
                         objectName: "menu-enviar"
                         text: qsTr("Preparar para enviar…")
                         onClicked: { docMenu.close(); sendPanel.made().ask() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-imprimir"
+                        text: qsTr("Imprimir…")
+                        onClicked: { docMenu.close(); printPanel.made().ask(pages.currentPage) }
                     }
                     MenuEntry {
                         objectName: "menu-convertir"

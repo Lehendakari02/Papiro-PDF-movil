@@ -227,6 +227,7 @@ class Reader(QObject):
         self._comparing = None
         self._attached = None
         self._measuring = None
+        self._printing = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -360,6 +361,14 @@ class Reader(QObject):
             import medir
             self._measuring = medir.Measuring(self)
         return self._measuring
+
+    @Property(QObject, constant=True)
+    def printing(self):
+        """The pages on their way to Android's printing screen (app/imprimir.py)."""
+        if self._printing is None:
+            import imprimir
+            self._printing = imprimir.Printing(self, DATA / "imprimir", DATA / "papiro-imprimir.txt")
+        return self._printing
 
     @Property(QObject, constant=True)
     def sending(self):

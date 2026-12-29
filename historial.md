@@ -89,3 +89,5 @@ Una línea por PR.
   otro. «Archivos adjuntos»: se ven, se sacan, se meten y se quitan los que lleva el PDF dentro, avisando de los que son un programa.
 - PR 25 (29-dic-2026): «Medir en un plano»: distancias, recorridos y superficies a su escala, con una lupa sobre el dedo y pegándose solo
   a las líneas del plano. La escala se escribe o sale de algo que se sabe cuánto mide. Lista con totales, para copiarla a una hoja de cálculo.
+- PR 25 (29-dic-2026): «Imprimir», con la pantalla de impresión de Android: todas las páginas, unas o las pares e impares, varias por cara de papel
+  o en folleto, con las marcas o sin ellas.

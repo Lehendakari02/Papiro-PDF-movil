@@ -156,6 +156,7 @@ msgid "Ahora ocupa %1. Se hace una copia: tu PDF no cambia."
 msgstr "It takes %1 now. A copy is made: your PDF doesn’t change."
 
 #: app/qml/ConvertPanel.qml
+#: app/qml/PrintPanel.qml
 msgid "Algunas"
 msgstr "Some"
 
@@ -511,6 +512,7 @@ msgid "Con codo"
 msgstr "Elbow"
 
 #: app/qml/ConvertPanel.qml
+#: app/qml/PrintPanel.qml
 msgid "Con mis marcas y lo que he escrito"
 msgstr "With my marks and what I’ve written"
 
@@ -521,6 +523,10 @@ msgstr "Filled"
 #: app/qml/TextEditor.qml
 msgid "Con remates"
 msgstr "Serif"
+
+#: app/qml/PrintPanel.qml
+msgid "Con un marco en cada página"
+msgstr "With a frame round each page"
 
 #: app/qml/LookPanel.qml
 msgid "Con una flecha"
@@ -853,6 +859,10 @@ msgstr "Choose file"
 msgid "Elegir el otro PDF"
 msgstr "Choose the other PDF"
 
+#: app/qml/PrintPanel.qml
+msgid "Elegir impresora"
+msgstr "Choose printer"
+
 #: app/qml/SeriesPanel.qml
 msgid "Elegir la tabla"
 msgstr "Choose the table"
@@ -890,6 +900,10 @@ msgstr "Company"
 #: app/qml/CoverFind.qml
 msgid "Empresas (CIF)"
 msgstr "Companies (CIF)"
+
+#: app/qml/PrintPanel.qml
+msgid "En cada cara de papel"
+msgstr "On each side of paper"
 
 #: app/qml/Main.qml
 msgid "En la otra versión: «%1»"
@@ -986,6 +1000,7 @@ msgid "Escribe la nota"
 msgstr "Write the note"
 
 #: app/qml/ConvertPanel.qml
+#: app/qml/PrintPanel.qml
 msgid "Escribe las páginas así: 1-3, 7. Tiene %1."
 msgstr "Write the pages like this: 1-3, 7. It has %1."
 
@@ -1051,6 +1066,7 @@ msgid "Ese texto ya no está ahí. Toca el párrafo otra vez."
 msgstr "That text is no longer there. Touch the paragraph again."
 
 #: app/qml/ConvertPanel.qml
+#: app/qml/PrintPanel.qml
 msgid "Esta"
 msgstr "This one"
 
@@ -1073,6 +1089,10 @@ msgstr "This one"
 #: app/qml/OutlinePanel.qml
 msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
 msgstr "This document has no contents. You can go to a page with “Page” or add your own bookmarks."
+
+#: app/qml/PrintPanel.qml
+msgid "Este móvil no puede imprimir."
+msgstr "This phone cannot print."
 
 #: app/qml/ScanScreen.qml
 msgid "Este móvil no tiene aplicación de cámara. Elige la foto en «Fotos»."
@@ -1178,6 +1198,10 @@ msgstr "Sign and fill in"
 #: app/qml/Main.qml
 msgid "Flecha"
 msgstr "Arrow"
+
+#: app/qml/PrintPanel.qml
+msgid "Folleto"
+msgstr "Booklet"
 
 #: app/qml/FieldPanel.qml
 msgid "Formato de la fecha"
@@ -1352,6 +1376,22 @@ msgstr "Picture"
 #: app/qml/Main.qml
 msgid "Imagen puesta"
 msgstr "Picture added"
+
+#: app/qml/PrintPanel.qml
+msgid "Impares"
+msgstr "Odd"
+
+#: app/qml/PrintPanel.qml
+msgid "Imprimir"
+msgstr "Print"
+
+#: app/qml/Main.qml
+msgid "Imprimir…"
+msgstr "Print…"
+
+#: app/qml/PrintPanel.qml
+msgid "Imprímelo por las dos caras, girando por el lado corto; se dobla por la mitad y se grapa."
+msgstr "Print it on both sides, flipping on the short edge; fold it in half and staple it."
 
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
@@ -1761,6 +1801,10 @@ msgstr "There is nothing to change"
 msgid "No hay ninguna foto en esas páginas."
 msgstr "There are no photos on those pages."
 
+#: app/qml/PrintPanel.qml
+msgid "No hay ninguna página que imprimir."
+msgstr "There are no pages to print."
+
 #: app/qml/Main.qml
 msgid "No hay voz en este idioma (%1). Lee la más parecida."
 msgstr "There is no voice in this language (%1). The closest one is reading."
@@ -1853,6 +1897,10 @@ msgstr "None could be made."
 #: app/qml/PagesPanel.qml
 msgid "No se ha podido hacer. El PDF sigue como estaba."
 msgstr "It couldn’t be done. The PDF is as it was."
+
+#: app/qml/PrintPanel.qml
+msgid "No se ha podido imprimir."
+msgstr "It could not be printed."
 
 #: app/qml/ScanScreen.qml
 msgid "No se ha podido leer esa foto"
@@ -2066,9 +2114,14 @@ msgstr "For printing"
 #: app/qml/ComparePanel.qml
 #: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
+#: app/qml/PrintPanel.qml
 #: app/qml/SeriesPanel.qml
 msgid "Parar"
 msgstr "Stop"
+
+#: app/qml/PrintPanel.qml
+msgid "Pares"
+msgstr "Even"
 
 #: app/qml/PagesPanel.qml
 msgid "Partidas en dos"
@@ -2141,6 +2194,7 @@ msgid "Por comprobar"
 msgstr "To check"
 
 #: app/qml/ConvertPanel.qml
+#: app/qml/PrintPanel.qml
 msgid "Por ejemplo: 1-3, 7"
 msgstr "For example: 1-3, 7"
 
@@ -2232,6 +2286,7 @@ msgstr "Page {0}"
 
 #: app/qml/ConvertPanel.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/PrintPanel.qml
 msgid "Páginas"
 msgstr "Pages"
 
@@ -2465,6 +2520,14 @@ msgstr "Take them to a new PDF"
 #: app/qml/PagesPanel.qml
 msgid "Saldrán %1 PDF. Este se queda como está."
 msgstr "You’ll get %1 PDFs. This one stays as it is."
+
+#: app/qml/PrintPanel.qml
+msgid "Sale 1 cara de papel."
+msgstr "It takes 1 side of paper."
+
+#: app/qml/PrintPanel.qml
+msgid "Salen %1 caras de papel."
+msgstr "It takes %1 sides of paper."
 
 #: app/qml/Main.qml
 msgid "Salir sin tapar"
@@ -2792,6 +2855,7 @@ msgid "Todas"
 msgstr "All"
 
 #: app/qml/ConvertPanel.qml
+#: app/qml/PrintPanel.qml
 msgid "Todas (%1)"
 msgstr "All (%1)"
 
