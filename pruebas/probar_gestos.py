@@ -759,7 +759,20 @@ def main_test(folder):
         check(found is not None and found.isVisible(), f"se ve «{name}»")
         if found is None:
             return
-        centre = found.mapToScene(QPointF(found.width() / 2, found.height() / 2)).toPoint()
+        def middle():
+            return found.mapToScene(QPointF(found.width() / 2, found.height() / 2)).toPoint()
+        window = globals()["window"]
+        for _ in range(5):  # on a phone on its side, the document's menu scrolls
+            if not name.startswith("menu-") or middle().y() < window.height() - 10:
+                break
+            low = QPoint(window.width() // 2, window.height() - 40)
+            touch([(0, "press", low)])
+            for step in range(1, 9):
+                wait(0.016)
+                touch([(0, "move", low - QPoint(0, 20 * step))])
+            touch([(0, "release", low - QPoint(0, 160))])
+            wait(0.6)
+        centre = middle()
         touch([(0, "press", centre)])
         touch([(0, "release", centre)])
         wait(0.8)
