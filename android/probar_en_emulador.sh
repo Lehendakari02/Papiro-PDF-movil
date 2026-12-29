@@ -541,6 +541,16 @@ check wait_for "Compartir: formulario.xlsx" 15
 shot compartir-datos
 adb shell input keyevent KEYCODE_BACK; sleep 2
 press documento 3
+press menu-adjuntos 5
+desc="los archivos adjuntos"; check wait_for "Sitio adjunto-poner" 15
+shot adjuntos
+adb shell input keyevent KEYCODE_BACK; sleep 2
+press documento 3
+press menu-comparar 5
+desc="«Comparar con otro»"; check wait_for "Sitio comparar-elegir" 15
+shot comparar
+adb shell input keyevent KEYCODE_BACK; sleep 2
+press documento 3
 press menu-convertir 5
 desc="se convierte a Word dentro del móvil"; press convertir-ya 2; check wait_for "Convertido a word: 1 archivos" 60
 sleep 2; shot convertido
@@ -873,7 +883,7 @@ log; grep -E "Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párra
 echo "=== registro ==="
 kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
 log
-grep -E "Trozo|Convert|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista" /tmp/registro.txt
+grep -E "Trozo|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

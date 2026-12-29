@@ -224,6 +224,8 @@ class Reader(QObject):
         self._tables = None
         self._designer = None
         self._converting = None
+        self._comparing = None
+        self._attached = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -333,6 +335,22 @@ class Reader(QObject):
             import convertir
             self._converting = convertir.Converting(self, DATA / "convertir")
         return self._converting
+
+    @Property(QObject, constant=True)
+    def comparing(self):
+        """What changed from another version (app/comparar.py)."""
+        if self._comparing is None:
+            import comparar
+            self._comparing = comparar.Comparing(self, DATA / "comparar")
+        return self._comparing
+
+    @Property(QObject, constant=True)
+    def attached(self):
+        """The files the PDF carries inside (app/adjuntos.py)."""
+        if self._attached is None:
+            import adjuntos
+            self._attached = adjuntos.Attached(self)
+        return self._attached
 
     @Property(QObject, constant=True)
     def sending(self):
@@ -924,6 +942,8 @@ class Reader(QObject):
             self._designer.close()
         if self._converting is not None:
             self._converting.close()
+        if self._comparing is not None:
+            self._comparing.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()

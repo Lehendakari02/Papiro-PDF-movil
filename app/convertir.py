@@ -108,8 +108,8 @@ class Converting(QObject):
             self.folder.mkdir(parents=True, exist_ok=True)
             with self.reader.lock:
                 try:
-                    source = Source(Path(write_copy(self.reader.document, self.folder / "base.pdf", self.reader.password)),
-                                    self.reader.password or None)
+                    source = Source(Path(write_copy(self.reader.document, self.folder / "base.pdf", self.reader.password)).replace(
+                                        self.folder / "base.pdf"), self.reader.password or None)
                 finally:
                     self.reader._go_on()
             files, empty, tables = self._files(kind, wanted, source, pages, name, told)

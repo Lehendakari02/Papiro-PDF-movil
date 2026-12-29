@@ -85,3 +85,5 @@ Una línea por PR.
   cualquier PDF, se mueven y se cambian; «Buscar huecos» los pone solo en todas las páginas, y un «Deshacer» los quita.
 - PR 25 (29-dic-2026): «Convertir»: el PDF sale como Word, PowerPoint, Excel (sus tablas), texto o una imagen por página, y se sacan sus
   fotos; todas las páginas, una o algunas, para guardar o compartir. Si es un escaneado sin texto, lleva a «Reconocer texto».
+- PR 25 (29-dic-2026): «Comparar con otro»: qué cambió entre dos versiones, en una lista y marcado en la página, pasando de un cambio a
+  otro. «Archivos adjuntos»: se ven, se sacan, se meten y se quitan los que lleva el PDF dentro, avisando de los que son un programa.

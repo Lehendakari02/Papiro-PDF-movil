@@ -118,7 +118,7 @@ ApplicationWindow {
             [scanScreen, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, filesPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -126,7 +126,7 @@ ApplicationWindow {
     }
     readonly property bool backCloses: openPanel !== null || searching || sel !== null || picked !== null
                                        || drawing || reviewing || signing || editing
-                                       || voicing || scrolling || textOnly.opened || (unsaved && !reader.saving)
+                                       || voicing || scrolling || comparing || textOnly.opened || (unsaved && !reader.saving)
     function goBack() {
         if (openPanel !== null) {
             var name = (openPanel.panel || openPanel).objectName
@@ -151,6 +151,7 @@ ApplicationWindow {
         else if (editing) stopEditing()
         else if (voicing) reader.reading.stop()
         else if (scrolling) stopScrolling()
+        else if (comparing) stopComparing()
         else if (textOnly.opened) textOnly.close()
         else if (marks.changed && autoSaving) {
             saveQuestion.made().leaving = true  // saved by itself, then out
@@ -207,6 +208,8 @@ ApplicationWindow {
                 window.report(drawTools.children[i].objectName, drawTools.children[i])
             for (i = 0; i < coverTools.children.length; i++)
                 window.report(coverTools.children[i].objectName, coverTools.children[i])
+            for (i = 0; i < compareTools.children.length; i++)
+                window.report(compareTools.children[i].objectName, compareTools.children[i])
             for (i = 0; i < designTools.children.length; i++)
                 window.report(designTools.children[i].objectName, designTools.children[i])
             for (i = 0; i < cornerTools.children.length; i++)
@@ -768,6 +771,45 @@ ApplicationWindow {
         }
         function onFailed(why) { if (window.covering) notice.show(qsTr("No se ha podido tapar"), false) }
     }
+    // ---- Comparar with another version (app/comparar.py): the changes, one by one. ----
+    property bool comparing: false
+    property int changeNow: 0
+    readonly property var changes: comparing ? reader.comparing.changes : []
+    readonly property var changeColours: ({ added: "#2e8b57", removed: "#c9433a", changed: "#d9861a" })
+    function showChange(i) {
+        clearSelection()
+        picked = null
+        if (!comparing) { stopScrolling(); if (voicing) reader.reading.stop() }
+        comparing = true
+        if (changes.length === 0) return
+        changeNow = (i + changes.length) % changes.length
+        var one = changes[changeNow]
+        if (one.rects.length) showPlace(one.page, one.rects[0][2], one.rects[0][1])
+        else showPlace(one.page)
+        reader.log("Cambio " + (changeNow + 1) + " de " + changes.length + ": página " + (one.page + 1))
+        // What is not in this version cannot be seen on its page: it is told.
+        if (one.gap) notice.show((one.kind === "added" ? qsTr("Aquí la otra tiene: «%1»") : qsTr("Aquí ponía: «%1»"))
+                                     .replace("%1", () => cut(one.old || one.new)), false)
+        else if (one.kind === "changed") notice.show(qsTr("En la otra versión: «%1»").replace("%1", () => cut(reader.comparing.otherText(changeNow))), false)
+        else notice.hush()
+        reportBars.restart()
+    }
+    function cut(text) { return text.length > 90 ? text.slice(0, 90) + "…" : text }
+    function stopComparing() {
+        comparing = false
+        notice.hush()
+        reader.comparing.forget()
+    }
+    function changesOn(page) {
+        var found = []
+        for (var i = 0; i < changes.length; i++)
+            for (var j = 0; j < changes[i].rects.length; j++)
+                if (changes[i].rects[j][0] === page)
+                    found.push({ r: changes[i].rects[j].slice(1), kind: changes[i].kind, gap: changes[i].gap, now: i === changeNow })
+        return found
+    }
+    Later { id: comparePanel; ComparePanel { app: window } }
+    Later { id: filesPanel; FilesPanel { app: window; onTold: (text) => notice.show(text, false) } }
     // ---- Crear formulario: fields put, moved and taken away (app/disenar.py). ----
     // One more tool of the finger, as «Tapar datos»: dragging makes a new one,
     // or moves the one in the hand; a touch takes one, or puts one of the usual size.
@@ -1221,6 +1263,20 @@ ApplicationWindow {
                         color: "#40e08a3c"
                         border { width: 2; color: "#d9731a" }
                     }
+                }
+            }
+            // Comparar: what changed; the one being looked at, stronger.
+            Repeater {
+                model: window.comparing ? window.changesOn(pageItem.index) : []
+                delegate: Rectangle {
+                    required property var modelData
+                    objectName: "cambio"
+                    x: modelData.r[0] * pageItem.width - 1; y: modelData.r[1] * pageItem.height - 1
+                    width: Math.max(3, (modelData.r[2] - modelData.r[0]) * pageItem.width + 2)
+                    height: (modelData.r[3] - modelData.r[1]) * pageItem.height + 2
+                    radius: 2
+                    color: Qt.alpha(window.changeColours[modelData.kind], modelData.gap ? 0.9 : modelData.now ? 0.5 : 0.25)
+                    border { width: modelData.now ? 2 : 0; color: window.changeColours[modelData.kind] }
                 }
             }
             // Leer en voz alta: the sentence, and in it the word.
@@ -2023,7 +2079,7 @@ ApplicationWindow {
             width: parent.width - window.safeLeft - window.safeRight
             height: 64
             visible: !window.searching && !window.drawing && !window.reviewing && !window.signing && !window.editing
-                     && !window.voicing && !window.scrolling && !textOnly.opened
+                     && !window.voicing && !window.scrolling && !window.comparing && !textOnly.opened
             BarButton {
                 objectName: "buscar"
                 iconPath: window.icons.search; label: qsTr("Buscar")
@@ -2120,6 +2176,38 @@ ApplicationWindow {
                 objectName: "tapar-listo"
                 iconPath: window.icons.done; label: qsTr("Listo")
                 onClicked: window.leaveCovering()
+            }
+        }
+        // Comparar: from one change to the next.
+        Row {
+            id: compareTools
+            readonly property int buttons: 4
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
+            height: 64
+            visible: window.comparing && !window.drawing && !window.searching && !window.reviewing && !window.signing && !window.editing
+                     && !window.voicing && !window.scrolling && !textOnly.opened
+            BarButton {
+                objectName: "cambio-antes"
+                iconPath: window.icons.up; label: qsTr("Anterior")
+                enabled: window.changes.length > 1; opacity: enabled ? 1 : 0.4
+                onClicked: window.showChange(window.changeNow - 1)
+            }
+            BarButton {
+                objectName: "cambio-despues"
+                iconPath: window.icons.down; label: qsTr("Siguiente")
+                enabled: window.changes.length > 1; opacity: enabled ? 1 : 0.4
+                onClicked: window.showChange(window.changeNow + 1)
+            }
+            BarButton {
+                objectName: "cambio-lista"
+                iconPath: window.icons.outline; label: qsTr("%1 de %2").arg(window.changeNow + 1).arg(window.changes.length)
+                onClicked: comparePanel.made().list()
+            }
+            BarButton {
+                objectName: "cambio-fin"
+                iconPath: window.icons.close; label: qsTr("Cerrar")
+                onClicked: window.stopComparing()
             }
         }
         // Crear formulario: what to put; with one in the hand, what to do with it.
@@ -4421,6 +4509,16 @@ ApplicationWindow {
                 Grid {
                     width: parent.width
                     columns: docMenu.columns
+                    MenuEntry {
+                        objectName: "menu-comparar"
+                        text: qsTr("Comparar con otro…")
+                        onClicked: { docMenu.close(); comparePanel.made().ask() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-adjuntos"
+                        text: qsTr("Archivos adjuntos")
+                        onClicked: { docMenu.close(); filesPanel.made().ask() }
+                    }
                     MenuEntry {
                         objectName: "menu-palabras"
                         text: qsTr("Contar palabras")

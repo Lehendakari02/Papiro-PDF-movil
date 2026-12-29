@@ -81,6 +81,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
     duplica, se quita o se cambia («Cómo es»). «Buscar huecos» pone de una vez los de todas las páginas. Campos estándar de PDF.
   - **Convertir** (`app/convertir.py`, `ConvertPanel.qml`): a Word, PowerPoint, Excel (las tablas), texto o imágenes, todas las páginas o
     algunas, para guardar o compartir; y sacar las fotos que lleva dentro. Sobre una copia y fuera de la pantalla.
+  - **Comparar** (`app/comparar.py`, `ComparePanel.qml`): qué se ha añadido, quitado o cambiado respecto a otra versión, en una lista y
+    marcado en la página. **Archivos adjuntos** (`app/adjuntos.py`, `FilesPanel.qml`): sacar, meter y quitar los que lleva dentro.
   - **Preparar para enviar** (`app/enviar.py`, `SendPanel.qml`, con `prepare_send.py`, `compress.py` y `protection.py` del ordenador):
     trabaja sobre una copia en `enviar/`, que se borra al cerrar la ventana. La contraseña no se guarda en ningún sitio.
   - **Leer** (`app/leer.py`, con `read_aloud.py`, `speaking.py`, `word_count.py` y `layers.py` del ordenador): «Lectura» tiene el papel,
@@ -119,7 +121,7 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
   doble toque) y la barra de abajo (buscar, índice, página, aspecto), y guarda capturas. `QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py [carpeta]`.
   `pruebas/probar_lector.py`: lo demás del lector (contraseña, girar, enlaces, buscar, colores, atrás), con las
   piezas comunes de `pruebas/pantalla.py`. `probar_estudiar.py`, `probar_rellenar.py`, `probar_editar.py`,
-  `probar_mover.py`, `probar_formas.py`, `probar_paginas.py`, `probar_leer.py` (con una voz fingida), `probar_escanear.py` (con una cámara fingida), `probar_reconocer.py`, `probar_tapar.py`, `probar_enviar.py`, `probar_formularios.py`, `probar_crear.py`, `probar_convertir.py`, `probar_comentarios.py`, `probar_textos.py`, `probar_reemplazar.py` (con `parrafos.py`) y `probar_idiomas.py`: lo suyo.
+  `probar_mover.py`, `probar_formas.py`, `probar_paginas.py`, `probar_leer.py` (con una voz fingida), `probar_escanear.py` (con una cámara fingida), `probar_reconocer.py`, `probar_tapar.py`, `probar_enviar.py`, `probar_formularios.py`, `probar_crear.py`, `probar_convertir.py`, `probar_comparar.py`, `probar_comentarios.py`, `probar_textos.py`, `probar_reemplazar.py` (con `parrafos.py`) y `probar_idiomas.py`: lo suyo.
   `bash pruebas/todas.sh [carpeta]` las pasa todas en los cuatro tamaños, varias a la vez.
   `PAPIRO_PRUEBA_TAMANO=915x412` prueba otro tamaño de pantalla (GitHub la pasa también en 360x640, 915x412 y 800x1280).
 - `.github/workflows/motor-android.yml`, en cada PR:
