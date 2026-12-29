@@ -22,7 +22,7 @@ from PySide6.QtGui import QGuiApplication
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from app.core.annotation_list import color_key, colors_of, document_entries, same_color
 from app.core.bookmarks import AddBookmark, changes_outline
-from app.core.commands import (HIGHLIGHT, MARKUP_KINDS, STRIKEOUT, UNDERLINE, CommandError,
+from app.core.commands import (HIGHLIGHT, MARKUP_KINDS, SQUIGGLY, STRIKEOUT, UNDERLINE, CommandError,
                                 markup_for_selection, new_name)
 from app.core.journal import net
 from app.core.drawing import INK, drawing_at, new_ink, page_drawings
@@ -37,7 +37,7 @@ COLORS = ["#ffeb3b", "#81c784", "#64b5f6", "#f48fb1", "#ff8a65"]
 # The pen: a colour for writing (red, blue, black, green, the marker yellow).
 PEN_COLORS = ["#d32f2f", "#1565c0", "#212121", "#2e7d32", "#ffeb3b"]
 WIDTHS = [1.0, 2.0, 4.0, 8.0]  # fine, medium, thick and very thick, in points
-KIND_NAMES = {HIGHLIGHT: "Resaltado", UNDERLINE: "Subrayado", STRIKEOUT: "Tachado"}
+KIND_NAMES = {HIGHLIGHT: "Resaltado", UNDERLINE: "Subrayado", STRIKEOUT: "Tachado", SQUIGGLY: "Ondulado"}
 
 REACH = 8.0  # how far from a stroke a finger still touches it, in points
 
@@ -332,7 +332,8 @@ class Annotations(QObject):
                      n.rect[1] - REACH <= y <= n.rect[3] + REACH), None)
         if note is not None:
             return {"kind": note.kind, "name": note.name, "text": note.text,
-                    "editable": note.kind == NOTE and note.ours,
+                    # One of another program, or answered: a conversation (comentarios.py).
+                    "editable": note.kind == NOTE and note.ours and not note.thread, "talks": bool(note.thread),
                     "rects": self._fractions(page, (note.rect,))}
         # A finger is wide: a mark on the text counts a little around it too.
         item = drawing_at(drawings, x, y, REACH) or next(
@@ -341,7 +342,7 @@ class Annotations(QObject):
                 for x0, y0, x1, y1 in d.rects)), None)
         if item is None or not item.removable:
             return None
-        return {"kind": item.kind, "name": item.name, "text": "", "editable": False,
+        return {"kind": item.kind, "name": item.name, "text": "", "editable": False, "talks": False,
                 "rects": self._fractions(page, item.rects or (item.rect,))}
 
     @Slot(int, str, result=bool)

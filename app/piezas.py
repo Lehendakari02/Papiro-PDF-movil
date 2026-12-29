@@ -17,14 +17,15 @@ from PySide6.QtCore import QObject, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from anotar import COLORS, PEN_COLORS, to_color
-from app.core import arrange
+from comentarios import about
+from app.core import arrange, pictures
 from app.core.annotation_list import color_key
 from app.core.callouts import head, leader
-from app.core.commands import HIGHLIGHT, CommandError
+from app.core.commands import HIGHLIGHT, CommandError, new_name
 from app.core.drawing import (ARROW, BRACE, CLOSED_PATHS, CLOUD, DOUBLE_ARROW, ELBOW, LINE, LINE_SHAPES,
                               MEASURES, MIN_SHAPE, OVAL, PATH_SHAPES, SHAPES, cloud_outline, frame_corners, new_path,
                               new_shape, page_drawings, shape_points)
-from app.core.notes import CALLOUT, NOTE, TEXT_BOX, AddTextBox, page_notes
+from app.core.notes import CALLOUT, NOTE, TEXT_BOX, AddTextBox, Replace, page_notes
 from app.core.zone_marks import MarkZone
 
 ZONE = "zone"       # highlighting where there is no text to select
@@ -146,6 +147,33 @@ class Pieces(QObject):
         print(f"Zona resaltada en la página {page + 1}: {len(order.marks[0].rects)} líneas", flush=True)
         return True
 
+    def putImage(self, page, picture, fx, fy, what, wide=1.0, high=1.0):
+        """A picture centred on a place of a page, whole inside it. Returns its
+        name, or ""."""
+        if not 0 <= page < self.marks.document.page_count:
+            return ""
+        with self.marks.lock:
+            rect = self.marks.document[page].rect
+        size = (rect.width, rect.height)
+        across, down = pictures.size_of_picture(picture)
+        width = min(pictures.first_size(picture, size), wide * size[0], high * size[1] * across / max(1, down))
+        x0, y0, x1, y1 = pictures.fitted(picture, fx * size[0], fy * size[1], width)
+        dx = max(-x0, min(size[0] - x1, 0.0))
+        dy = max(-y0, min(size[1] - y1, 0.0))
+        order = pictures.AddPicture(page, (x0 + dx, y0 + dy, x1 + dx, y1 + dy), picture, new_name(), what,
+                                    signs=False, image=True)
+        if not self.marks._do(order):
+            return ""
+        print(f"Imagen en la página {page + 1}", flush=True)
+        return order.name
+
+    @Slot(result=bool)
+    def turn(self):
+        """What is held (a picture), a quarter turn to the right."""
+        if not isinstance(self._order, pictures.AddPicture):
+            return False
+        return self.marks._do(Replace(self._order, pictures.quarter_turned(self._order, self._size)))
+
     # ---- What is on the page, in the hand. ----
     def _find(self, page, name):
         marks = self.marks
@@ -180,7 +208,8 @@ class Pieces(QObject):
             "page": page, "name": name, "kind": item.kind, "text": getattr(item, "text", ""),
             "editable": item.kind in (NOTE, TEXT_BOX) and hasattr(order, "text"), "movable": arrange.can_move(order),
             "rects": self.marks._fractions(page, rects),
-            "color": color_key(color) if color else "", "colors": colors, "look": look}
+            "color": color_key(color) if color else "", "colors": colors, "look": look,
+            "turns": isinstance(order, pictures.AddPicture)} | about(item)
 
     def _shape_of(self, order):
         """Where something is and how it is drawn, in fractions of the page."""

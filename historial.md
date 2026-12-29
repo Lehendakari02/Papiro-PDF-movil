@@ -63,3 +63,4 @@ Una línea por PR.
   quitarlos y escribir donde no hay nada. «Buscar y reemplazar», en un sitio o en todos. Apuntado en `PLAN.md` cómo se reparte la app y qué se hace cuando esté completa.
 - PR 21 (29-dic-2026): «Anotar» con herramientas: doce formas, textos, globos con flecha y resaltar una zona (también en escaneados).
   Lo ya puesto se coge con un toque: se mueve, se estira, se duplica y se le cambia el color (cualquiera), el grosor o la opacidad.
+  También subrayado ondulado, comentarios, respuestas a las notas de otras personas, enlaces e imágenes.

@@ -7,7 +7,7 @@ import os
 import sys
 
 from pantalla import ROOT, Screen, check, finish, main, wait
-from PySide6.QtCore import QPoint, QPointF
+from PySide6.QtCore import Q_ARG, QMetaObject, QPoint, QPointF
 
 from app.core import i18n
 
@@ -37,6 +37,11 @@ def cut():
     if overlay is not None:
         look(overlay)
     return sorted(set(found))
+
+
+def call(name, value):
+    QMetaObject.invokeMethod(s.window, name, Q_ARG("QVariant", value))
+    wait(0.8)
 
 
 def words(name):
@@ -131,6 +136,28 @@ for code in CODES:
     s.shot(f"i-{code}-esquinas")
     s.back()
     s.tap("listo", 0.6)
+    marks = s.reader.marks
+    start = next(i for i in range(200) if marks.selectionRects(s.page, s.page, i, s.page, i + 8))
+    call("setSelection", {"page": s.page, "start": start, "endPage": s.page, "stop": start + 8})
+    problems["elegido"] = cut()
+    s.shot(f"i-{code}-elegido")
+    s.tap("enlace", 1.0)
+    s.write("x")
+    s.tap("enlace-poner", 0.5)
+    problems["enlace"] = cut()
+    s.shot(f"i-{code}-enlace")
+    s.back()
+    call("setSelection", {"page": s.page, "start": start, "endPage": s.page, "stop": start + 8})
+    s.tap("ondulado", 0.8)
+    x0, y0, x1, y1 = marks.selectionRects(s.page, s.page, start, s.page, start + 8)[0]
+    s.tap_at(s.bring(s.page, (x0 + x1) / 2, (y0 + y1) / 2), 1.0)
+    s.tap("comentar", 1.0)
+    problems["comentario"] = cut()
+    s.shot(f"i-{code}-comentario")
+    s.tap("comentario-cancelar", 0.6)
+    problems["marca-cogida"] = cut()
+    s.shot(f"i-{code}-marca-cogida")
+    s.tap("borrar", 0.6)
     s.tap("documento", 0.8)
     s.tap("menu-editar", 1.0)
     wait(5, lambda: s.reader.edits.known(s.page))

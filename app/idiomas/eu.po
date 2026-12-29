@@ -127,14 +127,17 @@ msgstr "Orrialdearen itxura"
 msgid "Añadir"
 msgstr "Gehitu"
 
+#: app/qml/Conversation.qml
 #: app/qml/Main.qml
 msgid "Borrado"
 msgstr "Ezabatuta"
 
+#: app/qml/Conversation.qml
 #: app/qml/Main.qml
 msgid "Borrar"
 msgstr "Ezabatu"
 
+#: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 msgid "Buscando…"
 msgstr "Bilatzen…"
@@ -159,6 +162,10 @@ msgstr "Aldatuta. Letraren bat ez dago dokumentuaren letra-tipoan, eta %1 erabil
 msgid "Cambiar"
 msgstr "Aldatu"
 
+#: app/qml/LinkEditor.qml
+msgid "Cambiar el enlace"
+msgstr "Aldatu esteka"
+
 #: app/qml/OutlinePanel.qml
 msgid "Cambiar el nombre"
 msgstr "Aldatu izena"
@@ -176,8 +183,10 @@ msgid "Cambios que no guardaste (%1)"
 msgstr "Gorde ez zenituen aldaketak (%1)"
 
 #: app/qml/ColourPanel.qml
+#: app/qml/Conversation.qml
 #: app/qml/Documents.qml
 #: app/qml/FieldEditor.qml
+#: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
 #: app/qml/OutlinePanel.qml
@@ -218,6 +227,23 @@ msgstr "Kolorea aldatuta"
 msgid "Colócalo sobre una página"
 msgstr "Jarri orrialde baten gainean"
 
+#: app/qml/Main.qml
+msgid "Comentar"
+msgstr "Iruzkindu"
+
+#: app/qml/Conversation.qml
+#: app/qml/Main.qml
+msgid "Comentario"
+msgstr "Iruzkina"
+
+#: app/qml/Conversation.qml
+msgid "Comentario borrado"
+msgstr "Iruzkina ezabatuta"
+
+#: app/qml/Conversation.qml
+msgid "Comentario guardado"
+msgstr "Iruzkina gordeta"
+
 #: app/qml/OutlinePanel.qml
 msgid "Compartir el resumen"
 msgstr "Partekatu laburpena"
@@ -257,6 +283,14 @@ msgstr "Kopiatuta"
 #: app/qml/Main.qml
 msgid "Copiar"
 msgstr "Kopiatu"
+
+#: app/qml/Conversation.qml
+msgid "Corregido"
+msgstr "Zuzenduta"
+
+#: app/qml/Conversation.qml
+msgid "Corregir"
+msgstr "Zuzendu"
 
 #: app/qml/MyData.qml
 msgid "Correo electrónico"
@@ -303,6 +337,10 @@ msgstr "Marrazkia"
 msgid "Dirección"
 msgstr "Helbidea"
 
+#: app/qml/LinkEditor.qml
+msgid "Dirección o correo"
+msgstr "Helbidea edo posta"
+
 #: app/qml/MyData.qml
 msgid "DNI / NIE"
 msgstr "NAN / AIZ"
@@ -348,6 +386,10 @@ msgid "El texto nuevo no cabe ahí: no se ha cambiado nada."
 msgstr "Testu berria ez da hor sartzen: ez da ezer aldatu."
 
 #: app/qml/Main.qml
+msgid "Elegir una imagen"
+msgstr "Aukeratu irudi bat"
+
+#: app/qml/Main.qml
 msgid "Empieza en una página y acaba en la siguiente: cámbialo a mano con «Editar texto»."
 msgstr "Orri batean hasi eta hurrengoan amaitzen da: aldatu eskuz «Editatu testua» erabiliz."
 
@@ -359,6 +401,19 @@ msgstr "Enpresa"
 msgid "En todas"
 msgstr "Guztietan"
 
+#: app/qml/LinkEditor.qml
+#: app/qml/Main.qml
+msgid "Enlace"
+msgstr "Esteka"
+
+#: app/qml/LinkEditor.qml
+msgid "Enlace puesto"
+msgstr "Esteka jarrita"
+
+#: app/qml/LinkEditor.qml
+msgid "Enlace quitado"
+msgstr "Esteka kenduta"
+
 #: app/qml/TextEditor.qml
 msgid "Entre líneas"
 msgstr "Lerro artean"
@@ -366,6 +421,14 @@ msgstr "Lerro artean"
 #: app/qml/Main.qml
 msgid "Esa contraseña no es. Prueba otra vez con «%1»."
 msgstr "Pasahitz hori ez da. Saiatu berriro «%1» irekitzen."
+
+#: app/qml/Main.qml
+msgid "Esa imagen no se puede leer"
+msgstr "Irudi hori ezin da irakurri"
+
+#: app/qml/Conversation.qml
+msgid "Escribe el comentario"
+msgstr "Idatzi iruzkina"
 
 #: app/qml/Main.qml
 msgid "Escribe la contraseña de «%1»."
@@ -379,9 +442,14 @@ msgstr "Idatzi oharra"
 msgid "Escribe lo que buscas"
 msgstr "Idatzi bilatzen duzuna"
 
+#: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 msgid "Escribe un número de página o un sitio, como «art. 14»"
 msgstr "Idatzi orrialde-zenbaki bat edo leku bat, adibidez «art. 14»"
+
+#: app/qml/LinkEditor.qml
+msgid "Escribe una web, como «www.boe.es», o un correo"
+msgstr "Idatzi webgune bat, «www.boe.es» adibidez, edo posta bat"
 
 #: app/qml/Main.qml
 msgid "Escribir"
@@ -414,6 +482,10 @@ msgstr "Hau"
 #: app/qml/OutlinePanel.qml
 msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
 msgstr "Dokumentu honek ez du aurkibiderik. Orrialde batera joan zaitezke «Orrialdea» sakatuta, edo zure laster-markak jarri."
+
+#: app/qml/LinkEditor.qml
+msgid "Este PDF"
+msgstr "PDF hau"
 
 #: app/qml/Main.qml
 #: app/qml/TextEditor.qml
@@ -457,6 +529,10 @@ msgid "Flecha"
 msgstr "Gezia"
 
 #: app/qml/Main.qml
+msgid "Girar"
+msgstr "Biratu"
+
+#: app/qml/Main.qml
 msgid "Globo"
 msgstr "Bunbuiloa"
 
@@ -476,6 +552,7 @@ msgstr "Gordeta"
 msgid "Guardando…"
 msgstr "Gordetzen…"
 
+#: app/qml/Conversation.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/SignaturePad.qml
@@ -498,6 +575,7 @@ msgstr "Gorde kopia bat…"
 msgid "Hay letras de otras líneas encima: no se ha cambiado nada para no estropearlas."
 msgstr "Beste lerro batzuetako letrak daude gainean: ez da ezer aldatu, ez hondatzeko."
 
+#: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 msgid "Hay páginas de la 1 a la %1"
 msgstr "Orrialdeak 1etik %1(e)ra doaz"
@@ -509,6 +587,18 @@ msgstr "IBAN (kontua)"
 #: app/qml/Main.qml
 msgid "Idioma"
 msgstr "Hizkuntza"
+
+#: app/qml/Main.qml
+msgid "Imagen"
+msgstr "Irudia"
+
+#: app/qml/Main.qml
+msgid "Imagen puesta"
+msgstr "Irudia jarrita"
+
+#: app/qml/Main.qml
+msgid "Imágenes (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
+msgstr "Irudiak (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
 
 #: app/qml/Main.qml
 msgid "Iniciales"
@@ -727,11 +817,13 @@ msgstr "Profilaren izena"
 msgid "Normal"
 msgstr "Normala"
 
+#: app/qml/Conversation.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Nota"
 msgstr "Oharra"
 
+#: app/qml/Conversation.qml
 #: app/qml/Main.qml
 msgid "Nota borrada"
 msgstr "Oharra ezabatuta"
@@ -752,6 +844,10 @@ msgstr "Oharra jarrita"
 msgid "Nube"
 msgstr "Hodeia"
 
+#: app/qml/Main.qml
+msgid "Ondulado"
+msgstr "Uhinduna"
+
 #: app/qml/LookPanel.qml
 msgid "Opacidad"
 msgstr "Opakutasuna"
@@ -769,6 +865,7 @@ msgid "Otra vez"
 msgstr "Berriro"
 
 #: app/qml/LookPanel.qml
+#: app/qml/Main.qml
 msgid "Otro color"
 msgstr "Beste kolore bat"
 
@@ -792,9 +889,17 @@ msgstr "Poligonoa"
 msgid "Pon un marcador para volver a un sitio de un toque. Se guardan en el PDF y también salen en otros lectores."
 msgstr "Jarri laster-marka bat leku batera ukitu batez itzultzeko. PDFan gordetzen dira eta beste irakurgailuetan ere agertzen dira."
 
+#: app/qml/LinkEditor.qml
+msgid "Poner"
+msgstr "Jarri"
+
 #: app/qml/Main.qml
 msgid "Poner aquí"
 msgstr "Jarri hemen"
+
+#: app/qml/Main.qml
+msgid "Poniendo la imagen…"
+msgstr "Irudia jartzen…"
 
 #: app/qml/Main.qml
 msgid "Por tramos"
@@ -829,6 +934,7 @@ msgstr "%1. orrialdea"
 msgid "Página %1 de %2"
 msgstr "%1. orrialdea, guztira %2"
 
+#: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 msgid "Página o artículo"
 msgstr "Orrialdea edo artikulua"
@@ -846,6 +952,7 @@ msgid "Quitado"
 msgstr "Kenduta"
 
 #: app/qml/Documents.qml
+#: app/qml/LinkEditor.qml
 #: app/qml/MyData.qml
 #: app/qml/TextEditor.qml
 msgid "Quitar"
@@ -903,6 +1010,18 @@ msgstr "Nabarmendua"
 #: app/qml/Main.qml
 msgid "Resaltar"
 msgstr "Nabarmendu"
+
+#: app/qml/Conversation.qml
+msgid "Responder"
+msgstr "Erantzun"
+
+#: app/qml/Conversation.qml
+msgid "Respuesta puesta"
+msgstr "Erantzuna jarrita"
+
+#: app/qml/Main.qml
+msgid "Respuestas: %1"
+msgstr "Erantzunak: %1"
 
 #: app/qml/OutlinePanel.qml
 msgid "Resumen de {0}"
@@ -1073,6 +1192,10 @@ msgstr "Trazua"
 msgid "Triángulo"
 msgstr "Triangelua"
 
+#: app/qml/Conversation.qml
+msgid "Tu nombre (si quieres que se vea)"
+msgstr "Zure izena (ikustea nahi baduzu)"
+
 #: app/qml/Documents.qml
 #: app/qml/Main.qml
 msgid "Tus documentos"
@@ -1116,6 +1239,10 @@ msgstr "Itzuli honetara"
 msgid "Volver al documento"
 msgstr "Itzuli dokumentura"
 
+#: app/qml/LinkEditor.qml
+msgid "Web o correo"
+msgstr "Weba edo posta"
+
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
 msgid "Yo"
@@ -1129,6 +1256,7 @@ msgstr "«%1» hondatuta dago eta ezin da ireki"
 msgid "«%1» no es un PDF"
 msgstr "«%1» ez da PDF bat"
 
+#: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 msgid "«%1» no está en el documento"
 msgstr "«%1» ez dago dokumentuan"

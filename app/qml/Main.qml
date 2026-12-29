@@ -116,7 +116,7 @@ ApplicationWindow {
         return [passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion].concat(
             within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
-            [myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
+            [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
              tones, colourPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
@@ -402,12 +402,12 @@ ApplicationWindow {
     // What is in hand in "Anotar": the pen or a shape (app.core.drawing).
     property string tool: "pen"
     readonly property var toolKinds: ["pen", "zone", "text", "callout", "arrow", "double_arrow", "elbow", "line", "polyline", "box", "oval",
-                                      "triangle", "rhombus", "polygon", "cloud", "brace"]
+                                      "triangle", "rhombus", "polygon", "cloud", "brace", "image"]
     readonly property var toolNames: ({
         pen: qsTr("Lápiz"), zone: qsTr("Resaltar"), text: qsTr("Texto"), callout: qsTr("Globo"), arrow: qsTr("Flecha"), double_arrow: qsTr("Doble flecha"), elbow: qsTr("Con codo"),
         line: qsTr("Línea"), polyline: qsTr("Por tramos"), box: qsTr("Recuadro"), oval: qsTr("Óvalo"),
         triangle: qsTr("Triángulo"), rhombus: qsTr("Rombo"), polygon: qsTr("Polígono"), cloud: qsTr("Nube"),
-        brace: qsTr("Llave") })
+        brace: qsTr("Llave"), image: qsTr("Imagen") })
     readonly property var toolIcons: ({
         pen: icons.pen, zone: "M3.5 20h17 M6 15.500l8-10l4 3l-8 10H6z M6 15.500l4 3",
         text: "M5 7V5h14v2 M12 5v14 M9 19h6", callout: "M9 4.500h11v8H9z M9 10.500L4 19 M4 14.500V19h4.500", arrow: "M5 19L19 5 M10 5h9v9", double_arrow: "M5 19L19 5 M12 5h7v7 M12 19H5v-7",
@@ -415,13 +415,14 @@ ApplicationWindow {
         box: "M4 6h16v12H4z", oval: "M12 6c5 0 8 2.7 8 6s-3 6-8 6s-8-2.7-8-6s3-6 8-6z", triangle: "M12 5l8.5 14h-17z",
         rhombus: "M12 4l8 8l-8 8l-8-8z", polygon: "M8 5l9 1l3.5 7l-6 6.5l-9-2L4 10z",
         cloud: "M7 18a4 4 0 0 1-.5-8a5.5 5.5 0 0 1 10.6-1a4.5 4.5 0 0 1 .4 9z",
-        brace: "M15 4c-3 0-3 1.5-3 4s0 4-3.500 4c3.500 0 3.500 1.500 3.500 4s0 4 3 4" })
+        brace: "M15 4c-3 0-3 1.5-3 4s0 4-3.500 4c3.500 0 3.500 1.500 3.500 4s0 4 3 4", image: "M4 5h16v14H4z M4 16l5-5l4 4l2.500-2.500L20 17 M15.500 8.500h.5" })
     readonly property bool byCorners: tool === "polyline" || tool === "polygon"
     property var corners: []         // of the shape being put corner by corner, as fractions
     property int cornersPage: -1
     readonly property QtObject pieces: drawing || picked !== null ? reader.pieces : null
     readonly property real barHeight: bottomBar.height
     function takeTool(kind) {
+        if (kind === "image") { imagePicker.open(); return }  // chosen, it goes on the page in hand
         dropCorners()
         tool = kind
         erasing = false
@@ -457,6 +458,26 @@ ApplicationWindow {
         var own = edits.openBox(it.page, it.name)
         if (own) textEditor.made().ask(own)
     }
+    // «Imagen»: in the middle of what is seen, and in the hand, to move it.
+    function putImage(url) {
+        var at = placeOf(Qt.point(width / 2, (topCover + height - barHeight) / 2))
+                 || { page: pages.currentPage, fx: 0.5, fy: 0.5 }
+        notice.show(qsTr("Poniendo la imagen…"), false)
+        // Never bigger than what is seen of the page: its handles must be there.
+        var item = pages.itemAtIndex(at.page)
+        reader.putImage(url, at.page, at.fx, at.fy, qsTr("Imagen"), item ? 0.7 * width / item.width : 1,
+                        item ? (width > height ? 0.4 : 0.6) * (height - topCover - barHeight) / item.height : 1)
+    }
+    Connections {
+        target: window.reader
+        function onImagePut(page, name) {
+            if (name === "") { notice.show(qsTr("Esa imagen no se puede leer"), false); return }
+            if (window.drawing) window.stopDrawing()
+            window.hold(page, name)
+            notice.show(qsTr("Imagen puesta"))
+        }
+    }
+    function turnPicked() { if (picked && reader.pieces.turn()) holdAgain() }
     // Something of the page, in the hand: its handles, and what can be done.
     function hold(page, name) { picked = reader.pieces.hold(page, name) }
     function holdAgain() { if (picked) hold(picked.page, picked.name) }
@@ -466,6 +487,7 @@ ApplicationWindow {
         picked = null
         if (it.editable && it.kind === "text_box") writeIn(it)
         else if (it.editable) noteEditor.made().openNote(it)
+        else if (it.kind === "note" && it.sayable) conversation.made().ask(it.page, it.name)
     }
     function restylePicked(name, value) {
         if (picked && reader.pieces.restyle(name, value)) holdAgain()
@@ -482,8 +504,8 @@ ApplicationWindow {
         return 0.3 * c.r + 0.59 * c.g + 0.11 * c.b > 0.6 ? "#1f1f1f" : "#ffffff"
     }
     readonly property var kindNames: ({ highlight: qsTr("Resaltado"), underline: qsTr("Subrayado"),
-                                        strikeout: qsTr("Tachado"), ink: qsTr("Dibujo"),
-                                        note: qsTr("Nota"), text_box: qsTr("Texto"), picture: qsTr("Firma") })
+                                        strikeout: qsTr("Tachado"), squiggly: qsTr("Ondulado"), ink: qsTr("Dibujo"),
+                                        note: qsTr("Nota"), text_box: qsTr("Texto"), picture: qsTr("Imagen") })
 
     // The page and the place on it (fractions) under a point of the window.
     function placeOf(scenePoint) {
@@ -555,6 +577,12 @@ ApplicationWindow {
         clearSelection()
         notice.show(qsTr("Copiado"), false)
     }
+    function linkSelection() {
+        if (!sel) return
+        var s = sel, now = reader.links.take(s.page, s.start, s.endPage, s.stop)
+        clearSelection()
+        linkEditor.made().ask(now)
+    }
     // A note for the selected text: its icon just after the first line.
     function noteForSelection() {
         if (!sel || !selFirst) return
@@ -572,6 +600,10 @@ ApplicationWindow {
             noteEditor.made().openNote(found)
             return true
         }
+        if (found.talks && found.kind === "note") {  // what somebody else wrote, and the answers
+            conversation.made().ask(place.page, found.name)
+            return true
+        }
         hold(place.page, found.name)
         reader.log("Elegido: " + (kindNames[found.kind] || toolNames[found.kind] || found.kind))
         return true
@@ -584,6 +616,7 @@ ApplicationWindow {
         if (!link) return false
         if (link.url !== undefined) {
             linkQuestion.made().url = link.url
+            linkQuestion.made().place = place
             linkQuestion.open()
             return true
         }
@@ -1348,6 +1381,9 @@ ApplicationWindow {
         done: "M5 12.5l4.5 4.5L19 7.5",
         sliders: "M4 7h8 M16 7h4 M14 5v4 M4 12h3 M11 12h9 M9 10v4 M4 17h9 M17 17h3 M15 15v4",
         copy: "M9 9h11v11H9z M15 9V4H4v11h5",
+        note: "M4 4.5h16v11.500h-9l-4 4v-4H4z",
+        link: "M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1 M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1",
+        turn: "M19 12a7 7 0 1 1-2.500-5.400 M17 3v4h-4",
         swap: "M4 8.5h14 M14.5 5l3.5 3.5l-3.5 3.5 M20 15.5H6 M9.5 12l-3.5 3.5l3.5 3.5",
         grid: "M4.5 4.5h6v6h-6z M13.5 4.5h6v6h-6z M4.5 13.5h6v6h-6z M13.5 13.5h6v6h-6z",
         trash: "M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10.5 11v5.5 M13.5 11v5.5"
@@ -1375,8 +1411,12 @@ ApplicationWindow {
                 path: barButton.iconPath; filled: barButton.iconFill
             }
             Label {
-                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 8 }
+                // The whole width of the button, beyond its padding.
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: 8
+                          leftMargin: 1 - barButton.leftPadding; rightMargin: 1 - barButton.rightPadding }
                 text: barButton.label
+                horizontalAlignment: Text.AlignHCenter
+                fontSizeMode: Text.HorizontalFit; minimumPixelSize: 8
                 font.pixelSize: 13
                 color: window.inkColor
             }
@@ -2056,6 +2096,13 @@ ApplicationWindow {
         onRejected: if (documents.panel && documents.panel.greeting) documents.open()
     }
 
+    FileDialog {
+        id: imagePicker
+        title: qsTr("Elegir una imagen")
+        nameFilters: [qsTr("Imágenes (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)")]
+        onAccepted: window.putImage(selectedFile.toString())
+    }
+
     // ---- Índice, Marcadores and what is marked, from the left. ----
     Later { id: outlinePanel; OutlinePanel { app: window; page: pages.currentPage } }
     Later { id: fieldEditor; FieldEditor { app: window } }
@@ -2082,7 +2129,7 @@ ApplicationWindow {
         if (done > 0) notice.show(done === 1 ? qsTr("1 hueco rellenado") : qsTr("%1 huecos rellenados").arg(done))
         else tell(qsTr("No hay campos vacíos que pidan estos datos."))
     }
-    function tell(text) { notice.show(text, false) }
+    function tell(text, canUndo) { notice.show(text, canUndo === true) }
     function bookmarkHere() {
         holdPlace()
         var page = pages.currentPage
@@ -2712,6 +2759,10 @@ ApplicationWindow {
     SelectionHandle { id: endHandle; objectName: "asaFin"; atEnd: true }
 
     // A card near what it is about: above it when there is room, else below.
+    // The card of the selected text: two rows of six on any phone held
+    // upright; on its side, where height is what lacks, one of twelve.
+    readonly property bool selInOne: width > height && width >= 700
+    readonly property real selSlot: Math.min(64, (width - 32) / (selInOne ? 12 : 6))
     component Card: Pane {
         id: card
         property var box: null   // {top, bottom} of what it is about, in the window
@@ -2751,17 +2802,16 @@ ApplicationWindow {
             onTriggered: {
                 for (var i = 0; i < selColours.count; i++)
                     window.report("color-" + i, selColours.itemAt(i))
-                window.report("subrayar", underlineButton)
-                window.report("tachar", strikeButton)
-                window.report("nota", noteButton)
-                window.report("copiar", copyButton)
+                for (var j = 0; j < selButtons.children.length; j++)
+                    window.report(selButtons.children[j].objectName, selButtons.children[j])
             }
         }
-        Column {
-            spacing: 4
+        Grid {
+            columns: window.selInOne ? 2 : 1
+            verticalItemAlignment: Grid.AlignVCenter
+            rowSpacing: 4
             // One touch highlights in that colour.
             Row {
-                anchors.horizontalCenter: parent.horizontalCenter
                 Repeater {
                     id: selColours
                     model: window.marks.colors
@@ -2769,7 +2819,7 @@ ApplicationWindow {
                         required property string modelData
                         required property int index
                         objectName: "color-" + index
-                        width: window.touch + 8; height: window.touch + 8
+                        width: window.selSlot; height: window.touch + 8
                         contentItem: Item {
                             Rectangle {
                                 anchors.centerIn: parent
@@ -2781,39 +2831,46 @@ ApplicationWindow {
                         onClicked: window.markSelection("highlight", modelData)
                     }
                 }
+                ToolButton {
+                    objectName: "color-otro"
+                    width: window.selSlot; height: window.touch + 8
+                    Accessible.name: qsTr("Otro color")
+                    contentItem: Item { Icon { anchors.centerIn: parent; path: "M12 5v14 M5 12h14" } }
+                    onClicked: window.askColour(window.zoneColour, (c) => window.markSelection("highlight", c))
+                }
             }
             Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                Button {
-                    id: underlineButton
+                id: selButtons
+                readonly property int buttons: 6
+                width: window.selSlot * 6
+                BarButton {
                     objectName: "subrayar"
-                    flat: true
-                    text: qsTr("Subrayar")
-                    font.capitalization: Font.MixedCase
+                    iconPath: "M7 4v7a5 5 0 0 0 10 0V4 M5 20h14"; label: qsTr("Subrayar")
                     onClicked: window.markSelection("underline", window.penColour)
                 }
-                Button {
-                    id: strikeButton
+                BarButton {
+                    objectName: "ondulado"
+                    iconPath: "M7 3v6a5 5 0 0 0 10 0V3 M3 19c1.500-3 3-3 4.500 0s3 3 4.500 0s3-3 4.500 0s3 3 4.500 0"; label: qsTr("Ondulado")
+                    onClicked: window.markSelection("squiggly", window.penColour)
+                }
+                BarButton {
                     objectName: "tachar"
-                    flat: true
-                    text: qsTr("Tachar")
-                    font.capitalization: Font.MixedCase
+                    iconPath: "M4 12h16 M16.500 7.500c-.5-2-2.300-3-4.500-3s-4.500 1-4.500 3.500 M7.500 16c.5 2.300 2.300 3.500 4.500 3.500s4.500-1.200 4.500-3.500"; label: qsTr("Tachar")
                     onClicked: window.markSelection("strikeout", window.penColour)
                 }
-                Button {
-                    id: noteButton
+                BarButton {
                     objectName: "nota"
-                    flat: true
-                    text: qsTr("Nota")
-                    font.capitalization: Font.MixedCase
+                    iconPath: window.icons.note; label: qsTr("Nota")
                     onClicked: window.noteForSelection()
                 }
-                Button {
-                    id: copyButton
+                BarButton {
+                    objectName: "enlace"
+                    iconPath: window.icons.link; label: qsTr("Enlace")
+                    onClicked: window.linkSelection()
+                }
+                BarButton {
                     objectName: "copiar"
-                    flat: true
-                    text: qsTr("Copiar")
-                    font.capitalization: Font.MixedCase
+                    iconPath: window.icons.copy; label: qsTr("Copiar")
                     onClicked: window.copySelection()
                 }
             }
@@ -2986,6 +3043,20 @@ ApplicationWindow {
             }
         }
         Column {
+        // What is said about it.
+        Label {
+            id: pickedComment
+            objectName: "comentario-pieza"
+            readonly property bool said: window.picked !== null && (window.picked.comment !== "" || window.picked.answers > 0)
+            visible: said && window.picked.kind !== "text_box"
+            width: Math.max(markColours.count * (window.touch + 8), pickedButtons.width)
+            leftPadding: 12; rightPadding: 12; topPadding: 6
+            text: window.picked === null ? "" : window.picked.comment !== "" ? window.picked.comment
+                  : qsTr("Respuestas: %1").arg(window.picked.answers)
+            wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+            color: window.inkColor
+            font.pixelSize: 15
+        }
         // Another colour with one touch; the one it has is marked.
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -3015,13 +3086,28 @@ ApplicationWindow {
             id: pickedButtons
             anchors.horizontalCenter: parent.horizontalCenter
             readonly property int buttons: 1 + (writeButton.visible ? 1 : 0) + (lookButton.visible ? 1 : 0) + (copyPicked.visible ? 1 : 0)
-            width: buttons * (buttons > 3 ? 80 : 88)
+                                           + (sayButton.visible ? 1 : 0) + (turnButton.visible ? 1 : 0)
+            width: buttons * Math.min(buttons > 3 ? 80 : 88, (window.width - 32) / buttons)
             BarButton {
                 id: writeButton
                 objectName: "escribir-pieza"
                 visible: window.picked !== null && window.picked.editable
                 iconPath: window.icons.pen; label: qsTr("Escribir")
                 onClicked: window.touchPicked()
+            }
+            BarButton {
+                id: sayButton
+                objectName: "comentar"
+                visible: window.picked !== null && window.picked.sayable
+                iconPath: window.icons.note; label: pickedComment.said ? qsTr("Comentario") : qsTr("Comentar")
+                onClicked: conversation.made().ask(window.picked.page, window.picked.name)
+            }
+            BarButton {
+                id: turnButton
+                objectName: "girar-pieza"
+                visible: window.picked !== null && window.picked.turns && window.picked.movable
+                iconPath: window.icons.turn; label: qsTr("Girar")
+                onClicked: window.turnPicked()
             }
             BarButton {
                 id: lookButton
@@ -3101,6 +3187,8 @@ ApplicationWindow {
         }
     }
 
+    Later { id: conversation; Conversation { app: window; onDone: window.holdAgain() } }
+    Later { id: linkEditor; LinkEditor { app: window } }
     Later { id: textEditor; TextEditor { app: window } }
 
     // ---- A note: write it, read it, change it or remove it. Near the top,
@@ -3842,6 +3930,7 @@ ApplicationWindow {
             id: linkQuestionPanel
             objectName: "linkQuestion"
             property string url
+            property var place: null
             modal: true
             x: (window.width - width) / 2
             y: (window.height - height) / 2
@@ -3859,6 +3948,16 @@ ApplicationWindow {
                 font.pixelSize: 15
             }
             footer: DialogButtonBox {
+                Button {
+                    objectName: "cambiar-enlace"
+                    text: qsTr("Cambiar"); flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.ResetRole
+                    onClicked: {
+                        var at = linkQuestionPanel.place
+                        linkQuestionPanel.close()
+                        if (at && window.reader.links.takeAt(at.page, at.fx, at.fy)) linkEditor.made().ask(window.reader.links.now())
+                    }
+                }
                 Button {
                     text: qsTr("Cancelar"); flat: true; focusPolicy: Qt.NoFocus
                     DialogButtonBox.buttonRole: DialogButtonBox.RejectRole

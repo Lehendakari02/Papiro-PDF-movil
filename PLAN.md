@@ -50,7 +50,7 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
 1. **Editar texto**: ✅ párrafos, y buscar y reemplazar (PR 20). Falta: elegir el tipo de letra y la separación entre
    letras y, después, editar páginas escaneadas (necesita el reconocimiento de texto).
 2. **Anotar**: ✅ formas, textos, globos, resaltar una zona, y coger lo puesto para moverlo, estirarlo, duplicarlo y cambiar
-   su aspecto (PR 21). Falta: subrayado ondulado, comentarios y respuestas, imágenes y enlaces.
+   su aspecto; subrayado ondulado, comentarios y respuestas, imágenes y enlaces (PR 21).
 3. **Páginas**: girar, mover, borrar, duplicar, insertar, extraer, unir, dividir, recortar, márgenes, números y marca de
    agua, partir en dos, PDF en blanco.
 4. **Leer**: solo el texto, leer en voz alta (voces de Android), desplazamiento automático, contar palabras, capas,
