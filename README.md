@@ -47,6 +47,13 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
     ● (se ponen varios seguidos, tocando dónde), la fecha de hoy y las iniciales, en una página o en todas.
     **Mis datos** (`MyData.qml`, con `my_data.py` del ordenador; `mis-datos.json`, solo en la app): «Rellenar con mis
     datos» pone los que pida el formulario, y al tocar un hueco se ofrece el suyo.
+  - **Editar texto** (`app/editar.py` y `TextEditor.qml`, con `paragraphs.py` del ordenador), en el menú del documento: cada
+    párrafo sale con un marco; tocarlo abre un editor arriba, libre del teclado, con su letra, tamaño, color, líneas y listas
+    (a lo elegido o, sin elegir nada, a todo el párrafo). Dejar el dedo puesto lo coge para moverlo. Donde no hay texto deja
+    escribir. El cambio se hace aparte, sin parar la pantalla; si no cabe, dice por qué y lo escrito sigue ahí. Lo que se está
+    escribiendo se apunta cada 2 s. El módulo no se carga hasta que se usa, para que la app abra antes.
+  - **Buscar y reemplazar** (`replace_text.py` del ordenador): el botón de las flechas cruzadas al buscar, o el menú del
+    documento. «Este» cambia el resultado marcado y pasa al siguiente; «Todos», todos, y dice cuáles no se han podido.
   - La primera vez sale una bienvenida (`Documents.qml`, `greeting`): abrir un PDF o ver el de ejemplo.
   - **Idiomas** (`app/idioma.py`): español, inglés, catalán, euskera y gallego; el del móvil, u otro en «Aspecto». Los
     textos se escriben en español con `qsTr("…")`; tras añadir uno, `python herramientas/idiomas.py` y traducirlo en
@@ -75,7 +82,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
 - `pruebas/probar_gestos.py`: prueba los gestos en el ordenador con toques de verdad (pellizco con dos dedos, mover,
   doble toque) y la barra de abajo (buscar, índice, página, aspecto), y guarda capturas. `QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py [carpeta]`.
   `pruebas/probar_lector.py`: lo demás del lector (contraseña, girar, enlaces, buscar, colores, atrás), con las
-  piezas comunes de `pruebas/pantalla.py`. `probar_estudiar.py`, `probar_rellenar.py` y `probar_idiomas.py`: lo suyo.
+  piezas comunes de `pruebas/pantalla.py`. `probar_estudiar.py`, `probar_rellenar.py`, `probar_editar.py`,
+  `probar_mover.py`, `probar_reemplazar.py` (con `parrafos.py`) y `probar_idiomas.py`: lo suyo.
   `bash pruebas/todas.sh [carpeta]` las pasa todas en los cuatro tamaños, varias a la vez.
   `PAPIRO_PRUEBA_TAMANO=915x412` prueba otro tamaño de pantalla (GitHub la pasa también en 360x640, 915x412 y 800x1280).
 - `.github/workflows/motor-android.yml`, en cada PR:
@@ -172,6 +180,12 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
   `-gpu swangle_indirect`.
 - El pellizco ampliaba hacia un lado y no alrededor de los dedos → los gestos puestos dentro de una `ListView` viven en su
   contenido, que se mueve, y `centroid.position` cambia al ampliar → usar `scenePosition` pasado a la lista.
+- Buscar tras cambiar el texto encontraba lo de antes → buscaba en el archivo, no en lo abierto → con cambios de texto sin guardar
+  busca en una copia de lo abierto (`_own_copy` en `app/main.py`).
+- El editor de texto se cerraba de golpe al cancelar → un `QTextCursor` sobre nada tumba la app (no es un error de Python) y lo
+  que sale de un `QQuickTextDocument` muere con él → se pide cada vez y no se toca si el editor ya se está cerrando.
+- Tras un cambio, los marcos de los párrafos se quedaban viejos → QML atendía `pageChanged` antes que Python → señal propia
+  (`stale`), que sale cuando lo viejo ya se ha olvidado.
 - El `.apk` pesaba 187 MB → `pyside6-android-deploy` mete la rueda de PySide6 entera dos veces (todas las librerías de Qt
   en las librerías de la app y otra vez en el paquete de Python, con todos los módulos de QML y FFmpeg) → receta
   `adelgazar`.
@@ -183,6 +197,9 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
   está en pantalla y la lista no se mueve sola → volver al principio cuando llega.
 - El registro del emulador se perdía (el sistema escribe mucho y el búfer es pequeño) → se guarda entero desde el
   principio con `adb logcat` en segundo plano.
+- En el emulador falla casi todo desde un punto, con capturas que se ven bien, y tarda el doble → el emulador se quedó sin
+  conexión un segundo («device offline») y se cortó el registro que lee la prueba → el registro se vuelve a enganchar solo; tope
+  de 40 minutos. El aviso «Pixel Launcher isn't responding», que se comía el primer toque, se quita antes de empezar.
 - Los dos dedos escritos con `sendevent` no hacían nada → la pantalla táctil del emulador mide la presión y Android toma un
   toque sin presión por un dedo en el aire → mandar también `ABS_MT_PRESSURE`.
 - El doble toque y, a veces, el pellizco no salían en el emulador con `sendevent` → arranca un programa por cada dato

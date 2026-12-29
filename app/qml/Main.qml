@@ -116,7 +116,7 @@ ApplicationWindow {
         return [passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion].concat(
             within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
-            [myData, signaturePad, fieldEditor, noteEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
+            [myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
              tones, penColours, results, outlinePanel])
     }
     readonly property var openPanel: {
@@ -124,11 +124,12 @@ ApplicationWindow {
         return null
     }
     readonly property bool backCloses: openPanel !== null || searching || sel !== null || picked !== null
-                                       || drawing || reviewing || signing || (unsaved && !reader.saving)
+                                       || drawing || reviewing || signing || editing || (unsaved && !reader.saving)
     function goBack() {
         if (openPanel !== null) {
             var name = (openPanel.panel || openPanel).objectName
-            openPanel.close()
+            if (openPanel === textEditor) textEditor.panel.finish()  // what was written stays
+            else openPanel.close()
             reader.log("Atrás cierra: " + name)
         }
         else if (sel !== null) clearSelection()
@@ -137,6 +138,8 @@ ApplicationWindow {
         else if (drawing) stopDrawing()
         else if (reviewing) stopReview()
         else if (signing) placing = ""
+        else if (moving) stopMoving()
+        else if (editing) stopEditing()
         else if (marks.changed && autoSaving) {
             saveQuestion.made().leaving = true  // saved by itself, then out
             reader.save()
@@ -177,7 +180,7 @@ ApplicationWindow {
     // For the emulator test: where a button is, in screen pixels, in the log
     // ("Sitio NAME X Y"), so the test touches it wherever the bars end up.
     function report(name, item) {
-        if (!item || !item.visible) return
+        if (!name || !item || !item.visible) return
         var p = item.mapToItem(null, item.width / 2, item.height / 2)
         reader.log("Sitio " + name + " " + Math.round(p.x * dpr) + " " + Math.round(p.y * dpr))
     }
@@ -192,6 +195,10 @@ ApplicationWindow {
                 window.report(drawTools.children[i].objectName, drawTools.children[i])
             for (i = 0; i < signTools.children.length; i++)
                 window.report(signTools.children[i].objectName, signTools.children[i])
+            for (i = 0; i < editTools.children.length; i++)
+                window.report(editTools.children[i].objectName, editTools.children[i])
+            for (i = 0; i < moveTools.children.length; i++)
+                window.report(moveTools.children[i].objectName, moveTools.children[i])
             for (i = 0; i < reviewTools.children.length; i++)
                 window.report(reviewTools.children[i].objectName, reviewTools.children[i])
             window.report("firma-esquina", stampCorner)
@@ -513,6 +520,7 @@ ApplicationWindow {
         if (marks.remove(p.page, p.name)) notice.show(qsTr("Borrado"))
     }
     function startDrawing() {
+        stopEditing()
         clearSelection()
         picked = null
         drawing = true
@@ -527,7 +535,9 @@ ApplicationWindow {
     }
     onDrawingChanged: reportBars.restart()
     onReviewingChanged: reportBars.restart()
-    onSigningChanged: reportBars.restart()
+    onSigningChanged: { reportBars.restart(); if (signing) stopEditing() }
+    onEditingChanged: reportBars.restart()
+    onMovingChanged: reportBars.restart()
     onHasFormChanged: reportBars.restart()
 
     // ---- Search: as in the desktop program, "articulo" finds "Artículo". ----
@@ -547,8 +557,32 @@ ApplicationWindow {
         if (searching) runSearch(query)
     }
     property int searchFrom: 0     // the page where the search started
+    // Reemplazar: what is found becomes something else, here or everywhere.
+    property bool replacing: false
+    property int resumeAt: -1      // after changing one, the result to go on with
+    function startReplacing() {
+        if (!searching) openSearch()
+        edits = reader.edits
+        replacing = true
+        if (lastQuery !== "") newText.forceActiveFocus()
+        reader.log("Reemplazar: sí")
+        reportReplace.restart()
+        if (hitIndex >= 0) Qt.callLater(showHit, hitIndex)  // the bar is taller now
+        if (reader.signed)
+            notice.show(qsTr("Este PDF está firmado: si cambias su texto, la firma dejará de valer."), false)
+    }
+    function replaceIn(everywhere) {
+        if (changingText || !hits.length) return
+        var hit = hits[Math.max(0, hitIndex)]
+        // (The new text may have what was looked for: that one is not it.)
+        var again = newText.text.toLowerCase().indexOf(lastQuery.trim().toLowerCase()) >= 0
+        resumeAt = everywhere ? -1 : Math.max(0, hitIndex) + (again ? 1 : 0)
+        Qt.inputMethod.hide()
+        edits.replace(lastQuery, newText.text, wholeWord, exactText, everywhere ? -1 : hit.page, everywhere ? [] : hit.rects)
+    }
 
     function openSearch() {
+        stopEditing()
         searching = true
         barsShown = true
         searchField.forceActiveFocus()
@@ -559,6 +593,8 @@ ApplicationWindow {
         searchField.text = ""
         runSearch("")
         searching = false
+        replacing = false
+        newText.text = ""
         pages.forceActiveFocus()
         reader.log("Búsqueda cerrada")
     }
@@ -609,11 +645,15 @@ ApplicationWindow {
             var first = window.hits.length
             window.hits = window.hits.concat(found)
             // Go to the first result from where the reader was.
-            if (window.hitIndex < 0 && page >= window.searchFrom) window.showHit(first)
+            if (window.resumeAt >= 0) {
+                if (window.hits.length > window.resumeAt) { window.showHit(window.resumeAt); window.resumeAt = -1 }
+            }
+            else if (window.hitIndex < 0 && page >= window.searchFrom) window.showHit(first)
         }
         function onSearchFinished(number, total) {
             if (number !== window.searchNumber) return
             window.searchDone = true
+            window.resumeAt = -1
             if (window.hitIndex < 0 && window.hits.length) window.showHit(0)
         }
     }
@@ -752,6 +792,35 @@ ApplicationWindow {
                 }
             }
 
+            // Editar texto: a frame around each paragraph that can be changed.
+            Loader {
+                anchors.fill: parent
+                active: window.editing
+                sourceComponent: Item {
+                    Component.onCompleted: window.edits.ask(pageItem.index)
+                    Connections {
+                        target: window.edits
+                        function onStale(page) { if (page === pageItem.index) window.edits.ask(page) }
+                    }
+                    Repeater {
+                        model: window.frames[pageItem.index] || []
+                        delegate: Rectangle {
+                            required property var modelData
+                            required property int index
+                            objectName: "parrafo-" + pageItem.index + "-" + index
+                            readonly property var written: textEditor.panel ? textEditor.panel.what : null
+                            readonly property bool now: written !== null && written.page === pageItem.index && written.index === index
+                            x: modelData[0] * pageItem.width - 4; y: modelData[1] * pageItem.height - 2
+                            width: (modelData[2] - modelData[0]) * pageItem.width + 8
+                            height: (modelData[3] - modelData[1]) * pageItem.height + 4
+                            radius: 4
+                            color: Qt.alpha(window.accentColor, 0.06)
+                            border.width: now ? 2 : 1; border.color: now ? window.accentColor : Qt.alpha(window.accentColor, 0.55)
+                        }
+                    }
+                }
+            }
+
             // Modo repaso: a cover over each thing highlighted.
             Repeater {
                 z: 2
@@ -885,7 +954,11 @@ ApplicationWindow {
                 singleTap.restart()
             }
             // A long press on a word selects it (not while drawing: the finger draws).
-            onLongPressed: if (!window.drawing && !window.searching && !window.signing) window.select(point.scenePosition)
+            // (In "Editar texto" it takes a paragraph, to move it.)
+            onLongPressed: {
+                if (window.editing) { if (!window.moving) window.takeParagraph(point.scenePosition) }
+                else if (!window.drawing && !window.searching && !window.signing) window.select(point.scenePosition)
+            }
             onDoubleTapped: (eventPoint) => {
                 if (window.drawing) return
                 singleTap.stop()
@@ -905,6 +978,7 @@ ApplicationWindow {
                 }
                 if (window.drawing) return
                 if (window.signing) { stamp.goTo(where); return }
+                if (window.editing) { if (!window.moving) window.editAt(where); return }
                 if (window.reviewing && window.uncover(where)) return
                 // A tap lets go of what is selected or touched; on something
                 // marked, it offers to remove it.
@@ -1050,6 +1124,7 @@ ApplicationWindow {
         undo: "M9 8H15a5 5 0 0 1 0 10H8 M9 4L5 8l4 4",
         redo: "M15 8H9a5 5 0 0 0 0 10h7 M15 4l4 4l-4 4",
         done: "M5 12.5l4.5 4.5L19 7.5",
+        swap: "M4 8.5h14 M14.5 5l3.5 3.5l-3.5 3.5 M20 15.5H6 M9.5 12l-3.5 3.5l3.5 3.5",
         grid: "M4.5 4.5h6v6h-6z M13.5 4.5h6v6h-6z M4.5 13.5h6v6h-6z M13.5 13.5h6v6h-6z",
         trash: "M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10.5 11v5.5 M13.5 11v5.5"
     })
@@ -1096,7 +1171,7 @@ ApplicationWindow {
         id: topBar
         width: parent.width
         // While searching, one more row: how to search.
-        readonly property real extra: window.searching ? window.touch : 0
+        readonly property real extra: !window.searching ? 0 : window.touch + (window.replacing ? 56 : 0)
         height: 56 + window.statusBar + extra
         y: window.barsShown ? 0 : -height
         Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
@@ -1242,6 +1317,74 @@ ApplicationWindow {
             }
         }
     }
+    // Reemplazar: what to write instead, in this place or in all.
+    Item {
+        parent: topBar
+        visible: window.searching && window.replacing
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom
+                  leftMargin: window.safeLeft + 12; rightMargin: window.safeRight + 4; bottomMargin: window.touch }
+        height: 56
+        TextField {
+            id: newText
+            objectName: "texto-nuevo"
+            anchors { left: parent.left; right: replaceOne.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
+            height: 46
+            topPadding: 0; bottomPadding: 0; leftPadding: 10
+            verticalAlignment: TextInput.AlignVCenter
+            font.pixelSize: 17
+            color: window.inkColor
+            inputMethodHints: Qt.ImhNoAutoUppercase
+            Accessible.name: newHint.text
+            background: Rectangle {
+                radius: 8; color: "transparent"
+                border.width: newText.activeFocus ? 2 : 1
+                border.color: newText.activeFocus ? window.accentColor : Qt.alpha(window.mutedColor, 0.5)
+            }
+            Label {
+                id: newHint
+                x: parent.leftPadding
+                width: parent.width - x - 4
+                anchors.verticalCenter: parent.verticalCenter
+                visible: parent.text === "" && parent.preeditText === ""
+                text: qsTr("Cambiar por")
+                font.pixelSize: 17
+                fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11
+                color: window.mutedColor
+            }
+            onAccepted: Qt.inputMethod.hide()
+        }
+        ToolButton {
+            id: replaceOne
+            objectName: "cambiar-este"
+            anchors { right: replaceAll.left; verticalCenter: parent.verticalCenter }
+            height: window.touch
+            text: qsTr("Este"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+            Material.foreground: Material.accent
+            enabled: window.hits.length > 0 && !window.changingText
+            focusPolicy: Qt.NoFocus
+            onClicked: window.replaceIn(false)
+        }
+        ToolButton {
+            id: replaceAll
+            objectName: "cambiar-todos"
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            height: window.touch
+            text: qsTr("Todos"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+            Material.foreground: Material.accent
+            enabled: window.hits.length > 0 && window.searchDone && !window.changingText
+            focusPolicy: Qt.NoFocus
+            onClicked: window.replaceIn(true)
+        }
+        Timer {
+            id: reportReplace
+            interval: 400
+            onTriggered: {
+                window.report("texto-nuevo", newText)
+                window.report("cambiar-este", replaceOne)
+                window.report("cambiar-todos", replaceAll)
+            }
+        }
+    }
     Row {
         id: searchOptions
         parent: topBar
@@ -1278,7 +1421,7 @@ ApplicationWindow {
             x: window.safeLeft
             width: parent.width - window.safeLeft - window.safeRight
             height: 64
-            visible: !window.searching && !window.drawing && !window.reviewing && !window.signing
+            visible: !window.searching && !window.drawing && !window.reviewing && !window.signing && !window.editing
             BarButton {
                 objectName: "buscar"
                 iconPath: window.icons.search; label: qsTr("Buscar")
@@ -1341,6 +1484,66 @@ ApplicationWindow {
                 Material.foreground: Material.accent
                 enabled: stamp.visible
                 onClicked: window.putStamp(false)
+            }
+        }
+        // Editar texto: what to do, and Listo.
+        Row {
+            id: editTools
+            readonly property int buttons: 5  // the text takes the room of two
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
+            height: 64
+            visible: window.editing && !window.moving
+            Label {
+                width: parent.width * 2 / 5
+                height: parent.height
+                leftPadding: 12; rightPadding: 4
+                verticalAlignment: Text.AlignVCenter
+                wrapMode: Text.WordWrap
+                text: qsTr("Toca un párrafo para cambiarlo")
+                font.pixelSize: 14; fontSizeMode: Text.Fit; minimumPixelSize: 11
+                color: window.inkColor
+            }
+            BarButton {
+                objectName: "editar-deshacer"
+                iconPath: window.icons.undo; label: qsTr("Deshacer")
+                enabled: window.marks.canUndo && !window.changingText
+                opacity: enabled ? 1 : 0.4
+                onClicked: window.marks.undo()
+            }
+            BarButton {
+                objectName: "editar-rehacer"
+                iconPath: window.icons.redo; label: qsTr("Rehacer")
+                enabled: window.marks.canRedo && !window.changingText
+                opacity: enabled ? 1 : 0.4
+                onClicked: window.marks.redo()
+            }
+            BarButton {
+                objectName: "editar-listo"
+                iconPath: window.icons.done; label: qsTr("Listo")
+                onClicked: window.stopEditing()
+            }
+        }
+        // A paragraph being moved.
+        Row {
+            id: moveTools
+            x: window.safeLeft + 4
+            width: parent.width - window.safeLeft - window.safeRight - 8
+            height: 64
+            visible: window.moving !== null
+            ToolButton {
+                objectName: "mover-cancelar"
+                width: parent.width / 2; height: parent.height
+                text: qsTr("Cancelar"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+                onClicked: window.stopMoving()
+            }
+            ToolButton {
+                objectName: "mover-poner"
+                width: parent.width / 2; height: parent.height
+                text: qsTr("Poner aquí"); font.pixelSize: 15; font.bold: true; font.capitalization: Font.MixedCase
+                Material.foreground: Material.accent
+                enabled: !window.changingText
+                onClicked: window.putParagraph()
             }
         }
         // Modo repaso: cover everything again, or back to reading.
@@ -1448,7 +1651,7 @@ ApplicationWindow {
             ToolButton {
                 id: resultsButton
                 objectName: "listaResultados"
-                anchors { left: parent.left; leftMargin: 8; right: previous.left; verticalCenter: parent.verticalCenter }
+                anchors { left: parent.left; leftMargin: 8; right: replaceButton.left; verticalCenter: parent.verticalCenter }
                 height: window.touch + 8
                 enabled: window.hits.length > 0
                 font.pixelSize: 16
@@ -1458,7 +1661,29 @@ ApplicationWindow {
                     : window.hits.length === 0 ? qsTr("No está en el documento")
                     : qsTr("%1 de %2").arg(window.hitIndex + 1).arg(window.hits.length)
                       + (window.searchDone ? "" : "…") + "   ·   " + qsTr("Lista")
+                contentItem: Label {
+                    text: resultsButton.text
+                    font: resultsButton.font
+                    fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11
+                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                    color: window.inkColor
+                    opacity: resultsButton.enabled ? 1 : 0.6
+                }
                 onClicked: results.open()
+            }
+            IconButton {
+                id: replaceButton
+                objectName: "reemplazar"
+                anchors { right: previous.left; verticalCenter: parent.verticalCenter }
+                iconPath: window.icons.swap
+                Accessible.name: qsTr("Reemplazar")
+                Rectangle {
+                    visible: window.replacing
+                    anchors.centerIn: parent
+                    width: 40; height: 36; radius: 8
+                    color: window.accentColor; opacity: 0.25
+                }
+                onClicked: if (window.replacing) window.replacing = false; else window.startReplacing()
             }
             IconButton {
                 id: previous
@@ -1691,11 +1916,170 @@ ApplicationWindow {
         reportBars.restart()
     }
 
+    // ---- Editar texto: a touch on a paragraph opens it to write in it; a
+    // long press takes it, to move it (app/editar.py, app/qml/TextEditor.qml). ----
+    property bool editing: false
+    property QtObject edits: null    // made when it is first used
+    property var frames: ({})        // page -> the boxes of its paragraphs, as fractions
+    property var whyNone: ({})       // page -> why it has none
+    property var wantedText: null    // a touch on a page still being read
+    property var moving: null        // the paragraph being moved, as the editor has it
+    readonly property bool changingText: edits !== null && edits.busy
+    function startEditing() {
+        clearSelection()
+        picked = null
+        reviewing = false
+        barsShown = true
+        edits = reader.edits
+        editing = true
+        reader.log("Editar texto: sí")
+        if (reader.signed)
+            notice.show(qsTr("Este PDF está firmado: si cambias su texto, la firma dejará de valer."), false)
+    }
+    function stopEditing() {
+        if (!editing) return
+        if (moving) stopMoving()
+        editing = false
+        wantedText = null
+        reader.log("Editar texto: listo")
+    }
+    Connections {
+        target: window.edits
+        function onFound(page, boxes, why) {
+            var some = Object.assign({}, window.frames), whys = Object.assign({}, window.whyNone)
+            some[page] = boxes
+            whys[page] = why
+            window.frames = some
+            window.whyNone = whys
+            if (page === pages.currentPage) window.reportParagraph(page, boxes)
+            var w = window.wantedText
+            if (w && w.page === page) {
+                window.wantedText = null
+                if (window.editing) window.editPlace(w)
+            }
+        }
+        function onDone(what, look) {
+            textEditor.close()
+            window.moving = null
+            notice.show(look !== "" ? qsTr("Cambiado. Alguna letra no está en la fuente del documento y va en %1.").arg(look)
+                        : what === "movido" ? qsTr("Movido") : what === "quitado" ? qsTr("Quitado")
+                        : what === "puesto" ? qsTr("Texto puesto") : qsTr("Texto cambiado"))
+        }
+        function onReplaced(count, missed, look) {
+            var text = count === 1 ? qsTr("1 sitio cambiado.") : qsTr("%1 sitios cambiados.").arg(count)
+            missed.forEach(function (m) {
+                text += " " + qsTr("Sin cambiar: %1 (página %2). %3").arg(m.count).arg(m.pages).arg(m.why)
+            })
+            notice.show(text)
+            window.searchAgain()
+        }
+        function onFailed(why) {
+            var text = window.whyNot(why)
+            window.resumeAt = -1
+            if (window.moving && textEditor.panel && textEditor.panel.aside) window.stopMoving()
+            if (textEditor.opened) textEditor.panel.complaint = text
+            else notice.show(text, false)
+        }
+    }
+    // For the emulator test: where the first paragraph in sight is.
+    function reportParagraph(page, boxes) {
+        for (var i = 0; i < boxes.length; i++) {
+            var p = sceneOf(page, (boxes[i][0] + boxes[i][2]) / 2, (boxes[i][1] + boxes[i][3]) / 2)
+            if (!p || p.y < topCover + 10 || p.y > height - bottomBar.height - 10) continue
+            reader.log("Sitio parrafo " + Math.round(p.x * dpr) + " " + Math.round(p.y * dpr))
+            return
+        }
+    }
+    function whyNot(why) {
+        if (why.indexOf("two_pages") >= 0)
+            return qsTr("Empieza en una página y acaba en la siguiente: cámbialo a mano con «Editar texto».")
+        if (why.indexOf("too_long") >= 0) return qsTr("El texto nuevo no cabe ahí: no se ha cambiado nada.")
+        if (why.indexOf("no_room") >= 0)
+            return qsTr("No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo.")
+        if (why.indexOf("not_there") >= 0) return qsTr("Ese texto ya no está ahí. Toca el párrafo otra vez.")
+        if (why.indexOf("not_level") >= 0) return qsTr("Ese texto está inclinado: no se puede cambiar.")
+        if (why.indexOf("no_letter") >= 0) return qsTr("Alguno de esos caracteres no está en ninguna letra del móvil.")
+        if (why.indexOf("crowded") >= 0) return qsTr("Hay letras de otras líneas encima: no se ha cambiado nada para no estropearlas.")
+        return qsTr("No se ha podido cambiar el texto")
+    }
+    function editAt(scenePoint) {
+        var place = placeOf(scenePoint)
+        if (place && !changingText) editPlace(place)
+    }
+    function editPlace(place) {
+        if (!edits.known(place.page)) { wantedText = place; edits.ask(place.page); return }
+        var mark = marks.markAt(place.page, place.fx, place.fy)
+        if (mark && mark.kind === "text_box") {  // a text put with Papiro
+            var own = edits.openBox(place.page, mark.name)
+            if (own) { textEditor.made().ask(own); return }
+        }
+        var index = edits.at(place.page, place.fx, place.fy)
+        if (index >= 0) { textEditor.made().ask(edits.open(place.page, index)); return }
+        var why = whyNone[place.page] || ""
+        if (why.indexOf("scan") >= 0)
+            notice.show(qsTr("Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."), false)
+        else if (why.indexOf("not_level") >= 0) notice.show(whyNot(why), false)
+        else notice.offer(qsTr("Aquí no hay texto"), qsTr("Escribir aquí"), function () {
+            if (window.editing) textEditor.made().ask(window.edits.openNew(place.page, place.fx, place.fy))
+        })
+    }
+    // The paragraph being written, just under its editor, if there is room.
+    property var wasAt: null  // where the page was, to leave it there afterwards
+    function showUnder(what, bottom) {
+        var item = what ? pages.itemAtIndex(what.page) : null
+        if (!item) return
+        if (wasAt === null) wasAt = pages.contentY  // (below 0 at the very top)
+        pages.contentY = clampY(item.y + what.box[1] * item.height - bottom - 16)
+        settleTimer.restart()
+    }
+    function showAsBefore() {
+        if (wasAt !== null) pages.contentY = clampY(wasAt)
+        wasAt = null
+        settleTimer.restart()
+    }
+    function takeParagraph(scenePoint) {
+        var place = placeOf(scenePoint)
+        if (!place || changingText || !edits.known(place.page)) return
+        var index = edits.at(place.page, place.fx, place.fy)
+        if (index >= 0) startMoving(edits.open(place.page, index))
+    }
+    function startMoving(what) {
+        var item = pages.itemAtIndex(what.page)
+        if (!item) return
+        var corner = item.mapToItem(null, what.box[0] * item.width, what.box[1] * item.height)
+        mover.wide = what.box[2] - what.box[0]
+        mover.x = corner.x
+        mover.y = corner.y
+        moving = what
+        notice.show(qsTr("Arrástralo a su sitio. El borde derecho cambia el ancho."), false)
+        reader.log("Mover párrafo")
+        reportMover.restart()
+    }
+    function stopMoving() {
+        moving = null
+        if (textEditor.panel && textEditor.panel.aside) textEditor.panel.comeBack()
+        else edits.forget()
+    }
+    function putParagraph() {
+        var item = pages.itemAtIndex(moving.page), b = moving.box
+        var at = item ? item.mapFromItem(null, mover.x, mover.y) : null
+        if (!at || at.y > item.height || at.y + mover.height < 0) {
+            notice.show(qsTr("Solo se puede mover dentro de su página"), false)
+            return
+        }
+        var lines = textEditor.panel && textEditor.panel.aside ? Object.assign({}, textEditor.panel.lines) : {}
+        lines.dx = Math.max(0, Math.min(at.x / item.width, 1 - mover.wide)) - b[0]
+        lines.dy = Math.max(0, Math.min(at.y / item.height, 1 - (b[3] - b[1]))) - b[1]
+        if (Math.abs(mover.wide - (b[2] - b[0])) > 0.01) lines.width = mover.wide
+        if (!edits.keep(lines)) { moving = null; textEditor.close() }
+    }
+
     // Modo repaso: what is highlighted is covered, to try to remember it; a
     // touch uncovers it (another covers it again).
     property bool reviewing: false
     property var uncovered: ({})  // names of the marks being seen
     function startReview() {
+        stopEditing()
         reviewing = true
         uncovered = ({})
         barsShown = true
@@ -2252,6 +2636,74 @@ ApplicationWindow {
         }
     }
 
+    // The paragraph being moved: a finger takes it, its right edge makes it
+    // wider or narrower.
+    Item {
+        id: mover
+        objectName: "mover"
+        visible: window.moving !== null
+        property real wide: 0.5  // as a fraction of the page
+        readonly property var box: window.moving ? window.moving.box : [0, 0, 1, 1]
+        readonly property real sheet: pages.width * window.zoom
+        width: wide * sheet
+        height: Math.max(12, (box[3] - box[1]) * sheet * (window.moving ? window.ratios[window.moving.page] : 1))
+        Timer {
+            id: reportMover
+            interval: 300
+            onTriggered: { window.report("mover", mover); window.report("mover-borde", moverEdge) }
+        }
+        Rectangle {
+            anchors { fill: parent; margins: -4 }
+            color: window.night ? "#e62a2d33" : "#e6ffffff"
+            border.width: 2; border.color: window.accentColor
+            radius: 6
+        }
+        Item {
+            anchors.fill: parent
+            clip: true
+            Image {
+                width: (mover.box[2] - mover.box[0]) * mover.sheet; height: mover.height
+                cache: false; asynchronous: true
+                visible: window.moving !== null && !window.moving.new
+                source: !visible ? "" : "image://pdf/tile/" + window.tone + "/" + window.moving.page + "/"
+                    + Math.round(mover.sheet * window.dpr) + "/" + mover.box.map(function (v) { return v.toFixed(5) }).join("/")
+                    + "/" + (window.revisions[window.moving.page] || 0) + "/" + window.reader.key
+            }
+        }
+        MouseArea {
+            anchors { fill: parent; margins: -14 }
+            preventStealing: true
+            property point from
+            onPressed: (mouse) => from = Qt.point(mouse.x, mouse.y)
+            onPositionChanged: (mouse) => {
+                mover.x += mouse.x - from.x
+                mover.y = Math.max(window.topCover, Math.min(window.height - bottomBar.height - 20, mover.y + mouse.y - from.y))
+            }
+        }
+        Rectangle {
+            id: moverEdge
+            objectName: "mover-borde"
+            width: 14; height: 34; radius: 7
+            x: parent.width + 4 - width / 2; y: (parent.height - height) / 2
+            color: window.accentColor
+            border.width: 2; border.color: "white"
+            MouseArea {
+                anchors { fill: parent; margins: -14 }
+                preventStealing: true
+                onPositionChanged: (mouse) => {
+                    var p = mapToItem(mover, mouse.x, mouse.y)
+                    mover.wide = Math.max(0.06, Math.min(1, (p.x - 4) / mover.sheet))
+                }
+            }
+        }
+    }
+    // A change that takes a while says so.
+    BusyIndicator {
+        anchors.centerIn: parent
+        running: window.changingText && !textEditor.opened
+        visible: running
+    }
+
     // Something marked or drawn, touched: what it is, and Borrar.
     Card {
         id: markMenu
@@ -2370,6 +2822,8 @@ ApplicationWindow {
             }
         }
     }
+
+    Later { id: textEditor; TextEditor { app: window } }
 
     // ---- A note: write it, read it, change it or remove it. Near the top,
     // clear of the keyboard. ----
@@ -2795,6 +3249,18 @@ ApplicationWindow {
                     width: parent.width
                     text: qsTr("Mis datos")
                     onClicked: { docMenu.close(); myData.open() }
+                }
+                ItemDelegate {
+                    objectName: "menu-editar"
+                    width: parent.width
+                    text: qsTr("Editar texto")
+                    onClicked: { docMenu.close(); window.startEditing() }
+                }
+                ItemDelegate {
+                    objectName: "menu-reemplazar"
+                    width: parent.width
+                    text: qsTr("Buscar y reemplazar")
+                    onClicked: { docMenu.close(); window.startReplacing() }
                 }
                 ItemDelegate {
                     objectName: "menu-firmar"

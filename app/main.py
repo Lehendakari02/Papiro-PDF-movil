@@ -175,6 +175,7 @@ class Reader(QObject):
         self.lock = lock or threading.RLock()
         self._marks = Annotations(document, self.lock, Journal(JOURNAL).of(path))
         self._forms = Forms(self._marks, SIGNATURE, MY_DATA)
+        self._edits = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -202,6 +203,15 @@ class Reader(QObject):
     def forms(self):
         """Filling in forms and signing (app/rellenar.py)."""
         return self._forms
+
+    @Property(QObject, constant=True)
+    def edits(self):
+        """«Editar texto» (app/editar.py), read only when it is used: the app opens sooner."""
+        if self._edits is None:
+            import editar
+            editar.lend_fonts(DATA / "letras")
+            self._edits = editar.Edits(self._marks, self.settings)
+        return self._edits
 
     @Property(int, constant=True)
     def recovered(self):
@@ -744,8 +754,11 @@ class Reader(QObject):
         self.placeFound.emit(number, found.page if found else -1, top)
 
     def _own_copy(self):
-        """The document again, for a thread apart: the screen keeps drawing with the other."""
-        document = pymupdf.open(self.path)
+        """The document again, for a thread apart: the screen keeps drawing with
+        the other. With the text changed and not saved, as it is now."""
+        with self.lock:
+            data = self.document.tobytes() if self._marks.text_changed else None
+        document = pymupdf.open(stream=data, filetype="pdf") if data else pymupdf.open(self.path)
         if document.needs_pass:
             document.authenticate(self.password or "")
         return document

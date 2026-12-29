@@ -18,7 +18,7 @@ os.environ["PAPIRO_DATOS"] = str(DATA)
 os.environ["LANG"] = os.environ["LANGUAGE"] = "es_ES.UTF-8"  # a phone in Spanish
 
 import main  # noqa: E402
-from PySide6.QtCore import QObject, QPointF, Qt  # noqa: E402
+from PySide6.QtCore import QObject, QPoint, QPointF, Qt  # noqa: E402
 from PySide6.QtGui import QFont, QGuiApplication, QKeyEvent  # noqa: E402
 from PySide6.QtQuick import QQuickItem  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
@@ -164,6 +164,12 @@ class Screen:
         wait(pause)
 
     def tap(self, name, pause=0.7):
+        if name.startswith("menu-"):  # on a phone on its side, the document's menu scrolls
+            for _ in range(5):
+                if self.item(name) is None or self.whole(name):
+                    break
+                x, low = self.window.width() // 2, self.window.height() - 40
+                self.drag([QPoint(x, low - 20 * i) for i in range(9)])
         if check(self.seen(name), f"se ve «{name}»"):
             self.tap_at(self.middle(self.item(name)), pause)
 

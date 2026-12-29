@@ -59,3 +59,5 @@ Una línea por PR.
   otras personas y empresas.
 - PR 19 (29-dic-2026): la lógica, al día con Papiro 1.4.0, y lo que falta en el móvil, comparado en `PLAN.md` con las cifras de
   rapidez. Arreglado: en un PDF firmado, guardar dos veces perdía las notas del primer guardado. El arranque se mide por pasos.
+- PR 20 (29-dic-2026): «Editar texto» con el dedo: escribir en los párrafos del PDF, cambiar su aspecto, sus líneas y listas, moverlos,
+  quitarlos y escribir donde no hay nada. «Buscar y reemplazar», en un sitio o en todos. Apuntado en `PLAN.md` cómo se reparte la app y qué se hace cuando esté completa.

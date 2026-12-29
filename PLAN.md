@@ -12,7 +12,31 @@
 | M.7 | Cámara a PDF y OCR | ⏳ |
 | M.8 | Publicar en Android | ⏳ |
 | M.10 | Todo lo de Papiro 1.4.0, para el dedo (ver «Comparado con la 1.4.0») | 🔶 Empezado el 29/12/2026 por «Editar texto» |
-| M.9 | iPhone (si se paga la cuenta de Apple) | ⏳ |
+| M.9 | iPhone | ⛔ De momento no (Julen, 29/12/2026) |
+
+## Cómo se reparte (decidido por Julen el 29/12/2026)
+
+- **Android, un `.apk` gratis en las Releases de este repositorio.** Sin Google Play ni cuotas. No van en las de
+  Papiro-PDF: el programa de ordenador mira allí la última versión y se encontraría la del móvil.
+- **Completa y rápida**, no una versión recortada.
+- **iPhone, de momento no**, ni web instalable: no se le dedica tiempo. Si el código sirve algún día sin complicar Android, mejor.
+- **Todos los `.apk`, firmados con la misma clave**: sin ella no se puede instalar encima de la versión anterior. Vive en
+  Bitwarden y en los secretos de GitHub, NUNCA en el repositorio. El nombre interno (`org.papiropdf.papiropdf`) tampoco cambia ya.
+- **Aviso de versión nueva** en GitHub, como en el ordenador (`app/core/updates.py`), y que se pueda apagar.
+- Google pedirá desde 2027 identificarse a quien publique apps, también fuera de su tienda (Papiro-PDF, `PLAN.md`, notas de
+  R.5): tenerlo en cuenta; todavía no hay que hacer nada.
+
+### Cuando esté completa (encargo de Julen, 29/12/2026)
+
+Papiro no se anuncia hasta entonces. Lo hace la sesión que termine el móvil, con Papiro-PDF también abierto, siguiendo
+`docs/publicacion.md` de Papiro-PDF, apartado «Cuando la versión móvil esté completa» (manda lo que diga allí ese día):
+1. README y descripción de Papiro-PDF: el móvil y su descarga.
+2. AlternativeTo: añadir Android a la ficha. Uptodown: ficha nueva para Android.
+3. Ko-fi y GitHub Sponsors: el texto que dice «Windows, Mac y Linux».
+4. winget: nada, es solo para Windows.
+5. La identificación que pide Google desde 2027: lo decide Julen.
+
+Lo que necesite sus cuentas, con él y de una en una.
 
 ## Comparado con la 1.4.0 (29-dic-2026)
 
@@ -23,7 +47,8 @@ dibujar, marcadores, lista de lo anotado, modo repaso, ir a un artículo, resume
 perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una copia y compartir.
 
 **Falta, por este orden:**
-1. **Editar texto**, y buscar y reemplazar. Después, editar páginas escaneadas (necesita el reconocimiento de texto).
+1. **Editar texto**: ✅ párrafos, y buscar y reemplazar (PR 20). Falta: elegir el tipo de letra y la separación entre
+   letras y, después, editar páginas escaneadas (necesita el reconocimiento de texto).
 2. **Anotar**: cuadros de texto, formas (flecha, recuadro, nube, globo…), subrayado ondulado, comentarios y respuestas en
    las notas, cambiar el aspecto de lo puesto, resaltar una zona de un escaneado, imágenes y enlaces.
 3. **Páginas**: girar, mover, borrar, duplicar, insertar, extraer, unir, dividir, recortar, márgenes, números y marca de
@@ -35,11 +60,14 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
 7. **Formularios**: vaciar, guardar y traer sus datos, rellenar en serie, crear formularios.
 8. **Convertir**: imagen, texto, Word, PowerPoint, Excel, sacar imágenes. Comparar, adjuntos, medir, imprimir.
 9. **Firma con certificado** y comprobar firmas: hay que llevar pyHanko a Android y usar los certificados del móvil.
+10. **Repaso entero de optimización para móviles**, lo último antes de publicar (Julen, 29/12/2026): arranque, memoria, batería,
+    tamaño del `.apk` y fluidez, con medidas de antes y después. El del ordenador se hizo para PC y no basta.
 
 **Cambia o se propone otra cosa:**
 - Dos documentos a la vez: en un móvil no caben; se propone pasar de uno a otro con un toque, y lado a lado en tabletas.
-- Muchos archivos a la vez y listas de tareas: al final y en versión sencilla (elegir varios y una sola tarea).
-- Traducir: los modelos pesan y son lentos en un móvil modesto; se propone mandar el texto a la app de traducir del móvil.
+- Muchos archivos a la vez y listas de tareas: al final, enteros (Julen, 29/12/2026: nada de versión recortada).
+- Traducir: dentro de Papiro, como en el ordenador (hay que compilar CTranslate2 para Android). Los modelos pesan: medirlo en
+  un móvil modesto y, si va mal, enseñárselo a Julen con las cifras.
 - Escáner: es la cámara. Abrir Word y Excel sin la app de Office, después de ver cuánto pesa.
 - Tinta, lápiz y atajos de teclado: el lápiz, ya; los atajos, solo con teclado conectado.
 

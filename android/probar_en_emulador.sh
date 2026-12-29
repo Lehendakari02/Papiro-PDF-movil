@@ -23,7 +23,18 @@ adb logcat -G 16M > /dev/null 2>&1 || true
 adb logcat -c
 # Everything the phone logs, from now on, in a file (the log buffer is small
 # and the system writes a lot).
-adb logcat -v time > /tmp/todo.txt 2>&1 &
+# Again if it stops: the emulator goes offline for a moment now and then, and
+# every check after that failed for not seeing what the app wrote.
+follow_log() {
+  local last
+  : > /tmp/todo.txt
+  while :; do
+    last=$(grep -aoE '^[0-9]{2}-[0-9]{2} [0-9:]{8}\.[0-9]{3}' /tmp/todo.txt | tail -1)
+    if [ -n "$last" ]; then adb logcat -v time -T "$last"; else adb logcat -v time; fi >> /tmp/todo.txt 2>&1
+    sleep 1; adb wait-for-device
+  done
+}
+follow_log &
 logger=$!
 start=$(date +%s.%N)
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
@@ -49,6 +60,12 @@ desc="se abre y enseña la primera página"; check wait_for "Primera página" 90
 echo "Abierta en unos $(echo "$(date +%s.%N) - $start" | bc) s (desde que se pulsa el icono)"
 # Let the first pages finish drawing before touching (a slow emulator).
 sleep 8
+# "Pixel Launcher isn't responding", when it came before hiding those notices:
+# it goes away with the launcher, which starts again by itself.
+if adb shell dumpsys window | grep -q "Application Not Responding"; then
+  echo "Aviso de Android por encima: fuera"
+  adb shell am force-stop com.google.android.apps.nexuslauncher; sleep 3
+fi
 shot bienvenida
 
 # Two fingers: adb input only sends one, so the touches are written straight
@@ -672,13 +689,44 @@ adb shell am start -a android.intent.action.VIEW -d "file://$own/largo.pdf" -t a
 desc="un PDF de 520 páginas se abre"; check wait_for "Abierto: largo.pdf" 30
 sleep 4
 shot largo
+
+# Editar texto: a touch on a paragraph, some letters, and it is on the page.
+press documento 3
+press menu-editar 4
+desc="«Editar texto» encuentra los párrafos"; check wait_for "Sitio parrafo" 15
+shot editar-marcos
+press parrafo 3
+desc="un toque abre el párrafo"; check wait_for "Editar párrafo de la página" 10
+write abc
+sleep 1
+shot editar-escribir
+press lineas 2
+shot editar-lineas
+press texto-listo 4
+desc="y lo escrito queda en la página"; check wait_for "Texto cambiado en la página" 20
+shot editar-cambiado
+press editar-listo 3
+desc="«Listo» termina de editar"; check wait_for "Editar texto: listo" 5
+# Buscar y reemplazar: one place of the long PDF, with its unsaved changes.
+press documento 3
+press menu-reemplazar 4
+write articulo
+adb shell input keyevent 66
+sleep 8
+press texto-nuevo 2
+write punto
+sleep 1
+shot reemplazar
+press cambiar-este 6
+desc="«Este» cambia un sitio"; check wait_for "Reemplazado en 1 sitios" 30
+shot reemplazado
 echo "=== tiempos ==="
-log; grep -E "Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
+log; grep -E "Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
 
 echo "=== registro ==="
-kill $logger 2>/dev/null
+kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

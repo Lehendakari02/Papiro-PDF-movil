@@ -82,6 +82,8 @@ class Annotations(QObject):
         for order, undone in entries:
             try:
                 with self.lock:
+                    if order is draft and hasattr(order, "prepared"):
+                        order = order.prepared(self.document)  # being written still: not worked out
                     (order.undo if undone else order.apply)(self.document)
             except CommandError as error:  # the file changed meanwhile: that one cannot go back
                 print(f"No se pudo recuperar un cambio: {error}", flush=True)
@@ -125,6 +127,11 @@ class Annotations(QObject):
         self._undone.clear()
         self._changed(sorted(pages))
         return brought
+
+    @property
+    def text_changed(self):
+        """The text of the pages is not the one in the file."""
+        return any(getattr(order, "text_change", False) for order, _undone in self._unsaved)
 
     @property
     def unsaved_count(self):
@@ -461,18 +468,30 @@ class Annotations(QObject):
     # Undo and redo.
     def _do(self, order):
         try:
-            # Written down before letting go: Guardar, in its own thread, must
-            # never find the change in the document and not in the list.
-            with self.lock:
-                pages = order.apply(self.document)
-                self._record(order)
+            order, pages = self.carry_out(order)
         except CommandError as error:
             print(f"No se pudo: {error}", flush=True)
             return False
+        self.carried_out(order, pages)
+        return True
+
+    def carry_out(self, order):
+        """Makes the change, from any thread: (the order made, its pages). Then
+        ``carried_out``, in the screen's."""
+        # Written down before letting go: Guardar, in its own thread, must
+        # never find the change in the document and not in the list.
+        with self.lock:
+            if hasattr(order, "carry_out"):  # worked out and made in one go: another order comes out
+                order, pages = order.carry_out(self.document)
+            else:
+                pages = order.apply(self.document)
+            self._record(order)
+        return order, pages
+
+    def carried_out(self, order, pages):
         self._done.append(order)
         self._undone.clear()
         self._changed(pages, order)
-        return True
 
     def _changed(self, pages, order=None):
         if order is None or changes_outline(order):
