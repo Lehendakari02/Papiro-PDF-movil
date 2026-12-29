@@ -367,6 +367,19 @@ for code in CODES:
     s.tap("medir-listo", 0.6)
     while s.reader.marks.canUndo:
         s.reader.marks.undo()
+    # Translating: what to download first is the longest it says.
+    work = s.reader.translating
+    s.tap("documento", 1.0)
+    s.tap("menu-traducir", 0.8)
+    for target in ("ca", "eu"):
+        work.choose("es", target)
+        wait(5, lambda: work.state == "falta")
+        wait(0.3)
+        problems[f"traducir {target}"] = cut()
+    s.shot(f"i-{code}-traducir")
+    s.tap("traducir-a", 0.5)
+    problems["traducir, idiomas"] = cut()
+    s.back()
     s.tap("documento", 1.0)
     s.tap("menu-comparar", 0.8)
     s.window.findChild(QObject, "comparePanel").setProperty("locked", True)

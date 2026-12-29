@@ -47,6 +47,10 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
     ● (se ponen varios seguidos, tocando dónde), la fecha de hoy y las iniciales, en una página o en todas.
     **Mis datos** (`MyData.qml`, con `my_data.py` del ordenador; `mis-datos.json`, solo en la app): «Rellenar con mis
     datos» pone los que pida el formulario, y al tocar un hueco se ofrece el suyo.
+  - **Traducir** (`app/traducir.py` y `TranslatePanel.qml`, con `translation.py` del ordenador): la página o lo seleccionado, en una
+    hoja sobre el PDF. Los idiomas (unos 80 MB cada uno) se descargan de la página de Papiro-PDF cuando se piden y se quitan
+    desde ahí mismo; el texto no sale del móvil. El motor son CTranslate2 y SentencePiece, los del ordenador, en una biblioteca
+    nuestra (`android/traducir/`; 3 MB). Al cerrar la hoja, un minuto después, suelta la memoria.
   - **Editar texto** (`app/editar.py` y `TextEditor.qml`, con `paragraphs.py` del ordenador), en el menú del documento: cada
     párrafo sale con un marco; tocarlo abre un editor arriba, libre del teclado, con su letra, tamaño, color, líneas y listas
     (a lo elegido o, sin elegir nada, a todo el párrafo). Dejar el dedo puesto lo coge para moverlo. Donde no hay texto deja

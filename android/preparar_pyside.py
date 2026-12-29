@@ -3,7 +3,7 @@
 The tool writes buildozer.spec itself and runs buildozer at once, with no
 place for other packages. This adds, in the installed tool:
 - our recipes next to its PySide6 recipes: pymupdf (the PDF engine), firma
-  (what signing with a certificate needs compiled),
+  (what signing with a certificate needs compiled), traducir (its engine),
   adelgazar (takes out what the app does not use) and actividad (every key,
   Back included, goes to the app; PDF from other apps are received), in the
   requirements;
@@ -49,7 +49,7 @@ changes = {
         f'        self.set_value("app", "android.numeric_version", "{code()}", raise_warning=False)\n',
     # What is published is not a test build (PAPIRO_MODO=release).
     '"buildozer", "android", mode]': '"buildozer", "android", os.environ.get("PAPIRO_MODO") or mode]',
-    '"python3,shiboken6,PySide6"': '"python3,shiboken6,PySide6,pymupdf,firma,adelgazar,actividad"',
+    '"python3,shiboken6,PySide6"': '"python3,shiboken6,PySide6,pymupdf,firma,traducir,adelgazar,actividad"',
     '        modules = ",".join(qt_libs_modules)\n':
         '        order = ["Core", "Gui", "Network", "OpenGL", "Qml", "QmlModels", "Quick"]\n'
         '        qt_libs_modules = sorted(qt_libs_modules,\n'

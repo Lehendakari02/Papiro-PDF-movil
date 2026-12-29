@@ -36,6 +36,7 @@ msgid "%1 kB"
 msgstr "%1 kB"
 
 #: app/qml/Main.qml
+#: app/qml/TranslatePanel.qml
 msgid "%1 MB"
 msgstr "%1 MB"
 
@@ -472,6 +473,7 @@ msgid "Centro"
 msgstr "Erdian"
 
 #: app/qml/Main.qml
+#: app/qml/TranslatePanel.qml
 msgid "Cerrar"
 msgstr "Itxi"
 
@@ -637,6 +639,7 @@ msgid "Copiado"
 msgstr "Kopiatuta"
 
 #: app/qml/Main.qml
+#: app/qml/TranslatePanel.qml
 msgid "Copiar"
 msgstr "Kopiatu"
 
@@ -760,9 +763,17 @@ msgstr "Utzi aukeratzeari"
 msgid "Derecha"
 msgstr "Eskuinean"
 
+#: app/qml/TranslatePanel.qml
+msgid "Descargando el idioma… %1 %"
+msgstr "Hizkuntza deskargatzen… % %1"
+
 #: app/qml/NewsPanel.qml
 msgid "Descargando… %1 %"
 msgstr "Deskargatzen… % %1"
+
+#: app/qml/TranslatePanel.qml
+msgid "Descargar (%1 MB)"
+msgstr "Deskargatu (%1 MB)"
 
 #: app/qml/ScanScreen.qml
 msgid "Descartar"
@@ -793,6 +804,14 @@ msgstr "Gero eremuak bete edo sinadurak gehitu dira, eta baimenduta dago."
 #: app/qml/SignaturesPanel.qml
 msgid "Después solo se han añadido otras firmas."
 msgstr "Gero beste sinadura batzuk baino ez dira gehitu."
+
+#: app/qml/TranslatePanel.qml
+msgid "Detectar el idioma"
+msgstr "Detektatu hizkuntza"
+
+#: app/qml/TranslatePanel.qml
+msgid "Detener"
+msgstr "Gelditu"
 
 #: app/qml/PagesPanel.qml
 msgid "Detrás de la página %1"
@@ -927,6 +946,10 @@ msgstr "PDFa une honetan zegoen bezala geratuko da: %1."
 msgid "El texto nuevo no cabe ahí: no se ha cambiado nada."
 msgstr "Testu berria ez da hor sartzen: ez da ezer aldatu."
 
+#: app/qml/TranslatePanel.qml
+msgid "El texto ya está en este idioma. Elige arriba, a la derecha, a cuál traducirlo."
+msgstr "Testua hizkuntza honetan dago jada. Aukeratu goian, eskuinean, zeinetara itzuli."
+
 #: app/qml/PagesPanel.qml
 msgid "Elegidas: %1"
 msgstr "Aukeratuta: %1"
@@ -1031,6 +1054,10 @@ msgstr "Esteka jarrita"
 msgid "Enlace quitado"
 msgstr "Esteka kenduta"
 
+#: app/qml/TranslatePanel.qml
+msgid "Entre estos dos idiomas no se puede traducir."
+msgstr "Ezin da bi hizkuntza hauen artean itzuli."
+
 #: app/qml/TextEditor.qml
 msgid "Entre líneas"
 msgstr "Lerro artean"
@@ -1050,6 +1077,10 @@ msgstr "PDF/A bat da."
 #: app/qml/FilesPanel.qml
 msgid "Es un programa. No lo abras si no sabes quién lo ha metido ahí."
 msgstr "Programa bat da. Ez ireki nork sartu duen ez badakizu."
+
+#: app/qml/TranslatePanel.qml
+msgid "Es una traducción automática: para algo importante, revísala."
+msgstr "Itzulpen automatikoa da: ezer garrantzitsurako, berrikusi."
 
 #: app/qml/Main.qml
 msgid "Esa contraseña no es. Prueba otra vez con «%1»."
@@ -1198,6 +1229,10 @@ msgstr "Hau"
 #: app/qml/Main.qml
 msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
 msgstr "Orri hau argazki bat da (eskaneatua): bertako testua oraindik ezin da mugikorrean aldatu."
+
+#: app/qml/TranslatePanel.qml
+msgid "Esta página no tiene texto que se pueda leer. Si es un escaneado, pasa antes «Reconocer texto»."
+msgstr "Orri honek ez du irakur daitekeen testurik. Eskaneatua bada, erabili lehenago «Ezagutu testua»."
 
 #: app/qml/TextOnly.qml
 msgid "Esta página no tiene texto, solo imagen."
@@ -1532,6 +1567,14 @@ msgstr "IBAN (kontua)"
 msgid "Idioma"
 msgstr "Hizkuntza"
 
+#: app/qml/TranslatePanel.qml
+msgid "Idioma del documento"
+msgstr "Dokumentuaren hizkuntza"
+
+#: app/qml/TranslatePanel.qml
+msgid "Idiomas descargados"
+msgstr "Deskargatutako hizkuntzak"
+
 #: app/qml/Main.qml
 msgid "Imagen"
 msgstr "Irudia"
@@ -1683,6 +1726,10 @@ msgstr "Letra handiagoa"
 msgid "Letra más pequeña"
 msgstr "Letra txikiagoa"
 
+#: app/qml/TranslatePanel.qml
+msgid "Leyendo el texto…"
+msgstr "Testua irakurtzen…"
+
 #: app/qml/ConvertPanel.qml
 msgid "Ligera"
 msgstr "Arina"
@@ -1735,6 +1782,10 @@ msgstr "Gorde ez duzuna aparte uzten da eta berreskura dezakezu."
 #: app/qml/CountPanel.qml
 msgid "Lo seleccionado"
 msgstr "Hautatutakoa"
+
+#: app/qml/TranslatePanel.qml
+msgid "Lo seleccionado no tiene texto que traducir."
+msgstr "Hautatutakoak ez du itzultzeko testurik."
 
 #: app/qml/OutlinePanel.qml
 msgid "Lo subrayado y anotado, página a página."
@@ -1972,6 +2023,10 @@ msgstr "Ez dago argazkirik orri horietan."
 msgid "No hay ninguna página que imprimir."
 msgstr "Ez dago inprimatzeko orrialderik."
 
+#: app/qml/TranslatePanel.qml
+msgid "No hay ningún idioma descargado."
+msgstr "Ez dago hizkuntzarik deskargatuta."
+
 #: app/qml/Main.qml
 msgid "No hay voz en este idioma (%1). Lee la más parecida."
 msgstr "Ez dago hizkuntza honetako ahotsik (%1). Antzekoena ari da irakurtzen."
@@ -2047,6 +2102,7 @@ msgid "No se ha podido crear el PDF"
 msgstr "Ezin izan da PDFa sortu"
 
 #: app/qml/NewsPanel.qml
+#: app/qml/TranslatePanel.qml
 msgid "No se ha podido descargar. Comprueba la conexión a internet y el espacio libre."
 msgstr "Ezin izan da deskargatu. Egiaztatu interneteko konexioa eta leku librea."
 
@@ -2125,6 +2181,10 @@ msgstr "Ezin izan da berreskuratu"
 msgid "No se ha podido tapar"
 msgstr "Ezin izan da estali"
 
+#: app/qml/TranslatePanel.qml
+msgid "No se ha podido traducir. Prueba a quitar el idioma y a descargarlo otra vez."
+msgstr "Ezin izan da itzuli. Saiatu hizkuntza kentzen eta berriro deskargatzen."
+
 #: app/qml/Main.qml
 msgid "No se ha podido volver a esa versión"
 msgstr "Ezin izan da bertsio horretara itzuli"
@@ -2164,6 +2224,10 @@ msgstr "Betetzean ezin da aldatu"
 #: app/qml/PagesPanel.qml
 msgid "No se pueden borrar todas las páginas"
 msgstr "Ezin dira orrialde guztiak ezabatu"
+
+#: app/qml/TranslatePanel.qml
+msgid "No se reconoce el idioma del texto. Elígelo arriba, a la izquierda."
+msgstr "Ez da testuaren hizkuntza ezagutzen. Aukeratu goian, ezkerrean."
 
 #: app/qml/SignaturesPanel.qml
 msgid "No tiene firmas con certificado. Una firma dibujada no se puede comprobar."
@@ -2256,6 +2320,10 @@ msgstr "%1 hartzen du."
 msgid "Ocupa %1; antes, %2."
 msgstr "%1 hartzen du; lehen, %2."
 
+#: app/qml/TranslatePanel.qml
+msgid "Ocupan sitio en el móvil. Si quitas uno, se puede volver a descargar."
+msgstr "Lekua hartzen dute mugikorrean. Bat kentzen baduzu, berriro deskarga daiteke."
+
 #: app/qml/Main.qml
 msgid "Ondulado"
 msgstr "Uhinduna"
@@ -2321,6 +2389,10 @@ msgstr "Aldatzeko"
 #: app/qml/ConvertPanel.qml
 msgid "Para imprimir"
 msgstr "Inprimatzeko"
+
+#: app/qml/TranslatePanel.qml
+msgid "Para traducir %1 → %2 hay que descargar el idioma una sola vez. Después se traduce sin internet, y el texto nunca sale de tu móvil."
+msgstr "%1 → %2 itzultzeko, hizkuntza behin bakarrik deskargatu behar da. Gero internetik gabe itzultzen da, eta testua ez da inoiz zure mugikorretik ateratzen."
 
 #: app/qml/ComparePanel.qml
 #: app/qml/ConvertPanel.qml
@@ -2474,6 +2546,7 @@ msgstr "Orrialdea"
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
 #: app/qml/TextOnly.qml
+#: app/qml/TranslatePanel.qml
 msgid "Página %1"
 msgstr "%1. orrialdea"
 
@@ -2486,10 +2559,18 @@ msgstr "%1. orrialdea"
 msgid "Página %1 de %2"
 msgstr "%1. orrialdea, guztira %2"
 
+#: app/qml/TranslatePanel.qml
+msgid "Página anterior"
+msgstr "Aurreko orrialdea"
+
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 msgid "Página o artículo"
 msgstr "Orrialdea edo artikulua"
+
+#: app/qml/TranslatePanel.qml
+msgid "Página siguiente"
+msgstr "Hurrengo orrialdea"
 
 #: app/qml/OutlinePanel.qml
 msgid "Página {0}"
@@ -2570,6 +2651,7 @@ msgstr "Kenduta. «Desegin» sakatuta itzultzen da."
 #: app/qml/MyData.qml
 #: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
+#: app/qml/TranslatePanel.qml
 msgid "Quitar"
 msgstr "Kendu"
 
@@ -3089,6 +3171,10 @@ msgstr "Ukitu behin galderaren aukera bakoitzeko."
 msgid "Toda la foto"
 msgstr "Argazki osoa"
 
+#: app/qml/TranslatePanel.qml
+msgid "Toda la página"
+msgstr "Orri osoa"
+
 #: app/qml/PagesPanel.qml
 msgid "Todas"
 msgstr "Guztiak"
@@ -3118,6 +3204,26 @@ msgstr "Dokumentu osoa"
 #: app/qml/Main.qml
 msgid "Todos"
 msgstr "Guztiak"
+
+#: app/qml/TranslatePanel.qml
+msgid "Traducción copiada"
+msgstr "Itzulpena kopiatuta"
+
+#: app/qml/TranslatePanel.qml
+msgid "Traducción detenida."
+msgstr "Itzulpena geldituta."
+
+#: app/qml/TranslatePanel.qml
+msgid "Traduciendo…"
+msgstr "Itzultzen…"
+
+#: app/qml/Main.qml
+msgid "Traducir"
+msgstr "Itzuli"
+
+#: app/qml/TranslatePanel.qml
+msgid "Traducir al idioma"
+msgstr "Itzuli hizkuntza honetara"
 
 #: app/qml/FormPanel.qml
 msgid "Traer datos de un archivo"
@@ -3250,6 +3356,7 @@ msgid "Volver a esta"
 msgstr "Itzuli honetara"
 
 #: app/qml/NewsPanel.qml
+#: app/qml/TranslatePanel.qml
 msgid "Volver a intentarlo"
 msgstr "Saiatu berriro"
 

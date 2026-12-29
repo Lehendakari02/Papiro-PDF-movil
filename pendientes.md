@@ -23,3 +23,4 @@
   de páginas y uno escaneado, pasar páginas) y medirlas en un Android modesto.
 - Probar en móviles de verdad de varios tamaños (el ordenador ya prueba 360x640, 915x412 y 800x1280 en cada PR).
 - Lo que falta de Papiro 1.4.0, por orden: `PLAN.md`, «Comparado con la 1.4.0».
+- Traducir: medir en un móvil modesto cuánto tarda una página y cuánta memoria pide (en el ordenador que compila, 16 frases en menos de 1 segundo).

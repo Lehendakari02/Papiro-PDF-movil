@@ -36,6 +36,7 @@ msgid "%1 kB"
 msgstr "%1 kB"
 
 #: app/qml/Main.qml
+#: app/qml/TranslatePanel.qml
 msgid "%1 MB"
 msgstr "%1 MB"
 
@@ -472,6 +473,7 @@ msgid "Centro"
 msgstr "Centro"
 
 #: app/qml/Main.qml
+#: app/qml/TranslatePanel.qml
 msgid "Cerrar"
 msgstr "Pechar"
 
@@ -637,6 +639,7 @@ msgid "Copiado"
 msgstr "Copiado"
 
 #: app/qml/Main.qml
+#: app/qml/TranslatePanel.qml
 msgid "Copiar"
 msgstr "Copiar"
 
@@ -760,9 +763,17 @@ msgstr "Deixar de escoller"
 msgid "Derecha"
 msgstr "Dereita"
 
+#: app/qml/TranslatePanel.qml
+msgid "Descargando el idioma… %1 %"
+msgstr "Descargando o idioma… %1 %"
+
 #: app/qml/NewsPanel.qml
 msgid "Descargando… %1 %"
 msgstr "Descargando… %1 %"
+
+#: app/qml/TranslatePanel.qml
+msgid "Descargar (%1 MB)"
+msgstr "Descargar (%1 MB)"
 
 #: app/qml/ScanScreen.qml
 msgid "Descartar"
@@ -793,6 +804,14 @@ msgstr "Despois enchéronse campos ou engadíronse sinaturas, e está permitido.
 #: app/qml/SignaturesPanel.qml
 msgid "Después solo se han añadido otras firmas."
 msgstr "Despois só se engadiron outras sinaturas."
+
+#: app/qml/TranslatePanel.qml
+msgid "Detectar el idioma"
+msgstr "Detectar o idioma"
+
+#: app/qml/TranslatePanel.qml
+msgid "Detener"
+msgstr "Deter"
 
 #: app/qml/PagesPanel.qml
 msgid "Detrás de la página %1"
@@ -927,6 +946,10 @@ msgstr "O PDF volverá a como estaba o %1."
 msgid "El texto nuevo no cabe ahí: no se ha cambiado nada."
 msgstr "O texto novo non cabe aí: non se cambiou nada."
 
+#: app/qml/TranslatePanel.qml
+msgid "El texto ya está en este idioma. Elige arriba, a la derecha, a cuál traducirlo."
+msgstr "O texto xa está neste idioma. Escolle arriba, á dereita, a cal traducilo."
+
 #: app/qml/PagesPanel.qml
 msgid "Elegidas: %1"
 msgstr "Escollidas: %1"
@@ -1031,6 +1054,10 @@ msgstr "Ligazón posta"
 msgid "Enlace quitado"
 msgstr "Ligazón quitada"
 
+#: app/qml/TranslatePanel.qml
+msgid "Entre estos dos idiomas no se puede traducir."
+msgstr "Entre estes dous idiomas non se pode traducir."
+
 #: app/qml/TextEditor.qml
 msgid "Entre líneas"
 msgstr "Entre liñas"
@@ -1050,6 +1077,10 @@ msgstr "É un PDF/A."
 #: app/qml/FilesPanel.qml
 msgid "Es un programa. No lo abras si no sabes quién lo ha metido ahí."
 msgstr "É un programa. Non o abras se non sabes quen o meteu aí."
+
+#: app/qml/TranslatePanel.qml
+msgid "Es una traducción automática: para algo importante, revísala."
+msgstr "É unha tradución automática: para algo importante, revísaa."
 
 #: app/qml/Main.qml
 msgid "Esa contraseña no es. Prueba otra vez con «%1»."
@@ -1198,6 +1229,10 @@ msgstr "Esta"
 #: app/qml/Main.qml
 msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
 msgstr "Esta páxina é unha foto (escaneada): o seu texto aínda non se pode cambiar no móbil."
+
+#: app/qml/TranslatePanel.qml
+msgid "Esta página no tiene texto que se pueda leer. Si es un escaneado, pasa antes «Reconocer texto»."
+msgstr "Esta páxina non ten texto que se poida ler. Se é un escaneado, pasa antes «Recoñecer texto»."
 
 #: app/qml/TextOnly.qml
 msgid "Esta página no tiene texto, solo imagen."
@@ -1532,6 +1567,14 @@ msgstr "IBAN (conta)"
 msgid "Idioma"
 msgstr "Idioma"
 
+#: app/qml/TranslatePanel.qml
+msgid "Idioma del documento"
+msgstr "Idioma do documento"
+
+#: app/qml/TranslatePanel.qml
+msgid "Idiomas descargados"
+msgstr "Idiomas descargados"
+
 #: app/qml/Main.qml
 msgid "Imagen"
 msgstr "Imaxe"
@@ -1683,6 +1726,10 @@ msgstr "Letra máis grande"
 msgid "Letra más pequeña"
 msgstr "Letra máis pequena"
 
+#: app/qml/TranslatePanel.qml
+msgid "Leyendo el texto…"
+msgstr "Lendo o texto…"
+
 #: app/qml/ConvertPanel.qml
 msgid "Ligera"
 msgstr "Lixeira"
@@ -1735,6 +1782,10 @@ msgstr "O que non gardaches apártase e podes recuperalo."
 #: app/qml/CountPanel.qml
 msgid "Lo seleccionado"
 msgstr "O seleccionado"
+
+#: app/qml/TranslatePanel.qml
+msgid "Lo seleccionado no tiene texto que traducir."
+msgstr "O seleccionado non ten texto que traducir."
 
 #: app/qml/OutlinePanel.qml
 msgid "Lo subrayado y anotado, página a página."
@@ -1972,6 +2023,10 @@ msgstr "Non hai ningunha foto nesas páxinas."
 msgid "No hay ninguna página que imprimir."
 msgstr "Non hai ningunha páxina que imprimir."
 
+#: app/qml/TranslatePanel.qml
+msgid "No hay ningún idioma descargado."
+msgstr "Non hai ningún idioma descargado."
+
 #: app/qml/Main.qml
 msgid "No hay voz en este idioma (%1). Lee la más parecida."
 msgstr "Non hai voz neste idioma (%1). Le a máis parecida."
@@ -2047,6 +2102,7 @@ msgid "No se ha podido crear el PDF"
 msgstr "Non se puido crear o PDF"
 
 #: app/qml/NewsPanel.qml
+#: app/qml/TranslatePanel.qml
 msgid "No se ha podido descargar. Comprueba la conexión a internet y el espacio libre."
 msgstr "Non se puido descargar. Comproba a conexión a internet e o espazo libre."
 
@@ -2125,6 +2181,10 @@ msgstr "Non se puido recuperar"
 msgid "No se ha podido tapar"
 msgstr "Non se puido tapar"
 
+#: app/qml/TranslatePanel.qml
+msgid "No se ha podido traducir. Prueba a quitar el idioma y a descargarlo otra vez."
+msgstr "Non se puido traducir. Proba a quitar o idioma e a descargalo outra vez."
+
 #: app/qml/Main.qml
 msgid "No se ha podido volver a esa versión"
 msgstr "Non se puido volver a esa versión"
@@ -2164,6 +2224,10 @@ msgstr "Non se pode cambiar ao cubrir"
 #: app/qml/PagesPanel.qml
 msgid "No se pueden borrar todas las páginas"
 msgstr "Non se poden borrar todas as páxinas"
+
+#: app/qml/TranslatePanel.qml
+msgid "No se reconoce el idioma del texto. Elígelo arriba, a la izquierda."
+msgstr "Non se recoñece o idioma do texto. Escólleo arriba, á esquerda."
 
 #: app/qml/SignaturesPanel.qml
 msgid "No tiene firmas con certificado. Una firma dibujada no se puede comprobar."
@@ -2256,6 +2320,10 @@ msgstr "Ocupa %1."
 msgid "Ocupa %1; antes, %2."
 msgstr "Ocupa %1; antes, %2."
 
+#: app/qml/TranslatePanel.qml
+msgid "Ocupan sitio en el móvil. Si quitas uno, se puede volver a descargar."
+msgstr "Ocupan sitio no móbil. Se quitas un, pódese volver descargar."
+
 #: app/qml/Main.qml
 msgid "Ondulado"
 msgstr "Ondulado"
@@ -2321,6 +2389,10 @@ msgstr "Para cambialo"
 #: app/qml/ConvertPanel.qml
 msgid "Para imprimir"
 msgstr "Para imprimir"
+
+#: app/qml/TranslatePanel.qml
+msgid "Para traducir %1 → %2 hay que descargar el idioma una sola vez. Después se traduce sin internet, y el texto nunca sale de tu móvil."
+msgstr "Para traducir %1 → %2 hai que descargar o idioma unha soa vez. Despois tradúcese sen internet, e o texto nunca sae do teu móbil."
 
 #: app/qml/ComparePanel.qml
 #: app/qml/ConvertPanel.qml
@@ -2474,6 +2546,7 @@ msgstr "Páxina"
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
 #: app/qml/TextOnly.qml
+#: app/qml/TranslatePanel.qml
 msgid "Página %1"
 msgstr "Páxina %1"
 
@@ -2486,10 +2559,18 @@ msgstr "páxina %1"
 msgid "Página %1 de %2"
 msgstr "Páxina %1 de %2"
 
+#: app/qml/TranslatePanel.qml
+msgid "Página anterior"
+msgstr "Páxina anterior"
+
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 msgid "Página o artículo"
 msgstr "Páxina ou artigo"
+
+#: app/qml/TranslatePanel.qml
+msgid "Página siguiente"
+msgstr "Páxina seguinte"
 
 #: app/qml/OutlinePanel.qml
 msgid "Página {0}"
@@ -2570,6 +2651,7 @@ msgstr "Quitado. «Desfacer» devólveo."
 #: app/qml/MyData.qml
 #: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
+#: app/qml/TranslatePanel.qml
 msgid "Quitar"
 msgstr "Quitar"
 
@@ -3089,6 +3171,10 @@ msgstr "Toca unha vez por cada opción da pregunta."
 msgid "Toda la foto"
 msgstr "Toda a foto"
 
+#: app/qml/TranslatePanel.qml
+msgid "Toda la página"
+msgstr "Toda a páxina"
+
 #: app/qml/PagesPanel.qml
 msgid "Todas"
 msgstr "Todas"
@@ -3118,6 +3204,26 @@ msgstr "Todo o documento"
 #: app/qml/Main.qml
 msgid "Todos"
 msgstr "Todos"
+
+#: app/qml/TranslatePanel.qml
+msgid "Traducción copiada"
+msgstr "Tradución copiada"
+
+#: app/qml/TranslatePanel.qml
+msgid "Traducción detenida."
+msgstr "Tradución detida."
+
+#: app/qml/TranslatePanel.qml
+msgid "Traduciendo…"
+msgstr "Traducindo…"
+
+#: app/qml/Main.qml
+msgid "Traducir"
+msgstr "Traducir"
+
+#: app/qml/TranslatePanel.qml
+msgid "Traducir al idioma"
+msgstr "Traducir ao idioma"
 
 #: app/qml/FormPanel.qml
 msgid "Traer datos de un archivo"
@@ -3250,6 +3356,7 @@ msgid "Volver a esta"
 msgstr "Volver a esta"
 
 #: app/qml/NewsPanel.qml
+#: app/qml/TranslatePanel.qml
 msgid "Volver a intentarlo"
 msgstr "Volver tentalo"
 

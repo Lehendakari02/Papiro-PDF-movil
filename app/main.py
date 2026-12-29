@@ -264,6 +264,7 @@ class Reader(QObject):
         self._designer = None
         self._converting = None
         self._comparing = None
+        self._translating = None
         self._attached = None
         self._measuring = None
         self._printing = None
@@ -385,6 +386,14 @@ class Reader(QObject):
             import comparar
             self._comparing = comparar.Comparing(self, DATA / "comparar")
         return self._comparing
+
+    @Property(QObject, constant=True)
+    def translating(self):
+        """The page in another language (app/traducir.py)."""
+        if self._translating is None:
+            import traducir
+            self._translating = traducir.Translating(self, DATA / "traduccion")
+        return self._translating
 
     @Property(QObject, constant=True)
     def attached(self):
@@ -1030,6 +1039,8 @@ class Reader(QObject):
             self._converting.close()
         if self._comparing is not None:
             self._comparing.close()
+        if self._translating is not None:
+            self._translating.close()
         if self._certified is not None:
             self._certified.close()
 

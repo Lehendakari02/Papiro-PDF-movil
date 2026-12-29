@@ -97,3 +97,6 @@ Una línea por PR.
 - PR 26 (29-dic-2026): la app avisa de que hay versión nueva en GitHub, la descarga, la comprueba y se la pasa a Android para instalarla
   encima. Se puede apagar. Y todo listo para firmar los `.apk` al publicar, a falta de la clave de Julen. Arreglado: alguna
   vez «Atrás» cerraba un panel y además mandaba la app al fondo (Qt daba por no atendida la tecla); ahora solo sale cuando lo dice la app.
+  encima. Se puede apagar. Y todo listo para firmar los `.apk` al publicar, a falta de la clave de Julen.
+- PR 27 (29-dic-2026): «Traducir» una página o lo seleccionado dentro del móvil, con el motor y los idiomas del ordenador. Los paquetes de
+  Python de CTranslate2 y SentencePiece no existen para Android: van juntos en una biblioteca nuestra, llamada con `ctypes`.

@@ -118,7 +118,7 @@ ApplicationWindow {
             [scanScreen, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, voicePanel, newsPanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, filesPanel, printPanel, certificatePanel, signaturesPanel, scalePanel, measuresPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, voicePanel, newsPanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, translatePanel, filesPanel, printPanel, certificatePanel, signaturesPanel, scalePanel, measuresPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -823,6 +823,7 @@ ApplicationWindow {
         }
     }
     Later { id: signaturesPanel; SignaturesPanel { app: window } }
+    Later { id: translatePanel; TranslatePanel { app: window } }
     Later { id: comparePanel; ComparePanel { app: window } }
     Later { id: filesPanel; FilesPanel { app: window; onTold: (text) => notice.show(text, false) } }
     // ---- Medir en un plano: distances, perimeters and areas at its scale (app/medir.py). ----
@@ -1899,6 +1900,7 @@ ApplicationWindow {
         scale: "M4 4v16h16 M4 20L18 6 M13 6h5v5",
         done: "M5 12.5l4.5 4.5L19 7.5",
         sliders: "M4 7h8 M16 7h4 M14 5v4 M4 12h3 M11 12h9 M9 10v4 M4 17h9 M17 17h3 M15 15v4",
+        translate: "M3.500 6h10 M8.500 4v2 M11.500 6c-.8 4-3.500 7-7.500 8.500 M6 9c1 2.500 3 4.500 6 5.500 M12 20l4.250-10l4.250 10 M13.500 16.800h5.500",
         copy: "M9 9h11v11H9z M15 9V4H4v11h5",
         note: "M4 4.5h16v11.500h-9l-4 4v-4H4z",
         link: "M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1 M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1",
@@ -3841,8 +3843,8 @@ ApplicationWindow {
     SelectionHandle { id: endHandle; objectName: "asaFin"; atEnd: true }
 
     // A card near what it is about: above it when there is room, else below.
-    // The card of the selected text: two rows of six on any phone held
-    // upright; on its side, where height is what lacks, one of twelve.
+    // The card of the selected text: two rows, of six and seven, on any phone held
+    // upright; on its side, where height is what lacks, one row.
     readonly property bool selInOne: width > height && width >= 700
     readonly property real selSlot: Math.min(64, (width - 32) / (selInOne ? 12 : 6))
     component Card: Pane {
@@ -3923,7 +3925,7 @@ ApplicationWindow {
             }
             Row {
                 id: selButtons
-                readonly property int buttons: 6
+                readonly property int buttons: 7
                 width: window.selSlot * 6
                 BarButton {
                     objectName: "subrayar"
@@ -3949,6 +3951,11 @@ ApplicationWindow {
                     objectName: "enlace"
                     iconPath: window.icons.link; label: qsTr("Enlace")
                     onClicked: window.linkSelection()
+                }
+                BarButton {
+                    objectName: "traducir"
+                    iconPath: window.icons.translate; label: qsTr("Traducir")
+                    onClicked: translatePanel.made().ask()
                 }
                 BarButton {
                     objectName: "copiar"
@@ -4726,6 +4733,11 @@ ApplicationWindow {
                 Grid {
                     width: parent.width
                     columns: docMenu.columns
+                    MenuEntry {
+                        objectName: "menu-traducir"
+                        text: qsTr("Traducir")
+                        onClicked: { docMenu.close(); translatePanel.made().ask() }
+                    }
                     MenuEntry {
                         objectName: "menu-comparar"
                         text: qsTr("Comparar con otro…")
