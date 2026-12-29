@@ -98,6 +98,9 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
 
 ## Fallos conocidos (síntoma → causa → arreglo)
 
+- En un PDF ya firmado, guardar dos veces (o compartir y luego guardar) perdía las notas del primer guardado → el motor da
+  por guardado lo que ya escribió, y el móvil seguía con el mismo documento abierto → tras escribirlo se abre otra vez
+  (`Reader._go_on`), como hace el ordenador.
 - Atrás con un panel abierto mandaba la app al fondo → los paneles de Qt no se cierran solos con la tecla de Android →
   `goBack` cierra el de encima; todo panel nuevo va en `panels`.
 - Al girar el móvil se saltaba a otra página → las páginas cambian de alto y la lista sigue a la misma altura → se

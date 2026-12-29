@@ -36,7 +36,7 @@ import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program imp
 from app.core.journal import Journal
 from app.core.outline import read_outline
 from app.core.save_checks import is_signed
-from app.core.saving import SaveError, write_copy
+from app.core.saving import SaveError, write_copy, written_again_from
 from app.core.versions import VersionError, Versions
 from app.core.places import PlaceSearch, parse_wanted
 from app.core.annotation_list import document_entries
@@ -180,7 +180,7 @@ class Reader(QObject):
         self._kept_version = False  # a copy of the file as it was is kept once per session
         self._saveOver.connect(self._saved)
         self.created = self.created_screen = time.perf_counter()
-        self.document = document
+        self.images = None  # the one that draws this document's pages
         self.path = str(path)
         self.opener = opener
         self._welcome = opener is not None and opener.welcome
@@ -250,6 +250,27 @@ class Reader(QObject):
         self.savingChanged.emit()
         threading.Thread(target=self._save, daemon=True).start()
 
+    @property
+    def document(self):
+        return self._marks.document
+
+    def _go_on(self):
+        """After writing the document, well or not, with the lock held. A
+        signed PDF is written adding the changes at the end, and the engine
+        then takes them as saved: the next save, done from the same open
+        document, would leave them out (``app.core.saving.ADDED``). So it is
+        opened again from what was written, as the computer does."""
+        data = written_again_from(self.document)
+        if data is None:
+            return
+        old, new = self.document, pymupdf.open(stream=data, filetype="pdf")
+        if new.needs_pass:
+            new.authenticate(self.password or "")
+        self._marks.document = new
+        if self.images is not None:
+            self.images.document = new
+        old.close()
+
     def _save(self):
         started = time.perf_counter()
         with self.lock:  # nothing changes while it is written
@@ -263,6 +284,8 @@ class Reader(QObject):
                 error = failed.kind
             except Exception as failed:  # PyMuPDF raises several kinds of errors
                 error = str(failed) or "failed"
+            finally:
+                self._go_on()
         if error:
             print(f"No se pudo guardar: {error}", flush=True)
         else:
@@ -357,7 +380,10 @@ class Reader(QObject):
         address = QUrl(url)
         try:
             with self.lock:
-                temp = write_copy(self.document, DATA / "copia.pdf", self.password)
+                try:
+                    temp = write_copy(self.document, DATA / "copia.pdf", self.password)
+                finally:
+                    self._go_on()
             data = temp.read_bytes()
             temp.unlink(missing_ok=True)
         except (SaveError, OSError) as error:
@@ -402,7 +428,10 @@ class Reader(QObject):
             for old in SHARED.iterdir():  # only the last one is kept
                 old.unlink(missing_ok=True)
             with self.lock:
-                temp = Path(make(SHARED / name))
+                try:
+                    temp = Path(make(SHARED / name))
+                finally:
+                    self._go_on()
             temp.replace(SHARED / name)
             partial = SHARE.with_name(SHARE.name + ".parcial")
             partial.write_text(name + "\n", encoding="utf-8")
@@ -746,11 +775,28 @@ class Reader(QObject):
         Reader.first = False
         now = time.perf_counter()
         if started is STARTED:  # where the start goes, for android/probar_en_emulador.sh
+            print(f"Pasos del arranque: {steps_told()}", flush=True)
             print(f"Arranque: antes de Python {before_python():.2f}, módulos {STARTED - BEGAN:.2f}, "
                   f"documento y pantalla {self.created_screen - STARTED:.2f}, "
                   f"primera página {now - self.created_screen:.2f}, "
                   f"total {before_python() + now - BEGAN:.2f} s", flush=True)
         print(f"Primera página en {now - started:.2f} s", flush=True)
+
+
+STEPS = []  # (what, when) while the app starts, for "Pasos del arranque"
+
+
+def step(what):
+    if Reader.first:
+        STEPS.append((what, time.perf_counter()))
+
+
+def steps_told():
+    last, told = STARTED, []
+    for what, when in STEPS:
+        told.append(f"{what} {when - last:.2f}")
+        last = when
+    return ", ".join(told)
 
 
 def before_python():
@@ -951,13 +997,19 @@ def load(path, opener=None, password=None):
     # Material, Android's own look, also when testing on the computer.
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Material")
     document = open_document(path, password)
+    step("abrir el PDF")
     engine = QQmlApplicationEngine()
+    step("motor")
     lock = threading.RLock()
-    engine.addImageProvider("pdf", PageImages(document, lock))
+    images = PageImages(document, lock)
+    engine.addImageProvider("pdf", images)
     reader = Reader(document, path, opener, lock, password if document.is_encrypted or password else None)
+    reader.images = images
     dark_system_bars(reader.tone)
+    step("lector")
     engine.setInitialProperties({"reader": reader})
     engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
+    step("pantalla")
     reader.engine = engine
     reader.created_screen = time.perf_counter()
     engine.reader = reader  # keeps it alive as long as the screen
@@ -969,10 +1021,12 @@ def load(path, opener=None, password=None):
 
 def main(argv):
     app = QGuiApplication(argv)
+    step("Qt")
     # What was set aside with "No guardar" is kept some days, not for ever.
     Journal(JOURNAL).forget_old()
     idioma.use(settings().value(i18n.SETTING, i18n.SYSTEM))
     opener = Opener()
+    step("ajustes")
     if not (opener.open(Path(argv[1])) if len(argv) > 1 else opener.first()):
         return 1
     return app.exec()
