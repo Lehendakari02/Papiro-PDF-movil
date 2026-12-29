@@ -104,6 +104,10 @@ msgid "Arrastra de un extremo al otro."
 msgstr "Drag from one end to the other."
 
 #: app/qml/Main.qml
+msgid "Arrastra desde lo que señalas hasta donde irá el texto."
+msgstr "Drag from what you’re pointing at to where the text goes."
+
+#: app/qml/Main.qml
 msgid "Arrástralo a su sitio. El borde derecho cambia el ancho."
 msgstr "Drag it into place. The right edge changes the width."
 
@@ -230,6 +234,14 @@ msgstr "Elbow"
 msgid "Con relleno"
 msgstr "Filled"
 
+#: app/qml/TextEditor.qml
+msgid "Con remates"
+msgstr "Serif"
+
+#: app/qml/LookPanel.qml
+msgid "Con una flecha"
+msgstr "With an arrow"
+
 #: app/qml/Main.qml
 msgid "Contraseña"
 msgstr "Password"
@@ -265,6 +277,10 @@ msgstr "How the PDF was before saving. Touch one to go back to it."
 #: app/qml/Main.qml
 msgid "Cómo está ahora se guarda también como versión, así que puedes volver."
 msgstr "How it is now is kept as a version too, so you can come back."
+
+#: app/qml/TextEditor.qml
+msgid "De máquina"
+msgstr "Typewriter"
 
 #: app/qml/Main.qml
 #: app/qml/TextEditor.qml
@@ -368,6 +384,10 @@ msgid "Escribe un número de página o un sitio, como «art. 14»"
 msgstr "Write a page number or a place, such as “art. 14”"
 
 #: app/qml/Main.qml
+msgid "Escribir"
+msgstr "Write"
+
+#: app/qml/Main.qml
 msgid "Escribir aquí"
 msgstr "Write here"
 
@@ -435,6 +455,10 @@ msgstr "Sign"
 #: app/qml/Main.qml
 msgid "Flecha"
 msgstr "Arrow"
+
+#: app/qml/Main.qml
+msgid "Globo"
+msgstr "Callout"
 
 #: app/qml/LookPanel.qml
 msgid "Grueso"
@@ -699,6 +723,10 @@ msgstr "Name of the bookmark"
 msgid "Nombre del perfil"
 msgstr "Profile name"
 
+#: app/qml/TextEditor.qml
+msgid "Normal"
+msgstr "Normal"
+
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Nota"
@@ -747,6 +775,10 @@ msgstr "Another colour"
 #: app/qml/Main.qml
 msgid "Palabra completa"
 msgstr "Whole word"
+
+#: app/qml/Main.qml
+msgid "Pasa el dedo por encima. Sirve también en páginas escaneadas."
+msgstr "Run your finger over it. It works on scanned pages too."
 
 #: app/qml/Main.qml
 msgid "PDF con contraseña"
@@ -866,6 +898,10 @@ msgstr "Representative"
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Resaltado"
+msgstr "Highlight"
+
+#: app/qml/Main.qml
+msgid "Resaltar"
 msgstr "Highlight"
 
 #: app/qml/OutlinePanel.qml
@@ -1001,9 +1037,17 @@ msgstr "Text added"
 msgid "Tildes y mayúsculas"
 msgstr "Accents and capitals"
 
+#: app/qml/TextEditor.qml
+msgid "Tipo de letra"
+msgstr "Font"
+
 #: app/qml/Main.qml
 msgid "Toca cada esquina. Al final, «Terminar»."
 msgstr "Tap each corner. When you’re done, “Done”."
+
+#: app/qml/Main.qml
+msgid "Toca donde quieras escribir."
+msgstr "Tap where you want to write."
 
 #: app/qml/Main.qml
 msgid "Toca lo tapado para verlo"

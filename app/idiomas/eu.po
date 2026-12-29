@@ -104,6 +104,10 @@ msgid "Arrastra de un extremo al otro."
 msgstr "Arrastatu mutur batetik bestera."
 
 #: app/qml/Main.qml
+msgid "Arrastra desde lo que señalas hasta donde irá el texto."
+msgstr "Arrastatu seinalatzen duzunetik testua joango den lekura."
+
+#: app/qml/Main.qml
 msgid "Arrástralo a su sitio. El borde derecho cambia el ancho."
 msgstr "Arrastatu bere lekura. Eskuineko ertzak zabalera aldatzen du."
 
@@ -230,6 +234,14 @@ msgstr "Ukondoduna"
 msgid "Con relleno"
 msgstr "Betea"
 
+#: app/qml/TextEditor.qml
+msgid "Con remates"
+msgstr "Serifduna"
+
+#: app/qml/LookPanel.qml
+msgid "Con una flecha"
+msgstr "Gezi batekin"
+
 #: app/qml/Main.qml
 msgid "Contraseña"
 msgstr "Pasahitza"
@@ -265,6 +277,10 @@ msgstr "Nola zegoen PDFa gorde aurretik. Ukitu bat hartara itzultzeko."
 #: app/qml/Main.qml
 msgid "Cómo está ahora se guarda también como versión, así que puedes volver."
 msgstr "Orain dagoen bezala ere bertsio gisa gordetzen da; beraz, itzul zaitezke."
+
+#: app/qml/TextEditor.qml
+msgid "De máquina"
+msgstr "Makinazkoa"
 
 #: app/qml/Main.qml
 #: app/qml/TextEditor.qml
@@ -368,6 +384,10 @@ msgid "Escribe un número de página o un sitio, como «art. 14»"
 msgstr "Idatzi orrialde-zenbaki bat edo leku bat, adibidez «art. 14»"
 
 #: app/qml/Main.qml
+msgid "Escribir"
+msgstr "Idatzi"
+
+#: app/qml/Main.qml
 msgid "Escribir aquí"
 msgstr "Idatzi hemen"
 
@@ -435,6 +455,10 @@ msgstr "Sinatu"
 #: app/qml/Main.qml
 msgid "Flecha"
 msgstr "Gezia"
+
+#: app/qml/Main.qml
+msgid "Globo"
+msgstr "Bunbuiloa"
 
 #: app/qml/LookPanel.qml
 msgid "Grueso"
@@ -699,6 +723,10 @@ msgstr "Laster-markaren izena"
 msgid "Nombre del perfil"
 msgstr "Profilaren izena"
 
+#: app/qml/TextEditor.qml
+msgid "Normal"
+msgstr "Normala"
+
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Nota"
@@ -747,6 +775,10 @@ msgstr "Beste kolore bat"
 #: app/qml/Main.qml
 msgid "Palabra completa"
 msgstr "Hitz osoa"
+
+#: app/qml/Main.qml
+msgid "Pasa el dedo por encima. Sirve también en páginas escaneadas."
+msgstr "Pasatu hatza gainetik. Orri eskaneatuetan ere balio du."
 
 #: app/qml/Main.qml
 msgid "PDF con contraseña"
@@ -867,6 +899,10 @@ msgstr "Ordezkaria"
 #: app/qml/OutlinePanel.qml
 msgid "Resaltado"
 msgstr "Nabarmendua"
+
+#: app/qml/Main.qml
+msgid "Resaltar"
+msgstr "Nabarmendu"
 
 #: app/qml/OutlinePanel.qml
 msgid "Resumen de {0}"
@@ -1001,9 +1037,17 @@ msgstr "Testua jarrita"
 msgid "Tildes y mayúsculas"
 msgstr "Azentuak eta maiuskulak"
 
+#: app/qml/TextEditor.qml
+msgid "Tipo de letra"
+msgstr "Letra-tipoa"
+
 #: app/qml/Main.qml
 msgid "Toca cada esquina. Al final, «Terminar»."
 msgstr "Ukitu izkina bakoitza. Bukatzeko, «Amaitu»."
+
+#: app/qml/Main.qml
+msgid "Toca donde quieras escribir."
+msgstr "Ukitu idatzi nahi duzun lekua."
 
 #: app/qml/Main.qml
 msgid "Toca lo tapado para verlo"

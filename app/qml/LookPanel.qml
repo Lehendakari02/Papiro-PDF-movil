@@ -174,5 +174,6 @@ Popup {
         }
         Choice { name: "dashed"; words: qsTr("Línea discontinua") }
         Choice { name: "fill"; words: qsTr("Con relleno") }
+        Choice { name: "arrow"; words: qsTr("Con una flecha") }
     }
 }

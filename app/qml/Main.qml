@@ -398,17 +398,19 @@ ApplicationWindow {
     property real penOpacity: 1
     property bool penDashed: false   // the shapes only: a stroke by hand is whole
     property bool penFilled: false
+    property string zoneColour: marks.colors[0]
     // What is in hand in "Anotar": the pen or a shape (app.core.drawing).
     property string tool: "pen"
-    readonly property var toolKinds: ["pen", "arrow", "double_arrow", "elbow", "line", "polyline", "box", "oval",
+    readonly property var toolKinds: ["pen", "zone", "text", "callout", "arrow", "double_arrow", "elbow", "line", "polyline", "box", "oval",
                                       "triangle", "rhombus", "polygon", "cloud", "brace"]
     readonly property var toolNames: ({
-        pen: qsTr("Lápiz"), arrow: qsTr("Flecha"), double_arrow: qsTr("Doble flecha"), elbow: qsTr("Con codo"),
+        pen: qsTr("Lápiz"), zone: qsTr("Resaltar"), text: qsTr("Texto"), callout: qsTr("Globo"), arrow: qsTr("Flecha"), double_arrow: qsTr("Doble flecha"), elbow: qsTr("Con codo"),
         line: qsTr("Línea"), polyline: qsTr("Por tramos"), box: qsTr("Recuadro"), oval: qsTr("Óvalo"),
         triangle: qsTr("Triángulo"), rhombus: qsTr("Rombo"), polygon: qsTr("Polígono"), cloud: qsTr("Nube"),
         brace: qsTr("Llave") })
     readonly property var toolIcons: ({
-        pen: icons.pen, arrow: "M5 19L19 5 M10 5h9v9", double_arrow: "M5 19L19 5 M12 5h7v7 M12 19H5v-7",
+        pen: icons.pen, zone: "M3.5 20h17 M6 15.500l8-10l4 3l-8 10H6z M6 15.500l4 3",
+        text: "M5 7V5h14v2 M12 5v14 M9 19h6", callout: "M9 4.500h11v8H9z M9 10.500L4 19 M4 14.500V19h4.500", arrow: "M5 19L19 5 M10 5h9v9", double_arrow: "M5 19L19 5 M12 5h7v7 M12 19H5v-7",
         elbow: "M4 6h13v13 M12.5 14.5L17 19l4.5-4.5", line: "M5 19L19 5", polyline: "M4 17l5-9l5 7l6-9",
         box: "M4 6h16v12H4z", oval: "M12 6c5 0 8 2.7 8 6s-3 6-8 6s-8-2.7-8-6s3-6 8-6z", triangle: "M12 5l8.5 14h-17z",
         rhombus: "M12 4l8 8l-8 8l-8-8z", polygon: "M8 5l9 1l3.5 7l-6 6.5l-9-2L4 10z",
@@ -425,6 +427,9 @@ ApplicationWindow {
         erasing = false
         reader.log("Herramienta: " + kind)
         if (byCorners) notice.show(qsTr("Toca cada esquina. Al final, «Terminar»."), false)
+        else if (kind === "text") notice.show(qsTr("Toca donde quieras escribir."), false)
+        else if (kind === "callout") notice.show(qsTr("Arrastra desde lo que señalas hasta donde irá el texto."), false)
+        else if (kind === "zone") notice.show(qsTr("Pasa el dedo por encima. Sirve también en páginas escaneadas."), false)
         else if (kind !== "pen") notice.show(qsTr("Arrastra de un extremo al otro."), false)
         else notice.show(qsTr("Dibuja con un dedo. Con dos, mueve y amplía."), false)
     }
@@ -438,6 +443,20 @@ ApplicationWindow {
         var closed = ["box", "oval", "triangle", "rhombus", "polygon", "cloud"].indexOf(tool) >= 0
         return reader.pieces.put(page, tool, points, penColour, penPoints[penWidth], penOpacity, penFilled && closed, penDashed)
     }
+    // «Texto» and «Globo»: written in the same editor as the text of the page.
+    function writeAt(place) {
+        edits = reader.edits
+        textEditor.made().ask(edits.openNew(place.page, place.fx, place.fy))
+    }
+    function calloutAt(page, tip, at) {
+        edits = reader.edits
+        textEditor.made().ask(edits.openCallout(page, tip[0], tip[1], at[0], at[1], penColour, penPoints[penWidth]))
+    }
+    function writeIn(it) {
+        edits = reader.edits
+        var own = edits.openBox(it.page, it.name)
+        if (own) textEditor.made().ask(own)
+    }
     // Something of the page, in the hand: its handles, and what can be done.
     function hold(page, name) { picked = reader.pieces.hold(page, name) }
     function holdAgain() { if (picked) hold(picked.page, picked.name) }
@@ -445,7 +464,8 @@ ApplicationWindow {
     function touchPicked() {
         var it = picked
         picked = null
-        if (it.editable) noteEditor.made().openNote(it)
+        if (it.editable && it.kind === "text_box") writeIn(it)
+        else if (it.editable) noteEditor.made().openNote(it)
     }
     function restylePicked(name, value) {
         if (picked && reader.pieces.restyle(name, value)) holdAgain()
@@ -1111,7 +1131,11 @@ ApplicationWindow {
             } else if (window.erasing) {
                 place = null
                 follow(p, 0, false)
-            } else window.pick(p)
+            } else if (!window.pick(p) && window.tool === "text") {
+                notice.hush()
+                var at = window.placeOf(p)
+                if (at) window.writeAt(at)
+            }
         }
         property bool added: false  // this touch put a corner
         // Where a point of the window is on a page, never out of it.
@@ -1145,6 +1169,7 @@ ApplicationWindow {
             }
             if (points.length < 2) return []
             if (!shape || window.byCorners) return [points]
+            if (window.tool === "text") return []
             var a = points[0], b = points[points.length - 1]
             return window.reader.pieces.outline(window.tool, a.x, a.y, b.x, b.y, window.penPoints[window.penWidth], scale)
                 .map(function (line) { return line.map(function (p) { return Qt.point(p[0], p[1]) }) })
@@ -1238,7 +1263,7 @@ ApplicationWindow {
                 if (points.length && !far && !pinch.active && Date.now() - pinch.endedAt >= 300) {
                     var touched = points[0]
                     inkLayer.points = []
-                    window.pick(touched)
+                    if (!window.pick(touched) && window.tool === "text" && inkLayer.place) window.writeAt(inkLayer.place)
                     return
                 }
                 if (pinch.active || Date.now() - pinch.endedAt < 300 || points.length < 2 || !inkLayer.place) {
@@ -1250,7 +1275,13 @@ ApplicationWindow {
                 if (!item) { inkLayer.points = []; return }
                 var fractions = points.map(function (p) { return inkLayer.onPage(page, p) })
                 if (inkLayer.shape) {
-                    if (window.putShape(page, fractions) === "") inkLayer.points = []
+                    var first = fractions[0], last = fractions[fractions.length - 1]
+                    if (window.tool === "text") { inkLayer.points = []; window.writeAt(inkLayer.place) }
+                    else if (window.tool === "callout") { inkLayer.points = []; window.calloutAt(page, first, last) }
+                    else if (window.tool === "zone") {
+                        if (!window.reader.pieces.markZone(page, first[0], first[1], last[0], last[1], window.zoneColour))
+                            inkLayer.points = []
+                    } else if (window.putShape(page, fractions) === "") inkLayer.points = []
                     clearInk.restart()
                     return
                 }
@@ -1266,9 +1297,10 @@ ApplicationWindow {
             opacity: window.penOpacity
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: window.penColour
-                strokeWidth: Math.max(1, window.penPoints[window.penWidth] * inkLayer.scale)
-                fillColor: "transparent"
+                readonly property bool zone: inkLayer.shape && window.tool === "zone"
+                strokeColor: zone ? "transparent" : window.penColour
+                strokeWidth: zone ? 1 : Math.max(1, window.penPoints[window.penWidth] * inkLayer.scale)
+                fillColor: zone ? Qt.alpha(window.zoneColour, 0.45) : "transparent"
                 capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
                 strokeStyle: inkLayer.shape && window.penDashed ? ShapePath.DashLine : ShapePath.SolidLine
                 dashPattern: [3, 2]
@@ -1790,17 +1822,21 @@ ApplicationWindow {
                 id: colourButton
                 objectName: "lapiz-color"
                 label: qsTr("Trazo")
+                readonly property color shown: window.tool === "zone" ? window.zoneColour : window.penColour
+                enabled: window.tool !== "text"  // its letter is chosen while it is written
+                opacity: enabled ? 1 : 0.4
                 onClicked: penColours.open()
                 Rectangle {
                     anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }
                     width: 24; height: 24; radius: 12
-                    color: window.penColour
+                    color: colourButton.shown
                     border.width: 1; border.color: window.mutedColor
                 }
                 // How thick it is, on its own colour.
                 Rectangle {
                     anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 20 - height / 2 }
                     width: 14; height: [1.5, 3, 5, 9][window.penWidth]; radius: height / 2
+                    visible: window.tool !== "zone"
                     color: window.clearOn(window.penColour)
                 }
             }
@@ -2978,13 +3014,20 @@ ApplicationWindow {
         Row {
             id: pickedButtons
             anchors.horizontalCenter: parent.horizontalCenter
-            readonly property int buttons: 1 + (lookButton.visible ? 1 : 0) + (copyPicked.visible ? 1 : 0)
-            width: buttons * 88
+            readonly property int buttons: 1 + (writeButton.visible ? 1 : 0) + (lookButton.visible ? 1 : 0) + (copyPicked.visible ? 1 : 0)
+            width: buttons * (buttons > 3 ? 80 : 88)
+            BarButton {
+                id: writeButton
+                objectName: "escribir-pieza"
+                visible: window.picked !== null && window.picked.editable
+                iconPath: window.icons.pen; label: qsTr("Escribir")
+                onClicked: window.touchPicked()
+            }
             BarButton {
                 id: lookButton
                 objectName: "aspecto-pieza"
                 visible: window.picked !== null && Object.keys(window.picked.look).some(
-                    function (name) { return ["width", "opacity", "dashed", "fill"].indexOf(name) >= 0 })
+                    function (name) { return ["width", "opacity", "dashed", "fill", "arrow"].indexOf(name) >= 0 })
                 iconPath: window.icons.sliders; label: qsTr("Aspecto")
                 onClicked: pieceLook.open()
             }
@@ -3032,16 +3075,19 @@ ApplicationWindow {
         id: penColours
         objectName: "penColours"
         app: window
-        colours: window.marks.penColors
-        colour: window.penColour
+        colours: window.tool === "zone" ? window.marks.colors : window.marks.penColors
+        colour: window.tool === "zone" ? window.zoneColour : window.penColour
         look: {
+            if (window.tool === "zone" || window.tool === "text") return ({})
+            if (window.tool === "callout") return ({ width: window.penPoints[window.penWidth] })
             var it = { width: window.penPoints[window.penWidth], opacity: window.penOpacity }
             if (window.tool !== "pen") it.dashed = window.penDashed
             if (["box", "oval", "triangle", "rhombus", "polygon", "cloud"].indexOf(window.tool) >= 0) it.fill = window.penFilled
             return it
         }
         onColoured: (value) => {
-            window.penColour = value
+            if (window.tool === "zone") window.zoneColour = value
+            else window.penColour = value
             window.erasing = false
             window.reader.log("Color del lápiz: " + value)
         }

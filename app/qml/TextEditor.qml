@@ -19,6 +19,7 @@ Popup {
     property string tray: ""       // what is under the buttons: "color", "lines", "list"
     property string complaint: ""
     property bool aside: false     // hidden while its paragraph is moved
+    readonly property var families: ({ serif: "serif", mono: "monospace" })  // the phone's own
     readonly property bool own: what !== null && what.own
     readonly property string align: lines.align || (what ? what.align : "left")
     readonly property string marker: lines.mark !== undefined ? lines.mark : what ? what.marker : ""
@@ -187,8 +188,7 @@ Popup {
                     font.pixelSize: 18
                     font.bold: editor.base.bold
                     font.italic: editor.base.italic
-                    font.family: !editor.what ? Qt.application.font.family : editor.what.family === "serif" ? "serif"
-                               : editor.what.family === "mono" ? "monospace" : Qt.application.font.family
+                    font.family: editor.families[editor.base.family] || Qt.application.font.family
                     horizontalAlignment: editor.align === "centred" ? TextEdit.AlignHCenter
                                        : editor.align === "right" ? TextEdit.AlignRight : TextEdit.AlignLeft
                     onCursorPositionChanged: editor.look()
@@ -199,8 +199,8 @@ Popup {
         }
         Grid {
             id: buttons
-            readonly property int count: editor.own ? 8 : 14
-            columns: editor.own || width > 560 ? count : 7
+            readonly property int count: editor.own ? 9 : 14
+            columns: width > 560 ? count : editor.own ? 5 : 7
             readonly property real cell: width / columns
             width: parent.width
             enabled: !editor.app.changingText
@@ -229,6 +229,14 @@ Popup {
                 text: "A"; font.strikeout: true
                 on: editor.now.strike
                 onClicked: editor.give("strike", !editor.now.strike)
+            }
+            Tool {  // of a text of one's own: the three every reader has
+                objectName: "letra-tipo"; name: qsTr("Tipo de letra")
+                visible: editor.own
+                text: "Aa"
+                font.family: editor.families[editor.base.family] || Qt.application.font.family
+                on: editor.tray === "family"
+                onClicked: editor.tray = on ? "" : "family"
             }
             Tool {
                 objectName: "letra-menor"; name: qsTr("Letra más pequeña")
@@ -302,6 +310,21 @@ Popup {
             }
         }
         // What the button just touched offers.
+        Row {
+            visible: editor.tray === "family"
+            Repeater {
+                model: ["sans", "serif", "mono"]
+                delegate: Choice {
+                    required property string modelData
+                    objectName: "tipo-" + modelData
+                    width: buttons.width / 3
+                    text: ({ sans: qsTr("Normal"), serif: qsTr("Con remates"), mono: qsTr("De máquina") })[modelData]
+                    font.family: editor.families[modelData] || Qt.application.font.family
+                    on: editor.base.family === modelData
+                    onClicked: editor.give("family", modelData)
+                }
+            }
+        }
         Row {
             id: inks
             visible: editor.tray === "color"
