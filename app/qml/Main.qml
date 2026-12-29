@@ -118,7 +118,7 @@ ApplicationWindow {
             [scanScreen], within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -4013,6 +4013,27 @@ ApplicationWindow {
     Popup {
         id: docMenu
         objectName: "docMenu"
+        readonly property int columns: width > 560 ? 3 : 2
+        // Two by two, in groups: all of it is seen at once, without scrolling.
+        component MenuEntry: ItemDelegate {
+            id: entry
+            width: (docMenu.width - 2 * docMenu.padding) / docMenu.columns
+            height: 48
+            leftPadding: 12; rightPadding: 6; topPadding: 0; bottomPadding: 0
+            contentItem: Label {
+                text: entry.text
+                font.pixelSize: 15; font.weight: Font.Medium
+                wrapMode: Text.WordWrap
+                lineHeight: 0.9
+                verticalAlignment: Text.AlignVCenter
+                color: window.inkColor
+            }
+        }
+        component MenuTitle: Label {
+            leftPadding: 12; topPadding: 8
+            font.pixelSize: 13; font.bold: true
+            color: window.mutedColor
+        }
         modal: true
         x: (window.width - window.sheetWidth) / 2
         y: window.height - height
@@ -4027,8 +4048,10 @@ ApplicationWindow {
             id: reportDocMenu
             interval: 300
             onTriggered: {
-                for (var i = 0; i < docItems.children.length; i++)
-                    window.report(docItems.children[i].objectName, docItems.children[i])
+                Array.from(docItems.children).forEach((one) => {
+                    if (one instanceof Grid) Array.from(one.children).forEach((entry) => window.report(entry.objectName, entry))
+                    else window.report(one.objectName, one)
+                })
             }
         }
         // On a phone on its side the menu is taller than the screen: it scrolls.
@@ -4038,6 +4061,7 @@ ApplicationWindow {
             anchors.fill: parent
             implicitHeight: docItems.height
             contentHeight: docItems.height
+            onMovementEnded: reportDocMenu.restart()
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             Column {
@@ -4058,97 +4082,110 @@ ApplicationWindow {
                     text: qsTr("Guardar")
                     onClicked: { docMenu.close(); window.reader.save() }
                 }
-                ItemDelegate {
-                    objectName: "menu-rellenar"
+                MenuTitle { text: qsTr("Firmar y rellenar") }
+                Grid {
                     width: parent.width
-                    visible: window.hasForm
-                    text: qsTr("Rellenar con mis datos")
-                    onClicked: { docMenu.close(); window.fillWithData() }
-                }
-                ItemDelegate {
-                    objectName: "menu-datos"
-                    width: parent.width
-                    text: qsTr("Mis datos")
-                    onClicked: { docMenu.close(); myData.open() }
-                }
-                ItemDelegate {
-                    objectName: "menu-editar"
-                    width: parent.width
-                    text: qsTr("Editar texto")
-                    onClicked: { docMenu.close(); window.startEditing() }
-                }
-                ItemDelegate {
-                    objectName: "menu-reemplazar"
-                    width: parent.width
-                    text: qsTr("Buscar y reemplazar")
-                    onClicked: { docMenu.close(); window.startReplacing() }
-                }
-                ItemDelegate {
-                    objectName: "menu-firmar"
-                    width: parent.width
-                    text: qsTr("Firmar")
-                    onClicked: { docMenu.close(); window.startPlacing("firma") }
-                }
-                ItemDelegate {
-                    objectName: "menu-sellos"
-                    width: parent.width
-                    text: qsTr("Sellos e iniciales")
-                    onClicked: { docMenu.close(); stampMenu.open() }
-                }
-                ItemDelegate {
-                    objectName: "menu-copia"
-                    width: parent.width
-                    text: qsTr("Guardar una copia…")
-                    onClicked: { docMenu.close(); copyPicker.open() }
-                }
-                ItemDelegate {
-                    objectName: "menu-compartir"
-                    width: parent.width
-                    text: qsTr("Compartir…")
-                    onClicked: {
-                        docMenu.close()
-                        if (!window.reader.share()) notice.show(qsTr("No se ha podido compartir"), false)
+                    columns: docMenu.columns
+                    MenuEntry {
+                        objectName: "menu-firmar"
+                        text: qsTr("Firmar")
+                        onClicked: { docMenu.close(); window.startPlacing("firma") }
+                    }
+                    MenuEntry {
+                        objectName: "menu-sellos"
+                        text: qsTr("Sellos e iniciales")
+                        onClicked: { docMenu.close(); stampMenu.open() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-datos"
+                        text: qsTr("Mis datos")
+                        onClicked: { docMenu.close(); myData.open() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-rellenar"
+                        visible: window.hasForm
+                        text: qsTr("Rellenar con mis datos")
+                        onClicked: { docMenu.close(); window.fillWithData() }
                     }
                 }
-                ItemDelegate {
-                    objectName: "menu-tapar"
+                MenuTitle { text: qsTr("Cambiar") }
+                Grid {
                     width: parent.width
-                    text: qsTr("Tapar datos")
-                    onClicked: { docMenu.close(); window.startCovering() }
+                    columns: docMenu.columns
+                    MenuEntry {
+                        objectName: "menu-editar"
+                        text: qsTr("Editar texto")
+                        onClicked: { docMenu.close(); window.startEditing() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-reemplazar"
+                        text: qsTr("Buscar y reemplazar")
+                        onClicked: { docMenu.close(); window.startReplacing() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-tapar"
+                        text: qsTr("Tapar datos")
+                        onClicked: { docMenu.close(); window.startCovering() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-reconocer"
+                        text: qsTr("Reconocer texto")
+                        onClicked: { docMenu.close(); window.recognize() }
+                    }
                 }
-                ItemDelegate {
-                    objectName: "menu-reconocer"
+                MenuTitle { text: qsTr("Copias") }
+                Grid {
                     width: parent.width
-                    text: qsTr("Reconocer texto")
-                    onClicked: { docMenu.close(); window.recognize() }
+                    columns: docMenu.columns
+                    MenuEntry {
+                        objectName: "menu-compartir"
+                        text: qsTr("Compartir…")
+                        onClicked: {
+                            docMenu.close()
+                            if (!window.reader.share()) notice.show(qsTr("No se ha podido compartir"), false)
+                        }
+                    }
+                    MenuEntry {
+                        objectName: "menu-enviar"
+                        text: qsTr("Preparar para enviar…")
+                        onClicked: { docMenu.close(); sendPanel.made().ask() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-copia"
+                        text: qsTr("Guardar una copia…")
+                        onClicked: { docMenu.close(); copyPicker.open() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-versiones"
+                        text: qsTr("Versiones anteriores")
+                        onClicked: {
+                            docMenu.close()
+                            window.versionList = window.reader.versions()
+                            versionsDialog.open()
+                        }
+                    }
                 }
-                ItemDelegate {
-                    objectName: "menu-palabras"
+                MenuTitle { text: qsTr("Documento") }
+                Grid {
                     width: parent.width
-                    text: qsTr("Contar palabras")
-                    onClicked: { docMenu.close(); window.readerMade = true; countPanel.made().ask(window.sel) }
-                }
-                ItemDelegate {
-                    objectName: "menu-capas"
-                    width: parent.width
-                    visible: window.reader.hasLayers
-                    text: qsTr("Capas")
-                    onClicked: { docMenu.close(); window.readerMade = true; layersPanel.open() }
-                }
-                ItemDelegate {
-                    objectName: "menu-versiones"
-                    width: parent.width
-                    text: qsTr("Versiones anteriores")
-                    onClicked: {
-                        docMenu.close()
-                        window.versionList = window.reader.versions()
-                        versionsDialog.open()
+                    columns: docMenu.columns
+                    MenuEntry {
+                        objectName: "menu-palabras"
+                        text: qsTr("Contar palabras")
+                        onClicked: { docMenu.close(); window.readerMade = true; countPanel.made().ask(window.sel) }
+                    }
+                    MenuEntry {
+                        objectName: "menu-capas"
+                        visible: window.reader.hasLayers
+                        text: qsTr("Capas")
+                        onClicked: { docMenu.close(); window.readerMade = true; layersPanel.open() }
                     }
                 }
                 SwitchDelegate {
                     id: autoSaveSwitch
                     objectName: "menu-guardar-solo"
                     width: parent.width
+                    leftPadding: 12
                     text: qsTr("Guardar solo mientras trabajo")
                     checked: window.reader.autoSave
                     contentItem: Label {  // two lines rather than cut
@@ -4169,7 +4206,7 @@ ApplicationWindow {
                 Label {
                     id: help
                     width: parent.width
-                    leftPadding: 16; rightPadding: 16; bottomPadding: 8
+                    leftPadding: 12; rightPadding: 16; bottomPadding: 8
                     wrapMode: Text.WordWrap
                     font.pixelSize: 13
                     opacity: 0.7
@@ -4188,6 +4225,7 @@ ApplicationWindow {
             }
         }
     }
+    Later { id: sendPanel; SendPanel { app: window; onKept: notice.show(qsTr("Copia guardada"), false) } }
     FileDialog {
         id: copyPicker
         title: qsTr("Guardar una copia")

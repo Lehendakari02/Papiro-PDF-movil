@@ -7,7 +7,7 @@ import os
 import sys
 
 from pantalla import ROOT, Screen, check, finish, main, wait
-from PySide6.QtCore import Q_ARG, QMetaObject, QPoint, QPointF, QUrl
+from PySide6.QtCore import Q_ARG, QMetaObject, QObject, QPoint, QPointF, QUrl
 
 import leer
 from app.core import i18n, voices
@@ -242,6 +242,25 @@ for code in CODES:
     wait(0.3)
     problems["reconocer"] = cut()
     s.shot(f"i-{code}-reconocer")
+    s.back()
+    s.tap("documento", 1.0)
+    s.tap("menu-enviar", 0.8)
+    wait(8, lambda: s.reader.sending.found)
+    wait(0.5)
+    problems["enviar"] = cut()
+    s.shot(f"i-{code}-enviar")
+    panel, body = s.window.findChild(QObject, "sendPanel"), s.item("enviar-cuerpo")
+    panel.setProperty("lock", 2)
+    for end in (0.5, 1):
+        body.setProperty("contentY", (body.property("contentHeight") - body.height()) * end)
+        wait(0.4)
+        problems[f"enviar-{end}"] = cut()
+        s.shot(f"i-{code}-enviar-{end}")
+    panel.setProperty("lock", 0)
+    s.tap("enviar-preparar", 0.2)
+    wait(20, lambda: s.seen("enviar-compartir"))
+    wait(0.4)
+    problems["enviar-lista"] = cut()
     s.back()
     s.tap("documento", 1.0)
     s.tap("menu-tapar", 0.8)

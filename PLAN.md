@@ -60,7 +60,8 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
    y «Páginas» → «Girar» endereza las torcidas.
 5. **Cámara a PDF**: ✅ con la cámara del móvil o con sus fotos, bordes que se encuentran solos y se corrigen con el dedo, y aspecto (PR 23).
    **Reconocer texto** ✅ en los cinco idiomas, dentro del móvil y sin parar la pantalla (PR 23). Falta: editar el texto de un escaneado.
-6. **Tapar datos** ✅ con el dedo, y buscar y tapar por tipo de dato (PR 24). Falta: comprimir, contraseña, proteger, preparar para enviar.
+6. **Tapar datos** ✅ con el dedo, y buscar y tapar por tipo de dato (PR 24). **Preparar para enviar** ✅ en una sola ventana:
+   comprimir, tamaño máximo, contraseña, proteger y PDF/A (PR 24).
 7. **Formularios**: vaciar, guardar y traer sus datos, rellenar en serie, crear formularios.
 8. **Convertir**: imagen, texto, Word, PowerPoint, Excel, sacar imágenes. Comparar, adjuntos, medir, imprimir.
 9. **Firma con certificado** y comprobar firmas: hay que llevar pyHanko a Android y usar los certificados del móvil.

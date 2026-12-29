@@ -77,3 +77,5 @@ Una línea por PR.
   De paso, la app de Android ya sabe leer fotos JPEG, WebP y GIF por sí misma: la herramienta que la empaqueta dejaba esas piezas donde Qt no las busca.
 - PR 24 (29-dic-2026): «Tapar datos»: el dedo marca cajas, o «Buscar datos» encuentra DNI, teléfonos, correos, cuentas y lo que se escriba;
   se miran y se tapan todas de una vez, borrando de verdad lo de debajo. Salir con cajas sin tapar, avisa.
+- PR 24 (29-dic-2026): «Preparar para enviar»: una copia con lo rellenado y las firmas fijas, sin datos ocultos, que pese menos o quepa
+  en lo que pida la sede, con contraseña (para abrirla o para cambiarla) o en PDF/A. Se guarda o se comparte; el PDF abierto no cambia.

@@ -88,6 +88,10 @@ msgstr "Obrir un PDF"
 msgid "Aceptar"
 msgstr "D'acord"
 
+#: app/qml/SendPanel.qml
+msgid "Ahora ocupa %1. Se hace una copia: tu PDF no cambia."
+msgstr "Ara ocupa %1. Es fa una còpia: el teu PDF no canvia."
+
 #: app/qml/Main.qml
 msgid "Alguno de esos caracteres no está en ninguna letra del móvil."
 msgstr "Algun d'aquests caràcters no és a cap font del mòbil."
@@ -115,6 +119,10 @@ msgstr "Anterior"
 #: app/qml/MyData.qml
 msgid "Apellidos"
 msgstr "Cognoms"
+
+#: app/qml/SendPanel.qml
+msgid "Apúntala: sin ella nadie puede abrir la copia, tampoco tú."
+msgstr "Apunta-la: sense ella ningú no pot obrir la còpia, tu tampoc."
 
 #: app/qml/Main.qml
 msgid "Aquí no hay texto"
@@ -331,6 +339,10 @@ msgstr "Comentari esborrat"
 msgid "Comentario guardado"
 msgstr "Comentari desat"
 
+#: app/qml/SendPanel.qml
+msgid "Compartir"
+msgstr "Compartir"
+
 #: app/qml/OutlinePanel.qml
 msgid "Compartir el resumen"
 msgstr "Compartir el resum"
@@ -365,8 +377,13 @@ msgid "Contar palabras"
 msgstr "Comptar paraules"
 
 #: app/qml/Main.qml
+#: app/qml/SendPanel.qml
 msgid "Contraseña"
 msgstr "Contrasenya"
+
+#: app/qml/SendPanel.qml
+msgid "Contraseña, de 4 letras o más"
+msgstr "Contrasenya, de 4 lletres o més"
 
 #: app/qml/Main.qml
 msgid "Copia guardada"
@@ -379,6 +396,10 @@ msgstr "Copiat"
 #: app/qml/Main.qml
 msgid "Copiar"
 msgstr "Copiar"
+
+#: app/qml/Main.qml
+msgid "Copias"
+msgstr "Còpies"
 
 #: app/qml/Conversation.qml
 msgid "Corregido"
@@ -404,6 +425,10 @@ msgstr "Creant el PDF…"
 msgid "Crear PDF"
 msgstr "Crear PDF"
 
+#: app/qml/SendPanel.qml
+msgid "Cualquiera lo abre. Adobe y los navegadores respetan estos límites, pero otros programas pueden no hacerlo."
+msgstr "Qualsevol l’obre. Adobe i els navegadors respecten aquests límits, però altres programes potser no."
+
 #: app/qml/CoverFind.qml
 msgid "Cuentas bancarias"
 msgstr "Comptes bancaris"
@@ -411,6 +436,10 @@ msgstr "Comptes bancaris"
 #: app/qml/TextEditor.qml
 msgid "Cursiva"
 msgstr "Cursiva"
+
+#: app/qml/SendPanel.qml
+msgid "Cuánto puede ocupar"
+msgstr "Quant pot ocupar"
 
 #: app/qml/MyData.qml
 msgid "Código postal"
@@ -494,6 +523,7 @@ msgstr "DNI i NIE"
 msgid "Doble flecha"
 msgstr "Fletxa doble"
 
+#: app/qml/Main.qml
 #: app/qml/ScanScreen.qml
 msgid "Documento"
 msgstr "Document"
@@ -504,6 +534,7 @@ msgstr "Document: %1"
 
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/SendPanel.qml
 msgid "Documentos PDF (*.pdf)"
 msgstr "Documents PDF (*.pdf)"
 
@@ -599,6 +630,14 @@ msgstr "Enllaç tret"
 #: app/qml/TextEditor.qml
 msgid "Entre líneas"
 msgstr "Entre línies"
+
+#: app/qml/SendPanel.qml
+msgid "Es un formulario que solo abre Adobe Reader: desde aquí no se puede preparar."
+msgstr "És un formulari que només obre Adobe Reader: des d’aquí no es pot preparar."
+
+#: app/qml/SendPanel.qml
+msgid "Es un PDF/A."
+msgstr "És un PDF/A."
 
 #: app/qml/Main.qml
 msgid "Esa contraseña no es. Prueba otra vez con «%1»."
@@ -698,6 +737,10 @@ msgstr "Aquest mòbil no té veus. S’afegeixen als ajustos d’Android, a «So
 msgid "Este PDF"
 msgstr "Aquest PDF"
 
+#: app/qml/SendPanel.qml
+msgid "Este PDF está firmado con certificado: en la copia, la firma ya no valdrá. Para enviarlo firmado, usa «Compartir»."
+msgstr "Aquest PDF està signat amb certificat: a la còpia, la signatura ja no valdrà. Per enviar-lo signat, fes servir «Compartir»."
+
 #: app/qml/Main.qml
 #: app/qml/TextEditor.qml
 msgid "Este PDF está firmado: si cambias su texto, la firma dejará de valer."
@@ -727,6 +770,14 @@ msgstr "Data d'avui: %1"
 msgid "Fecha de nacimiento"
 msgstr "Data de naixement"
 
+#: app/qml/SendPanel.qml
+msgid "Fijar lo rellenado: ya no se podrá cambiar"
+msgstr "Fixar el que s’ha emplenat: ja no es podrà canviar"
+
+#: app/qml/SendPanel.qml
+msgid "Fijar notas, marcas y firmas (%1)"
+msgstr "Fixar notes, marques i signatures (%1)"
+
 #: app/qml/LookPanel.qml
 msgid "Fino"
 msgstr "Fi"
@@ -746,6 +797,10 @@ msgstr "Signat"
 #: app/qml/Main.qml
 msgid "Firmar"
 msgstr "Signar"
+
+#: app/qml/Main.qml
+msgid "Firmar y rellenar"
+msgstr "Signar i emplenar"
 
 #: app/qml/Main.qml
 msgid "Flecha"
@@ -804,6 +859,7 @@ msgstr "S'està desant…"
 #: app/qml/Conversation.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
+#: app/qml/SendPanel.qml
 #: app/qml/SignaturePad.qml
 msgid "Guardar"
 msgstr "Desar"
@@ -813,6 +869,7 @@ msgid "Guardar solo mientras trabajo"
 msgstr "Desar sol mentre treballo"
 
 #: app/qml/Main.qml
+#: app/qml/SendPanel.qml
 msgid "Guardar una copia"
 msgstr "Desar una còpia"
 
@@ -936,6 +993,14 @@ msgstr "Anar a…"
 msgid "Justificado"
 msgstr "Justificat"
 
+#: app/qml/SendPanel.qml
+msgid "La copia está lista"
+msgstr "La còpia està a punt"
+
+#: app/qml/SendPanel.qml
+msgid "La copia se abrirá sin contraseña."
+msgstr "La còpia s’obrirà sense contrasenya."
+
 #: app/qml/RecognizePanel.qml
 msgid "La página sin texto"
 msgstr "La pàgina sense text"
@@ -951,6 +1016,10 @@ msgstr "Les %1 pàgines sense text"
 #: app/qml/Main.qml
 msgid "Las cajas solo están marcadas: lo que hay debajo sigue en el PDF hasta que pulses «Tapar»."
 msgstr "Les caixes només estan marcades: el que hi ha a sota continua al PDF fins que premis «Tapar»."
+
+#: app/qml/SendPanel.qml
+msgid "Las fotos se aligeran; se leen e imprimen bien."
+msgstr "Les fotos s’alleugereixen; es llegeixen i s’imprimeixen bé."
 
 #: app/qml/ScanScreen.qml
 msgid "Las hojas que has fotografiado aún no están en ningún PDF."
@@ -1007,6 +1076,10 @@ msgstr "Fet"
 #: app/qml/Main.qml
 msgid "Llave"
 msgstr "Clau"
+
+#: app/qml/SendPanel.qml
+msgid "Lo de ahora"
+msgstr "Com ara"
 
 #: app/qml/CoverFind.qml
 msgid "Lo escrito arriba"
@@ -1088,6 +1161,10 @@ msgstr "Marge a sota, per a apunts"
 msgid "Medio"
 msgstr "Mitjà"
 
+#: app/qml/SendPanel.qml
+msgid "Menos"
+msgstr "Menys"
+
 #: app/qml/TextEditor.qml
 msgid "Menos sangría"
 msgstr "Menys sagnat"
@@ -1095,6 +1172,10 @@ msgstr "Menys sagnat"
 #: app/qml/Main.qml
 msgid "Mira las cajas y, si están bien, «Tapar»."
 msgstr "Mira les caixes i, si estan bé, «Tapar»."
+
+#: app/qml/SendPanel.qml
+msgid "Mirando el documento…"
+msgstr "Mirant el document…"
 
 #: app/qml/RecognizePanel.qml
 msgid "Mirando qué páginas son imágenes…"
@@ -1166,6 +1247,18 @@ msgstr "Cap"
 msgid "No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo."
 msgstr "No cap en aquesta pàgina: no s'ha canviat res. Escurça'l o treu alguna cosa de sota."
 
+#: app/qml/SendPanel.qml
+msgid "No cambiar"
+msgstr "No canviar"
+
+#: app/qml/SendPanel.qml
+msgid "No copiar"
+msgstr "No copiar"
+
+#: app/qml/SendPanel.qml
+msgid "No es un PDF/A: falta la letra %1, que no está en este móvil."
+msgstr "No és un PDF/A: falta la lletra %1, que no és en aquest mòbil."
+
 #: app/qml/Main.qml
 msgid "No está en el documento"
 msgstr "No és al document"
@@ -1186,9 +1279,17 @@ msgstr "No hi ha res per canviar"
 msgid "No hay voz en este idioma (%1). Lee la más parecida."
 msgstr "No hi ha veu en aquest idioma (%1). Llegeix la més semblant."
 
+#: app/qml/SendPanel.qml
+msgid "No imprimir"
+msgstr "No imprimir"
+
 #: app/qml/Main.qml
 msgid "No queda sitio en el móvil para «%1»"
 msgstr "No queda espai al mòbil per a «%1»"
+
+#: app/qml/SendPanel.qml
+msgid "No rellenar"
+msgstr "No emplenar"
 
 #: app/qml/Main.qml
 msgid "No se encuentra «%1»"
@@ -1204,6 +1305,7 @@ msgstr "No s'ha pogut canviar el text"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
+#: app/qml/SendPanel.qml
 msgid "No se ha podido compartir"
 msgstr "No s'ha pogut compartir"
 
@@ -1212,12 +1314,21 @@ msgid "No se ha podido crear el PDF"
 msgstr "No s'ha pogut crear el PDF"
 
 #: app/qml/Main.qml
+#: app/qml/SendPanel.qml
 msgid "No se ha podido guardar la copia"
 msgstr "No s'ha pogut desar la còpia"
 
 #: app/qml/Main.qml
 msgid "No se ha podido guardar. Los cambios siguen aquí, no se pierden."
 msgstr "No s'ha pogut desar. Els canvis continuen aquí, no es perden."
+
+#: app/qml/SendPanel.qml
+msgid "No se ha podido hacer la copia."
+msgstr "No s’ha pogut fer la còpia."
+
+#: app/qml/SendPanel.qml
+msgid "No se ha podido hacer más pequeña: sigue pasando de %1 MB."
+msgstr "No s’ha pogut fer més petita: encara passa de %1 MB."
 
 #: app/qml/PagesPanel.qml
 msgid "No se ha podido hacer. El PDF sigue como estaba."
@@ -1323,6 +1434,14 @@ msgstr "Número de pàgina"
 msgid "Números y marca de agua"
 msgstr "Números i marca d'aigua"
 
+#: app/qml/SendPanel.qml
+msgid "Ocupa %1."
+msgstr "Ocupa %1."
+
+#: app/qml/SendPanel.qml
+msgid "Ocupa %1; antes, %2."
+msgstr "Ocupa %1; abans, %2."
+
 #: app/qml/Main.qml
 msgid "Ondulado"
 msgstr "Ondulat"
@@ -1364,6 +1483,14 @@ msgstr "Un altre color"
 msgid "Palabra completa"
 msgstr "Paraula completa"
 
+#: app/qml/SendPanel.qml
+msgid "Para abrirlo"
+msgstr "Per obrir-lo"
+
+#: app/qml/SendPanel.qml
+msgid "Para cambiarlo"
+msgstr "Per canviar-lo"
+
 #: app/qml/Main.qml
 msgid "Parar"
 msgstr "Aturar"
@@ -1391,6 +1518,10 @@ msgstr "Pausa"
 #: app/qml/Main.qml
 msgid "PDF con contraseña"
 msgstr "PDF amb contrasenya"
+
+#: app/qml/SendPanel.qml
+msgid "PDF/A, para archivar: lo piden juzgados y algunas sedes"
+msgstr "PDF/A, per arxivar: el demanen jutjats i algunes seus"
 
 #: app/qml/Main.qml
 msgid "Polígono"
@@ -1424,6 +1555,22 @@ msgstr "Per comprovar"
 #: app/qml/Main.qml
 msgid "Por tramos"
 msgstr "Per trams"
+
+#: app/qml/SendPanel.qml
+msgid "Preparando…"
+msgstr "S'està preparant…"
+
+#: app/qml/SendPanel.qml
+msgid "Preparar"
+msgstr "Preparar"
+
+#: app/qml/SendPanel.qml
+msgid "Preparar para enviar"
+msgstr "Preparar per enviar"
+
+#: app/qml/Main.qml
+msgid "Preparar para enviar…"
+msgstr "Preparar per enviar…"
 
 #: app/qml/MyData.qml
 msgid "Provincia"
@@ -1510,6 +1657,10 @@ msgstr "Paràgraf copiat"
 msgid "Que se abra así"
 msgstr "Que s'obri així"
 
+#: app/qml/SendPanel.qml
+msgid "Quien hizo este PDF lo protegió, y así no se puede."
+msgstr "Qui va fer aquest PDF el va protegir, i així no es pot."
+
 #: app/qml/PagesPanel.qml
 msgid "Quitadas las que estaban en blanco"
 msgstr "Tretes les que estaven en blanc"
@@ -1527,6 +1678,10 @@ msgstr "Tret"
 msgid "Quitar"
 msgstr "Treure"
 
+#: app/qml/SendPanel.qml
+msgid "Quitar datos ocultos: autor, fechas, versiones de antes…"
+msgstr "Treure dades ocultes: autor, dates, versions d’abans…"
+
 #: app/qml/OutlinePanel.qml
 msgid "Quitar el marcador"
 msgstr "Treure el marcador"
@@ -1542,6 +1697,10 @@ msgstr "Treu aquest perfil"
 #: app/qml/PagesPanel.qml
 msgid "Quitar las páginas en blanco"
 msgstr "Treu les pàgines en blanc"
+
+#: app/qml/SendPanel.qml
+msgid "Quitar los archivos adjuntos (%1)"
+msgstr "Treure els fitxers adjunts (%1)"
 
 #: app/qml/DressDialog.qml
 msgid "Quitar los que hay"
@@ -1714,6 +1873,10 @@ msgstr "Segells i inicials"
 msgid "Sepia"
 msgstr "Sèpia"
 
+#: app/qml/SendPanel.qml
+msgid "Si ocupa más, las fotos pierden nitidez hasta que quepa."
+msgstr "Si ocupa més, les fotos perden nitidesa fins que hi càpiga."
+
 #: app/qml/FieldEditor.qml
 #: app/qml/Main.qml
 msgid "Siguiente"
@@ -1722,6 +1885,10 @@ msgstr "Següent"
 #: app/qml/Main.qml
 msgid "Sin cambiar: %1 (página %2). %3"
 msgstr "Sense canviar: %1 (pàgina %2). %3"
+
+#: app/qml/SendPanel.qml
+msgid "Sin contraseña"
+msgstr "Sense contrasenya"
 
 #: app/qml/TextEditor.qml
 msgid "Sin lista"
@@ -1913,6 +2080,10 @@ msgstr "El teu nom (si vols que es vegi)"
 #: app/qml/Main.qml
 msgid "Tus documentos"
 msgstr "Els teus documents"
+
+#: app/qml/SendPanel.qml
+msgid "Un PDF/A no puede llevar contraseña ni adjuntos."
+msgstr "Un PDF/A no pot portar contrasenya ni adjunts."
 
 #: app/qml/Main.qml
 msgid "Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2»."
