@@ -59,6 +59,10 @@ msgstr "%1 resultados"
 msgid "%1 sitios cambiados."
 msgstr "%1 sitios cambiados."
 
+#: app/qml/MeasuresPanel.qml
+msgid "%1, en total: %2"
+msgstr "%1, en total: %2"
+
 #: app/qml/SeriesPanel.qml
 msgid "%1: no se ha podido escribir."
 msgstr "%1: non se puido escribir."
@@ -79,6 +83,10 @@ msgstr "%1: «%3» non é unha opción de «%2»; queda baleiro."
 #: app/qml/Main.qml
 msgid "1 cambio"
 msgstr "1 cambio"
+
+#: app/qml/ScalePanel.qml
+msgid "1 cm del papel son %1."
+msgstr "1 cm do papel son %1."
 
 #: app/qml/Main.qml
 msgid "1 hueco rellenado"
@@ -221,8 +229,16 @@ msgid "Archivos adjuntos"
 msgstr "Ficheiros anexos"
 
 #: app/qml/Main.qml
+msgid "Arrastra de un extremo al otro de algo que sepas cuánto mide."
+msgstr "Arrastra dun extremo ao outro de algo que saibas canto mide."
+
+#: app/qml/Main.qml
 msgid "Arrastra de un extremo al otro."
 msgstr "Arrastra dun extremo ao outro."
+
+#: app/qml/Main.qml
+msgid "Arrastra de un extremo al otro. Se pega solo a las líneas del plano."
+msgstr "Arrastra dun extremo ao outro. Pégase só ás liñas do plano."
 
 #: app/qml/Main.qml
 msgid "Arrastra desde lo que señalas hasta donde irá el texto."
@@ -271,6 +287,10 @@ msgstr "Engadir"
 msgid "Añadir al PDF"
 msgstr "Engadir ao PDF"
 
+#: app/qml/MeasuresPanel.qml
+msgid "Aún no hay ninguna."
+msgstr "Aínda non hai ningunha."
+
 #: app/qml/Main.qml
 msgid "Aún no se ha tapado"
 msgstr "Aínda non se tapou"
@@ -289,11 +309,13 @@ msgstr "Bordos da folla"
 
 #: app/qml/Conversation.qml
 #: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
 msgid "Borrado"
 msgstr "Borrado"
 
 #: app/qml/Conversation.qml
 #: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Borrar"
 msgstr "Borrar"
@@ -364,6 +386,10 @@ msgstr "Cambiar o nome"
 #: app/qml/Main.qml
 msgid "Cambiar por"
 msgstr "Cambiar por"
+
+#: app/qml/ScalePanel.qml
+msgid "Cambiar también las medidas ya puestas"
+msgstr "Cambiar tamén as medidas xa postas"
 
 #: app/qml/Main.qml
 msgid "Cambios que no guardaste"
@@ -509,6 +535,14 @@ msgstr "Contando…"
 msgid "Contar palabras"
 msgstr "Contar palabras"
 
+#: app/qml/MeasuresPanel.qml
+msgid "Contorno"
+msgstr "Contorno"
+
+#: app/qml/MeasuresPanel.qml
+msgid "contorno %1"
+msgstr "contorno %1"
+
 #: app/qml/ComparePanel.qml
 #: app/qml/Main.qml
 #: app/qml/SendPanel.qml
@@ -542,6 +576,10 @@ msgstr "Copiado"
 #: app/qml/Main.qml
 msgid "Copiar"
 msgstr "Copiar"
+
+#: app/qml/MeasuresPanel.qml
+msgid "Copiar la lista"
+msgstr "Copiar a lista"
 
 #: app/qml/Main.qml
 msgid "Copias"
@@ -611,6 +649,10 @@ msgstr "Como estaba o PDF antes de gardar. Toca unha para volver a ela."
 msgid "Cómo está ahora se guarda también como versión, así que puedes volver."
 msgstr "Como está agora gárdase tamén como versión, así que podes volver."
 
+#: app/qml/ScalePanel.qml
+msgid "Dar las medidas en"
+msgstr "Dar as medidas en"
+
 #: app/qml/FormPanel.qml
 msgid "Datos del formulario"
 msgstr "Datos do formulario"
@@ -638,6 +680,10 @@ msgstr "De máquina"
 #: app/qml/FormPanel.qml
 msgid "De una tabla con los nombres de los campos en la primera fila, o de un FDF."
 msgstr "Dunha táboa cos nomes dos campos na primeira fila, ou dun FDF."
+
+#: app/qml/ScalePanel.qml
+msgid "Decimales"
+msgstr "Decimais"
 
 #: app/qml/PagesPanel.qml
 msgid "Dejar de elegir"
@@ -692,6 +738,11 @@ msgstr "Enderezo"
 #: app/qml/LinkEditor.qml
 msgid "Dirección o correo"
 msgstr "Enderezo ou correo"
+
+#: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
+msgid "Distancia"
+msgstr "Distancia"
 
 #: app/qml/PagesPanel.qml
 msgid "Dividir en varios PDF"
@@ -897,6 +948,14 @@ msgstr "Ese non é o contrasinal."
 msgid "Esas páginas son fotos, sin texto. Pasa antes «Reconocer texto»."
 msgstr "Esas páxinas son fotos, sen texto. Pasa antes «Recoñecer texto»."
 
+#: app/qml/Main.qml
+msgid "Escala"
+msgstr "Escala"
+
+#: app/qml/ScalePanel.qml
+msgid "Escala del plano"
+msgstr "Escala do plano"
+
 #: app/qml/ScanScreen.qml
 msgid "Escaneado"
 msgstr "Escaneado"
@@ -906,6 +965,10 @@ msgstr "Escaneado"
 msgid "Escanear"
 msgstr "Escanear"
 
+#: app/qml/ScalePanel.qml
+msgid "Escribe cuánto mide en realidad."
+msgstr "Escribe canto mide en realidade."
+
 #: app/qml/Conversation.qml
 msgid "Escribe el comentario"
 msgstr "Escribe o comentario"
@@ -913,6 +976,10 @@ msgstr "Escribe o comentario"
 #: app/qml/Main.qml
 msgid "Escribe la contraseña de «%1»."
 msgstr "Escribe o contrasinal de «%1»."
+
+#: app/qml/ScalePanel.qml
+msgid "Escribe la escala como en el plano: 1:50, 1:100…"
+msgstr "Escribe a escala como no plano: 1:50, 1:100…"
 
 #: app/qml/Main.qml
 msgid "Escribe la nota"
@@ -1337,9 +1404,21 @@ msgstr "A copia está lista"
 msgid "La copia se abrirá sin contraseña."
 msgstr "A copia abrirase sen contrasinal."
 
+#: app/qml/ScalePanel.qml
+msgid "La escala sale %1."
+msgstr "A escala sae %1."
+
+#: app/qml/ScalePanel.qml
+msgid "La misma en todas las páginas"
+msgstr "A mesma en todas as páxinas"
+
 #: app/qml/RecognizePanel.qml
 msgid "La página sin texto"
 msgstr "A páxina sen texto"
+
+#: app/qml/ScalePanel.qml
+msgid "La que pone"
+msgstr "A que pon"
 
 #: app/qml/SeriesPanel.qml
 msgid "La tabla tiene %1 filas. Toca un sitio para cambiar su columna."
@@ -1410,6 +1489,10 @@ msgstr "Lixeira"
 msgid "Lista"
 msgstr "Lista"
 
+#: app/qml/MeasuresPanel.qml
+msgid "Lista copiada: pégala en una hoja de cálculo o en un mensaje."
+msgstr "Lista copiada: pégaa nunha folla de cálculo ou nunha mensaxe."
+
 #: app/qml/FieldEditor.qml
 #: app/qml/FieldPanel.qml
 #: app/qml/Main.qml
@@ -1430,9 +1513,17 @@ msgstr "O de agora"
 msgid "Lo escrito arriba"
 msgstr "O escrito arriba"
 
+#: app/qml/ScalePanel.qml
+msgid "Lo que acabas de medir, ¿cuánto mide en realidad?"
+msgstr "O que acabas de medir, canto mide en realidade?"
+
 #: app/qml/Main.qml
 msgid "Lo que has marcado en «%1» todavía no está en el PDF."
 msgstr "O que marcaches en «%1» aínda non está no PDF."
+
+#: app/qml/ScalePanel.qml
+msgid "Lo que has medido: %1."
+msgstr "O que mediches: %1."
 
 #: app/qml/Main.qml
 msgid "Lo que no has guardado se aparta y lo puedes recuperar."
@@ -1453,6 +1544,10 @@ msgstr "Localidade"
 #: app/qml/SeriesPanel.qml
 msgid "Los datos van a los campos del formulario o donde ponga el nombre de la columna entre llaves, como {Nombre}."
 msgstr "Os datos van aos campos do formulario ou onde poña o nome da columna entre chaves, como {Nombre}."
+
+#: app/qml/Main.qml
+msgid "Los lados se cruzan: así la superficie no es fiable."
+msgstr "Os lados crúzanse: así a superficie non é fiable."
 
 #: app/qml/Main.qml
 msgid "Lápiz"
@@ -1506,9 +1601,30 @@ msgstr "Marxe engadida"
 msgid "Margen debajo, para apuntes"
 msgstr "Marxe debaixo, para apuntamentos"
 
+#: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
+msgid "Medida"
+msgstr "Medida"
+
+#: app/qml/Main.qml
+msgid "Medida: %1"
+msgstr "Medida: %1"
+
+#: app/qml/MeasuresPanel.qml
+msgid "Medidas"
+msgstr "Medidas"
+
 #: app/qml/LookPanel.qml
 msgid "Medio"
 msgstr "Medio"
+
+#: app/qml/Main.qml
+msgid "Medir en un plano"
+msgstr "Medir nun plano"
+
+#: app/qml/ScalePanel.qml
+msgid "Medirlo ahora"
+msgstr "Medilo agora"
 
 #: app/qml/SendPanel.qml
 msgid "Menos"
@@ -1517,6 +1633,10 @@ msgstr "Menos"
 #: app/qml/TextEditor.qml
 msgid "Menos sangría"
 msgstr "Menos sangría"
+
+#: app/qml/ScalePanel.qml
+msgid "Mide en el plano algo que sepas cuánto mide, como una puerta o una pared con su cota."
+msgstr "Mide no plano algo que saibas canto mide, como unha porta ou unha parede coa súa cota."
 
 #: app/qml/Main.qml
 msgid "Mira las cajas y, si están bien, «Tapar»."
@@ -1573,6 +1693,7 @@ msgid "Más despacio"
 msgstr "Máis amodo"
 
 #: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
 msgid "Más grande"
 msgstr "Máis grande"
 
@@ -1798,6 +1919,7 @@ msgid "Noche"
 msgstr "Noite"
 
 #: app/qml/FieldPanel.qml
+#: app/qml/MeasuresPanel.qml
 #: app/qml/MyData.qml
 msgid "Nombre"
 msgstr "Nome"
@@ -1858,6 +1980,10 @@ msgstr "Numerar"
 #: app/qml/DressDialog.qml
 msgid "Número de página"
 msgstr "Número de páxina"
+
+#: app/qml/MeasuresPanel.qml
+msgid "Número más pequeño"
+msgstr "Número máis pequeno"
 
 #: app/qml/DressDialog.qml
 msgid "Números y marca de agua"
@@ -1973,6 +2099,11 @@ msgid "PDF/A, para archivar: lo piden juzgados y algunas sedes"
 msgstr "PDF/A, para arquivar: pídeno xulgados e algunhas sedes"
 
 #: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
+msgid "Perímetro"
+msgstr "Perímetro"
+
+#: app/qml/Main.qml
 msgid "Polígono"
 msgstr "Polígono"
 
@@ -1996,6 +2127,14 @@ msgstr "Poñer en orde inversa"
 #: app/qml/Main.qml
 msgid "Poniendo la imagen…"
 msgstr "Poñendo a imaxe…"
+
+#: app/qml/MeasuresPanel.qml
+msgid "Ponle nombre: Salón, Pasillo…"
+msgstr "Ponlle nome: Salón, Corredor…"
+
+#: app/qml/ScalePanel.qml
+msgid "Por algo que sé"
+msgstr "Por algo que sei"
 
 #: app/qml/CoverFind.qml
 msgid "Por comprobar"
@@ -2058,6 +2197,7 @@ msgid "Punto"
 msgstr "Punto"
 
 #: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
 msgid "Página"
 msgstr "Páxina"
 
@@ -2065,6 +2205,7 @@ msgstr "Páxina"
 #: app/qml/CountPanel.qml
 #: app/qml/FilesPanel.qml
 #: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
 #: app/qml/TextOnly.qml
@@ -2197,6 +2338,10 @@ msgstr "Quitar «%1»"
 #: app/qml/Main.qml
 msgid "Quitar última"
 msgstr "Quitar a última"
+
+#: app/qml/MeasuresPanel.qml
+msgid "Qué es"
+msgstr "Que é"
 
 #: app/qml/FieldPanel.qml
 msgid "Qué hay que poner aquí"
@@ -2373,6 +2518,10 @@ msgstr "Lese nunhas %1 h"
 msgid "Se lee en unos %1 min"
 msgstr "Lese nuns %1 min"
 
+#: app/qml/ScalePanel.qml
+msgid "Se mide el papel, en centímetros."
+msgstr "Mídese o papel, en centímetros."
+
 #: app/qml/FieldPanel.qml
 msgid "Se puede escribir otra cosa"
 msgstr "Pódese escribir outra cousa"
@@ -2414,6 +2563,10 @@ msgstr "Sen columna"
 #: app/qml/SendPanel.qml
 msgid "Sin contraseña"
 msgstr "Sen contrasinal"
+
+#: app/qml/ScalePanel.qml
+msgid "Sin escala"
+msgstr "Sen escala"
 
 #: app/qml/SeriesPanel.qml
 msgid "Sin hacer: %1."
@@ -2480,6 +2633,15 @@ msgstr "Subliñar"
 #: app/qml/TextEditor.qml
 msgid "Subíndice"
 msgstr "Subíndice"
+
+#: app/qml/ScalePanel.qml
+msgid "Suele estar en una esquina. Vale si esta página (%1) tiene el tamaño del plano original; si no, usa «Por algo que sé»."
+msgstr "Adoita estar nunha esquina. Vale se esta páxina (%1) ten o tamaño do plano orixinal; se non, usa «Por algo que sei»."
+
+#: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
+msgid "Superficie"
+msgstr "Superficie"
 
 #: app/qml/TextEditor.qml
 msgid "Superíndice"
@@ -2590,6 +2752,14 @@ msgid "Tipo de letra"
 msgstr "Tipo de letra"
 
 #: app/qml/Main.qml
+msgid "Toca cada esquina de la habitación. Al final, «Terminar»."
+msgstr "Toca cada esquina do cuarto. Ao final, «Rematar»."
+
+#: app/qml/Main.qml
+msgid "Toca cada esquina del recorrido. Al final, «Terminar»."
+msgstr "Toca cada esquina do percorrido. Ao final, «Rematar»."
+
+#: app/qml/Main.qml
 msgid "Toca cada esquina. Al final, «Terminar»."
 msgstr "Toca cada esquina. Ao final, «Rematar»."
 
@@ -2683,9 +2853,17 @@ msgstr "Un cadro para cada letra (DNI, código postal…)"
 msgid "Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2»."
 msgstr "Unha páxina da 1 á %1, ou un sitio: «art. 14», «capítulo II», «3.2»."
 
+#: app/qml/MeasuresPanel.qml
+msgid "Unidad"
+msgstr "Unidade"
+
 #: app/qml/ColourPanel.qml
 msgid "Usar"
 msgstr "Usar"
+
+#: app/qml/ScalePanel.qml
+msgid "Usar esta escala"
+msgstr "Usar esta escala"
 
 #: app/qml/FormPanel.qml
 msgid "Vaciar el formulario"
@@ -2708,6 +2886,7 @@ msgstr "Velocidade"
 msgid "Velocidad: %1"
 msgstr "Velocidade: %1"
 
+#: app/qml/MeasuresPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Ver"
 msgstr "Ver"

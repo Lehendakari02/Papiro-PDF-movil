@@ -87,3 +87,5 @@ Una línea por PR.
   fotos; todas las páginas, una o algunas, para guardar o compartir. Si es un escaneado sin texto, lleva a «Reconocer texto».
 - PR 25 (29-dic-2026): «Comparar con otro»: qué cambió entre dos versiones, en una lista y marcado en la página, pasando de un cambio a
   otro. «Archivos adjuntos»: se ven, se sacan, se meten y se quitan los que lleva el PDF dentro, avisando de los que son un programa.
+- PR 25 (29-dic-2026): «Medir en un plano»: distancias, recorridos y superficies a su escala, con una lupa sobre el dedo y pegándose solo
+  a las líneas del plano. La escala se escribe o sale de algo que se sabe cuánto mide. Lista con totales, para copiarla a una hoja de cálculo.

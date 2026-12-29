@@ -226,6 +226,7 @@ class Reader(QObject):
         self._converting = None
         self._comparing = None
         self._attached = None
+        self._measuring = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -351,6 +352,14 @@ class Reader(QObject):
             import adjuntos
             self._attached = adjuntos.Attached(self)
         return self._attached
+
+    @Property(QObject, constant=True)
+    def measuring(self):
+        """Measuring on a plan, at its scale (app/medir.py)."""
+        if self._measuring is None:
+            import medir
+            self._measuring = medir.Measuring(self)
+        return self._measuring
 
     @Property(QObject, constant=True)
     def sending(self):

@@ -25,6 +25,7 @@ from app.core.commands import HIGHLIGHT, CommandError, new_name
 from app.core.drawing import (ARROW, BRACE, CLOSED_PATHS, CLOUD, DOUBLE_ARROW, ELBOW, LINE, LINE_SHAPES,
                               MEASURES, MIN_SHAPE, OVAL, PATH_SHAPES, SHAPES, cloud_outline, frame_corners, new_path,
                               new_shape, page_drawings, shape_points)
+from app.core.measures import AddMeasure
 from app.core.notes import CALLOUT, NOTE, TEXT_BOX, AddTextBox, Replace, page_notes
 from app.core.zone_marks import MarkZone
 
@@ -90,6 +91,7 @@ class Pieces(QObject):
         self._order = None   # what is held, as it is on the page
         self._size = (1.0, 1.0)
         self._change = None  # what the finger is making of it
+        self.snapper = None  # medir.py: where a corner of a measure sticks
 
     # ---- Putting shapes. ----
     @Slot(str, float, float, float, float, float, float, result="QVariantList")
@@ -230,11 +232,12 @@ class Pieces(QObject):
             line = leader((x0, y0, x1, y1), order.tip)
             lines = [line, head(line, order.line_width)] if line else []
         movable = arrange.can_move(order)
+        measures = {"measure": order.text} if isinstance(order, AddMeasure) else {}
         x0, y0, x1, y1 = arrange.bounds(order, wide)
         return {"box": [x0 / wide, y0 / high, x1 / wide, y1 / high], "lines": [small(line) for line in lines],
                 "handles": small(arrange.handles(order, wide)) if movable else [],
                 "middles": small(arrange.side_middles(order)) if movable else [],
-                "framed": not (kind in LINE_SHAPES or arrange.corner_by_corner(order))}
+                "framed": not (kind in LINE_SHAPES or arrange.corner_by_corner(order))} | measures
 
     @Slot(int, float, float, float, float, result="QVariant")
     def drag(self, handle, from_x, from_y, x, y):
@@ -257,7 +260,9 @@ class Pieces(QObject):
             if corner >= 0:
                 change = arrange.with_corner(order, corner, point, size)
             else:
-                if getattr(order, "kind", "") in LINE_SHAPES:
+                if isinstance(order, AddMeasure) and self.snapper is not None:
+                    point = self.snapper(order.page, point, order.name)[0]
+                elif getattr(order, "kind", "") in LINE_SHAPES:
                     point = settled(order.kind, grips[1 - at], point)
                 change = arrange.resized(order, at, point, size)
         self._change = change

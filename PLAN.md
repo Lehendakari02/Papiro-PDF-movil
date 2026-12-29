@@ -63,7 +63,7 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
 6. **Tapar datos** ✅ con el dedo, y buscar y tapar por tipo de dato (PR 24). **Preparar para enviar** ✅ en una sola ventana:
    comprimir, tamaño máximo, contraseña, proteger y PDF/A (PR 24).
 7. **Formularios**: ✅ vaciar, sacar y traer sus datos, y rellenar en serie (PR 24), y crear formularios (PR 24).
-8. **Convertir**: ✅ imagen, texto, Word, PowerPoint, Excel, sacar imágenes (PR 25), comparar y adjuntos (PR 25). Falta: medir, imprimir.
+8. **Convertir**: ✅ imagen, texto, Word, PowerPoint, Excel, sacar imágenes (PR 25), comparar y adjuntos (PR 25), medir (PR 25). Falta: imprimir.
 9. **Firma con certificado** y comprobar firmas: hay que llevar pyHanko a Android y usar los certificados del móvil.
 10. **Repaso entero de optimización para móviles**, lo último antes de publicar (Julen, 29/12/2026): arranque, memoria, batería,
     tamaño del `.apk` y fluidez, con medidas de antes y después. El del ordenador se hizo para PC y no basta.

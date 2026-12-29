@@ -118,7 +118,7 @@ ApplicationWindow {
             [scanScreen, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, filesPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, filesPanel, scalePanel, measuresPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -210,6 +210,8 @@ ApplicationWindow {
                 window.report(coverTools.children[i].objectName, coverTools.children[i])
             for (i = 0; i < compareTools.children.length; i++)
                 window.report(compareTools.children[i].objectName, compareTools.children[i])
+            for (i = 0; i < measureTools.children.length; i++)
+                window.report(measureTools.children[i].objectName, measureTools.children[i])
             for (i = 0; i < designTools.children.length; i++)
                 window.report(designTools.children[i].objectName, designTools.children[i])
             for (i = 0; i < cornerTools.children.length; i++)
@@ -451,7 +453,8 @@ ApplicationWindow {
         pen: qsTr("Lápiz"), zone: qsTr("Resaltar"), text: qsTr("Texto"), callout: qsTr("Globo"), arrow: qsTr("Flecha"), double_arrow: qsTr("Doble flecha"), elbow: qsTr("Con codo"),
         line: qsTr("Línea"), polyline: qsTr("Por tramos"), box: qsTr("Recuadro"), oval: qsTr("Óvalo"),
         triangle: qsTr("Triángulo"), rhombus: qsTr("Rombo"), polygon: qsTr("Polígono"), cloud: qsTr("Nube"),
-        brace: qsTr("Llave"), image: qsTr("Imagen") })
+        brace: qsTr("Llave"), image: qsTr("Imagen"),
+        distance: qsTr("Distancia"), perimeter: qsTr("Perímetro"), area: qsTr("Superficie") })
     readonly property var toolIcons: ({
         pen: icons.pen, zone: "M3.5 20h17 M6 15.500l8-10l4 3l-8 10H6z M6 15.500l4 3",
         text: "M5 7V5h14v2 M12 5v14 M9 19h6", callout: "M9 4.500h11v8H9z M9 10.500L4 19 M4 14.500V19h4.500", arrow: "M5 19L19 5 M10 5h9v9", double_arrow: "M5 19L19 5 M12 5h7v7 M12 19H5v-7",
@@ -460,7 +463,7 @@ ApplicationWindow {
         rhombus: "M12 4l8 8l-8 8l-8-8z", polygon: "M8 5l9 1l3.5 7l-6 6.5l-9-2L4 10z",
         cloud: "M7 18a4 4 0 0 1-.5-8a5.5 5.5 0 0 1 10.6-1a4.5 4.5 0 0 1 .4 9z",
         brace: "M15 4c-3 0-3 1.5-3 4s0 4-3.500 4c3.500 0 3.500 1.500 3.500 4s0 4 3 4", image: "M4 5h16v14H4z M4 16l5-5l4 4l2.500-2.500L20 17 M15.500 8.500h.5" })
-    readonly property bool byCorners: tool === "polyline" || tool === "polygon"
+    readonly property bool byCorners: ["polyline", "polygon", "perimeter", "area"].indexOf(tool) >= 0
     property var corners: []         // of the shape being put corner by corner, as fractions
     property int cornersPage: -1
     readonly property QtObject pieces: drawing || picked !== null ? reader.pieces : null
@@ -482,7 +485,8 @@ ApplicationWindow {
     function finishCorners() {
         var from = corners, page = cornersPage
         dropCorners()
-        putShape(page, from)
+        if (measuring) putMeasure(page, from)
+        else putShape(page, from)
     }
     function putShape(page, points) {
         var closed = ["box", "oval", "triangle", "rhombus", "polygon", "cloud"].indexOf(tool) >= 0
@@ -810,6 +814,70 @@ ApplicationWindow {
     }
     Later { id: comparePanel; ComparePanel { app: window } }
     Later { id: filesPanel; FilesPanel { app: window; onTold: (text) => notice.show(text, false) } }
+    // ---- Medir en un plano: distances, perimeters and areas at its scale (app/medir.py). ----
+    readonly property bool measuring: drawing && ["distance", "perimeter", "area"].indexOf(tool) >= 0
+    property bool knowing: false     // the next distance is only to know the scale
+    readonly property string scaleNow: {
+        if (!measuring) return ""
+        measureTicks
+        return reader.measuring.scaleOf(pages.currentPage)
+    }
+    property int measureTicks: 0
+    onMeasuringChanged: reportBars.restart()
+    Connections { target: window.measuring ? window.reader.measuring : null; function onChanged() { window.measureTicks++ } }
+    Later {
+        id: scalePanel
+        ScalePanel {
+            app: window
+            onDone: (put) => { window.measureTicks++; window.toldMeasure(put) }
+            onMeasureKnown: {
+                if (!window.measuring) window.startMeasuring()
+                window.takeMeasure("distance")
+                window.knowing = true
+                notice.show(qsTr("Arrastra de un extremo al otro de algo que sepas cuánto mide."), false)
+            }
+        }
+    }
+    Later {
+        id: measuresPanel
+        MeasuresPanel {
+            app: window
+            onTold: (text) => notice.show(text, false)
+            onGo: (page, name, top) => { window.jumpTo(page, top); window.hold(page, name) }
+        }
+    }
+    function startMeasuring() {
+        startDrawing()
+        takeMeasure("distance")
+    }
+    function takeMeasure(kind) {
+        dropCorners()
+        knowing = false
+        tool = kind
+        erasing = false
+        seePlan()
+        notice.show(kind === "distance" ? qsTr("Arrastra de un extremo al otro. Se pega solo a las líneas del plano.")
+                    : kind === "perimeter" ? qsTr("Toca cada esquina del recorrido. Al final, «Terminar».")
+                    : qsTr("Toca cada esquina de la habitación. Al final, «Terminar»."), false)
+        reader.log("Medir: " + kind)
+    }
+    function seePlan() {
+        var item = pages.itemAtIndex(pages.currentPage)
+        if (item) reader.measuring.seenAt(pages.currentPage, item.width / pointWidths[pages.currentPage])
+    }
+    function putMeasure(page, points) {
+        var put = reader.measuring.put(page, knowing ? "known" : tool, points)
+        if (!put) return false
+        knowing = false
+        if (put.ask) scalePanel.made().ask(page)
+        else toldMeasure(put)
+        return true
+    }
+    function toldMeasure(put) {
+        if (!put) return
+        if (put.crossed) notice.show(qsTr("Los lados se cruzan: así la superficie no es fiable."))
+        else notice.show(qsTr("Medida: %1").arg(put.text))
+    }
     // ---- Crear formulario: fields put, moved and taken away (app/disenar.py). ----
     // One more tool of the finger, as «Tapar datos»: dragging makes a new one,
     // or moves the one in the hand; a touch takes one, or puts one of the usual size.
@@ -892,6 +960,7 @@ ApplicationWindow {
     function stopDrawing() {
         if (corners.length > 1) finishCorners()  // what was being put stays
         dropCorners()
+        knowing = false
         drawing = false
         erasing = false
         tool = "pen"
@@ -1511,6 +1580,12 @@ ApplicationWindow {
                 place = window.placeOf(p)
                 shape = true
                 notice.hush()
+                if (window.measuring && place) {
+                    // On the number of another one it takes it: a corner can go anywhere else.
+                    var there = window.corners.length === 0 ? window.reader.measuring.numberAt(place.page, place.fx, place.fy) : ""
+                    if (there !== "") { window.hold(place.page, there); return }
+                    window.reader.measuring.seenAt(place.page, scale)
+                }
                 addCorner(p)
                 window.reader.log("Esquinas: " + window.corners.length)
             } else if (window.erasing) {
@@ -1530,11 +1605,35 @@ ApplicationWindow {
             var local = item.mapFromItem(null, p.x, p.y)
             return [Math.max(0, Math.min(1, local.x / item.width)), Math.max(0, Math.min(1, local.y / item.height))]
         }
+        // Measuring, a point goes by itself to the line of the plan near it.
+        property var aim: null  // {page, at: [fx, fy, what]}
+        property string aimSays: ""
+        function settle(page, at) {
+            if (!window.measuring || !at) return at
+            var to = window.reader.measuring.snap(page, at[0], at[1])
+            aim = { page: page, at: to }
+            return [to[0], to[1]]
+        }
+        function settledScene(p) {
+            if (!window.measuring || !place) return p
+            var at = settle(place.page, onPage(place.page, p))
+            return at ? window.sceneOf(place.page, at[0], at[1]) : p
+        }
+        function sayAim() {
+            if (!window.measuring || !aim) { aimSays = ""; return }
+            var from = window.byCorners ? window.corners : points.map((p) => onPage(aim.page, p))
+            aimSays = from.length > 1 ? window.reader.measuring.live(aim.page, window.knowing ? "known" : window.tool, from) : ""
+        }
+        readonly property var aimSpot: {
+            if (!going || !window.measuring || !aim || pinch.active) return null
+            pages.contentX; pages.contentY; window.zoom
+            return window.sceneOf(aim.page, aim.at[0], aim.at[1])
+        }
         // Corner by corner: a touch puts one, and it goes with the finger.
         function addCorner(p) {
             added = false
             if (window.corners.length === 0) window.cornersPage = place ? place.page : -1
-            var at = window.cornersPage >= 0 ? onPage(window.cornersPage, p) : null
+            var at = window.cornersPage >= 0 ? settle(window.cornersPage, onPage(window.cornersPage, p)) : null
             if (!at) return
             window.corners = window.corners.concat([at])
             added = true
@@ -1549,12 +1648,13 @@ ApplicationWindow {
             if (window.corners.length > 0) {
                 var seen = window.corners.map(function (c) { return window.sceneOf(window.cornersPage, c[0], c[1]) })
                 if (seen.indexOf(null) >= 0) return []
-                if (window.tool === "polygon" && seen.length > 2) seen.push(seen[0])
+                if ((window.tool === "polygon" || window.tool === "area") && seen.length > 2) seen.push(seen[0])
                 return [seen]
             }
             if (points.length < 2 || window.designing) return []
             if (!shape || window.byCorners) return [points]
             if (window.tool === "text") return []
+            if (window.measuring) return [points]
             var a = points[0], b = points[points.length - 1]
             return window.reader.pieces.outline(window.covering ? "zone" : window.tool, a.x, a.y, b.x, b.y, window.penPoints[window.penWidth], scale)
                 .map(function (line) { return line.map(function (p) { return Qt.point(p[0], p[1]) }) })
@@ -1565,6 +1665,12 @@ ApplicationWindow {
             place = window.placeOf(p)
             points = window.erasing ? [] : [p]
             shape = window.tool !== "pen" && !window.erasing && window.drawing
+            aim = null
+            aimSays = ""
+            if (window.measuring && place) {
+                window.reader.measuring.seenAt(place.page, scale)
+                if (!window.byCorners) points = [settledScene(p)]
+            }
             if (window.designing) {
                 window.draft = null
                 var where = place ? onPage(place.page, p) : null
@@ -1608,10 +1714,11 @@ ApplicationWindow {
             }
             if (shape) {
                 if (window.byCorners && added) {
-                    var at = onPage(window.cornersPage, p)
+                    var at = settle(window.cornersPage, onPage(window.cornersPage, p))
                     if (at) window.corners = window.corners.slice(0, -1).concat([at])
                 }
-                points = [points[0], p]
+                points = [points[0], window.byCorners ? p : settledScene(p)]
+                sayAim()
                 return
             }
             var copy = points.slice()
@@ -1695,7 +1802,8 @@ ApplicationWindow {
                     else if (window.tool === "zone") {
                         if (!window.reader.pieces.markZone(page, first[0], first[1], last[0], last[1], window.zoneColour))
                             inkLayer.points = []
-                    } else if (window.putShape(page, fractions) === "") inkLayer.points = []
+                    } else if (window.measuring) { if (!window.putMeasure(page, fractions)) inkLayer.points = [] }
+                    else if (window.putShape(page, fractions) === "") inkLayer.points = []
                     clearInk.restart()
                     return
                 }
@@ -1708,15 +1816,15 @@ ApplicationWindow {
         Shape {
             anchors.fill: parent
             visible: inkLayer.lines.length > 0
-            opacity: window.penOpacity
+            opacity: window.measuring ? 1 : window.penOpacity
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
                 readonly property bool zone: inkLayer.shape && window.tool === "zone"
-                strokeColor: zone ? "transparent" : window.penColour
-                strokeWidth: zone || window.covering ? 1 : Math.max(1, window.penPoints[window.penWidth] * inkLayer.scale)
+                strokeColor: zone ? "transparent" : window.measuring ? "#d92626" : window.penColour
+                strokeWidth: zone || window.covering ? 1 : window.measuring ? 2 : Math.max(1, window.penPoints[window.penWidth] * inkLayer.scale)
                 fillColor: zone ? Qt.alpha(window.zoneColour, 0.45) : window.covering ? "#99000000" : "transparent"
                 capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
-                strokeStyle: inkLayer.shape && window.penDashed ? ShapePath.DashLine : ShapePath.SolidLine
+                strokeStyle: inkLayer.shape && window.penDashed && !window.measuring ? ShapePath.DashLine : ShapePath.SolidLine
                 dashPattern: [3, 2]
                 PathMultiline { paths: inkLayer.lines }
             }
@@ -1742,6 +1850,14 @@ ApplicationWindow {
 
     // What is held of the page: its frame and its handles.
     PieceFrame { id: pieceFrame; app: window; pages: pages }
+    Loupe {
+        app: window; pages: pages
+        readonly property bool corner: pieceFrame.held && pieceFrame.now.measure !== undefined && pieceFrame.gripped >= 0 && pieceFrame.gripped < pieceFrame.now.handles.length
+        readonly property var at: corner ? pieceFrame.now.handles[pieceFrame.gripped] : null
+        spot: corner ? window.sceneOf(pieceFrame.piece.page, at[0], at[1]) : inkLayer.aimSpot
+        stuck: corner ? false : inkLayer.aim !== null && inkLayer.aim.at[2] !== ""
+        text: corner ? pieceFrame.now.measure : inkLayer.aimSays
+    }
 
     component Icon: LineIcon { colour: window.inkColor }
     readonly property var icons: ({
@@ -1768,6 +1884,8 @@ ApplicationWindow {
         eraser: "M8 20h12 M4.5 15.5l9-9l5 5l-8.5 8.5H8.5z M9 11l5 5",
         undo: "M9 8H15a5 5 0 0 1 0 10H8 M9 4L5 8l4 4",
         redo: "M15 8H9a5 5 0 0 0 0 10h7 M15 4l4 4l-4 4",
+        ruler: "M3 8.500h18v7H3z M7 8.500v3 M11 8.500v4 M15 8.500v3 M19 8.500v2",
+        scale: "M4 4v16h16 M4 20L18 6 M13 6h5v5",
         done: "M5 12.5l4.5 4.5L19 7.5",
         sliders: "M4 7h8 M16 7h4 M14 5v4 M4 12h3 M11 12h9 M9 10v4 M4 17h9 M17 17h3 M15 15v4",
         copy: "M9 9h11v11H9z M15 9V4H4v11h5",
@@ -2497,7 +2615,7 @@ ApplicationWindow {
             x: window.safeLeft
             width: parent.width - window.safeLeft - window.safeRight
             height: 64
-            visible: window.drawing && !window.covering && !window.designing && !window.searching && window.corners.length === 0
+            visible: window.drawing && !window.covering && !window.designing && !window.measuring && !window.searching && window.corners.length === 0
             BarButton {
                 objectName: "herramienta"
                 iconPath: window.toolIcons[window.tool] || ""; label: window.toolNames[window.tool] || ""
@@ -2555,6 +2673,21 @@ ApplicationWindow {
                 onClicked: window.stopDrawing()
             }
         }
+        // Medir: what to measure, the scale and what there is.
+        Row {
+            id: measureTools
+            readonly property int buttons: 6
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
+            height: 64
+            visible: window.measuring && !window.searching && window.corners.length === 0
+            BarButton { objectName: "medir-distance"; iconPath: window.icons.ruler; label: window.toolNames.distance; on: window.tool === "distance"; onClicked: window.takeMeasure("distance") }
+            BarButton { objectName: "medir-perimeter"; iconPath: window.toolIcons.polyline; label: window.toolNames.perimeter; on: window.tool === "perimeter"; onClicked: window.takeMeasure("perimeter") }
+            BarButton { objectName: "medir-area"; iconPath: window.toolIcons.polygon; label: window.toolNames.area; on: window.tool === "area"; onClicked: window.takeMeasure("area") }
+            BarButton { objectName: "medir-escala"; iconPath: window.icons.scale; label: window.scaleNow || qsTr("Escala"); onClicked: scalePanel.made().ask(pages.currentPage) }
+            BarButton { objectName: "medir-lista"; iconPath: window.icons.outline; label: qsTr("Lista"); onClicked: measuresPanel.made().ask("") }
+            BarButton { objectName: "medir-listo"; iconPath: window.icons.done; label: qsTr("Listo"); onClicked: window.stopDrawing() }
+        }
         // Putting a shape corner by corner.
         Row {
             id: cornerTools
@@ -2576,7 +2709,7 @@ ApplicationWindow {
             BarButton {
                 objectName: "esquinas-terminar"
                 iconPath: window.icons.done; label: qsTr("Terminar")
-                enabled: window.corners.length >= (window.tool === "polygon" ? 3 : 2)
+                enabled: window.corners.length >= (window.tool === "polygon" || window.tool === "area" ? 3 : 2)
                 opacity: enabled ? 1 : 0.4
                 onClicked: window.finishCorners()
             }
@@ -3974,7 +4107,7 @@ ApplicationWindow {
         Row {
             id: pickedButtons
             anchors.horizontalCenter: parent.horizontalCenter
-            readonly property int buttons: 1 + (writeButton.visible ? 1 : 0) + (lookButton.visible ? 1 : 0) + (copyPicked.visible ? 1 : 0)
+            readonly property int buttons: 1 + (writeButton.visible ? 1 : 0) + (lookButton.visible ? 1 : 0) + (copyPicked.visible ? 1 : 0) + (measureButton.visible ? 1 : 0)
                                            + (sayButton.visible ? 1 : 0) + (turnButton.visible ? 1 : 0)
             width: buttons * Math.min(buttons > 3 ? 80 : 88, (window.width - 32) / buttons)
             BarButton {
@@ -4005,6 +4138,13 @@ ApplicationWindow {
                     function (name) { return ["width", "opacity", "dashed", "fill", "arrow"].indexOf(name) >= 0 })
                 iconPath: window.icons.sliders; label: qsTr("Aspecto")
                 onClicked: pieceLook.open()
+            }
+            BarButton {
+                id: measureButton
+                objectName: "medida-pieza"
+                visible: window.picked !== null && window.picked.measure !== undefined
+                iconPath: window.icons.ruler; label: qsTr("Medida")
+                onClicked: { var name = window.picked.name; window.picked = null; measuresPanel.made().ask(name) }
             }
             BarButton {
                 id: copyPicked
@@ -4518,6 +4658,11 @@ ApplicationWindow {
                         objectName: "menu-adjuntos"
                         text: qsTr("Archivos adjuntos")
                         onClicked: { docMenu.close(); filesPanel.made().ask() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-medir"
+                        text: qsTr("Medir en un plano")
+                        onClicked: { docMenu.close(); window.startMeasuring() }
                     }
                     MenuEntry {
                         objectName: "menu-palabras"
