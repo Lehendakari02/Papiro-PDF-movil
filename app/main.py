@@ -136,6 +136,8 @@ class PageImages(QQuickImageProvider):
         # PDF's, is not taken from Qt's cache.
         kind, tone, number, width, *piece = image_id.split("/")
         with self.lock:
+            if int(number) >= self.document.page_count:  # it was taken away meanwhile
+                return QImage()
             return self._draw(started, kind, tone, number, width, piece, size)
 
     def _draw(self, started, kind, tone, number, width, piece, size):
@@ -213,6 +215,7 @@ class Reader(QObject):
         self._pieces = None
         self._comments = None
         self._links = None
+        self._page_work = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -274,6 +277,14 @@ class Reader(QObject):
             import enlaces
             self._links = enlaces.Links(self._marks)
         return self._links
+
+    @Property(QObject, constant=True)
+    def pageWork(self):
+        """Turning, moving, putting and taking away pages (app/paginas.py)."""
+        if self._page_work is None:
+            import paginas
+            self._page_work = paginas.PageWork(self, DOCUMENTS, DATA / "taller")
+        return self._page_work
 
     @Slot(str, int, float, float, str, float, float)
     def putImage(self, url, page, fx, fy, what, wide, high):

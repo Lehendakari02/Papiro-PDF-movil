@@ -25,6 +25,7 @@ from app.core.bookmarks import AddBookmark, changes_outline
 from app.core.commands import (HIGHLIGHT, MARKUP_KINDS, SQUIGGLY, STRIKEOUT, UNDERLINE, CommandError,
                                 markup_for_selection, new_name)
 from app.core.journal import net
+from app.core.margins import size_change
 from app.core.drawing import INK, drawing_at, new_ink, page_drawings
 from app.core.notes import NOTE, NOTE_SIZE, TEXT_BOX, AddNote, Remove, Replace, new_note, page_notes
 from app.core.outline import read_outline
@@ -42,6 +43,20 @@ KIND_NAMES = {HIGHLIGHT: "Resaltado", UNDERLINE: "Subrayado", STRIKEOUT: "Tachad
 REACH = 8.0  # how far from a stroke a finger still touches it, in points
 
 
+def new_places(order, undone, before, after):
+    """Where each page is after a change of the pages themselves: a list with
+    the new number of each one (-1: it is not there any more), or None if the
+    change is of another kind. ``before`` and ``after``: how many there were
+    and there are."""
+    if hasattr(order, "layout"):
+        mapping, _sizes = order.layout([(1.0, 1.0)] * before, undone)
+        return [-1 if place is None else place for place in mapping]
+    if hasattr(order, "page_change"):
+        at, by = order.page_change(undone)
+        return [p if p < at else -1 if by < 0 and p < at - by else p + by for p in range(before)]
+    return list(range(before)) if before != after or size_change(order, undone) else None
+
+
 def to_color(text):
     """'#rrggbb' as the orders want it: three numbers from 0 to 1."""
     text = text.lstrip("#")
@@ -54,11 +69,14 @@ class Annotations(QObject):
     # A page looks different now: the screen draws it again.
     pageChanged = Signal(int)
     historyChanged = Signal()
+    # The pages are others, elsewhere or of another size: where each one is now.
+    pagesChanged = Signal("QVariantList")
     bookmarksChanged = Signal()
 
     def __init__(self, document, lock=None, journal=None):
         super().__init__()
         self.document = document
+        self._count = document.page_count
         self.lock = lock or threading.RLock()
         # The recovery journal of the document (app.core.journal): every change
         # is written down the moment it is made, so closing the app by force,
@@ -69,6 +87,7 @@ class Annotations(QObject):
         self._undone = []  # orders undone, ready to be done again
         self._unsaved = []  # (order, undone) since the file was last saved
         self.recovered = self._recover()
+        self._count = document.page_count
 
     def _recover(self):
         """Puts back what the journal has for this document: changes never
@@ -125,13 +144,14 @@ class Annotations(QObject):
             self._record(order, undone)
             brought += 1
         self._undone.clear()
-        self._changed(sorted(pages))
+        self._changed(sorted(pages), several=True)
         return brought
 
     @property
     def text_changed(self):
-        """The text of the pages is not the one in the file."""
-        return any(getattr(order, "text_change", False) for order, _undone in self._unsaved)
+        """The text of the pages, or where each one is, is not as in the file."""
+        return any(getattr(order, "text_change", False) or hasattr(order, "layout") or hasattr(order, "page_change")
+                   for order, _undone in self._unsaved)
 
     @property
     def unsaved_count(self):
@@ -470,12 +490,18 @@ class Annotations(QObject):
         self._undone.clear()
         self._changed(pages, order)
 
-    def _changed(self, pages, order=None):
-        if order is None or changes_outline(order):
-            self.bookmarksChanged.emit()
+    def _changed(self, pages, order=None, undone=False, several=False):
         self._texts.clear()  # a mark of text boxes changes no text, but drawings may cover
-        for page in pages:
-            self.pageChanged.emit(page)
+        before, self._count = self._count, self.document.page_count
+        places = [min(p, self._count - 1) for p in range(before)] if several \
+            else new_places(order, undone, before, self._count)
+        if places is not None:  # every page is drawn again, once
+            self.pagesChanged.emit(places)
+        else:
+            for page in pages:
+                self.pageChanged.emit(page)
+        if order is None or places is not None or changes_outline(order):
+            self.bookmarksChanged.emit()
         self.historyChanged.emit()
 
     @Property(bool, notify=historyChanged)
@@ -501,7 +527,7 @@ class Annotations(QObject):
             pages = order.undo(self.document)
             self._record(order, undone=True)
         self._undone.append(order)
-        self._changed(pages, order)
+        self._changed(pages, order, undone=True)
         print("Deshacer", flush=True)
         return True
 

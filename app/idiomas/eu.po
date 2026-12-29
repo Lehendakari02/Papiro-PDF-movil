@@ -50,11 +50,20 @@ msgstr "Eskuinean"
 msgid "A la izquierda"
 msgstr "Ezkerrean"
 
+#: app/qml/DressDialog.qml
+msgid "Abajo"
+msgstr "Behean"
+
+#: app/qml/DressDialog.qml
+msgid "Abajo, derecha"
+msgstr "Behean, eskuinean"
+
 #: app/qml/Documents.qml
 msgid "Abierto ahora"
 msgstr "Orain irekita"
 
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Abrir"
 msgstr "Ireki"
 
@@ -62,6 +71,10 @@ msgstr "Ireki"
 #: app/qml/Main.qml
 msgid "Abrir un PDF"
 msgstr "Ireki PDF bat"
+
+#: app/qml/PagesPanel.qml
+msgid "Aceptar"
+msgstr "Ados"
 
 #: app/qml/Main.qml
 msgid "Alguno de esos caracteres no está en ninguna letra del móvil."
@@ -107,6 +120,14 @@ msgstr "Arrastatu mutur batetik bestera."
 msgid "Arrastra desde lo que señalas hasta donde irá el texto."
 msgstr "Arrastatu seinalatzen duzunetik testua joango den lekura."
 
+#: app/qml/DressDialog.qml
+msgid "Arriba"
+msgstr "Goian"
+
+#: app/qml/DressDialog.qml
+msgid "Arriba, derecha"
+msgstr "Goian, eskuinean"
+
 #: app/qml/Main.qml
 msgid "Arrástralo a su sitio. El borde derecho cambia el ancho."
 msgstr "Arrastatu bere lekura. Eskuineko ertzak zabalera aldatzen du."
@@ -124,6 +145,7 @@ msgid "Aspecto de la página"
 msgstr "Orrialdearen itxura"
 
 #: app/qml/MyData.qml
+#: app/qml/PagesPanel.qml
 msgid "Añadir"
 msgstr "Gehitu"
 
@@ -134,6 +156,7 @@ msgstr "Ezabatuta"
 
 #: app/qml/Conversation.qml
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Borrar"
 msgstr "Ezabatu"
 
@@ -185,11 +208,13 @@ msgstr "Gorde ez zenituen aldaketak (%1)"
 #: app/qml/ColourPanel.qml
 #: app/qml/Conversation.qml
 #: app/qml/Documents.qml
+#: app/qml/DressDialog.qml
 #: app/qml/FieldEditor.qml
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
 #: app/qml/OutlinePanel.qml
+#: app/qml/PagesPanel.qml
 #: app/qml/SignaturePad.qml
 #: app/qml/TextEditor.qml
 msgid "Cancelar"
@@ -215,6 +240,7 @@ msgstr "IFK / IFZ"
 msgid "Claro"
 msgstr "Argia"
 
+#: app/qml/DressDialog.qml
 #: app/qml/TextEditor.qml
 msgid "Color"
 msgstr "Kolorea"
@@ -312,14 +338,26 @@ msgstr "Nola zegoen PDFa gorde aurretik. Ukitu bat hartara itzultzeko."
 msgid "Cómo está ahora se guarda también como versión, así que puedes volver."
 msgstr "Orain dagoen bezala ere bertsio gisa gordetzen da; beraz, itzul zaitezke."
 
+#: app/qml/PagesPanel.qml
+msgid "De la 1 a la %1. Con 0, al principio. También puedes dejar el dedo sobre una y llevarla."
+msgstr "1etik %1(e)ra. 0rekin, hasieran. Hatza baten gainean utzi eta eraman ere egin dezakezu."
+
 #: app/qml/TextEditor.qml
 msgid "De máquina"
 msgstr "Makinazkoa"
+
+#: app/qml/PagesPanel.qml
+msgid "Dejar de elegir"
+msgstr "Utzi aukeratzeari"
 
 #: app/qml/Main.qml
 #: app/qml/TextEditor.qml
 msgid "Deshacer"
 msgstr "Desegin"
+
+#: app/qml/PagesPanel.qml
+msgid "Detrás de la página %1"
+msgstr "%1. orrialdearen atzean"
 
 #: app/qml/Main.qml
 msgid "Dibuja con un dedo. Con dos, mueve y amplía."
@@ -341,6 +379,10 @@ msgstr "Helbidea"
 msgid "Dirección o correo"
 msgstr "Helbidea edo posta"
 
+#: app/qml/PagesPanel.qml
+msgid "Dividir en varios PDF"
+msgstr "Zatitu hainbat PDFtan"
+
 #: app/qml/MyData.qml
 msgid "DNI / NIE"
 msgstr "NAN / AIZ"
@@ -358,14 +400,20 @@ msgid "Documento: %1"
 msgstr "Dokumentua: %1"
 
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Documentos PDF (*.pdf)"
 msgstr "PDF dokumentuak (*.pdf)"
+
+#: app/qml/PagesPanel.qml
+msgid "Duplicadas"
+msgstr "Bikoiztuta"
 
 #: app/qml/Main.qml
 msgid "Duplicado"
 msgstr "Bikoiztuta"
 
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Duplicar"
 msgstr "Bikoiztu"
 
@@ -385,7 +433,20 @@ msgstr "PDFa une honetan zegoen bezala geratuko da: %1."
 msgid "El texto nuevo no cabe ahí: no se ha cambiado nada."
 msgstr "Testu berria ez da hor sartzen: ez da ezer aldatu."
 
+#: app/qml/PagesPanel.qml
+msgid "Elegidas: %1"
+msgstr "Aukeratuta: %1"
+
+#: app/qml/PagesPanel.qml
+msgid "Elegir"
+msgstr "Aukeratu"
+
+#: app/qml/PagesPanel.qml
+msgid "Elegir un PDF"
+msgstr "Aukeratu PDF bat"
+
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Elegir una imagen"
 msgstr "Aukeratu irudi bat"
 
@@ -459,9 +520,13 @@ msgstr "Idatzi"
 msgid "Escribir aquí"
 msgstr "Idatzi hemen"
 
-#: app/qml/Main.qml
-msgid "Escribir el número de la página"
-msgstr "Idatzi orrialdearen zenbakia"
+#: app/qml/PagesPanel.qml
+msgid "Ese archivo no se puede leer"
+msgstr "Fitxategi hori ezin da irakurri"
+
+#: app/qml/PagesPanel.qml
+msgid "Ese PDF tiene contraseña"
+msgstr "PDF horrek pasahitza du"
 
 #: app/qml/Main.qml
 msgid "Ese texto está inclinado: no se puede cambiar."
@@ -496,6 +561,10 @@ msgstr "PDF hau sinatuta dago: testua aldatzen baduzu, sinadurak balioa galduko 
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
 msgstr "PDF hau sinatuta dago: zuk eskatzean bakarrik gordetzen da."
 
+#: app/qml/PagesPanel.qml
+msgid "Este tiene %1. Se queda como está."
+msgstr "Honek %1 ditu. Dagoen bezala geratzen da."
+
 #: app/qml/Main.qml
 msgid "Fecha de hoy: %1"
 msgstr "Gaurko data: %1"
@@ -528,9 +597,22 @@ msgstr "Sinatu"
 msgid "Flecha"
 msgstr "Gezia"
 
+#: app/qml/DressDialog.qml
+msgid "Fuerte"
+msgstr "Indartsua"
+
+#: app/qml/PagesPanel.qml
+msgid "Giradas"
+msgstr "Biratuta"
+
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Girar"
 msgstr "Biratu"
+
+#: app/qml/PagesPanel.qml
+msgid "Girar a la izquierda"
+msgstr "Biratu ezkerrera"
 
 #: app/qml/Main.qml
 msgid "Globo"
@@ -580,6 +662,30 @@ msgstr "Beste lerro batzuetako letrak daude gainean: ez da ezer aldatu, ez honda
 msgid "Hay páginas de la 1 a la %1"
 msgstr "Orrialdeak 1etik %1(e)ra doaz"
 
+#: app/qml/PagesPanel.qml
+msgid "Hecho: «%1»"
+msgstr "Eginda: «%1»"
+
+#: app/qml/PagesPanel.qml
+msgid "Hechos %1 PDF, en «Tus documentos»"
+msgstr "%1 PDF eginda, «Zure dokumentuak» atalean"
+
+#: app/qml/PagesPanel.qml
+msgid "Hoja añadida"
+msgstr "Orria gehituta"
+
+#: app/qml/PagesPanel.qml
+msgid "Hoja de cuadros"
+msgstr "Orri laukiduna"
+
+#: app/qml/PagesPanel.qml
+msgid "Hoja de rayas"
+msgstr "Orri marraduna"
+
+#: app/qml/PagesPanel.qml
+msgid "Hoja en blanco"
+msgstr "Orri zuria"
+
 #: app/qml/MyData.qml
 msgid "IBAN (cuenta)"
 msgstr "IBAN (kontua)"
@@ -597,8 +703,17 @@ msgid "Imagen puesta"
 msgstr "Irudia jarrita"
 
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Imágenes (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
 msgstr "Irudiak (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
+
+#: app/qml/PagesPanel.qml
+msgid "Imágenes, una por página"
+msgstr "Irudiak, bana orrialdeko"
+
+#: app/qml/DressDialog.qml
+msgid "Inclinada"
+msgstr "Okertuta"
 
 #: app/qml/Main.qml
 msgid "Iniciales"
@@ -617,12 +732,17 @@ msgid "Ir"
 msgstr "Joan"
 
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Ir a…"
 msgstr "Joan hona…"
 
 #: app/qml/TextEditor.qml
 msgid "Justificado"
 msgstr "Justifikatua"
+
+#: app/qml/PagesPanel.qml
+msgid "Las páginas de otro PDF"
+msgstr "Beste PDF baten orrialdeak"
 
 #: app/qml/Documents.qml
 msgid "Lee, subraya, rellena y firma tus PDF. Todo se queda en tu móvil."
@@ -679,6 +799,14 @@ msgstr "Lerroa"
 msgid "Línea discontinua"
 msgstr "Lerro etena"
 
+#: app/qml/DressDialog.qml
+msgid "Marca de agua"
+msgstr "Ur-marka"
+
+#: app/qml/PagesPanel.qml
+msgid "Marca de agua puesta"
+msgstr "Ur-marka jarrita"
+
 #: app/qml/Main.qml
 msgid "Marca de visto"
 msgstr "Egiaztatze-marka"
@@ -699,6 +827,18 @@ msgstr "Laster-markak"
 msgid "Marcar donde estoy"
 msgstr "Markatu nagoen lekua"
 
+#: app/qml/PagesPanel.qml
+msgid "Margen al lado, para apuntes"
+msgstr "Marjina alboan, oharretarako"
+
+#: app/qml/PagesPanel.qml
+msgid "Margen añadido"
+msgstr "Marjina gehituta"
+
+#: app/qml/PagesPanel.qml
+msgid "Margen debajo, para apuntes"
+msgstr "Marjina azpian, oharretarako"
+
 #: app/qml/LookPanel.qml
 msgid "Medio"
 msgstr "Ertaina"
@@ -716,6 +856,7 @@ msgstr "Nire datuak"
 msgid "Mis iniciales"
 msgstr "Nire inizialak"
 
+#: app/qml/PagesPanel.qml
 #: app/qml/TextEditor.qml
 msgid "Mover"
 msgstr "Mugitu"
@@ -723,6 +864,10 @@ msgstr "Mugitu"
 #: app/qml/TextEditor.qml
 msgid "Mover lo de debajo"
 msgstr "Mugitu azpikoa"
+
+#: app/qml/PagesPanel.qml
+msgid "Movidas"
+msgstr "Mugituta"
 
 #: app/qml/Main.qml
 msgid "Movido"
@@ -732,6 +877,10 @@ msgstr "Lekuz aldatuta"
 msgid "Muy grueso"
 msgstr "Oso lodia"
 
+#: app/qml/PagesPanel.qml
+msgid "Más"
+msgstr "Gehiago"
+
 #: app/qml/TextEditor.qml
 msgid "Más sangría"
 msgstr "Koska handiagoa"
@@ -739,6 +888,10 @@ msgstr "Koska handiagoa"
 #: app/qml/TextEditor.qml
 msgid "Negrita"
 msgstr "Lodia"
+
+#: app/qml/PagesPanel.qml
+msgid "Ninguna"
+msgstr "Bat ere ez"
 
 #: app/qml/Main.qml
 msgid "No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo."
@@ -755,6 +908,10 @@ msgstr "Ez gorde"
 #: app/qml/Main.qml
 msgid "No hay campos vacíos que pidan estos datos."
 msgstr "Ez dago datu hauek eskatzen dituen eremu hutsik."
+
+#: app/qml/PagesPanel.qml
+msgid "No hay nada que cambiar"
+msgstr "Ez dago ezer aldatzeko"
 
 #: app/qml/Main.qml
 msgid "No queda sitio en el móvil para «%1»"
@@ -785,6 +942,10 @@ msgstr "Ezin izan da kopia gorde"
 msgid "No se ha podido guardar. Los cambios siguen aquí, no se pierden."
 msgstr "Ezin izan da gorde. Aldaketak hemen daude oraindik, ez dira galtzen."
 
+#: app/qml/PagesPanel.qml
+msgid "No se ha podido hacer. El PDF sigue como estaba."
+msgstr "Ezin izan da egin. PDFa zegoen bezala dago."
+
 #: app/qml/Main.qml
 msgid "No se ha podido poner"
 msgstr "Ezin izan da jarri"
@@ -796,6 +957,10 @@ msgstr "Ezin izan da berreskuratu"
 #: app/qml/Main.qml
 msgid "No se ha podido volver a esa versión"
 msgstr "Ezin izan da bertsio horretara itzuli"
+
+#: app/qml/PagesPanel.qml
+msgid "No se pueden borrar todas las páginas"
+msgstr "Ezin dira orrialde guztiak ezabatu"
 
 #: app/qml/Main.qml
 msgid "Noche"
@@ -813,6 +978,7 @@ msgstr "Laster-markaren izena"
 msgid "Nombre del perfil"
 msgstr "Profilaren izena"
 
+#: app/qml/DressDialog.qml
 #: app/qml/TextEditor.qml
 msgid "Normal"
 msgstr "Normala"
@@ -844,6 +1010,18 @@ msgstr "Oharra jarrita"
 msgid "Nube"
 msgstr "Hodeia"
 
+#: app/qml/PagesPanel.qml
+msgid "Numerar"
+msgstr "Zenbakitu"
+
+#: app/qml/DressDialog.qml
+msgid "Número de página"
+msgstr "Orrialde-zenbakia"
+
+#: app/qml/DressDialog.qml
+msgid "Números y marca de agua"
+msgstr "Zenbakiak eta ur-marka"
+
 #: app/qml/Main.qml
 msgid "Ondulado"
 msgstr "Uhinduna"
@@ -851,6 +1029,10 @@ msgstr "Uhinduna"
 #: app/qml/LookPanel.qml
 msgid "Opacidad"
 msgstr "Opakutasuna"
+
+#: app/qml/PagesPanel.qml
+msgid "Orden invertido"
+msgstr "Ordena alderantzikatuta"
 
 #: app/qml/Main.qml
 msgid "Otra firma"
@@ -873,6 +1055,14 @@ msgstr "Beste kolore bat"
 msgid "Palabra completa"
 msgstr "Hitz osoa"
 
+#: app/qml/PagesPanel.qml
+msgid "Partidas en dos"
+msgstr "Bitan zatituta"
+
+#: app/qml/PagesPanel.qml
+msgid "Partir en dos (libro abierto)"
+msgstr "Zatitu bitan (liburu irekia)"
+
 #: app/qml/Main.qml
 msgid "Pasa el dedo por encima. Sirve también en páginas escaneadas."
 msgstr "Pasatu hatza gainetik. Orri eskaneatuetan ere balio du."
@@ -889,6 +1079,7 @@ msgstr "Poligonoa"
 msgid "Pon un marcador para volver a un sitio de un toque. Se guardan en el PDF y también salen en otros lectores."
 msgstr "Jarri laster-marka bat leku batera ukitu batez itzultzeko. PDFan gordetzen dira eta beste irakurgailuetan ere agertzen dira."
 
+#: app/qml/DressDialog.qml
 #: app/qml/LinkEditor.qml
 msgid "Poner"
 msgstr "Jarri"
@@ -896,6 +1087,10 @@ msgstr "Jarri"
 #: app/qml/Main.qml
 msgid "Poner aquí"
 msgstr "Jarri hemen"
+
+#: app/qml/PagesPanel.qml
+msgid "Poner en orden inverso"
+msgstr "Alderantzizko ordenan jarri"
 
 #: app/qml/Main.qml
 msgid "Poniendo la imagen…"
@@ -927,6 +1122,7 @@ msgstr "Orrialdea"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
+#: app/qml/PagesPanel.qml
 msgid "Página %1"
 msgstr "%1. orrialdea"
 
@@ -943,11 +1139,40 @@ msgstr "Orrialdea edo artikulua"
 msgid "Página {0}"
 msgstr "{0}. orrialdea"
 
-#: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Páginas"
 msgstr "Orrialdeak"
 
+#: app/qml/PagesPanel.qml
+msgid "Páginas %1"
+msgstr "Orrialdeak: %1"
+
+#: app/qml/PagesPanel.qml
+msgid "páginas %1"
+msgstr "orrialdeak %1"
+
+#: app/qml/PagesPanel.qml
+msgid "Páginas añadidas"
+msgstr "Orrialdeak gehituta"
+
+#: app/qml/PagesPanel.qml
+msgid "Páginas borradas"
+msgstr "Orrialdeak ezabatuta"
+
+#: app/qml/PagesPanel.qml
+msgid "Páginas de cada PDF"
+msgstr "PDF bakoitzaren orrialdeak"
+
+#: app/qml/PagesPanel.qml
+msgid "Páginas numeradas"
+msgstr "Orrialdeak zenbakituta"
+
+#: app/qml/PagesPanel.qml
+msgid "Quitadas las que estaban en blanco"
+msgstr "Zuri zeudenak kenduta"
+
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Quitado"
 msgstr "Kenduta"
 
@@ -962,9 +1187,21 @@ msgstr "Kendu"
 msgid "Quitar el marcador"
 msgstr "Kendu laster-marka"
 
+#: app/qml/PagesPanel.qml
+msgid "Quitar el recorte"
+msgstr "Kendu mozketa"
+
 #: app/qml/MyData.qml
 msgid "Quitar este perfil"
 msgstr "Kendu profil hau"
+
+#: app/qml/PagesPanel.qml
+msgid "Quitar las páginas en blanco"
+msgstr "Kendu orrialde zuriak"
+
+#: app/qml/DressDialog.qml
+msgid "Quitar los que hay"
+msgstr "Kendu daudenak"
 
 #: app/qml/Documents.qml
 msgid "Quitar «%1»"
@@ -977,6 +1214,14 @@ msgstr "Kendu azkena"
 #: app/qml/MyData.qml
 msgid "Razón social"
 msgstr "Sozietatearen izena"
+
+#: app/qml/PagesPanel.qml
+msgid "Recortadas"
+msgstr "Moztuta"
+
+#: app/qml/PagesPanel.qml
+msgid "Recortar los bordes blancos"
+msgstr "Moztu ertz zuriak"
 
 #: app/qml/Main.qml
 msgid "Recuadro"
@@ -1039,6 +1284,14 @@ msgstr "Berrikusi zenbakia: letra edo kontrol-digitua ez dator bat."
 msgid "Rombo"
 msgstr "Erronboa"
 
+#: app/qml/PagesPanel.qml
+msgid "Sacarlas a un PDF nuevo"
+msgstr "Atera PDF berri batera"
+
+#: app/qml/PagesPanel.qml
+msgid "Saldrán %1 PDF. Este se queda como está."
+msgstr "%1 PDF aterako dira. Hau dagoen bezala geratzen da."
+
 #: app/qml/Documents.qml
 msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
 msgstr "Papirok gordetzen duen «%1» dokumentuaren kopia ezabatuko da, bertan markatutakoarekin. Ezin da desegin. Zure mugikorreko jatorrizko fitxategia ez da ukitzen."
@@ -1095,9 +1348,25 @@ msgstr "Aldatu gabe: %1 (%2. orria). %3"
 msgid "Sin lista"
 msgstr "Zerrenda gabe"
 
+#: app/qml/DressDialog.qml
+msgid "Sin marca. Por ejemplo, COPIA"
+msgstr "Markarik ez. Adibidez, KOPIA"
+
+#: app/qml/DressDialog.qml
+msgid "Sin número"
+msgstr "Zenbakirik gabe"
+
+#: app/qml/PagesPanel.qml
+msgid "Sin recorte"
+msgstr "Mozketarik gabe"
+
 #: app/qml/Main.qml
 msgid "Solo se puede mover dentro de su página"
 msgstr "Bere orriaren barruan bakarrik mugi daiteke"
+
+#: app/qml/DressDialog.qml
+msgid "Suave"
+msgstr "Leuna"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -1176,9 +1445,17 @@ msgstr "Ukitu estalitakoa ikusteko"
 msgid "Toca un párrafo para cambiarlo"
 msgstr "Ukitu paragrafo bat aldatzeko"
 
+#: app/qml/PagesPanel.qml
+msgid "Todas"
+msgstr "Guztiak"
+
 #: app/qml/Main.qml
 msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."
 msgstr "Oraindik ez dago bat ere. Dokumentua ireki ondoren lehen aldiz gordetzean, nola zegoen gordetzen da aparte."
+
+#: app/qml/PagesPanel.qml
+msgid "Todo el documento"
+msgstr "Dokumentu osoa"
 
 #: app/qml/Main.qml
 msgid "Todos"
@@ -1209,6 +1486,10 @@ msgstr "Orrialde bat, 1etik %1(e)ra, edo leku bat: «art. 14», «II. kapitulua�
 msgid "Usar"
 msgstr "Erabili"
 
+#: app/qml/PagesPanel.qml
+msgid "Ver"
+msgstr "Ikusi"
+
 #: app/qml/Main.qml
 msgid "Ver la contraseña"
 msgstr "Ikusi pasahitza"
@@ -1234,14 +1515,18 @@ msgid "Volver a esta"
 msgstr "Itzuli honetara"
 
 #: app/qml/Documents.qml
-#: app/qml/Main.qml
 #: app/qml/MyData.qml
+#: app/qml/PagesPanel.qml
 msgid "Volver al documento"
 msgstr "Itzuli dokumentura"
 
 #: app/qml/LinkEditor.qml
 msgid "Web o correo"
 msgstr "Weba edo posta"
+
+#: app/qml/PagesPanel.qml
+msgid "Ya están ahí"
+msgstr "Hor daude jada"
 
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
@@ -1272,6 +1557,10 @@ msgstr "Nabigatzailean ireki?"
 #: app/qml/Main.qml
 msgid "¿Con los datos de quién?"
 msgstr "Noren datuekin?"
+
+#: app/qml/PagesPanel.qml
+msgid "¿Detrás de cuál?"
+msgstr "Zeinen atzean?"
 
 #: app/qml/Main.qml
 msgid "¿Guardar los cambios?"
