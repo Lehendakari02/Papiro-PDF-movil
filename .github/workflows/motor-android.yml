@@ -79,6 +79,9 @@ jobs:
           tar xzf mupdf.tgz
           sed -i "s/self.os_name = platform.system()/self.os_name = 'Linux' if platform.system() == 'Android' else platform.system()/" mupdf-1.28.6-source/scripts/wrap/state.py
           grep -n "self.os_name =" mupdf-1.28.6-source/scripts/wrap/state.py
+          # Tesseract asks for the threads library, which on Android is part of libc.
+          sed -i '/^TESSERACT_LIBS += -lpthread$/d' mupdf-1.28.6-source/Makelists
+          if grep -n "TESSERACT_LIBS.*pthread" mupdf-1.28.6-source/Makelists; then echo "Makelists ha cambiado"; exit 1; fi
       - name: El shell de Android, en el ordenador que compila
         if: steps.hecho.outputs.cache-hit != 'true'
         # Inside the build, Python believes it is on Android (sys.platform ==
