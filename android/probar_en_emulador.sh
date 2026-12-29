@@ -162,8 +162,9 @@ desc="y se cambia en Aspecto"; check wait_for "Idioma: es" 10
 shot en-espanol
 
 # A link of the PDF (the lines of the first page): to its page, and back.
-adb shell input swipe $cx $((height * 3 / 10)) $cx $((height * 8 / 10)) 200
-sleep 3
+# (Twice and not too fast: with the emulator busy, a quick one stays halfway.)
+for _ in 1 2; do adb shell input swipe $cx $((height * 3 / 10)) $cx $((height * 8 / 10)) 500; sleep 2; done
+sleep 1
 taps $cx $((height * 60 / 100)) 1
 desc="tocar un enlace lleva a su página"; check wait_for "Aviso: Página" 15
 sleep 2
@@ -376,10 +377,7 @@ shot tocar-subrayado
 press cambiar-1 3
 desc="otro color para lo marcado"; check wait_for "Color cambiado en la página" 15
 shot color-cambiado
-# shellcheck disable=SC2086
-taps $word 1
-sleep 3
-press borrar 3
+press borrar 3  # it is still in the hand after changing its colour
 desc="«Borrar» lo quita"; check wait_for "Borrado en la página" 15
 sleep 3
 shot borrado
@@ -729,7 +727,7 @@ press herramienta-box 3
 line $((width / 4)) $((height * 40 / 100)) $((width * 3 / 4)) $((height * 50 / 100))
 desc="una forma se dibuja con el dedo"; check wait_for "Forma en la página" 15
 press listo 3
-taps $((width / 2)) $((height * 40 / 100)) 1; sleep 3
+taps $((width / 4)) $((height * 44 / 100)) 1; sleep 3  # its left side (what `line` draws goes up and down a little)
 desc="un toque la coge"; check wait_for "Elegido: Recuadro" 10
 shot forma-cogida
 press comentar 4
