@@ -118,7 +118,7 @@ ApplicationWindow {
             [scanScreen], within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, voicePanel, countPanel, layersPanel, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, voicePanel, countPanel, layersPanel, recognizePanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -2674,6 +2674,10 @@ ApplicationWindow {
             window.reader.log("Voz: " + (window.reader.reading.state || "no"))
         }
         function onNoted(what, language) {
+            if (what === "sin-texto" && window.reader.recognition.possible) {
+                notice.offer(qsTr("Aquí no hay texto que leer: es una imagen"), qsTr("Reconocer texto"), window.recognize)
+                return
+            }
             notice.show(({ "sin-texto": qsTr("Aquí no hay texto que leer. Si es un PDF escaneado, solo tiene imágenes."),
                            "sin-voces": qsTr("Este móvil no tiene voces. Se añaden en los ajustes de Android, en «Salida de texto a voz»."),
                            "otro-idioma": qsTr("No hay voz en este idioma (%1). Lee la más parecida.").arg(language),
@@ -2685,6 +2689,64 @@ ApplicationWindow {
     Later { id: voicePanel; VoicePanel { app: window } }
     Later { id: countPanel; CountPanel { app: window } }
     Later { id: layersPanel; LayersPanel { app: window } }
+    Later { id: recognizePanel; RecognizePanel { app: window } }
+    function recognize() {
+        if (reader.recognition.total > 0) return  // it is being done
+        recognitionMade = true
+        recognizePanel.made().ask(pages.currentPage)
+    }
+    property bool recognitionMade: false
+    // A PDF that is a scan: offered once, when the first page has been seen.
+    Timer {
+        interval: 2500
+        running: !window.reader.welcome
+        onTriggered: { window.recognitionMade = true; window.reader.recognition.lookToOffer() }
+    }
+    Connections {
+        target: window.recognitionMade ? window.reader.recognition : null
+        function onOffered() { notice.offer(qsTr("Estas páginas son imágenes: no se puede buscar ni subrayar"), qsTr("Reconocer texto"), window.recognize) }
+        function onFinished(how, count, failures) {
+            var said = how === "done" ? (count === 1 ? qsTr("Texto reconocido en 1 página") : qsTr("Texto reconocido en %1 páginas").arg(count))
+                     : how === "stopped" ? "" : how === "nothing" ? qsTr("No se han encontrado letras") : qsTr("No se ha podido reconocer el texto")
+            if (how === "done" && failures > 0) said += ". " + qsTr("Sin poder leer: %1").arg(failures)
+            if (said !== "") notice.show(said, how === "done")
+        }
+    }
+    // How it goes: under the top bar, out of the way of reading.
+    Rectangle {
+        id: recognizing
+        objectName: "reconociendo"
+        readonly property var work: window.recognitionMade ? window.reader.recognition : null
+        visible: work !== null && work.total > 0
+        onVisibleChanged: if (visible) placeStop.restart()
+        Timer { id: placeStop; interval: 400; onTriggered: window.report("reconocer-parar", stopRecognizing) }
+        z: 3
+        y: window.barsShown ? topBar.height : window.statusBar
+        width: parent.width; height: 52
+        color: window.barColor
+        Label {
+            anchors { left: parent.left; leftMargin: 16 + window.safeLeft; right: stopRecognizing.left; verticalCenter: parent.verticalCenter }
+            text: recognizing.visible ? qsTr("Reconociendo texto: %1 de %2").arg(Math.min(recognizing.work.pagesDone + 1, recognizing.work.total)).arg(recognizing.work.total) : ""
+            elide: Text.ElideRight
+            font.pixelSize: 15
+            color: window.inkColor
+        }
+        ToolButton {
+            id: stopRecognizing
+            objectName: "reconocer-parar"
+            anchors { right: parent.right; rightMargin: 8 + window.safeRight; verticalCenter: parent.verticalCenter }
+            height: 48
+            text: qsTr("Parar"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+            Material.foreground: window.accentColor
+            onClicked: recognizing.work.cancel()
+        }
+        ProgressBar {
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            from: 0; to: recognizing.visible ? recognizing.work.total : 1
+            value: recognizing.visible ? recognizing.work.pagesDone : 0
+            indeterminate: recognizing.visible && recognizing.work.total === 1
+        }
+    }
     Later { id: scanScreen; ScanScreen { app: window } }
     function scanPaper(at) { scanScreen.made().begin(at) }  // at: -1, a new PDF
     // The sheets scanned are in the PDF that is open: their photos can go.
@@ -3903,6 +3965,12 @@ ApplicationWindow {
                         docMenu.close()
                         if (!window.reader.share()) notice.show(qsTr("No se ha podido compartir"), false)
                     }
+                }
+                ItemDelegate {
+                    objectName: "menu-reconocer"
+                    width: parent.width
+                    text: qsTr("Reconocer texto")
+                    onClicked: { docMenu.close(); window.recognize() }
                 }
                 ItemDelegate {
                     objectName: "menu-palabras"

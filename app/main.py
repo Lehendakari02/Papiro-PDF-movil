@@ -218,6 +218,7 @@ class Reader(QObject):
         self._page_work = None
         self._reading = None
         self._scan = None
+        self._recognition = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -295,6 +296,14 @@ class Reader(QObject):
             import leer
             self._reading = leer.Reading(self, DATA)
         return self._reading
+
+    @Property(QObject, constant=True)
+    def recognition(self):
+        """Reading the letters of scanned pages (app/reconocer.py)."""
+        if self._recognition is None:
+            import reconocer
+            self._recognition = reconocer.Recognition(self, DATA)
+        return self._recognition
 
     @Property(QObject, constant=True)
     def scan(self):
@@ -853,6 +862,8 @@ class Reader(QObject):
             self._reading.close()
         if self._scan is not None:
             self._scan.close()
+        if self._recognition is not None:
+            self._recognition.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()

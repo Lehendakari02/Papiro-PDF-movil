@@ -120,6 +120,10 @@ msgstr "Aquí no hi ha text"
 msgid "Aquí no hay texto que leer. Si es un PDF escaneado, solo tiene imágenes."
 msgstr "Aquí no hi ha text per llegir. Si és un PDF escanejat, només té imatges."
 
+#: app/qml/Main.qml
+msgid "Aquí no hay texto que leer: es una imagen"
+msgstr "Aquí no hi ha text per llegir: és una imatge"
+
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
 msgstr "Aquí surt tot el que marquis, dibuixis o escriguis. Per començar, deixa el dit sobre una paraula."
@@ -160,6 +164,10 @@ msgstr "Aspecte"
 #: app/qml/Main.qml
 msgid "Aspecto de la página"
 msgstr "Aspecte de la pàgina"
+
+#: app/qml/RecognizePanel.qml
+msgid "Automático"
+msgstr "Automàtic"
 
 #: app/qml/MyData.qml
 #: app/qml/PagesPanel.qml
@@ -524,6 +532,10 @@ msgstr "Tria un PDF"
 msgid "Elegir una imagen"
 msgstr "Tria una imatge"
 
+#: app/qml/RecognizePanel.qml
+msgid "Empezar"
+msgstr "Comença"
+
 #: app/qml/Main.qml
 msgid "Empieza en una página y acaba en la siguiente: cámbialo a mano con «Editar texto»."
 msgstr "Comença en una pàgina i acaba a la següent: canvia-ho a mà amb «Editar text»."
@@ -628,6 +640,10 @@ msgid "Esta página no tiene texto, solo imagen."
 msgstr "Aquesta pàgina no té text, només imatge."
 
 #: app/qml/Main.qml
+msgid "Estas páginas son imágenes: no se puede buscar ni subrayar"
+msgstr "Aquestes pàgines són imatges: no s’hi pot cercar ni subratllar"
+
+#: app/qml/Main.qml
 msgid "Este"
 msgstr "Aquest"
 
@@ -655,6 +671,10 @@ msgstr "Aquest PDF està signat: si en canvies el text, la signatura deixarà de
 #: app/qml/Main.qml
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
 msgstr "Aquest PDF està signat: només es desa quan tu ho demanes."
+
+#: app/qml/RecognizePanel.qml
+msgid "Este PDF ya tiene su texto: no hace falta."
+msgstr "Aquest PDF ja té el seu text: no cal."
 
 #: app/qml/PagesPanel.qml
 msgid "Este tiene %1. Se queda como está."
@@ -873,9 +893,17 @@ msgstr "Anar a…"
 msgid "Justificado"
 msgstr "Justificat"
 
+#: app/qml/RecognizePanel.qml
+msgid "La página sin texto"
+msgstr "La pàgina sense text"
+
 #: app/qml/Main.qml
 msgid "La voz del móvil ha fallado. Prueba otra vez."
 msgstr "La veu del mòbil ha fallat. Torna-ho a provar."
+
+#: app/qml/RecognizePanel.qml
+msgid "Las %1 páginas sin texto"
+msgstr "Les %1 pàgines sense text"
 
 #: app/qml/ScanScreen.qml
 msgid "Las hojas que has fotografiado aún no están en ningún PDF."
@@ -888,6 +916,10 @@ msgstr "Les pàgines d’un altre PDF"
 #: app/qml/Main.qml
 msgid "Lectura"
 msgstr "Lectura"
+
+#: app/qml/RecognizePanel.qml
+msgid "Lee las letras de las páginas escaneadas, para poder buscar, subrayar y copiar. Se hace en tu móvil y puedes seguir leyendo mientras."
+msgstr "Llegeix les lletres de les pàgines escanejades, per poder cercar, subratllar i copiar. Es fa al teu mòbil i mentrestant pots continuar llegint."
 
 #: app/qml/Documents.qml
 msgid "Lee, subraya, rellena y firma tus PDF. Todo se queda en tu móvil."
@@ -1008,6 +1040,10 @@ msgstr "Mitjà"
 #: app/qml/TextEditor.qml
 msgid "Menos sangría"
 msgstr "Menys sagnat"
+
+#: app/qml/RecognizePanel.qml
+msgid "Mirando qué páginas son imágenes…"
+msgstr "Mirant quines pàgines són imatges…"
 
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
@@ -1141,12 +1177,20 @@ msgid "No se ha podido poner"
 msgstr "No s'ha pogut posar"
 
 #: app/qml/Main.qml
+msgid "No se ha podido reconocer el texto"
+msgstr "No s’ha pogut reconèixer el text"
+
+#: app/qml/Main.qml
 msgid "No se ha podido recuperar"
 msgstr "No s'ha pogut recuperar"
 
 #: app/qml/Main.qml
 msgid "No se ha podido volver a esa versión"
 msgstr "No s'ha pogut tornar a aquesta versió"
+
+#: app/qml/Main.qml
+msgid "No se han encontrado letras"
+msgstr "No s’hi han trobat lletres"
 
 #: app/qml/PagesPanel.qml
 msgid "No se pueden borrar todas las páginas"
@@ -1244,6 +1288,10 @@ msgstr "Una altra persona"
 msgid "Otra vez"
 msgstr "Una altra vegada"
 
+#: app/qml/RecognizePanel.qml
+msgid "Otra vez la página %1, que ya tiene texto"
+msgstr "Un altre cop la pàgina %1, que ja té text"
+
 #: app/qml/LookPanel.qml
 #: app/qml/Main.qml
 msgid "Otro color"
@@ -1252,6 +1300,10 @@ msgstr "Un altre color"
 #: app/qml/Main.qml
 msgid "Palabra completa"
 msgstr "Paraula completa"
+
+#: app/qml/Main.qml
+msgid "Parar"
+msgstr "Aturar"
 
 #: app/qml/PagesPanel.qml
 msgid "Partidas en dos"
@@ -1432,6 +1484,15 @@ msgstr "Treu l’última"
 msgid "Razón social"
 msgstr "Raó social"
 
+#: app/qml/Main.qml
+#: app/qml/RecognizePanel.qml
+msgid "Reconocer texto"
+msgstr "Reconèixer el text"
+
+#: app/qml/Main.qml
+msgid "Reconociendo texto: %1 de %2"
+msgstr "Reconeixent text: %1 de %2"
+
 #: app/qml/PagesPanel.qml
 msgid "Recortadas"
 msgstr "Retallades"
@@ -1591,9 +1652,17 @@ msgstr "Sense marca. Per exemple, CÒPIA"
 msgid "Sin número"
 msgstr "Sense número"
 
+#: app/qml/Main.qml
+msgid "Sin poder leer: %1"
+msgstr "Sense poder llegir: %1"
+
 #: app/qml/PagesPanel.qml
 msgid "Sin recorte"
 msgstr "Sense retall"
+
+#: app/qml/RecognizePanel.qml
+msgid "Solo la página %1"
+msgstr "Només la pàgina %1"
 
 #: app/qml/Main.qml
 msgid "Solo se puede mover dentro de su página"
@@ -1659,6 +1728,14 @@ msgstr "Text canviat"
 #: app/qml/Main.qml
 msgid "Texto puesto"
 msgstr "Text posat"
+
+#: app/qml/Main.qml
+msgid "Texto reconocido en %1 páginas"
+msgstr "Text reconegut en %1 pàgines"
+
+#: app/qml/Main.qml
+msgid "Texto reconocido en 1 página"
+msgstr "Text reconegut en 1 pàgina"
 
 #: app/qml/Main.qml
 msgid "Tildes y mayúsculas"

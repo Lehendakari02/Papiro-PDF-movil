@@ -12,7 +12,7 @@ place for other packages. This adds, in the installed tool:
   tool takes them from a set (random order) and Android crashes when QtQuick
   loads before QtCore (QJniEnvironment::getJniEnv in JNI_OnLoad); and the
   list in PAPIRO_QT_LIBS for adelgazar;
-- .pdf (the sample document), .po (the languages) and .qmlc (the screens already
+- .pdf (the sample document), .po (the languages), .traineddata (to read scans) and .qmlc (the screens already
   compiled: the workflow makes them) among the files copied into the app;
 - the name on the phone, "Papiro PDF" (the tool would show the --name,
   PapiroPDF, which also makes the package and must not change), and the
@@ -41,7 +41,7 @@ changes = {
         '                                 key=lambda m: order.index(m) if m in order else len(order))\n'
         '        modules = ",".join(qt_libs_modules)\n'
         '        os.environ["PAPIRO_QT_LIBS"] = modules\n',
-    'f"{include_exts},qml,js"': 'f"{include_exts},qml,qmlc,js,pdf,po"\n'
+    'f"{include_exts},qml,js"': 'f"{include_exts},qml,qmlc,js,pdf,po,traineddata"\n'
         '        self.set_value("app", "android.skip_update", "True", raise_warning=False)\n'
         f'        self.set_value("app", "android.manifest.intent_filters", {str(INTENTS)!r}, raise_warning=False)\n'
         '        self.set_value("app", "android.manifest.launch_mode", "singleTask", raise_warning=False)\n'

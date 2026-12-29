@@ -768,6 +768,19 @@ shot solo-texto
 press letra-mas 3
 press texto-fin 3
 desc="y se vuelve a las páginas"; check wait_for "Solo el texto: no" 5
+# Reconocer texto: a scanned page, read inside the phone.
+adb push "$here/../papiro/tests/ejemplos/escaneado.pdf" /data/local/tmp/escaneado.pdf > /dev/null
+adb shell chmod 644 /data/local/tmp/escaneado.pdf
+adb shell run-as "$package" cp /data/local/tmp/escaneado.pdf files/entrada/escaneado.pdf
+adb shell am start -a android.intent.action.VIEW -d "file://$own/escaneado.pdf" -t application/pdf \
+  --grant-read-uri-permission -p "$package" > /dev/null
+desc="un PDF escaneado ofrece reconocer su texto"; check wait_for "Aviso: Estas páginas son imágenes" 40
+press deshacer-aviso 5
+shot reconocer
+press reconocer-si 2
+shot reconociendo
+desc="se reconoce dentro del móvil"; check wait_for "Aviso: Texto reconocido" 240
+shot reconocido
 # Escanear: a photo with the phone's camera app (the emulator has a make-believe
 # room in front of it), straight into a PDF.
 on_screen() {  # on_screen WHAT...: touches the first of those of another app (by its id or description)
@@ -800,12 +813,12 @@ press escanear-nombre-si 5
 desc="y se crea el PDF"; check wait_for "Abierto: Escaneado" 40
 sleep 4; shot escaneado
 echo "=== tiempos ==="
-log; grep -E "Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
+log; grep -E "Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
 
 echo "=== registro ==="
 kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Hoja vista|Escaneado" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

@@ -120,6 +120,10 @@ msgstr "Hemen ez dago testurik"
 msgid "Aquí no hay texto que leer. Si es un PDF escaneado, solo tiene imágenes."
 msgstr "Hemen ez dago irakurtzeko testurik. PDF eskaneatua bada, irudiak baino ez ditu."
 
+#: app/qml/Main.qml
+msgid "Aquí no hay texto que leer: es una imagen"
+msgstr "Hemen ez dago irakurtzeko testurik: irudi bat da"
+
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
 msgstr "Hemen agertzen da markatzen, marrazten edo idazten duzun guztia. Hasteko, utzi hatza hitz baten gainean."
@@ -160,6 +164,10 @@ msgstr "Itxura"
 #: app/qml/Main.qml
 msgid "Aspecto de la página"
 msgstr "Orrialdearen itxura"
+
+#: app/qml/RecognizePanel.qml
+msgid "Automático"
+msgstr "Automatikoa"
 
 #: app/qml/MyData.qml
 #: app/qml/PagesPanel.qml
@@ -524,6 +532,10 @@ msgstr "Aukeratu PDF bat"
 msgid "Elegir una imagen"
 msgstr "Aukeratu irudi bat"
 
+#: app/qml/RecognizePanel.qml
+msgid "Empezar"
+msgstr "Hasi"
+
 #: app/qml/Main.qml
 msgid "Empieza en una página y acaba en la siguiente: cámbialo a mano con «Editar texto»."
 msgstr "Orri batean hasi eta hurrengoan amaitzen da: aldatu eskuz «Editatu testua» erabiliz."
@@ -628,6 +640,10 @@ msgid "Esta página no tiene texto, solo imagen."
 msgstr "Orrialde honek ez du testurik, irudia baino ez."
 
 #: app/qml/Main.qml
+msgid "Estas páginas son imágenes: no se puede buscar ni subrayar"
+msgstr "Orrialde hauek irudiak dira: ezin da bilatu ez azpimarratu"
+
+#: app/qml/Main.qml
 msgid "Este"
 msgstr "Hau"
 
@@ -655,6 +671,10 @@ msgstr "PDF hau sinatuta dago: testua aldatzen baduzu, sinadurak balioa galduko 
 #: app/qml/Main.qml
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
 msgstr "PDF hau sinatuta dago: zuk eskatzean bakarrik gordetzen da."
+
+#: app/qml/RecognizePanel.qml
+msgid "Este PDF ya tiene su texto: no hace falta."
+msgstr "PDF honek badu bere testua: ez da behar."
 
 #: app/qml/PagesPanel.qml
 msgid "Este tiene %1. Se queda como está."
@@ -873,9 +893,17 @@ msgstr "Joan hona…"
 msgid "Justificado"
 msgstr "Justifikatua"
 
+#: app/qml/RecognizePanel.qml
+msgid "La página sin texto"
+msgstr "Testurik gabeko orrialdea"
+
 #: app/qml/Main.qml
 msgid "La voz del móvil ha fallado. Prueba otra vez."
 msgstr "Mugikorraren ahotsak huts egin du. Saiatu berriro."
+
+#: app/qml/RecognizePanel.qml
+msgid "Las %1 páginas sin texto"
+msgstr "Testurik gabeko %1 orrialdeak"
 
 #: app/qml/ScanScreen.qml
 msgid "Las hojas que has fotografiado aún no están en ningún PDF."
@@ -888,6 +916,10 @@ msgstr "Beste PDF baten orrialdeak"
 #: app/qml/Main.qml
 msgid "Lectura"
 msgstr "Irakurri"
+
+#: app/qml/RecognizePanel.qml
+msgid "Lee las letras de las páginas escaneadas, para poder buscar, subrayar y copiar. Se hace en tu móvil y puedes seguir leyendo mientras."
+msgstr "Eskaneatutako orrialdeetako letrak irakurtzen ditu, bilatu, azpimarratu eta kopiatu ahal izateko. Zure mugikorrean egiten da, eta bitartean irakurtzen jarrai dezakezu."
 
 #: app/qml/Documents.qml
 msgid "Lee, subraya, rellena y firma tus PDF. Todo se queda en tu móvil."
@@ -1008,6 +1040,10 @@ msgstr "Ertaina"
 #: app/qml/TextEditor.qml
 msgid "Menos sangría"
 msgstr "Koska txikiagoa"
+
+#: app/qml/RecognizePanel.qml
+msgid "Mirando qué páginas son imágenes…"
+msgstr "Zein orrialde diren irudiak begiratzen…"
 
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
@@ -1141,12 +1177,20 @@ msgid "No se ha podido poner"
 msgstr "Ezin izan da jarri"
 
 #: app/qml/Main.qml
+msgid "No se ha podido reconocer el texto"
+msgstr "Ezin izan da testua ezagutu"
+
+#: app/qml/Main.qml
 msgid "No se ha podido recuperar"
 msgstr "Ezin izan da berreskuratu"
 
 #: app/qml/Main.qml
 msgid "No se ha podido volver a esa versión"
 msgstr "Ezin izan da bertsio horretara itzuli"
+
+#: app/qml/Main.qml
+msgid "No se han encontrado letras"
+msgstr "Ez da letrarik aurkitu"
 
 #: app/qml/PagesPanel.qml
 msgid "No se pueden borrar todas las páginas"
@@ -1244,6 +1288,10 @@ msgstr "Beste pertsona bat"
 msgid "Otra vez"
 msgstr "Berriro"
 
+#: app/qml/RecognizePanel.qml
+msgid "Otra vez la página %1, que ya tiene texto"
+msgstr "Berriro %1. orrialdea, testua baduena"
+
 #: app/qml/LookPanel.qml
 #: app/qml/Main.qml
 msgid "Otro color"
@@ -1252,6 +1300,10 @@ msgstr "Beste kolore bat"
 #: app/qml/Main.qml
 msgid "Palabra completa"
 msgstr "Hitz osoa"
+
+#: app/qml/Main.qml
+msgid "Parar"
+msgstr "Gelditu"
 
 #: app/qml/PagesPanel.qml
 msgid "Partidas en dos"
@@ -1432,6 +1484,15 @@ msgstr "Kendu azkena"
 msgid "Razón social"
 msgstr "Sozietatearen izena"
 
+#: app/qml/Main.qml
+#: app/qml/RecognizePanel.qml
+msgid "Reconocer texto"
+msgstr "Ezagutu testua"
+
+#: app/qml/Main.qml
+msgid "Reconociendo texto: %1 de %2"
+msgstr "Testua ezagutzen: %1 / %2"
+
 #: app/qml/PagesPanel.qml
 msgid "Recortadas"
 msgstr "Moztuta"
@@ -1591,9 +1652,17 @@ msgstr "Markarik ez. Adibidez, KOPIA"
 msgid "Sin número"
 msgstr "Zenbakirik gabe"
 
+#: app/qml/Main.qml
+msgid "Sin poder leer: %1"
+msgstr "Ezin irakurri: %1"
+
 #: app/qml/PagesPanel.qml
 msgid "Sin recorte"
 msgstr "Mozketarik gabe"
+
+#: app/qml/RecognizePanel.qml
+msgid "Solo la página %1"
+msgstr "%1. orrialdea bakarrik"
 
 #: app/qml/Main.qml
 msgid "Solo se puede mover dentro de su página"
@@ -1659,6 +1728,14 @@ msgstr "Testua aldatuta"
 #: app/qml/Main.qml
 msgid "Texto puesto"
 msgstr "Testua jarrita"
+
+#: app/qml/Main.qml
+msgid "Texto reconocido en %1 páginas"
+msgstr "Testua ezagututa %1 orrialdetan"
+
+#: app/qml/Main.qml
+msgid "Texto reconocido en 1 página"
+msgstr "Testua ezagututa orrialde batean"
 
 #: app/qml/Main.qml
 msgid "Tildes y mayúsculas"

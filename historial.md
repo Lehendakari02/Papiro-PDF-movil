@@ -72,3 +72,5 @@ Una línea por PR.
   desplazamiento automático. En el menú del documento, contar palabras y capas de planos y mapas.
 - PR 23 (29-dic-2026): «Escanear»: fotos de hojas de papel, con la cámara del móvil o de las que ya hay, a un PDF nuevo o al que se lee.
   Encuentra la hoja, la endereza y la limpia. Papiro no pide permiso de cámara: usa la aplicación de cámara del móvil.
+- PR 23 (29-dic-2026): «Reconocer texto» en páginas escaneadas, dentro del móvil: castellano, inglés, catalán, euskera y gallego. Se ofrece
+  al abrir un escaneado; mientras trabaja se puede seguir leyendo, y si Android cierra la app, sigue por donde iba.
