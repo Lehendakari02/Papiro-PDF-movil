@@ -117,7 +117,7 @@ ApplicationWindow {
             within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, penColours, results, outlinePanel])
+             tones, colourPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -135,6 +135,7 @@ ApplicationWindow {
         else if (sel !== null) clearSelection()
         else if (picked !== null) picked = null
         else if (searching) closeSearch()
+        else if (corners.length > 0) dropCorners()
         else if (drawing) stopDrawing()
         else if (reviewing) stopReview()
         else if (signing) placing = ""
@@ -193,6 +194,8 @@ ApplicationWindow {
                 window.report(tools.children[i].objectName, tools.children[i])
             for (i = 0; i < drawTools.children.length; i++)
                 window.report(drawTools.children[i].objectName, drawTools.children[i])
+            for (i = 0; i < cornerTools.children.length; i++)
+                window.report(cornerTools.children[i].objectName, cornerTools.children[i])
             for (i = 0; i < signTools.children.length; i++)
                 window.report(signTools.children[i].objectName, signTools.children[i])
             for (i = 0; i < editTools.children.length; i++)
@@ -373,9 +376,12 @@ ApplicationWindow {
             var copy = Object.assign({}, window.revisions)
             copy[page] = (copy[page] || 0) + 1
             window.revisions = copy
+            if (window.picked && window.picked.page === page) heldAgain.restart()
             window.settled++
         }
     }
+    // (After Deshacer, what is held may be elsewhere, or not be there.)
+    Timer { id: heldAgain; interval: 0; onTriggered: if (!pieceFrame.held) window.holdAgain() }
     // Selected text: from (page, start) to (endPage, stop), carets of each
     // page's text; it may cross pages.
     property var sel: null
@@ -387,8 +393,74 @@ ApplicationWindow {
     property bool drawing: false     // "Anotar": one finger draws
     property bool erasing: false     // the eraser, while drawing
     property string penColour: marks.penColors[0]
-    property int penWidth: 1         // 0 fine, 1 medium, 2 thick
-    readonly property var penPoints: [1.0, 2.0, 4.0]  // as app/anotar.py WIDTHS
+    property int penWidth: 1         // 0 fine, 1 medium, 2 thick, 3 very thick
+    readonly property var penPoints: [1.0, 2.0, 4.0, 8.0]  // as app/anotar.py WIDTHS
+    property real penOpacity: 1
+    property bool penDashed: false   // the shapes only: a stroke by hand is whole
+    property bool penFilled: false
+    // What is in hand in "Anotar": the pen or a shape (app.core.drawing).
+    property string tool: "pen"
+    readonly property var toolKinds: ["pen", "arrow", "double_arrow", "elbow", "line", "polyline", "box", "oval",
+                                      "triangle", "rhombus", "polygon", "cloud", "brace"]
+    readonly property var toolNames: ({
+        pen: qsTr("Lápiz"), arrow: qsTr("Flecha"), double_arrow: qsTr("Doble flecha"), elbow: qsTr("Con codo"),
+        line: qsTr("Línea"), polyline: qsTr("Por tramos"), box: qsTr("Recuadro"), oval: qsTr("Óvalo"),
+        triangle: qsTr("Triángulo"), rhombus: qsTr("Rombo"), polygon: qsTr("Polígono"), cloud: qsTr("Nube"),
+        brace: qsTr("Llave") })
+    readonly property var toolIcons: ({
+        pen: icons.pen, arrow: "M5 19L19 5 M10 5h9v9", double_arrow: "M5 19L19 5 M12 5h7v7 M12 19H5v-7",
+        elbow: "M4 6h13v13 M12.5 14.5L17 19l4.5-4.5", line: "M5 19L19 5", polyline: "M4 17l5-9l5 7l6-9",
+        box: "M4 6h16v12H4z", oval: "M12 6c5 0 8 2.7 8 6s-3 6-8 6s-8-2.7-8-6s3-6 8-6z", triangle: "M12 5l8.5 14h-17z",
+        rhombus: "M12 4l8 8l-8 8l-8-8z", polygon: "M8 5l9 1l3.5 7l-6 6.5l-9-2L4 10z",
+        cloud: "M7 18a4 4 0 0 1-.5-8a5.5 5.5 0 0 1 10.6-1a4.5 4.5 0 0 1 .4 9z",
+        brace: "M15 4c-3 0-3 1.5-3 4s0 4-3.500 4c3.500 0 3.500 1.500 3.500 4s0 4 3 4" })
+    readonly property bool byCorners: tool === "polyline" || tool === "polygon"
+    property var corners: []         // of the shape being put corner by corner, as fractions
+    property int cornersPage: -1
+    readonly property QtObject pieces: drawing || picked !== null ? reader.pieces : null
+    readonly property real barHeight: bottomBar.height
+    function takeTool(kind) {
+        dropCorners()
+        tool = kind
+        erasing = false
+        reader.log("Herramienta: " + kind)
+        if (byCorners) notice.show(qsTr("Toca cada esquina. Al final, «Terminar»."), false)
+        else if (kind !== "pen") notice.show(qsTr("Arrastra de un extremo al otro."), false)
+        else notice.show(qsTr("Dibuja con un dedo. Con dos, mueve y amplía."), false)
+    }
+    function dropCorners() { corners = []; cornersPage = -1 }
+    function finishCorners() {
+        var from = corners, page = cornersPage
+        dropCorners()
+        putShape(page, from)
+    }
+    function putShape(page, points) {
+        var closed = ["box", "oval", "triangle", "rhombus", "polygon", "cloud"].indexOf(tool) >= 0
+        return reader.pieces.put(page, tool, points, penColour, penPoints[penWidth], penOpacity, penFilled && closed, penDashed)
+    }
+    // Something of the page, in the hand: its handles, and what can be done.
+    function hold(page, name) { picked = reader.pieces.hold(page, name) }
+    function holdAgain() { if (picked) hold(picked.page, picked.name) }
+    // A touch on what is held already: a note opens, the rest is let go.
+    function touchPicked() {
+        var it = picked
+        picked = null
+        if (it.editable) noteEditor.made().openNote(it)
+    }
+    function restylePicked(name, value) {
+        if (picked && reader.pieces.restyle(name, value)) holdAgain()
+    }
+    function duplicatePicked() {
+        if (!picked) return
+        var page = picked.page, name = reader.pieces.duplicate()
+        if (name !== "") { hold(page, name); notice.show(qsTr("Duplicado")) }
+    }
+    function askColour(now, then) { colourPanel.made().ask(now, then) }
+    // Black or white, whichever is seen on a colour.
+    function clearOn(colour) {
+        var c = Qt.color(colour || "#ffffff")
+        return 0.3 * c.r + 0.59 * c.g + 0.11 * c.b > 0.6 ? "#1f1f1f" : "#ffffff"
+    }
     readonly property var kindNames: ({ highlight: qsTr("Resaltado"), underline: qsTr("Subrayado"),
                                         strikeout: qsTr("Tachado"), ink: qsTr("Dibujo"),
                                         note: qsTr("Nota"), text_box: qsTr("Texto"), picture: qsTr("Firma") })
@@ -412,6 +484,14 @@ ApplicationWindow {
     function select(scenePoint) {
         var place = placeOf(scenePoint)
         if (!place) return false
+        // On something that can be moved (a note too), it takes it.
+        var under = marks.markAt(place.page, place.fx, place.fy)
+        if (under && ["highlight", "underline", "strikeout", "squiggly"].indexOf(under.kind) < 0) {
+            clearSelection()
+            hold(place.page, under.name)
+            reader.log("Elegido: " + (kindNames[under.kind] || toolNames[under.kind] || under.kind))
+            return true
+        }
         var word = marks.wordAt(place.page, place.fx, place.fy)
         picked = null
         if (!word) {
@@ -472,8 +552,8 @@ ApplicationWindow {
             noteEditor.made().openNote(found)
             return true
         }
-        picked = found
-        reader.log("Elegido: " + kindNames[found.kind])
+        hold(place.page, found.name)
+        reader.log("Elegido: " + (kindNames[found.kind] || toolNames[found.kind] || found.kind))
         return true
     }
     // A touch on a link of the PDF: to its page (with a way back), or out to
@@ -509,9 +589,7 @@ ApplicationWindow {
     }
     function recolorPicked(colour) {
         if (!picked) return
-        var p = picked
-        picked = null
-        if (marks.recolor(p.page, p.name, colour)) notice.show(qsTr("Color cambiado"))
+        if (reader.pieces.recolor(colour)) { holdAgain(); notice.show(qsTr("Color cambiado")) }
     }
     function removePicked() {
         if (!picked) return
@@ -525,10 +603,13 @@ ApplicationWindow {
         picked = null
         drawing = true
         erasing = false
+        tool = "pen"
         notice.show(qsTr("Dibuja con un dedo. Con dos, mueve y amplía."), false)
         reader.log("Anotar: dibujar")
     }
     function stopDrawing() {
+        if (corners.length > 1) finishCorners()  // what was being put stays
+        dropCorners()
         drawing = false
         erasing = false
         reader.log("Anotar: listo")
@@ -537,6 +618,7 @@ ApplicationWindow {
     onReviewingChanged: reportBars.restart()
     onSigningChanged: { reportBars.restart(); if (signing) stopEditing() }
     onEditingChanged: reportBars.restart()
+    onCornersChanged: if (corners.length < 3) reportBars.restart()
     onMovingChanged: reportBars.restart()
     onHasFormChanged: reportBars.restart()
 
@@ -897,7 +979,7 @@ ApplicationWindow {
             }
             // What was touched to be removed: a dashed frame around it.
             Repeater {
-                model: window.picked !== null && window.picked.page === pageItem.index ? window.picked.rects : []
+                model: window.picked !== null && !window.picked.movable && window.picked.page === pageItem.index ? window.picked.rects : []
                 Shape {
                     id: frame
                     required property var modelData
@@ -950,6 +1032,7 @@ ApplicationWindow {
             // The last finger of a pinch leaving the screen is not a tap.
             onSingleTapped: (eventPoint) => {
                 if (Date.now() - pinch.endedAt <= 600) return
+                if (window.drawing) { inkLayer.touched(eventPoint.scenePosition); return }
                 singleTap.where = eventPoint.scenePosition
                 singleTap.restart()
             }
@@ -960,7 +1043,7 @@ ApplicationWindow {
                 else if (!window.drawing && !window.searching && !window.signing) window.select(point.scenePosition)
             }
             onDoubleTapped: (eventPoint) => {
-                if (window.drawing) return
+                if (window.drawing) { inkLayer.touched(eventPoint.scenePosition); return }
                 singleTap.stop()
                 var c = pages.mapFromItem(null, eventPoint.scenePosition)
                 window.animateZoomTo(window.zoom > 1.01 ? 1 : 2.5, c.x, c.y)
@@ -976,7 +1059,6 @@ ApplicationWindow {
                     Qt.inputMethod.hide()
                     return
                 }
-                if (window.drawing) return
                 if (window.signing) { stamp.goTo(where); return }
                 if (window.editing) { if (!window.moving) window.editAt(where); return }
                 if (window.reviewing && window.uncover(where)) return
@@ -1014,12 +1096,69 @@ ApplicationWindow {
             return item ? item.width / window.pointWidths[place.page] : pages.width * window.zoom / 595
         }
         property var pressures: []  // how hard a pen pressed at each point
+        property bool shape: false  // a shape, not a stroke
+        property bool going: false  // a finger or a pen is drawing
+        // A touch without moving: a corner, or something of the page to take.
+        function touched(p) {
+            if (going) return  // it did move, a little: the drawing has it
+            if (window.picked !== null) { window.picked = null; return }
+            if (window.byCorners && !window.erasing) {
+                place = window.placeOf(p)
+                shape = true
+                notice.hush()
+                addCorner(p)
+                window.reader.log("Esquinas: " + window.corners.length)
+            } else if (window.erasing) {
+                place = null
+                follow(p, 0, false)
+            } else window.pick(p)
+        }
+        property bool added: false  // this touch put a corner
+        // Where a point of the window is on a page, never out of it.
+        function onPage(page, p) {
+            var item = pages.itemAtIndex(page)
+            if (!item) return null
+            var local = item.mapFromItem(null, p.x, p.y)
+            return [Math.max(0, Math.min(1, local.x / item.width)), Math.max(0, Math.min(1, local.y / item.height))]
+        }
+        // Corner by corner: a touch puts one, and it goes with the finger.
+        function addCorner(p) {
+            added = false
+            if (window.corners.length === 0) window.cornersPage = place ? place.page : -1
+            var at = window.cornersPage >= 0 ? onPage(window.cornersPage, p) : null
+            if (!at) return
+            window.corners = window.corners.concat([at])
+            added = true
+        }
+        function takeCornerAway() {
+            window.corners = window.corners.slice(0, -1)
+            if (window.corners.length === 0) window.cornersPage = -1
+        }
+        // The lines of what is being drawn, in the window.
+        readonly property var lines: {
+            pages.contentX; pages.contentY; window.zoom
+            if (window.corners.length > 0) {
+                var seen = window.corners.map(function (c) { return window.sceneOf(window.cornersPage, c[0], c[1]) })
+                if (seen.indexOf(null) >= 0) return []
+                if (window.tool === "polygon" && seen.length > 2) seen.push(seen[0])
+                return [seen]
+            }
+            if (points.length < 2) return []
+            if (!shape || window.byCorners) return [points]
+            var a = points[0], b = points[points.length - 1]
+            return window.reader.pieces.outline(window.tool, a.x, a.y, b.x, b.y, window.penPoints[window.penWidth], scale)
+                .map(function (line) { return line.map(function (p) { return Qt.point(p[0], p[1]) }) })
+        }
         function begin(p) {
             window.clearSelection()
             window.picked = null
             place = window.placeOf(p)
             points = window.erasing ? [] : [p]
+            shape = window.tool !== "pen" && !window.erasing && window.drawing
+            if (shape && window.byCorners) addCorner(p)
             pressures = []
+            notice.hush()
+            going = true
             clearInk.stop()
         }
         function follow(p, pressure, felt) {
@@ -1029,6 +1168,14 @@ ApplicationWindow {
                 var under = window.placeOf(p)
                 var found = under ? window.marks.markAt(under.page, under.fx, under.fy) : null
                 if (found) window.marks.remove(under.page, found.name)
+                return
+            }
+            if (shape) {
+                if (window.byCorners && added) {
+                    var at = onPage(window.cornersPage, p)
+                    if (at) window.corners = window.corners.slice(0, -1).concat([at])
+                }
+                points = [points[0], p]
                 return
             }
             var copy = points.slice()
@@ -1046,12 +1193,15 @@ ApplicationWindow {
             target: null
             dragThreshold: 0
             maximumPointCount: 1
-            enabled: window.drawing
+            enabled: window.drawing && !pieceFrame.held
             acceptedDevices: PointerDevice.TouchScreen | PointerDevice.Mouse
             onActiveChanged: {
-                if (active) inkLayer.begin(centroid.scenePosition)
+                if (active) {
+                    inkLayer.begin(centroid.scenePressPosition)  // where it went down, not where it is seen moving
+                    inkLayer.follow(centroid.scenePosition, 0, false)
+                }
                 // A second finger turns it into a pinch: then nothing is drawn.
-                else if (!window.erasing) commit.restart()
+                else commit.restart()
             }
             onCentroidChanged: if (active) inkLayer.follow(centroid.scenePosition, 0, false)
         }
@@ -1063,9 +1213,10 @@ ApplicationWindow {
             acceptedDevices: PointerDevice.Stylus
             onActiveChanged: {
                 if (active) {
-                    inkLayer.begin(centroid.scenePosition)
+                    inkLayer.begin(centroid.scenePressPosition)
                     inkLayer.pressures = [centroid.pressure]
-                } else if (!window.erasing) commit.restart()
+                    inkLayer.follow(centroid.scenePosition, centroid.pressure, true)
+                } else commit.restart()
             }
             onCentroidChanged: if (active) inkLayer.follow(centroid.scenePosition, centroid.pressure, true)
         }
@@ -1074,6 +1225,22 @@ ApplicationWindow {
             interval: 80
             onTriggered: {
                 var points = inkLayer.points
+                inkLayer.going = false
+                if (window.erasing) return
+                if (inkLayer.shape && window.byCorners) {
+                    inkLayer.points = []
+                    if (inkLayer.added && (pinch.active || Date.now() - pinch.endedAt < 300)) inkLayer.takeCornerAway()
+                    else window.reader.log("Esquinas: " + window.corners.length)
+                    return
+                }
+                // Not moved: a touch. On something of the page, it takes it.
+                var far = points.some(function (p) { return Math.hypot(p.x - points[0].x, p.y - points[0].y) > 6 })
+                if (points.length && !far && !pinch.active && Date.now() - pinch.endedAt >= 300) {
+                    var touched = points[0]
+                    inkLayer.points = []
+                    window.pick(touched)
+                    return
+                }
                 if (pinch.active || Date.now() - pinch.endedAt < 300 || points.length < 2 || !inkLayer.place) {
                     inkLayer.points = []
                     return
@@ -1081,31 +1248,54 @@ ApplicationWindow {
                 var page = inkLayer.place.page
                 var item = pages.itemAtIndex(page)
                 if (!item) { inkLayer.points = []; return }
-                var fractions = []
-                for (var i = 0; i < points.length; i++) {
-                    var local = item.mapFromItem(null, points[i].x, points[i].y)
-                    fractions.push([Math.max(0, Math.min(1, local.x / item.width)),
-                                    Math.max(0, Math.min(1, local.y / item.height))])
+                var fractions = points.map(function (p) { return inkLayer.onPage(page, p) })
+                if (inkLayer.shape) {
+                    if (window.putShape(page, fractions) === "") inkLayer.points = []
+                    clearInk.restart()
+                    return
                 }
                 var pressures = inkLayer.pressures.length === points.length ? inkLayer.pressures : []
-                window.marks.draw(page, fractions, window.penColour, window.penWidth, pressures)
+                window.marks.draw(page, fractions, window.penColour, window.penWidth, pressures, window.penOpacity)
                 clearInk.restart()  // the page shows it once drawn again
             }
         }
         Timer { id: clearInk; interval: 600; onTriggered: inkLayer.points = [] }
         Shape {
             anchors.fill: parent
-            visible: inkLayer.points.length > 1
+            visible: inkLayer.lines.length > 0
+            opacity: window.penOpacity
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
                 strokeColor: window.penColour
                 strokeWidth: Math.max(1, window.penPoints[window.penWidth] * inkLayer.scale)
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
-                PathPolyline { path: inkLayer.points }
+                strokeStyle: inkLayer.shape && window.penDashed ? ShapePath.DashLine : ShapePath.SolidLine
+                dashPattern: [3, 2]
+                PathMultiline { paths: inkLayer.lines }
+            }
+        }
+        // The corners put so far, to see where they are.
+        Repeater {
+            model: window.corners.length
+            delegate: Rectangle {
+                required property int index
+                readonly property var at: {
+                    pages.contentX; pages.contentY; window.zoom
+                    var c = window.corners[index]
+                    return c ? window.sceneOf(window.cornersPage, c[0], c[1]) : null
+                }
+                visible: at !== null
+                x: at ? at.x - 7 : 0; y: at ? at.y - 7 : 0
+                width: 14; height: 14; radius: 7
+                color: "white"
+                border.width: 2; border.color: window.accentColor
             }
         }
     }
+
+    // What is held of the page: its frame and its handles.
+    PieceFrame { id: pieceFrame; app: window; pages: pages }
 
     component Icon: LineIcon { colour: window.inkColor }
     readonly property var icons: ({
@@ -1124,6 +1314,8 @@ ApplicationWindow {
         undo: "M9 8H15a5 5 0 0 1 0 10H8 M9 4L5 8l4 4",
         redo: "M15 8H9a5 5 0 0 0 0 10h7 M15 4l4 4l-4 4",
         done: "M5 12.5l4.5 4.5L19 7.5",
+        sliders: "M4 7h8 M16 7h4 M14 5v4 M4 12h3 M11 12h9 M9 10v4 M4 17h9 M17 17h3 M15 15v4",
+        copy: "M9 9h11v11H9z M15 9V4H4v11h5",
         swap: "M4 8.5h14 M14.5 5l3.5 3.5l-3.5 3.5 M20 15.5H6 M9.5 12l-3.5 3.5l3.5 3.5",
         grid: "M4.5 4.5h6v6h-6z M13.5 4.5h6v6h-6z M4.5 13.5h6v6h-6z M13.5 13.5h6v6h-6z",
         trash: "M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10.5 11v5.5 M13.5 11v5.5"
@@ -1587,11 +1779,17 @@ ApplicationWindow {
             x: window.safeLeft
             width: parent.width - window.safeLeft - window.safeRight
             height: 64
-            visible: window.drawing && !window.searching
+            visible: window.drawing && !window.searching && window.corners.length === 0
+            BarButton {
+                objectName: "herramienta"
+                iconPath: window.toolIcons[window.tool]; label: window.toolNames[window.tool]
+                on: !window.erasing
+                onClicked: toolTray.open()
+            }
             BarButton {
                 id: colourButton
                 objectName: "lapiz-color"
-                label: qsTr("Color")
+                label: qsTr("Trazo")
                 onClicked: penColours.open()
                 Rectangle {
                     anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }
@@ -1599,18 +1797,11 @@ ApplicationWindow {
                     color: window.penColour
                     border.width: 1; border.color: window.mutedColor
                 }
-            }
-            BarButton {
-                objectName: "grosor"
-                label: [qsTr("Fino"), qsTr("Medio"), qsTr("Grueso")][window.penWidth]
-                onClicked: {
-                    window.penWidth = (window.penWidth + 1) % 3
-                    window.reader.log("Grosor: " + label)
-                }
+                // How thick it is, on its own colour.
                 Rectangle {
-                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 19 }
-                    width: 26; height: [2, 4, 7][window.penWidth]; radius: height / 2
-                    color: window.inkColor
+                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 20 - height / 2 }
+                    width: 14; height: [1.5, 3, 5, 9][window.penWidth]; radius: height / 2
+                    color: window.clearOn(window.penColour)
                 }
             }
             BarButton {
@@ -1640,6 +1831,32 @@ ApplicationWindow {
                 objectName: "listo"
                 iconPath: window.icons.done; label: qsTr("Listo")
                 onClicked: window.stopDrawing()
+            }
+        }
+        // Putting a shape corner by corner.
+        Row {
+            id: cornerTools
+            readonly property int buttons: 3
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
+            height: 64
+            visible: window.drawing && window.corners.length > 0
+            BarButton {
+                objectName: "esquina-quitar"
+                iconPath: window.icons.undo; label: qsTr("Quitar última")
+                onClicked: inkLayer.takeCornerAway()
+            }
+            BarButton {
+                objectName: "esquinas-cancelar"
+                iconPath: window.icons.close; label: qsTr("Cancelar")
+                onClicked: window.dropCorners()
+            }
+            BarButton {
+                objectName: "esquinas-terminar"
+                iconPath: window.icons.done; label: qsTr("Terminar")
+                enabled: window.corners.length >= (window.tool === "polygon" ? 3 : 2)
+                opacity: enabled ? 1 : 0.4
+                onClicked: window.finishCorners()
             }
         }
         Item {
@@ -2710,7 +2927,7 @@ ApplicationWindow {
         objectName: "markMenu"
         box: {
             pages.contentX; pages.contentY; window.zoom; pages.contentHeight
-            if (window.picked === null || pages.moving || pinch.active) return null
+            if (window.picked === null || pages.moving || pinch.active || pieceFrame.held || pieceLook.opened) return null
             var top = 1, bottom = 0
             for (var i = 0; i < window.picked.rects.length; i++) {
                 top = Math.min(top, window.picked.rects[i][1])
@@ -2718,14 +2935,17 @@ ApplicationWindow {
             }
             var a = window.sceneOf(window.picked.page, 0, top)
             var b = window.sceneOf(window.picked.page, 0, bottom)
-            return a && b ? { top: a.y, bottom: b.y } : null
+            // Clear of the handles.
+            var room = window.picked.movable ? pieceFrame.padY + 14 : 0
+            return a && b ? { top: a.y - room, bottom: b.y + room } : null
         }
         onVisibleChanged: if (visible) reportPicked.restart()
         Timer {
             id: reportPicked
             interval: 300
             onTriggered: {
-                window.report("borrar", removeButton)
+                for (var j = 0; j < pickedButtons.children.length; j++)
+                    window.report(pickedButtons.children[j].objectName, pickedButtons.children[j])
                 for (var i = 0; i < markColours.count; i++) window.report("cambiar-" + i, markColours.itemAt(i))
             }
         }
@@ -2756,70 +2976,82 @@ ApplicationWindow {
             }
         }
         Row {
+            id: pickedButtons
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 8
-            Label {
-                anchors.verticalCenter: parent.verticalCenter
-                leftPadding: 8
-                text: window.picked ? window.kindNames[window.picked.kind] || qsTr("Anotación") : ""
-                color: window.mutedColor
-                font.pixelSize: 15
+            readonly property int buttons: 1 + (lookButton.visible ? 1 : 0) + (copyPicked.visible ? 1 : 0)
+            width: buttons * 88
+            BarButton {
+                id: lookButton
+                objectName: "aspecto-pieza"
+                visible: window.picked !== null && Object.keys(window.picked.look).some(
+                    function (name) { return ["width", "opacity", "dashed", "fill"].indexOf(name) >= 0 })
+                iconPath: window.icons.sliders; label: qsTr("Aspecto")
+                onClicked: pieceLook.open()
             }
-            Button {
+            BarButton {
+                id: copyPicked
+                objectName: "duplicar"
+                visible: window.picked !== null && window.picked.movable
+                iconPath: window.icons.copy; label: qsTr("Duplicar")
+                onClicked: window.duplicatePicked()
+            }
+            BarButton {
                 id: removeButton
                 objectName: "borrar"
-                flat: true
-                text: qsTr("Borrar")
-                font.capitalization: Font.MixedCase
-                icon.source: ""
+                iconPath: window.icons.trash; label: qsTr("Borrar")
                 onClicked: window.removePicked()
             }
         }
         }
     }
 
-    // The pen's colours, over the bottom bar.
-    Popup {
+    // How what is held is drawn.
+    LookPanel {
+        id: pieceLook
+        objectName: "pieceLook"
+        app: window
+        names: "aspecto"
+        // What changes is seen while it changes: above the panel.
+        onAboutToShow: {
+            var it = window.picked, a = window.sceneOf(it.page, 0, it.box[1]), b = window.sceneOf(it.page, 0, it.box[3])
+            atRight = (it.box[0] + it.box[2]) / 2 < 0.5
+            var under = a && b ? Math.min(b.y + 24 - (y - 8), a.y - window.topCover - 24) : 0
+            if (under > 0) pages.contentY = window.clampY(pages.contentY + under)
+        }
+        colours: window.picked ? window.picked.colors : []
+        colour: window.picked ? window.picked.color : ""
+        look: window.picked ? window.picked.look : ({})
+        onColoured: (value) => window.recolorPicked(value)
+        onChosen: (name, value) => window.restylePicked(name, value)
+    }
+    Later { id: colourPanel; ColourPanel { app: window } }
+    ToolTray { id: toolTray; app: window }
+
+    // The colour and the thickness of what is in hand, over the bottom bar.
+    LookPanel {
         id: penColours
         objectName: "penColours"
-        modal: true
-        dim: false
-        x: 8
-        y: window.height - bottomBar.height - height - 8
-        padding: 8
-        background: Rectangle { color: window.barColor; radius: 16; border.width: 1; border.color: "#22000000" }
-        onOpened: reportPen.restart()
-        Timer {
-            id: reportPen
-            interval: 300
-            onTriggered: { for (var i = 0; i < penRow.count; i++) window.report("lapiz-" + i, penRow.itemAt(i)) }
+        app: window
+        colours: window.marks.penColors
+        colour: window.penColour
+        look: {
+            var it = { width: window.penPoints[window.penWidth], opacity: window.penOpacity }
+            if (window.tool !== "pen") it.dashed = window.penDashed
+            if (["box", "oval", "triangle", "rhombus", "polygon", "cloud"].indexOf(window.tool) >= 0) it.fill = window.penFilled
+            return it
         }
-        Row {
-            Repeater {
-                id: penRow
-                model: window.marks.penColors
-                delegate: ToolButton {
-                    required property string modelData
-                    required property int index
-                    objectName: "lapiz-" + index
-                    width: window.touch + 8; height: window.touch + 8
-                    contentItem: Item {
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: 32; height: 32; radius: 16
-                            color: modelData
-                            border.width: window.penColour === modelData ? 3 : 1
-                            border.color: window.penColour === modelData ? window.accentColor : "#33000000"
-                        }
-                    }
-                    onClicked: {
-                        window.penColour = modelData
-                        window.erasing = false
-                        penColours.close()
-                        window.reader.log("Color del lápiz: " + modelData)
-                    }
-                }
-            }
+        onColoured: (value) => {
+            window.penColour = value
+            window.erasing = false
+            window.reader.log("Color del lápiz: " + value)
+        }
+        onChosen: (name, value) => {
+            if (name === "width") window.penWidth = window.penPoints.indexOf(value)
+            else if (name === "opacity") window.penOpacity = value
+            else if (name === "dashed") window.penDashed = value
+            else window.penFilled = value
+            window.erasing = false
+            window.reader.log("Trazo: " + name + " " + value)
         }
     }
 
@@ -3702,9 +3934,13 @@ ApplicationWindow {
             reportNotice.restart()
         }
         visible: noticeTimer.running
+        enabled: undoable  // only words: touches go on to the page under it
+        function hush() { if (!undoable) noticeTimer.stop() }
         x: (window.width - width) / 2
         width: Math.min(window.width - 24, 560)
-        y: window.height - (window.barsShown ? bottomBar.height : window.safeBottom) - height - 12
+        // At the bottom, near the thumb, unless the card of what is held is there.
+        readonly property real low: window.height - (window.barsShown ? bottomBar.height : window.safeBottom) - height - 12
+        y: markMenu.visible && markMenu.y + markMenu.height > low ? window.topCover + 8 : low
         padding: 4
         leftPadding: 16
         background: Rectangle { color: window.night ? "#e3e4e8" : "#323232"; radius: 8 }

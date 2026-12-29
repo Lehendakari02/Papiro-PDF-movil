@@ -71,7 +71,6 @@ msgstr "Algún deses caracteres non está en ningunha fonte do móbil."
 msgid "Alinear y separar líneas"
 msgstr "Aliñar e separar liñas"
 
-#: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Anotación"
 msgstr "Anotación"
@@ -99,6 +98,10 @@ msgstr "Aquí sae todo o que marques, debuxes ou escribas. Para empezar, deixa o
 #: app/qml/Documents.qml
 msgid "Aquí salen los PDF que abras. Elige uno con «Abrir un PDF», o mándalo desde otra app con «Compartir»."
 msgstr "Aquí saen os PDF que abras. Escolle un con «Abrir un PDF», ou mándao desde outra app con «Compartir»."
+
+#: app/qml/Main.qml
+msgid "Arrastra de un extremo al otro."
+msgstr "Arrastra dun extremo ao outro."
 
 #: app/qml/Main.qml
 msgid "Arrástralo a su sitio. El borde derecho cambia el ancho."
@@ -168,6 +171,7 @@ msgstr "Cambios que non gardaches"
 msgid "Cambios que no guardaste (%1)"
 msgstr "Cambios que non gardaches (%1)"
 
+#: app/qml/ColourPanel.qml
 #: app/qml/Documents.qml
 #: app/qml/FieldEditor.qml
 #: app/qml/Main.qml
@@ -198,7 +202,6 @@ msgstr "CIF / NIF"
 msgid "Claro"
 msgstr "Claro"
 
-#: app/qml/Main.qml
 #: app/qml/TextEditor.qml
 msgid "Color"
 msgstr "Cor"
@@ -218,6 +221,14 @@ msgstr "Compartir o resumo"
 #: app/qml/Main.qml
 msgid "Compartir…"
 msgstr "Compartir…"
+
+#: app/qml/Main.qml
+msgid "Con codo"
+msgstr "Con cóbado"
+
+#: app/qml/LookPanel.qml
+msgid "Con relleno"
+msgstr "Con recheo"
 
 #: app/qml/Main.qml
 msgid "Contraseña"
@@ -285,12 +296,24 @@ msgid "DNI del representante"
 msgstr "DNI do representante"
 
 #: app/qml/Main.qml
+msgid "Doble flecha"
+msgstr "Frecha dobre"
+
+#: app/qml/Main.qml
 msgid "Documento: %1"
 msgstr "Documento: %1"
 
 #: app/qml/Main.qml
 msgid "Documentos PDF (*.pdf)"
 msgstr "Documentos PDF (*.pdf)"
+
+#: app/qml/Main.qml
+msgid "Duplicado"
+msgstr "Duplicado"
+
+#: app/qml/Main.qml
+msgid "Duplicar"
+msgstr "Duplicar"
 
 #: app/qml/Main.qml
 msgid "Editar texto"
@@ -389,7 +412,7 @@ msgstr "Data de hoxe: %1"
 msgid "Fecha de nacimiento"
 msgstr "Data de nacemento"
 
-#: app/qml/Main.qml
+#: app/qml/LookPanel.qml
 msgid "Fino"
 msgstr "Fino"
 
@@ -410,6 +433,10 @@ msgid "Firmar"
 msgstr "Asinar"
 
 #: app/qml/Main.qml
+msgid "Flecha"
+msgstr "Frecha"
+
+#: app/qml/LookPanel.qml
 msgid "Grueso"
 msgstr "Groso"
 
@@ -507,6 +534,10 @@ msgid "Listo"
 msgstr "Feito"
 
 #: app/qml/Main.qml
+msgid "Llave"
+msgstr "Chave"
+
+#: app/qml/Main.qml
 msgid "Lo que has marcado en «%1» todavía no está en el PDF."
 msgstr "O que marcaches en «%1» aínda non está no PDF."
 
@@ -521,6 +552,18 @@ msgstr "O subliñado e anotado, páxina a páxina."
 #: app/qml/MyData.qml
 msgid "Localidad"
 msgstr "Localidade"
+
+#: app/qml/Main.qml
+msgid "Lápiz"
+msgstr "Lapis"
+
+#: app/qml/Main.qml
+msgid "Línea"
+msgstr "Liña"
+
+#: app/qml/LookPanel.qml
+msgid "Línea discontinua"
+msgstr "Liña descontinua"
 
 #: app/qml/Main.qml
 msgid "Marca de visto"
@@ -542,7 +585,7 @@ msgstr "Marcadores"
 msgid "Marcar donde estoy"
 msgstr "Marcar onde estou"
 
-#: app/qml/Main.qml
+#: app/qml/LookPanel.qml
 msgid "Medio"
 msgstr "Medio"
 
@@ -570,6 +613,10 @@ msgstr "Mover o de debaixo"
 #: app/qml/Main.qml
 msgid "Movido"
 msgstr "Movido"
+
+#: app/qml/LookPanel.qml
+msgid "Muy grueso"
+msgstr "Moi groso"
 
 #: app/qml/TextEditor.qml
 msgid "Más sangría"
@@ -674,6 +721,14 @@ msgid "Nota puesta"
 msgstr "Nota posta"
 
 #: app/qml/Main.qml
+msgid "Nube"
+msgstr "Nube"
+
+#: app/qml/LookPanel.qml
+msgid "Opacidad"
+msgstr "Opacidade"
+
+#: app/qml/Main.qml
 msgid "Otra firma"
 msgstr "Outra sinatura"
 
@@ -685,6 +740,10 @@ msgstr "Outra persoa"
 msgid "Otra vez"
 msgstr "Outra vez"
 
+#: app/qml/LookPanel.qml
+msgid "Otro color"
+msgstr "Outra cor"
+
 #: app/qml/Main.qml
 msgid "Palabra completa"
 msgstr "Palabra completa"
@@ -693,6 +752,10 @@ msgstr "Palabra completa"
 msgid "PDF con contraseña"
 msgstr "PDF con contrasinal"
 
+#: app/qml/Main.qml
+msgid "Polígono"
+msgstr "Polígono"
+
 #: app/qml/OutlinePanel.qml
 msgid "Pon un marcador para volver a un sitio de un toque. Se guardan en el PDF y también salen en otros lectores."
 msgstr "Pon un marcador para volver a un sitio cun toque. Gárdanse no PDF e tamén saen noutros lectores."
@@ -700,6 +763,10 @@ msgstr "Pon un marcador para volver a un sitio cun toque. Gárdanse no PDF e tam
 #: app/qml/Main.qml
 msgid "Poner aquí"
 msgstr "Poñer aquí"
+
+#: app/qml/Main.qml
+msgid "Por tramos"
+msgstr "Por treitos"
 
 #: app/qml/MyData.qml
 msgid "Provincia"
@@ -764,9 +831,17 @@ msgstr "Quitar este perfil"
 msgid "Quitar «%1»"
 msgstr "Quitar «%1»"
 
+#: app/qml/Main.qml
+msgid "Quitar última"
+msgstr "Quitar a última"
+
 #: app/qml/MyData.qml
 msgid "Razón social"
 msgstr "Razón social"
+
+#: app/qml/Main.qml
+msgid "Recuadro"
+msgstr "Recadro"
 
 #: app/qml/Main.qml
 msgid "Reemplazar"
@@ -804,6 +879,10 @@ msgstr "Revisa o IBAN: os números non cadran."
 #: app/qml/MyData.qml
 msgid "Revisa el número: la letra o el dígito de control no cuadra."
 msgstr "Revisa o número: a letra ou o díxito de control non cadra."
+
+#: app/qml/Main.qml
+msgid "Rombo"
+msgstr "Rombo"
 
 #: app/qml/Documents.qml
 msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
@@ -902,6 +981,10 @@ msgid "Teléfono"
 msgstr "Teléfono"
 
 #: app/qml/Main.qml
+msgid "Terminar"
+msgstr "Rematar"
+
+#: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Texto"
 msgstr "Texto"
@@ -919,6 +1002,10 @@ msgid "Tildes y mayúsculas"
 msgstr "Tiles e maiúsculas"
 
 #: app/qml/Main.qml
+msgid "Toca cada esquina. Al final, «Terminar»."
+msgstr "Toca cada esquina. Ao final, «Rematar»."
+
+#: app/qml/Main.qml
 msgid "Toca lo tapado para verlo"
 msgstr "Toca o tapado para velo"
 
@@ -934,6 +1021,14 @@ msgstr "Aínda non hai ningunha. A primeira vez que gardas despois de abrir o do
 msgid "Todos"
 msgstr "Todos"
 
+#: app/qml/Main.qml
+msgid "Trazo"
+msgstr "Trazo"
+
+#: app/qml/Main.qml
+msgid "Triángulo"
+msgstr "Triángulo"
+
 #: app/qml/Documents.qml
 #: app/qml/Main.qml
 msgid "Tus documentos"
@@ -942,6 +1037,10 @@ msgstr "Os teus documentos"
 #: app/qml/Main.qml
 msgid "Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2»."
 msgstr "Unha páxina da 1 á %1, ou un sitio: «art. 14», «capítulo II», «3.2»."
+
+#: app/qml/ColourPanel.qml
+msgid "Usar"
+msgstr "Usar"
 
 #: app/qml/Main.qml
 msgid "Ver la contraseña"
@@ -1022,3 +1121,7 @@ msgstr "Volver a esta versión?"
 #: app/qml/OutlinePanel.qml
 msgid "Índice"
 msgstr "Índice"
+
+#: app/qml/Main.qml
+msgid "Óvalo"
+msgstr "Óvalo"

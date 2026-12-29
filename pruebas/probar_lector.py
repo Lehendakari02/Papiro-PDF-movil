@@ -157,11 +157,11 @@ check(s.seen("cambiar-1"), "tocar lo resaltado ofrece otros colores")
 check(s.whole("markMenu"), "el menú cabe entero en la pantalla")
 s.shot("l9-cambiar-color")
 s.tap("cambiar-1", 1)
-now = marks.markAt(19, *place)
+now = s.reader.pieces.hold(19, name)
 check(now["color"] == "#81c784" and now["name"] == name, "un toque lo cambia")
 check(marks.count(19) == 1, "sin dejar el de antes")
 marks.undo()
-check(marks.markAt(19, *place)["color"] == "#ffeb3b", "y se puede deshacer")
+check(s.reader.pieces.hold(19, name)["color"] == "#ffeb3b", "y se puede deshacer")
 marks.undo()
 
 # ---- Android's Back closes every panel, and never the app. ----

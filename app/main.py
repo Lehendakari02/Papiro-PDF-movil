@@ -176,6 +176,7 @@ class Reader(QObject):
         self._marks = Annotations(document, self.lock, Journal(JOURNAL).of(path))
         self._forms = Forms(self._marks, SIGNATURE, MY_DATA)
         self._edits = None
+        self._pieces = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -212,6 +213,14 @@ class Reader(QObject):
             editar.lend_fonts(DATA / "letras")
             self._edits = editar.Edits(self._marks, self.settings)
         return self._edits
+
+    @Property(QObject, constant=True)
+    def pieces(self):
+        """Shapes, and moving and changing what is on the page (app/piezas.py)."""
+        if self._pieces is None:
+            import piezas
+            self._pieces = piezas.Pieces(self._marks)
+        return self._pieces
 
     @Property(int, constant=True)
     def recovered(self):

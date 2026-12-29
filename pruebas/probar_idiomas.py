@@ -7,7 +7,7 @@ import os
 import sys
 
 from pantalla import ROOT, Screen, check, finish, main, wait
-from PySide6.QtCore import QPointF
+from PySide6.QtCore import QPoint, QPointF
 
 from app.core import i18n
 
@@ -96,6 +96,27 @@ for code in CODES:
     s.tap("anotar", 0.8)
     problems["anotar"] = cut()
     s.shot(f"i-{code}-dibujar")
+    s.tap("herramienta", 0.8)
+    problems["herramientas"] = cut()
+    s.shot(f"i-{code}-herramientas")
+    s.tap("herramienta-box", 0.6)
+    s.tap("lapiz-color", 0.8)
+    problems["trazo"] = cut()
+    s.shot(f"i-{code}-trazo")
+    s.back()
+    s.drag([QPoint(80, 200), QPoint(150, 230), QPoint(220, 270)])
+    wait(0.6)
+    s.tap_at(QPoint(150, 200), 1.2)
+    problems["cogido"] = cut()
+    check(s.seen("duplicar"), f"{code}: lo puesto se coge")
+    s.shot(f"i-{code}-cogido")
+    s.tap("borrar", 0.6)
+    s.tap("herramienta", 0.8)
+    s.tap("herramienta-polygon", 0.6)
+    s.tap_at(QPoint(100, 200), 0.6)
+    problems["esquinas"] = cut()
+    s.shot(f"i-{code}-esquinas")
+    s.back()
     s.tap("listo", 0.6)
     s.tap("documento", 0.8)
     s.tap("menu-editar", 1.0)
