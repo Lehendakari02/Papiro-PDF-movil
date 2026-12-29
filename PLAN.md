@@ -54,8 +54,10 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
 3. **Páginas**: ✅ girar, mover (con el dedo o por número), borrar, duplicar, insertar hojas, imágenes u otro PDF, extraer,
    dividir, recortar los bordes, márgenes, números y marca de agua, partir en dos (PR 22). Falta: PDF en blanco, recortar a
    mano, cambiar el tamaño, encabezados, e insertar un PDF con contraseña.
-4. **Leer**: solo el texto, leer en voz alta (voces de Android), desplazamiento automático, contar palabras, capas,
-   volver tras un enlace, girar la vista.
+4. **Leer**: ✅ en voz alta (voces de Android, que no sacan el texto del móvil), solo el texto, desplazamiento automático,
+   contar palabras, capas, volver tras un enlace (PR 23). Falta: seguir leyendo con la pantalla apagada (hace falta un
+   servicio de Android con su aviso) y marcar desde «Solo el texto». Girar la vista no se hace: el móvil ya se tumba,
+   y «Páginas» → «Girar» endereza las torcidas.
 5. **Cámara a PDF y reconocer texto** (M.7) en los cinco idiomas: hay que compilar el motor de Android con Tesseract.
 6. **Tapar datos**, buscar y tapar por tipo de dato, comprimir, contraseña, proteger, preparar para enviar.
 7. **Formularios**: vaciar, guardar y traer sus datos, rellenar en serie, crear formularios.

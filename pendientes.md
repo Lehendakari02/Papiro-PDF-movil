@@ -11,6 +11,7 @@
   prueba sin ellos falló, pero seguramente fue el cierre por el orden de carga (ver «Fallos conocidos»): repetirla.
 - «Imagen» con una foto HEIC (la convierte Android, en Java): comprobarlo en el emulador o en un móvil de verdad.
 - Probar en un móvil de verdad.
+- Leer en voz alta con la pantalla apagada o en otra app: Android la para. Hace falta un servicio en primer plano.
 - M.6, lo que falta: la firma con certificado, más adelante.
 - M.3, lo que falta: la ronda de pulido con el dedo en un móvil de verdad.
 - M.4, lo que falta: guardar también en el archivo de la otra app (pedir permiso de escritura), si hace falta: hoy

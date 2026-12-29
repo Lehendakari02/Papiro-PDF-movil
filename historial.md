@@ -68,3 +68,5 @@ Una línea por PR.
 - PR 22 (29-dic-2026): «Página» sirve también para ordenar el PDF: girar, mover con el dedo, duplicar, borrar, añadir hojas, imágenes u otro
   PDF, sacar páginas a un PDF nuevo, dividirlo, recortar, márgenes para apuntes, números y marca de agua. En uno de 520 páginas, cada
   cambio tarda menos de medio segundo en el ordenador.
+- PR 23 (29-dic-2026): «Lectura» (antes «Aspecto»): leer en voz alta con las voces del móvil, ver solo el texto con la letra al gusto y
+  desplazamiento automático. En el menú del documento, contar palabras y capas de planos y mapas.
