@@ -2024,17 +2024,17 @@ ApplicationWindow {
         })
     }
     // The paragraph being written, just under its editor, if there is room.
-    property real wasAt: -1  // where the page was, to leave it there afterwards
+    property var wasAt: null  // where the page was, to leave it there afterwards
     function showUnder(what, bottom) {
         var item = what ? pages.itemAtIndex(what.page) : null
         if (!item) return
-        if (wasAt < 0) wasAt = pages.contentY
+        if (wasAt === null) wasAt = pages.contentY  // (below 0 at the very top)
         pages.contentY = clampY(item.y + what.box[1] * item.height - bottom - 16)
         settleTimer.restart()
     }
     function showAsBefore() {
-        if (wasAt >= 0) pages.contentY = clampY(wasAt)
-        wasAt = -1
+        if (wasAt !== null) pages.contentY = clampY(wasAt)
+        wasAt = null
         settleTimer.restart()
     }
     function takeParagraph(scenePoint) {
