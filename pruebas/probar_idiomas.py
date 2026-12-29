@@ -164,8 +164,9 @@ for code in CODES:
     wait(0.4)
     problems["editar"] = cut()
     s.shot(f"i-{code}-editar")
-    # (On a phone on its side, only the first one is seen.)
-    s.tap(f"parrafo-{s.page}-{1 if s.window.height() > 500 else 0}", 1.0)
+    # (One of those between the bars: on a phone on its side there is little room.)
+    places = [(name, s.middle(s.item(name)).y()) for name in (f"parrafo-{s.page}-{i}" for i in (1, 0, 2, 3)) if s.item(name)]
+    s.tap(next(name for name, y in places if 70 < y < s.window.height() - 140), 1.0)
     s.tap("lineas", 0.5)
     problems["lineas"] = cut()
     s.shot(f"i-{code}-editar-lineas")

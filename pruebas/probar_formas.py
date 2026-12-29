@@ -113,7 +113,7 @@ def find(name):
 
 
 s.tap_at(edge(box), 1.0)
-check(s.state("picked") is not None and s.seen("marco") and s.seen("asa-0") and s.seen("borrar"), "un toque lo coge")
+check(s.state("picked") is not None and s.item("marco").isVisible() and s.seen("asa-0") and s.seen("borrar"), "un toque lo coge")
 check("Elegido: Recuadro" in LOG, "y dice qué es")
 s.shot("f6-cogido")
 middle = s.middle(s.item("asa-2"))
