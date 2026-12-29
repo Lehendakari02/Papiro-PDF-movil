@@ -12,6 +12,7 @@ from PySide6.QtCore import Q_ARG, QMetaObject, QObject, QPoint, QPointF, QUrl
 
 import leer
 from app.core import i18n, voices
+from app.core.updates import Asset, Release
 
 
 class Silent:
@@ -28,6 +29,10 @@ class Silent:
     def resume(self): pass
     def stop(self): pass
     def close(self): pass
+
+
+def no_network(_url, _seconds):
+    raise OSError("sin red")
 
 
 leer.make_engine = lambda folder: Silent()
@@ -236,6 +241,18 @@ for code in CODES:
         problems[name] = cut()
         s.shot(f"i-{code}-{name}")
         s.back()
+    news = s.reader.news  # (GitHub is not asked: what it would say is put by hand)
+    news._opener = no_network
+    news._release, news._asset = Release("1.10.0", ""), Asset("", "", 148_000_000)
+    s.tap("aspecto", 0.8)
+    s.tap("version", 0.8)
+    for state in ("al-dia", "sin-red", "mirando", "hay", "bajando", "fallo", "instalando"):
+        news._tell(state, 100)
+        wait(0.2)
+        problems[f"version-{state}"] = cut() + ([] if s.whole("version-avisar") else ["fuera de la pantalla"])
+        if state == "hay":
+            s.shot(f"i-{code}-version")
+    s.back()
     s.reader.recognition.looked.emit()  # (made, so that its panel can be seen)
     s.window.recognize()
     wait(1.0)

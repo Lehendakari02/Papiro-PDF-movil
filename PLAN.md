@@ -22,7 +22,7 @@
 - **iPhone, de momento no**, ni web instalable: no se le dedica tiempo. Si el código sirve algún día sin complicar Android, mejor.
 - **Todos los `.apk`, firmados con la misma clave**: sin ella no se puede instalar encima de la versión anterior. Vive en
   Bitwarden y en los secretos de GitHub, NUNCA en el repositorio. El nombre interno (`org.papiropdf.papiropdf`) tampoco cambia ya.
-- **Aviso de versión nueva** en GitHub, como en el ordenador (`app/core/updates.py`), y que se pueda apagar.
+- **Aviso de versión nueva** en GitHub, como en el ordenador (`app/core/updates.py`), y que se pueda apagar. Hecho (`app/novedad.py`).
 - Google pedirá desde 2027 identificarse a quien publique apps, también fuera de su tienda (Papiro-PDF, `PLAN.md`, notas de
   R.5): tenerlo en cuenta; todavía no hay que hacer nada.
 

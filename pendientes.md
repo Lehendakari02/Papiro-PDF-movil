@@ -1,8 +1,8 @@
 # Pendientes
 
-- Reparto (Julen, 29-dic; decisiones en `PLAN.md`, «Cómo se reparte»): firmar siempre con la misma clave (la crea Julen y
-  la guarda en Bitwarden; GitHub la usa como secreto), publicar el `.apk` en las Releases de este repositorio y avisar
-  de versión nueva desde la app.
+- Reparto (Julen, 29-dic; `PLAN.md`, «Cómo se reparte»): falta la clave. La crea Julen en su ordenador, la guarda en Bitwarden y pone los
+  dos secretos en GitHub (README, «Publicar una versión»); su huella, que es pública, va en `android/huella-clave.txt`. Después, un ensayo
+  con una Release marcada como «pre-release» (la app no avisa de esas) antes de la 1.0.0.
 - Arranque (emulador, 25-dic): 7,7 s la primera vez (13,4 antes de la PR 18) y unos 4 s las siguientes. Bajar las siguientes
   (el emulador dice por pasos en qué se va: «Pasos del arranque»).
 - Seguir adelgazando: las fuentes de reserva de MuPDF (chino, japonés, coreano…) son buena parte de `libmupdf.so` (32 MB). Quitarlas

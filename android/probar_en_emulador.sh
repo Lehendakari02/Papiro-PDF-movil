@@ -933,13 +933,47 @@ press escanear-crear 3
 press escanear-nombre-si 5
 desc="y se crea el PDF"; check wait_for "Abierto: Escaneado" 40
 sleep 4; shot escaneado
+# A new version: GitHub is asked for real (over a safe connection, with the
+# authorities of this phone); until one is published, the answer is "none".
+press aspecto 3
+press version 2
+desc="pregunta a GitHub por una versión nueva"; check wait_for "Versión: \(al-dia\|hay\)" 30
+shot version
+adb shell input keyevent KEYCODE_BACK; sleep 2
+# Putting it on, with keys made here: the same one goes over it, another does not.
+key() {  # key NAME: a made-up key of its own
+  openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=Clave de prueba $1" -keyout "/tmp/$1.key" -out "/tmp/$1.crt" 2> /dev/null
+  openssl pkcs12 -export -inkey "/tmp/$1.key" -in "/tmp/$1.crt" -name papiro -passout pass:de-prueba -out "/tmp/$1.p12"
+  openssl x509 -in "/tmp/$1.crt" -noout -fingerprint -sha256 | cut -d= -f2 > "/tmp/$1.huella"
+}
+signed() { PAPIRO_CLAVE="/tmp/$1.p12" PAPIRO_PALABRA=de-prueba bash "$here/firmar_apk.sh" "$apk" "/tmp/$1.apk" "/tmp/${2:-$1}.huella"; }
+refused() { ! "$@"; }
+key una; key otra
+desc="el .apk se firma con una clave"; check signed una
+desc="con otra clave que no es la suya, no se firma"; check refused signed una otra
+signed otra
+signed una
+# Handed over by the app itself: Android's installing screen opens.
+adb push /tmp/una.apk /data/local/tmp/una.apk > /dev/null
+adb shell "run-as $package sh -c 'mkdir -p files/actualizacion && cp /data/local/tmp/una.apk files/actualizacion/Papiro-PDF-9.9.9-x86_64.apk && echo Papiro-PDF-9.9.9-x86_64.apk > files/papiro-instalar.txt'"
+desc="la app le pasa la versión nueva a Android"; check wait_for "Papiro: instalar Papiro-PDF-9.9.9" 10
+sleep 5; shot instalar
+adb shell dumpsys activity activities | grep -m3 -iE "ResumedActivity|packageinstaller"
+installer() { adb shell dumpsys activity activities | grep -iE "ResumedActivity" | grep -qiE "packageinstaller|settings"; }
+desc="y Android pregunta si se instala"; check installer
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb uninstall "$package" > /dev/null
+desc="instalada con una clave"; check adb install /tmp/una.apk
+desc="la misma clave se pone encima"; check adb install -r /tmp/una.apk
+desc="otra clave, no"; check refused adb install -r /tmp/otra.apk
+
 echo "=== tiempos ==="
 log; grep -E "Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
 
 echo "=== registro ==="
 kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
 log
-grep -E "Trozo|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas" /tmp/registro.txt
+grep -E "Trozo|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

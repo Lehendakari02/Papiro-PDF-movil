@@ -147,6 +147,10 @@ msgstr "Ireki PDF bat"
 msgid "Aceptar"
 msgstr "Ados"
 
+#: app/qml/NewsPanel.qml
+msgid "Actualizar (%1 MB)"
+msgstr "Eguneratu (%1 MB)"
+
 #: app/qml/FilesPanel.qml
 msgid "Adjuntado. Guarda para que quede en el PDF."
 msgstr "Erantsita. Gorde PDFan gera dadin."
@@ -154,6 +158,14 @@ msgstr "Erantsita. Gorde PDFan gera dadin."
 #: app/qml/FilesPanel.qml
 msgid "Adjuntar un archivo"
 msgstr "Erantsi fitxategi bat"
+
+#: app/qml/NewsPanel.qml
+msgid "Ahora Android te pide permiso para instalarla. La primera vez tienes que activar «Permitir de esta fuente»."
+msgstr "Orain Androidek instalatzeko baimena eskatzen dizu. Lehenengo aldian «Baimendu iturburu honetakoak» aktibatu behar duzu."
+
+#: app/qml/NewsPanel.qml
+msgid "Ahora no"
+msgstr "Orain ez"
 
 #: app/qml/SendPanel.qml
 msgid "Ahora ocupa %1. Se hace una copia: tu PDF no cambia."
@@ -286,6 +298,10 @@ msgstr "Orrialdearen itxura"
 #: app/qml/RecognizePanel.qml
 msgid "Automático"
 msgstr "Automatikoa"
+
+#: app/qml/NewsPanel.qml
+msgid "Avisar cuando haya una versión nueva"
+msgstr "Abisatu bertsio berria dagoenean"
 
 #: app/qml/ComparePanel.qml
 msgid "Añadido"
@@ -425,6 +441,7 @@ msgstr "Gorde ez zenituen aldaketak (%1)"
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
+#: app/qml/NewsPanel.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
 #: app/qml/ScanScreen.qml
@@ -742,6 +759,10 @@ msgstr "Utzi aukeratzeari"
 #: app/qml/FieldPanel.qml
 msgid "Derecha"
 msgstr "Eskuinean"
+
+#: app/qml/NewsPanel.qml
+msgid "Descargando… %1 %"
+msgstr "Deskargatzen… % %1"
 
 #: app/qml/ScanScreen.qml
 msgid "Descartar"
@@ -1455,6 +1476,14 @@ msgstr "Orrialde batzuk irudiak dira: erabili lehenago «Ezagutu testua», edo e
 msgid "Hay que rellenarlo"
 msgstr "Bete egin behar da"
 
+#: app/qml/Main.qml
+msgid "Hay una versión nueva de Papiro (%1)"
+msgstr "Papiroren bertsio berria dago (%1)"
+
+#: app/qml/NewsPanel.qml
+msgid "Hay una versión nueva: %1"
+msgstr "Bertsio berria dago: %1"
+
 #: app/qml/ScanScreen.qml
 msgid "Haz una foto a cada hoja, mejor sobre algo oscuro. Papiro la endereza y la limpia, sin que salga de tu móvil."
 msgstr "Egin argazki bat orri bakoitzari, hobe gauza ilun baten gainean. Papirok zuzendu eta garbitzen du, zure mugikorretik atera gabe."
@@ -1824,6 +1853,10 @@ msgstr "Dokumentua begiratzen…"
 msgid "Mirando qué páginas son imágenes…"
 msgstr "Zein orrialde diren irudiak begiratzen…"
 
+#: app/qml/NewsPanel.qml
+msgid "Mirando si hay una versión nueva…"
+msgstr "Bertsio berririk dagoen begiratzen…"
+
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
 msgid "Mis datos"
@@ -2013,6 +2046,10 @@ msgstr "Ezin izan da bihurtu."
 msgid "No se ha podido crear el PDF"
 msgstr "Ezin izan da PDFa sortu"
 
+#: app/qml/NewsPanel.qml
+msgid "No se ha podido descargar. Comprueba la conexión a internet y el espacio libre."
+msgstr "Ezin izan da deskargatu. Egiaztatu interneteko konexioa eta leku librea."
+
 #: app/qml/CertificatePanel.qml
 msgid "No se ha podido firmar."
 msgstr "Ezin izan da sinatu."
@@ -2059,6 +2096,10 @@ msgstr "Ezin izan da argazki hori irakurri"
 #: app/qml/CertificatePanel.qml
 msgid "No se ha podido leer ese archivo."
 msgstr "Ezin izan da fitxategi hori irakurri."
+
+#: app/qml/NewsPanel.qml
+msgid "No se ha podido mirar. Comprueba la conexión a internet."
+msgstr "Ezin izan da begiratu. Egiaztatu interneteko konexioa."
 
 #: app/qml/CertificatePanel.qml
 msgid "No se ha podido pedir el sello de tiempo. Mira si hay internet, o firma sin él."
@@ -2584,6 +2625,10 @@ msgstr "Zer jarri behar den hemen"
 msgid "Qué se guarda al marcarla"
 msgstr "Zer gordetzen den markatzean"
 
+#: app/qml/NewsPanel.qml
+msgid "Qué trae"
+msgstr "Zer dakar"
+
 #: app/qml/MyData.qml
 msgid "Razón social"
 msgstr "Sozietatearen izena"
@@ -2988,6 +3033,14 @@ msgstr "%1 taula ditu, bakoitza bere orrian."
 msgid "Tiene 1 tabla."
 msgstr "Taula 1 du."
 
+#: app/qml/NewsPanel.qml
+msgid "Tienes la %1. Se pone encima y no se pierde nada: ni tus PDF ni lo que has marcado."
+msgstr "%1 duzu. Berria gainean jartzen da eta ez da ezer galtzen: ez zure PDFak, ez markatu duzuna."
+
+#: app/qml/NewsPanel.qml
+msgid "Tienes la última versión."
+msgstr "Azken bertsioa duzu."
+
 #: app/qml/Main.qml
 msgid "Tildes y mayúsculas"
 msgstr "Azentuak eta maiuskulak"
@@ -3107,6 +3160,10 @@ msgstr "PDF honetako sinadura batek ez du aldaketa gehiagorik onartzen, ezta bes
 msgid "Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2»."
 msgstr "Orrialde bat, 1etik %1(e)ra, edo leku bat: «art. 14», «II. kapitulua», «3.2»."
 
+#: app/qml/NewsPanel.qml
+msgid "Una vez al día se pregunta a GitHub cuál es la última versión. No se envía nada tuyo."
+msgstr "Egunean behin GitHubi galdetzen zaio zein den azken bertsioa. Ez da zurea den ezer bidaltzen."
+
 #: app/qml/MeasuresPanel.qml
 msgid "Unidad"
 msgstr "Unitatea"
@@ -3149,6 +3206,7 @@ msgstr "Abiadura"
 msgid "Velocidad: %1"
 msgstr "Abiadura: %1"
 
+#: app/qml/Main.qml
 #: app/qml/MeasuresPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Ver"
@@ -3174,6 +3232,10 @@ msgstr "Ikusi adibidezko dokumentu bat"
 msgid "Versiones anteriores"
 msgstr "Aurreko bertsioak"
 
+#: app/qml/Main.qml
+msgid "Versión de Papiro"
+msgstr "Papiroren bertsioa"
+
 #: app/qml/FilesPanel.qml
 msgid "Vienen dentro de este PDF. Abre solo los de quien te fíes."
 msgstr "PDF honen barruan datoz. Ireki fidatzen zaren pertsonenak bakarrik."
@@ -3186,6 +3248,14 @@ msgstr "Itzuli"
 #: app/qml/Main.qml
 msgid "Volver a esta"
 msgstr "Itzuli honetara"
+
+#: app/qml/NewsPanel.qml
+msgid "Volver a intentarlo"
+msgstr "Saiatu berriro"
+
+#: app/qml/NewsPanel.qml
+msgid "Volver a mirar"
+msgstr "Begiratu berriro"
 
 #: app/qml/Documents.qml
 #: app/qml/MyData.qml

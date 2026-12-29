@@ -94,3 +94,5 @@ Una línea por PR.
 - PR 26 (29-dic-2026): «Firmar con certificado», con un archivo .p12 o uno instalado en el móvil: vista en la página o sin ver, en los huecos de firma
   del PDF, con sello de tiempo o cerrando el documento. «Comprobar firmas»: de quién es cada una, cuándo y si vale. Arreglado: el motor pintaba
   una etiqueta naranja «SIGN» sobre los huecos por firmar.
+- PR 26 (29-dic-2026): la app avisa de que hay versión nueva en GitHub, la descarga, la comprueba y se la pasa a Android para instalarla
+  encima. Se puede apagar. Y todo listo para firmar los `.apk` al publicar, a falta de la clave de Julen.

@@ -32,6 +32,9 @@ the copy of the bootstrap that goes into the app, before it is packed:
   screen opens with it.
 - Python can sign with a certificate installed in the phone, whose key never
   leaves Android (files/papiro-certificado.txt).
+- Python can put a new version of the app on (files/papiro-instalar.txt names
+  the .apk, in files/actualizacion, already checked): Android's own installing
+  screen opens and asks.
 - Python can keep the screen on while the page goes by itself or is read
   aloud (files/papiro-despierta.txt).
 - Results of other screens reach Qt: the activity kept them for its own
@@ -135,6 +138,10 @@ RECEIVE = r'''
                     papiroPrint(new File(folder, path));
                     return;
                 }
+                if ("papiro-instalar.txt".equals(path)) {
+                    papiroInstall(new File(folder, path));
+                    return;
+                }
                 if ("papiro-certificado.txt".equals(path)) {
                     papiroCertificate(new File(folder, path));
                     return;
@@ -166,6 +173,29 @@ RECEIVE = r'''
             }
         };
         papiroLeaveWatch.startWatching();
+    }
+
+    // Papiro: a new version of the app, to Android's installing screen. It is
+    // only put over this one if both are signed with the same key.
+    private void papiroInstall(File note) {
+        final String name = papiroRead(note).trim();
+        note.delete();
+        if (name.isEmpty()) return;  // the same order seen twice
+        android.net.Uri uri = new android.net.Uri.Builder().scheme("content")
+                .authority(getPackageName() + ".compartir").appendPath("actualizacion").appendPath(name).build();
+        final Intent install = new Intent(Intent.ACTION_VIEW);
+        install.setDataAndType(uri, "application/vnd.android.package-archive");
+        install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Log.i(TAG, "Papiro: instalar " + name);
+        runOnUiThread(new Runnable() {
+            public void run() {
+                try {
+                    startActivity(install);
+                } catch (Exception e) {
+                    Log.w(TAG, "Papiro: Android no deja instalar", e);
+                }
+            }
+        });
     }
 
     // Papiro: a PDF made by Python, as it is, to Android's printing screen.
@@ -582,7 +612,8 @@ RECEIVE = r'''
 '''
 
 
-# The provider: other apps read files/compartir/NAME, and the camera app
+# The provider: other apps read files/compartir/NAME, Android's installer
+# reads files/actualizacion/NAME, and the camera app
 # writes files/camara/NAME (made empty beforehand), nothing else, only
 # while Android lends them that address (the "Compartir" they were sent).
 PROVIDER = r'''package org.kivy.android;
@@ -600,15 +631,20 @@ import java.io.FileNotFoundException;
 public class PapiroShare extends ContentProvider {
     public boolean onCreate() { return true; }
 
-    private static boolean camera(Uri uri) {
-        return uri.getPathSegments().size() == 2 && "camara".equals(uri.getPathSegments().get(0));
+    private static boolean camera(Uri uri) { return "camara".equals(folder(uri)); }
+
+    private static String folder(Uri uri) {
+        java.util.List<String> parts = uri.getPathSegments();
+        if (parts.size() == 1) return "compartir";
+        if (parts.size() == 2 && ("camara".equals(parts.get(0)) || "actualizacion".equals(parts.get(0)))) return parts.get(0);
+        return null;
     }
 
     private File file(Uri uri) throws FileNotFoundException {
         String name = uri.getLastPathSegment();
-        File folder = new File(getContext().getFilesDir(), camera(uri) ? "camara" : "compartir");
-        if (name == null || name.startsWith(".") || name.contains("/") || uri.getPathSegments().size() != (camera(uri) ? 2 : 1))
+        if (folder(uri) == null || name == null || name.startsWith(".") || name.contains("/"))
             throw new FileNotFoundException(String.valueOf(uri));
+        File folder = new File(getContext().getFilesDir(), folder(uri));
         File file = new File(folder, name);
         if (!file.isFile()) throw new FileNotFoundException(String.valueOf(uri));
         return file;
@@ -677,7 +713,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "11"
+    version = "12"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False

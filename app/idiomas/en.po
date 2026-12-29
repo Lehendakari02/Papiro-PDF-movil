@@ -147,6 +147,10 @@ msgstr "Open a PDF"
 msgid "Aceptar"
 msgstr "OK"
 
+#: app/qml/NewsPanel.qml
+msgid "Actualizar (%1 MB)"
+msgstr "Update (%1 MB)"
+
 #: app/qml/FilesPanel.qml
 msgid "Adjuntado. Guarda para que quede en el PDF."
 msgstr "Attached. Save to keep it in the PDF."
@@ -154,6 +158,14 @@ msgstr "Attached. Save to keep it in the PDF."
 #: app/qml/FilesPanel.qml
 msgid "Adjuntar un archivo"
 msgstr "Attach a file"
+
+#: app/qml/NewsPanel.qml
+msgid "Ahora Android te pide permiso para instalarla. La primera vez tienes que activar «Permitir de esta fuente»."
+msgstr "Android now asks for your permission to install it. The first time you have to turn on “Allow from this source”."
+
+#: app/qml/NewsPanel.qml
+msgid "Ahora no"
+msgstr "Not now"
 
 #: app/qml/SendPanel.qml
 msgid "Ahora ocupa %1. Se hace una copia: tu PDF no cambia."
@@ -286,6 +298,10 @@ msgstr "Look of the page"
 #: app/qml/RecognizePanel.qml
 msgid "Automático"
 msgstr "Automatic"
+
+#: app/qml/NewsPanel.qml
+msgid "Avisar cuando haya una versión nueva"
+msgstr "Tell me when there is a new version"
 
 #: app/qml/ComparePanel.qml
 msgid "Añadido"
@@ -425,6 +441,7 @@ msgstr "Changes you did not save (%1)"
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
+#: app/qml/NewsPanel.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
 #: app/qml/ScanScreen.qml
@@ -742,6 +759,10 @@ msgstr "Stop choosing"
 #: app/qml/FieldPanel.qml
 msgid "Derecha"
 msgstr "Right"
+
+#: app/qml/NewsPanel.qml
+msgid "Descargando… %1 %"
+msgstr "Downloading… %1%"
 
 #: app/qml/ScanScreen.qml
 msgid "Descartar"
@@ -1455,6 +1476,14 @@ msgstr "Some pages are pictures: use “Recognize text” first, or redact with 
 msgid "Hay que rellenarlo"
 msgstr "Must be filled in"
 
+#: app/qml/Main.qml
+msgid "Hay una versión nueva de Papiro (%1)"
+msgstr "There is a new version of Papiro (%1)"
+
+#: app/qml/NewsPanel.qml
+msgid "Hay una versión nueva: %1"
+msgstr "There is a new version: %1"
+
 #: app/qml/ScanScreen.qml
 msgid "Haz una foto a cada hoja, mejor sobre algo oscuro. Papiro la endereza y la limpia, sin que salga de tu móvil."
 msgstr "Take a photo of each sheet, best on something dark. Papiro straightens and cleans it, and it never leaves your phone."
@@ -1824,6 +1853,10 @@ msgstr "Looking at the document…"
 msgid "Mirando qué páginas son imágenes…"
 msgstr "Checking which pages are pictures…"
 
+#: app/qml/NewsPanel.qml
+msgid "Mirando si hay una versión nueva…"
+msgstr "Checking for a new version…"
+
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
 msgid "Mis datos"
@@ -2013,6 +2046,10 @@ msgstr "It could not be converted."
 msgid "No se ha podido crear el PDF"
 msgstr "The PDF could not be created"
 
+#: app/qml/NewsPanel.qml
+msgid "No se ha podido descargar. Comprueba la conexión a internet y el espacio libre."
+msgstr "Could not download it. Check your internet connection and the free space."
+
 #: app/qml/CertificatePanel.qml
 msgid "No se ha podido firmar."
 msgstr "It could not be signed."
@@ -2059,6 +2096,10 @@ msgstr "That photo could not be read"
 #: app/qml/CertificatePanel.qml
 msgid "No se ha podido leer ese archivo."
 msgstr "That file could not be read."
+
+#: app/qml/NewsPanel.qml
+msgid "No se ha podido mirar. Comprueba la conexión a internet."
+msgstr "Could not check. Check your internet connection."
 
 #: app/qml/CertificatePanel.qml
 msgid "No se ha podido pedir el sello de tiempo. Mira si hay internet, o firma sin él."
@@ -2584,6 +2625,10 @@ msgstr "What goes here"
 msgid "Qué se guarda al marcarla"
 msgstr "What is saved when it’s ticked"
 
+#: app/qml/NewsPanel.qml
+msgid "Qué trae"
+msgstr "What's new"
+
 #: app/qml/MyData.qml
 msgid "Razón social"
 msgstr "Company name"
@@ -2988,6 +3033,14 @@ msgstr "It has %1 tables, each on its own sheet."
 msgid "Tiene 1 tabla."
 msgstr "It has 1 table."
 
+#: app/qml/NewsPanel.qml
+msgid "Tienes la %1. Se pone encima y no se pierde nada: ni tus PDF ni lo que has marcado."
+msgstr "You have %1. The new one goes over it and nothing is lost: neither your PDFs nor what you have marked."
+
+#: app/qml/NewsPanel.qml
+msgid "Tienes la última versión."
+msgstr "You have the latest version."
+
 #: app/qml/Main.qml
 msgid "Tildes y mayúsculas"
 msgstr "Accents and capitals"
@@ -3107,6 +3160,10 @@ msgstr "A signature in this PDF allows no more changes, not even another signatu
 msgid "Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2»."
 msgstr "A page from 1 to %1, or a place: “art. 14”, “chapter II”, “3.2”."
 
+#: app/qml/NewsPanel.qml
+msgid "Una vez al día se pregunta a GitHub cuál es la última versión. No se envía nada tuyo."
+msgstr "Once a day, GitHub is asked which is the latest version. Nothing of yours is sent."
+
 #: app/qml/MeasuresPanel.qml
 msgid "Unidad"
 msgstr "Unit"
@@ -3149,6 +3206,7 @@ msgstr "Speed"
 msgid "Velocidad: %1"
 msgstr "Speed: %1"
 
+#: app/qml/Main.qml
 #: app/qml/MeasuresPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Ver"
@@ -3174,6 +3232,10 @@ msgstr "See a sample document"
 msgid "Versiones anteriores"
 msgstr "Previous versions"
 
+#: app/qml/Main.qml
+msgid "Versión de Papiro"
+msgstr "Papiro version"
+
 #: app/qml/FilesPanel.qml
 msgid "Vienen dentro de este PDF. Abre solo los de quien te fíes."
 msgstr "They come inside this PDF. Only open those from people you trust."
@@ -3186,6 +3248,14 @@ msgstr "Back"
 #: app/qml/Main.qml
 msgid "Volver a esta"
 msgstr "Go back to this one"
+
+#: app/qml/NewsPanel.qml
+msgid "Volver a intentarlo"
+msgstr "Try again"
+
+#: app/qml/NewsPanel.qml
+msgid "Volver a mirar"
+msgstr "Check again"
 
 #: app/qml/Documents.qml
 #: app/qml/MyData.qml

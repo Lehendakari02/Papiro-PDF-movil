@@ -8,6 +8,9 @@ on:
     branches: [main]
     paths-ignore: ["**.md"]
   workflow_dispatch:
+  # A version is published: its .apk are made, signed and added to it (job «publicar»).
+  release:
+    types: [published]
 
 jobs:
   gestos:
@@ -269,6 +272,8 @@ jobs:
           key: gradle-${{ matrix.arch }}-${{ hashFiles('android/preparar_pyside.py') }}
           restore-keys: gradle-${{ matrix.arch }}-
       - name: Crear el .apk
+        env:
+          PAPIRO_MODO: ${{ github.event_name == 'release' && 'release' || '' }}
         run: |
           cp pruebas/boe.pdf app/
           # The desktop program's PDF logic (searching, outline...), used as it
@@ -318,7 +323,7 @@ jobs:
     name: App de prueba en el emulador (${{ matrix.arch }})
     needs: apk
     # The phone build (arm64) failing must not hide the emulator test.
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && github.event_name != 'release' }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -351,3 +356,46 @@ jobs:
           # the CPU draws it right.
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash android/probar_en_emulador.sh salida
+
+  publicar:
+    # Papiro-PDF-1.0.0-arm64.apk, signed with Papiro's key, in the version just
+    # published. The key: Bitwarden and two secrets of this repository.
+    name: Firmar y publicar los .apk
+    needs: [gestos, apk]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: papiro-movil-*-apk
+          path: salida
+      - name: Firmar
+        env:
+          CLAVE: ${{ secrets.PAPIRO_ANDROID_CLAVE }}
+          PAPIRO_PALABRA: ${{ secrets.PAPIRO_ANDROID_PALABRA }}
+          PAPIRO_CLAVE: ${{ runner.temp }}/clave.p12
+          ETIQUETA: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(python3 -c "import sys; sys.path.insert(0, 'app'); from version import VERSION; print(VERSION)")
+          if [ "$ETIQUETA" != "v$version" ]; then
+            echo "::error::La versión publicada es $ETIQUETA y app/version.py dice $version"; exit 1
+          fi
+          if [ -z "$CLAVE" ] || [ -z "$PAPIRO_PALABRA" ] || [ ! -s android/huella-clave.txt ]; then
+            echo "::error::Falta la clave de Papiro en los secretos, o su huella en android/huella-clave.txt"; exit 1
+          fi
+          trap 'rm -f "$PAPIRO_CLAVE"' EXIT
+          base64 -d <<< "$CLAVE" > "$PAPIRO_CLAVE"
+          mkdir listos
+          for pair in arm64_v8a:arm64 x86_64:x86_64; do
+            in=$(ls salida/papiro-movil-"${pair%%:*}"-apk/*.apk)
+            bash android/firmar_apk.sh "$in" "listos/Papiro-PDF-$version-${pair##*:}.apk" android/huella-clave.txt
+          done
+          (cd listos && sha256sum ./*.apk | sed 's# \./# #' > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - name: Añadirlos a la versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIQUETA: ${{ github.event.release.tag_name }}
+        run: gh release upload "$ETIQUETA" listos/* --repo "$GITHUB_REPOSITORY"

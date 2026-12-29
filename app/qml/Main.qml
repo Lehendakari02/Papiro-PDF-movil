@@ -118,7 +118,7 @@ ApplicationWindow {
             [scanScreen, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, filesPanel, printPanel, certificatePanel, signaturesPanel, scalePanel, measuresPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, voicePanel, newsPanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, filesPanel, printPanel, certificatePanel, signaturesPanel, scalePanel, measuresPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -3314,6 +3314,15 @@ ApplicationWindow {
     }
     Later { id: textOnly; parent: textHolder; TextOnly { app: window } }
     Later { id: voicePanel; VoicePanel { app: window } }
+    Later { id: newsPanel; NewsPanel { app: window } }
+    // A new version: looked for once the reading is under way, never at the start.
+    Timer { interval: 8000; running: true; onTriggered: window.reader.lookForNews() }
+    Connections {
+        target: window.reader
+        function onNewVersion(version) {
+            notice.offer(qsTr("Hay una versión nueva de Papiro (%1)").arg(version), qsTr("Ver"), () => newsPanel.open())
+        }
+    }
     Later { id: countPanel; CountPanel { app: window } }
     Later { id: layersPanel; LayersPanel { app: window } }
     Later { id: recognizePanel; RecognizePanel { app: window } }
@@ -3547,6 +3556,7 @@ ApplicationWindow {
                 for (var i = 0; i < swatches.count; i++)
                     window.report("papel-" + swatches.itemAt(i).modelData.tone, swatches.itemAt(i).children[0])
                 window.report("idioma", languageRow)
+                window.report("version", versionRow)
                 Array.from(waysToRead.children).forEach((one) => window.report(one.objectName, one))
             }
         }
@@ -3620,17 +3630,35 @@ ApplicationWindow {
                     onClicked: { tones.close(); window.startScrolling() }
                 }
             }
-            ItemDelegate {
-                id: languageRow
-                objectName: "idioma"
+            Grid {
                 width: parent.width
-                height: 52
-                text: qsTr("Idioma")
-                onClicked: { tones.close(); languageMenu.open() }
-                Label {
-                    anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                    text: languageMenu.nameOf(window.reader.language)
-                    color: window.mutedColor
+                columns: waysToRead.columns
+                rowSpacing: 16
+                ItemDelegate {
+                    id: languageRow
+                    objectName: "idioma"
+                    width: parent.width / waysToRead.columns
+                    height: 52
+                    text: qsTr("Idioma")
+                    onClicked: { tones.close(); languageMenu.open() }
+                    Label {
+                        anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                        text: languageMenu.nameOf(window.reader.language)
+                        color: window.mutedColor
+                    }
+                }
+                ItemDelegate {
+                    id: versionRow
+                    objectName: "version"
+                    width: parent.width / waysToRead.columns
+                    height: 52
+                    text: qsTr("Versión de Papiro")
+                    onClicked: { tones.close(); newsPanel.open() }
+                    Label {
+                        anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                        text: window.reader.appVersion
+                        color: window.mutedColor
+                    }
                 }
             }
         }

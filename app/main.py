@@ -47,6 +47,7 @@ import idioma
 from app.core import i18n
 from anotar import Annotations
 from rellenar import Forms
+from version import VERSION
 from documentos import ARRIVING, forget_document, kept_documents, place_received, save_in_place
 
 HERE = Path(__file__).resolve().parent
@@ -186,6 +187,8 @@ class PageImages(QQuickImageProvider):
 class Reader(QObject):
     """What the QML side needs to know about the open document."""
 
+    _news = None  # see news
+
     changed = Signal()
     toneChanged = Signal()
     languageChanged = Signal()
@@ -207,12 +210,15 @@ class Reader(QObject):
     openFailed = Signal(str, str)
     # Another PDF asks for its password: its name, and whether one was tried.
     passwordNeeded = Signal(str, bool)
+    _newsLoaded = Signal()
+    newVersion = Signal(str)  # there is a new version of the app
 
     first = True  # the first PDF shown since the app started
     opened = 0    # PDFs opened so far: each one's images have their own addresses
 
     def __init__(self, document, path, opener=None, lock=None, password=None):
         super().__init__()
+        self._newsLoaded.connect(self._look_for_news)
         self.password = password  # kept while it is open, to search and save
         self.lock = lock or threading.RLock()
         self._marks = Annotations(document, self.lock, Journal(JOURNAL).of(path))
@@ -384,6 +390,27 @@ class Reader(QObject):
             import certificado
             self._certified = certificado.Certified(self, DATA, DOCUMENTS)
         return self._certified
+
+    @Property(QObject, constant=True)
+    def news(self):
+        """A new version of the app (app/novedad.py). One for every PDF opened."""
+        if Reader._news is None:
+            import novedad
+            Reader._news = novedad.News(settings(), DATA)
+            Reader._news.clean()
+        return Reader._news
+
+    def _look_for_news(self):
+        self.news.found.connect(self.newVersion)
+        self.news.look(False)
+
+    @Slot()
+    def lookForNews(self):
+        """Its pieces (secure connections) take a while to load on a slow phone: apart."""
+        def load():
+            import novedad  # noqa: F401
+            self._newsLoaded.emit()
+        threading.Thread(target=load, daemon=True).start()
 
     @Property(QObject, constant=True)
     def sending(self):
@@ -902,6 +929,10 @@ class Reader(QObject):
     def welcome(self):
         """Nothing read yet: the screen offers to open a PDF."""
         return self._welcome
+
+    @Property(str, constant=True)
+    def appVersion(self):
+        return VERSION
 
     # ---- The language (app/idioma.py). ----
     @Property("QVariantList", constant=True)
