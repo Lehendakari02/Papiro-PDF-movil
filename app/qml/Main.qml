@@ -2897,13 +2897,14 @@ ApplicationWindow {
                     }
                 }
             }
-            Column {
+            Grid {
                 id: waysToRead
                 width: parent.width
+                columns: window.height > 420 ? 1 : 2  // on its side, height is what lacks
                 component Way: ItemDelegate {
                     id: way
                     property string iconPath
-                    width: parent.width; height: 52
+                    width: parent.width / waysToRead.columns; height: 52
                     leftPadding: 56
                     Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; path: way.iconPath }
                 }

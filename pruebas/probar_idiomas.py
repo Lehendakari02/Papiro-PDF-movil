@@ -234,9 +234,7 @@ for code in CODES:
             s.tap(step, 1.0)
         problems[name] = cut()
         s.shot(f"i-{code}-{name}")
-        while s.state("backCloses"):
-            s.back()
-            wait(0.3)
+        s.back()
     problems = {where: texts for where, texts in problems.items() if texts}
     check(not problems, f"{code}: todo cabe {problems or ''}")
 check(len({tuple(words) for words in seen.values()}) == len(CODES), f"cada idioma, el suyo {seen}")
