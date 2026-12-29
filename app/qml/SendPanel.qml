@@ -13,6 +13,7 @@ Popup {
     readonly property var work: app.reader.sending
     readonly property var found: work.found
     readonly property bool known: found.size !== undefined
+    readonly property bool held: work.busy
     property var done: null        // the copy, once made
     property string trouble: ""
     property bool form: true

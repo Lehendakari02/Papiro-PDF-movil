@@ -115,10 +115,10 @@ ApplicationWindow {
     readonly property var panels: {
         var within = (later, name) => later.panel === null ? [] : [later.panel[name]]
         return [colourPanel, passwordDialog, saveQuestion, coverQuestion, asideDialog, versionsDialog, linkQuestion].concat(
-            [scanScreen], within(documents, "question"), within(outlinePanel, "rename"), [documents],
+            [scanScreen], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -133,6 +133,7 @@ ApplicationWindow {
             if (openPanel === textEditor) textEditor.panel.finish()  // what was written stays
             else if (openPanel === scanScreen) scanScreen.panel.goBack()
             else if (openPanel === thumbs) thumbs.panel.goBack()  // it has its own panels
+            else if ((openPanel.panel || openPanel).held === true) return  // at work: it closes when it ends
             else openPanel.close()
             reader.log("Atrás cierra: " + name)
         }
@@ -4102,6 +4103,17 @@ ApplicationWindow {
                         onClicked: { docMenu.close(); myData.open() }
                     }
                     MenuEntry {
+                        objectName: "menu-formulario"
+                        visible: window.hasForm
+                        text: qsTr("Datos del formulario…")
+                        onClicked: { docMenu.close(); window.formData() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-serie"
+                        text: qsTr("Rellenar en serie…")
+                        onClicked: { docMenu.close(); seriesPanel.made().ask() }
+                    }
+                    MenuEntry {
                         objectName: "menu-rellenar"
                         visible: window.hasForm
                         text: qsTr("Rellenar con mis datos")
@@ -4225,6 +4237,9 @@ ApplicationWindow {
             }
         }
     }
+    function formData() { formPanel.made().ask() }
+    Later { id: formPanel; FormPanel { app: window; onTold: (text) => notice.show(text, false) } }
+    Later { id: seriesPanel; SeriesPanel { app: window; onTold: (text) => notice.show(text, false) } }
     Later { id: sendPanel; SendPanel { app: window; onKept: notice.show(qsTr("Copia guardada"), false) } }
     FileDialog {
         id: copyPicker

@@ -10,9 +10,17 @@ msgstr "%1 aldaketa"
 msgid "%1 caracteres, %2 sin espacios"
 msgstr "%1 karaktere, %2 zuriunerik gabe"
 
+#: app/qml/SeriesPanel.qml
+msgid "%1 copias, en un solo PDF."
+msgstr "%1 kopia, PDF bakar batean."
+
 #: app/qml/Main.qml
 msgid "%1 de %2"
 msgstr "%1/%2"
+
+#: app/qml/FormPanel.qml
+msgid "%1 de %2 campos rellenos."
+msgstr "%1 / %2 eremu beteta."
 
 #: app/qml/Main.qml
 msgid "%1 huecos rellenados"
@@ -30,6 +38,10 @@ msgstr "%1 MB"
 msgid "%1 palabras"
 msgstr "%1 hitz"
 
+#: app/qml/SeriesPanel.qml
+msgid "%1 PDF, en un archivo .zip."
+msgstr "%1 PDF, .zip fitxategi batean."
+
 #: app/qml/CoverFind.qml
 msgid "%1 páginas"
 msgstr "%1 orrialde"
@@ -41,6 +53,22 @@ msgstr "%1 emaitza"
 #: app/qml/Main.qml
 msgid "%1 sitios cambiados."
 msgstr "%1 leku aldatuta."
+
+#: app/qml/SeriesPanel.qml
+msgid "%1: no se ha podido escribir."
+msgstr "%1: ezin izan da idatzi."
+
+#: app/qml/SeriesPanel.qml
+msgid "%1: «%3» no cabe en «%2», y esa copia no se ha hecho."
+msgstr "%1: «%3» ez da sartzen «%2» lekuan, eta kopia hori ez da egin."
+
+#: app/qml/SeriesPanel.qml
+msgid "%1: «%3» no es un número ni una fecha; «%2» se deja como está escrito."
+msgstr "%1: «%3» ez da zenbakia ez data; «%2» idatzita dagoen bezala uzten da."
+
+#: app/qml/SeriesPanel.qml
+msgid "%1: «%3» no es una opción de «%2»; queda vacío."
+msgstr "%1: «%3» ez da «%2» eremuko aukera bat; hutsik geratzen da."
 
 #: app/qml/Main.qml
 msgid "1 cambio"
@@ -339,7 +367,9 @@ msgstr "Iruzkina ezabatuta"
 msgid "Comentario guardado"
 msgstr "Iruzkina gordeta"
 
+#: app/qml/FormPanel.qml
 #: app/qml/SendPanel.qml
+#: app/qml/SeriesPanel.qml
 msgid "Compartir"
 msgstr "Partekatu"
 
@@ -401,6 +431,10 @@ msgstr "Kopiatu"
 msgid "Copias"
 msgstr "Kopiak"
 
+#: app/qml/SeriesPanel.qml
+msgid "Copias hechas"
+msgstr "Kopiak eginda"
+
 #: app/qml/Conversation.qml
 msgid "Corregido"
 msgstr "Zuzenduta"
@@ -453,6 +487,22 @@ msgstr "Nola zegoen PDFa gorde aurretik. Ukitu bat hartara itzultzeko."
 msgid "Cómo está ahora se guarda también como versión, así que puedes volver."
 msgstr "Orain dagoen bezala ere bertsio gisa gordetzen da; beraz, itzul zaitezke."
 
+#: app/qml/FormPanel.qml
+msgid "Datos del formulario"
+msgstr "Inprimakiaren datuak"
+
+#: app/qml/Main.qml
+msgid "Datos del formulario…"
+msgstr "Inprimakiaren datuak…"
+
+#: app/qml/FormPanel.qml
+msgid "Datos guardados"
+msgstr "Datuak gordeta"
+
+#: app/qml/FormPanel.qml
+msgid "Datos puestos"
+msgstr "Datuak jarrita"
+
 #: app/qml/PagesPanel.qml
 msgid "De la 1 a la %1. Con 0, al principio. También puedes dejar el dedo sobre una y llevarla."
 msgstr "1etik %1(e)ra. 0rekin, hasieran. Hatza baten gainean utzi eta eraman ere egin dezakezu."
@@ -460,6 +510,10 @@ msgstr "1etik %1(e)ra. 0rekin, hasieran. Hatza baten gainean utzi eta eraman ere
 #: app/qml/TextEditor.qml
 msgid "De máquina"
 msgstr "Makinazkoa"
+
+#: app/qml/FormPanel.qml
+msgid "De una tabla con los nombres de los campos en la primera fila, o de un FDF."
+msgstr "Lehen errenkadan eremuen izenak dituen taula batetik, edo FDF batetik."
 
 #: app/qml/PagesPanel.qml
 msgid "Dejar de elegir"
@@ -559,6 +613,10 @@ msgstr "Editatu testua"
 msgid "El del móvil"
 msgstr "Mugikorrarena"
 
+#: app/qml/FormPanel.qml
+msgid "El formulario ya tenía esos datos."
+msgstr "Inprimakiak bazituen datu horiek."
+
 #: app/qml/LayersPanel.qml
 msgid "El PDF se abrirá con estas capas"
 msgstr "PDFa geruza hauekin irekiko da"
@@ -584,6 +642,14 @@ msgstr "Aukeratu"
 msgid "Elegir (%1)"
 msgstr "Aukeratu (%1)"
 
+#: app/qml/FormPanel.qml
+msgid "Elegir archivo"
+msgstr "Aukeratu fitxategia"
+
+#: app/qml/SeriesPanel.qml
+msgid "Elegir la tabla"
+msgstr "Aukeratu taula"
+
 #: app/qml/PagesPanel.qml
 msgid "Elegir un PDF"
 msgstr "Aukeratu PDF bat"
@@ -597,6 +663,10 @@ msgstr "Aukeratu irudi bat"
 #: app/qml/RecognizePanel.qml
 msgid "Empezar"
 msgstr "Hasi"
+
+#: app/qml/FormPanel.qml
+msgid "Empezar de nuevo"
+msgstr "Hasi berriro"
 
 #: app/qml/Main.qml
 msgid "Empieza en una página y acaba en la siguiente: cámbialo a mano con «Editar texto»."
@@ -693,6 +763,18 @@ msgstr "Idatzi hemen"
 msgid "Ese archivo no se puede leer"
 msgstr "Fitxategi hori ezin da irakurri"
 
+#: app/qml/SeriesPanel.qml
+msgid "Ese archivo no se puede leer. Vale una tabla de Excel o CSV, con los nombres en la primera fila."
+msgstr "Fitxategi hori ezin da irakurri. Excel edo CSV taula batek balio du, izenak lehen errenkadan dituela."
+
+#: app/qml/FormPanel.qml
+msgid "Ese archivo no se puede leer. Vale una tabla de Excel o CSV, o un FDF."
+msgstr "Fitxategi hori ezin da irakurri. Excel edo CSV taula batek balio du, edo FDF batek."
+
+#: app/qml/FormPanel.qml
+msgid "Ese archivo no tiene datos."
+msgstr "Fitxategi horrek ez du daturik."
+
 #: app/qml/PagesPanel.qml
 msgid "Ese PDF tiene contraseña"
 msgstr "PDF horrek pasahitza du"
@@ -754,6 +836,10 @@ msgstr "PDF hau sinatuta dago: zerbait estaltzen baduzu, sinadurak ez du balioko
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
 msgstr "PDF hau sinatuta dago: zuk eskatzean bakarrik gordetzen da."
 
+#: app/qml/SeriesPanel.qml
+msgid "Este PDF no tiene campos ni nombres entre llaves, como {Nombre}: no hay dónde poner los datos."
+msgstr "PDF honek ez du eremurik ez giltza arteko izenik, {Nombre} bezalakorik: ez dago datuak non jarri."
+
 #: app/qml/RecognizePanel.qml
 msgid "Este PDF ya tiene su texto: no hace falta."
 msgstr "PDF honek badu bere testua: ez da behar."
@@ -806,6 +892,10 @@ msgstr "Sinatu eta bete"
 msgid "Flecha"
 msgstr "Gezia"
 
+#: app/qml/FormPanel.qml
+msgid "Formulario vacío. «Deshacer» lo devuelve."
+msgstr "Inprimakia hutsik. «Desegin» sakatuta itzultzen da."
+
 #: app/qml/ScanScreen.qml
 msgid "Foto sin retocar"
 msgstr "Ukitu gabeko argazkia"
@@ -849,6 +939,7 @@ msgid "Guarda el PDF tras un rato sin cambios y al salir de la app. Siempre pued
 msgstr "PDFa gordetzen du aldaketarik gabeko tarte baten ondoren eta aplikaziotik irtetean. Beti itzul zaitezke aurreko bertsio batera."
 
 #: app/qml/Main.qml
+#: app/qml/SeriesPanel.qml
 msgid "Guardado"
 msgstr "Gordeta"
 
@@ -857,9 +948,11 @@ msgid "Guardando…"
 msgstr "Gordetzen…"
 
 #: app/qml/Conversation.qml
+#: app/qml/FormPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/SendPanel.qml
+#: app/qml/SeriesPanel.qml
 #: app/qml/SignaturePad.qml
 msgid "Guardar"
 msgstr "Gorde"
@@ -876,6 +969,14 @@ msgstr "Gorde kopia bat"
 #: app/qml/Main.qml
 msgid "Guardar una copia…"
 msgstr "Gorde kopia bat…"
+
+#: app/qml/SeriesPanel.qml
+msgid "Hace una copia de este PDF por cada fila de una tabla de Excel o CSV: un contrato por trabajador, una carta por cliente…"
+msgstr "PDF honen kopia bat egiten du Excel edo CSV taula bateko errenkada bakoitzeko: kontratu bat langileko, gutun bat bezeroko…"
+
+#: app/qml/SeriesPanel.qml
+msgid "Hacer %1 copias"
+msgstr "Egin %1 kopia"
 
 #: app/qml/ScanScreen.qml
 msgid "Hacer foto"
@@ -1005,6 +1106,10 @@ msgstr "Kopia pasahitzik gabe irekiko da."
 msgid "La página sin texto"
 msgstr "Testurik gabeko orrialdea"
 
+#: app/qml/SeriesPanel.qml
+msgid "La tabla tiene %1 filas. Toca un sitio para cambiar su columna."
+msgstr "Taulak %1 errenkada ditu. Ukitu leku bat bere zutabea aldatzeko."
+
 #: app/qml/Main.qml
 msgid "La voz del móvil ha fallado. Prueba otra vez."
 msgstr "Mugikorraren ahotsak huts egin du. Saiatu berriro."
@@ -1104,6 +1209,10 @@ msgstr "Azpimarratutakoa eta oharrak, orrialdez orrialde."
 #: app/qml/MyData.qml
 msgid "Localidad"
 msgstr "Herria"
+
+#: app/qml/SeriesPanel.qml
+msgid "Los datos van a los campos del formulario o donde ponga el nombre de la columna entre llaves, como {Nombre}."
+msgstr "Datuak inprimakiaren eremuetara doaz, edo zutabearen izena giltza artean dagoen lekura, {Nombre} bezala."
 
 #: app/qml/Main.qml
 msgid "Lápiz"
@@ -1303,15 +1412,21 @@ msgstr "Ezin izan da esteka ireki"
 msgid "No se ha podido cambiar el texto"
 msgstr "Ezin izan da testua aldatu"
 
+#: app/qml/FormPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/SendPanel.qml
+#: app/qml/SeriesPanel.qml
 msgid "No se ha podido compartir"
 msgstr "Ezin izan da partekatu"
 
 #: app/qml/ScanScreen.qml
 msgid "No se ha podido crear el PDF"
 msgstr "Ezin izan da PDFa sortu"
+
+#: app/qml/SeriesPanel.qml
+msgid "No se ha podido guardar"
+msgstr "Ezin izan da gorde"
 
 #: app/qml/Main.qml
 #: app/qml/SendPanel.qml
@@ -1329,6 +1444,10 @@ msgstr "Ezin izan da kopia egin."
 #: app/qml/SendPanel.qml
 msgid "No se ha podido hacer más pequeña: sigue pasando de %1 MB."
 msgstr "Ezin izan da txikiagotu: oraindik %1 MB baino gehiago da."
+
+#: app/qml/SeriesPanel.qml
+msgid "No se ha podido hacer ninguna."
+msgstr "Ezin izan da bat ere egin."
 
 #: app/qml/PagesPanel.qml
 msgid "No se ha podido hacer. El PDF sigue como estaba."
@@ -1366,6 +1485,18 @@ msgstr "Ez da daturik aurkitu. Idatzi goian estali nahi duzuna."
 msgid "No se han encontrado letras"
 msgstr "Ez da letrarik aurkitu"
 
+#: app/qml/FormPanel.qml
+msgid "No se han podido guardar los datos"
+msgstr "Ezin izan dira datuak gorde"
+
+#: app/qml/SeriesPanel.qml
+msgid "No se han podido hacer las copias."
+msgstr "Ezin izan dira kopiak egin."
+
+#: app/qml/FormPanel.qml
+msgid "No se han podido poner los datos."
+msgstr "Ezin izan dira datuak jarri."
+
 #: app/qml/PagesPanel.qml
 msgid "No se pueden borrar todas las páginas"
 msgstr "Ezin dira orrialde guztiak ezabatu"
@@ -1377,6 +1508,10 @@ msgstr "Gaua"
 #: app/qml/MyData.qml
 msgid "Nombre"
 msgstr "Izena"
+
+#: app/qml/SeriesPanel.qml
+msgid "Nombre de cada archivo"
+msgstr "Fitxategi bakoitzaren izena"
 
 #: app/qml/OutlinePanel.qml
 msgid "Nombre del marcador"
@@ -1466,6 +1601,10 @@ msgstr "Beste bat"
 msgid "Otra persona"
 msgstr "Beste pertsona bat"
 
+#: app/qml/SeriesPanel.qml
+msgid "Otra tabla"
+msgstr "Beste taula bat"
+
 #: app/qml/SignaturePad.qml
 msgid "Otra vez"
 msgstr "Berriro"
@@ -1492,6 +1631,7 @@ msgid "Para cambiarlo"
 msgstr "Aldatzeko"
 
 #: app/qml/Main.qml
+#: app/qml/SeriesPanel.qml
 msgid "Parar"
 msgstr "Gelditu"
 
@@ -1653,6 +1793,10 @@ msgstr "Testurik gabeko orrialdeak, zenbatzen ez direnak: %1"
 msgid "Párrafo copiado"
 msgstr "Paragrafoa kopiatuta"
 
+#: app/qml/SeriesPanel.qml
+msgid "Que no se puedan cambiar"
+msgstr "Ezin aldatzeko moduan"
+
 #: app/qml/LayersPanel.qml
 msgid "Que se abra así"
 msgstr "Horrela ireki dadila"
@@ -1751,6 +1895,22 @@ msgstr "Berregin"
 msgid "Rellenar con mis datos"
 msgstr "Bete nire datuekin"
 
+#: app/qml/SeriesPanel.qml
+msgid "Rellenar en serie"
+msgstr "Bete seriean"
+
+#: app/qml/Main.qml
+msgid "Rellenar en serie…"
+msgstr "Bete seriean…"
+
+#: app/qml/FormPanel.qml
+msgid "Relleno 1 campo."
+msgstr "Eremu 1 beteta."
+
+#: app/qml/FormPanel.qml
+msgid "Rellenos %1 campos."
+msgstr "%1 eremu beteta."
+
 #: app/qml/OutlinePanel.qml
 msgid "Repasar: tapar lo resaltado"
 msgstr "Errepasatu: estali nabarmendutakoa"
@@ -1795,6 +1955,10 @@ msgstr "Berrikusi zenbakia: letra edo kontrol-digitua ez dator bat."
 #: app/qml/Main.qml
 msgid "Rombo"
 msgstr "Erronboa"
+
+#: app/qml/FormPanel.qml
+msgid "Sacar los datos a un archivo"
+msgstr "Atera datuak fitxategi batera"
 
 #: app/qml/PagesPanel.qml
 msgid "Sacarlas a un PDF nuevo"
@@ -1886,9 +2050,17 @@ msgstr "Hurrengoa"
 msgid "Sin cambiar: %1 (página %2). %3"
 msgstr "Aldatu gabe: %1 (%2. orria). %3"
 
+#: app/qml/SeriesPanel.qml
+msgid "Sin columna"
+msgstr "Zutaberik gabe"
+
 #: app/qml/SendPanel.qml
 msgid "Sin contraseña"
 msgstr "Pasahitzik gabe"
+
+#: app/qml/SeriesPanel.qml
+msgid "Sin hacer: %1."
+msgstr "Egin gabe: %1."
 
 #: app/qml/TextEditor.qml
 msgid "Sin lista"
@@ -1909,6 +2081,10 @@ msgstr "Ezin irakurri: %1"
 #: app/qml/PagesPanel.qml
 msgid "Sin recorte"
 msgstr "Mozketarik gabe"
+
+#: app/qml/FormPanel.qml
+msgid "Sin sitio en este formulario: %1"
+msgstr "Lekurik gabe inprimaki honetan: %1"
 
 #: app/qml/RecognizePanel.qml
 msgid "Solo la página %1"
@@ -2051,6 +2227,10 @@ msgstr "Argazki osoa"
 msgid "Todas"
 msgstr "Guztiak"
 
+#: app/qml/SeriesPanel.qml
+msgid "Todas en un solo PDF"
+msgstr "Guztiak PDF bakar batean"
+
 #: app/qml/Main.qml
 msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."
 msgstr "Oraindik ez dago bat ere. Dokumentua ireki ondoren lehen aldiz gordetzean, nola zegoen gordetzen da aparte."
@@ -2063,6 +2243,10 @@ msgstr "Dokumentu osoa"
 #: app/qml/Main.qml
 msgid "Todos"
 msgstr "Guztiak"
+
+#: app/qml/FormPanel.qml
+msgid "Traer datos de un archivo"
+msgstr "Ekarri datuak fitxategi batetik"
 
 #: app/qml/Main.qml
 msgid "Trazo"
@@ -2092,6 +2276,14 @@ msgstr "Orrialde bat, 1etik %1(e)ra, edo leku bat: «art. 14», «II. kapitulua�
 #: app/qml/ColourPanel.qml
 msgid "Usar"
 msgstr "Erabili"
+
+#: app/qml/FormPanel.qml
+msgid "Vaciar el formulario"
+msgstr "Hustu formularioa"
+
+#: app/qml/FormPanel.qml
+msgid "Vale"
+msgstr "Ados"
 
 #: app/qml/VoicePanel.qml
 msgid "Velocidad"
@@ -2171,6 +2363,22 @@ msgstr "«%1» ez da PDF bat"
 msgid "«%1» no está en el documento"
 msgstr "«%1» ez dago dokumentuan"
 
+#: app/qml/FormPanel.qml
+msgid "«%1»: el formulario no deja cambiarlo."
+msgstr "«%1»: inprimakiak ez du aldatzen uzten."
+
+#: app/qml/FormPanel.qml
+msgid "«%1»: no cabe «%2»."
+msgstr "«%1»: «%2» ez da sartzen."
+
+#: app/qml/FormPanel.qml
+msgid "«%1»: «%2» no es una de sus opciones."
+msgstr "«%1»: «%2» ez da bere aukeretako bat."
+
+#: app/qml/FormPanel.qml
+msgid "«%1»: «%2» no vale ahí."
+msgstr "«%1»: «%2» ez da baliozkoa hor."
+
 #: app/qml/Main.qml
 msgid "¿Abrir el enlace?"
 msgstr "Esteka ireki?"
@@ -2202,6 +2410,10 @@ msgstr "PDF hau kendu?"
 #: app/qml/MyData.qml
 msgid "¿Quitar «%1» y sus datos?"
 msgstr "«%1» eta haren datuak kendu?"
+
+#: app/qml/FormPanel.qml
+msgid "¿Qué fila de la tabla?"
+msgstr "Taulako zein errenkada?"
 
 #: app/qml/Main.qml
 msgid "¿Volver a esta versión?"

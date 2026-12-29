@@ -221,6 +221,7 @@ class Reader(QObject):
         self._recognition = None
         self._covering = None
         self._sending = None
+        self._tables = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -306,6 +307,14 @@ class Reader(QObject):
             import reconocer
             self._recognition = reconocer.Recognition(self, DATA)
         return self._recognition
+
+    @Property(QObject, constant=True)
+    def tables(self):
+        """The data of a form apart, and filling in with a table (app/tablas.py)."""
+        if self._tables is None:
+            import tablas
+            self._tables = tablas.Tables(self, DATA / "tablas")
+        return self._tables
 
     @Property(QObject, constant=True)
     def sending(self):
@@ -891,6 +900,8 @@ class Reader(QObject):
             self._covering.close()
         if self._sending is not None:
             self._sending.close()
+        if self._tables is not None:
+            self._tables.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()

@@ -534,6 +534,13 @@ press cerrar-datos 4
 desc="«Rellenar con mis datos» rellena lo que pide el formulario"; check wait_for "Rellenado con mis datos: 1 huecos" 15
 shot relleno-con-mis-datos
 press documento 3
+press menu-formulario 4
+desc="los datos del formulario salen a un Excel"; shot datos-formulario
+press datos-compartir 5
+check wait_for "Compartir: formulario.xlsx" 15
+shot compartir-datos
+adb shell input keyevent KEYCODE_BACK; sleep 2
+press documento 3
 press menu-firmar 4
 desc="«Firmar» pide dibujar la firma la primera vez"; check wait_for "Sitio papel-firma" 15
 read -r px py <<< "$(place papel-firma)"

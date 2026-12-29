@@ -5,6 +5,7 @@
 
 import os
 import sys
+from pathlib import Path
 
 from pantalla import ROOT, Screen, check, finish, main, wait
 from PySide6.QtCore import Q_ARG, QMetaObject, QObject, QPoint, QPointF, QUrl
@@ -276,6 +277,27 @@ for code in CODES:
     problems["tapar-salir"] = cut()
     s.shot(f"i-{code}-tapar-salir")
     s.tap("tapar-salir", 0.6)
+    s.tap("documento", 1.0)
+    problems["menu"] = cut()
+    s.shot(f"i-{code}-menu")
+    s.back()
+    s.window.formData()  # (the sample has no form: not in its menu)
+    wait(0.8)
+    problems["formulario"] = cut()
+    s.shot(f"i-{code}-formulario")
+    s.back()
+    s.tap("documento", 1.0)
+    s.tap("menu-serie", 1.0)
+    problems["serie"] = cut()
+    s.shot(f"i-{code}-serie")
+    table = Path(s.folder) / f"{code}.csv"
+    table.write_text("Nombre;DNI\nAna;1\nJon;2\n", encoding="utf-8")
+    s.reader.tables.openTable(QUrl.fromLocalFile(str(table)).toString())
+    wait(8, lambda: s.reader.tables.hasTable)
+    wait(0.4)
+    problems["serie-tabla"] = cut()
+    s.shot(f"i-{code}-serie-tabla")
+    s.back()
     s.window.scanPaper(-1)
     wait(0.8)
     problems["escanear"] = cut()

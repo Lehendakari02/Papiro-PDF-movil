@@ -236,6 +236,11 @@ jobs:
           mkdir -p app/papiro/app
           cp papiro/app/__init__.py app/papiro/app/
           cp -r papiro/app/core app/papiro/app/
+          # Excel tables («Datos del formulario», «Rellenar en serie»): Python alone,
+          # the version of the desktop program.
+          pip install --quiet --no-compile --target app/papiro "$(grep -o 'openpyxl==[0-9.]*' papiro/pyproject.toml | head -1)"
+          rm -rf app/papiro/*.dist-info
+          python -c "import sys; sys.path.insert(0, 'app/papiro'); import openpyxl; assert 'papiro' in openpyxl.__file__"
           # What Tesseract knows of each language, to read scanned pages.
           mkdir -p app/papiro/app/recursos/tessdata
           cp papiro/app/recursos/tessdata/*.traineddata app/papiro/app/recursos/tessdata/

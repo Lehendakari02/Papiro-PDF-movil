@@ -79,3 +79,5 @@ Una línea por PR.
   se miran y se tapan todas de una vez, borrando de verdad lo de debajo. Salir con cajas sin tapar, avisa.
 - PR 24 (29-dic-2026): «Preparar para enviar»: una copia con lo rellenado y las firmas fijas, sin datos ocultos, que pese menos o quepa
   en lo que pida la sede, con contraseña (para abrirla o para cambiarla) o en PDF/A. Se guarda o se comparte; el PDF abierto no cambia.
+- PR 24 (29-dic-2026): los datos de un formulario salen a Excel, CSV o FDF y vuelven, y se vacía de una vez; «Rellenar en serie» hace una
+  copia por cada fila de una tabla, en un .zip o en un solo PDF.
