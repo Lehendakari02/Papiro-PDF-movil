@@ -172,6 +172,13 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
           ls "$ANDROID_HOME/ndk"
+          # buildozer downloads Apache Ant from archive.apache.org each time,
+          # though Gradle does all the work, and that server fails some days
+          # (29-dic-2026). Finding its folder there, it does not.
+          ant="$HOME/.buildozer/android/platform/apache-ant-1.9.4"
+          mkdir -p "$(dirname "$ant")"
+          ln -s /usr/share/ant "$ant"
+          "$ant/bin/ant" -version
           # buildozer still looks for the old tools/bin/sdkmanager.
           sudo mkdir -p "$ANDROID_HOME/tools/bin"
           for tool in "$ANDROID_HOME"/cmdline-tools/latest/bin/*; do
