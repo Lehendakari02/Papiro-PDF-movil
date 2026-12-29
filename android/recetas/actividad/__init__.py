@@ -24,6 +24,9 @@ the copy of the bootstrap that goes into the app, before it is packed:
 - Python can have a text said by the phone's voices (files/papiro-voz.txt,
   see app/voces.py): only those that work inside the phone. The manifest asks
   to see Android's voice engines, hidden from apps since Android 11.
+- Python can have a photo taken with the phone's camera app
+  (files/papiro-camara.txt names it, in files/camara): that app writes it
+  there, lent through PapiroShare, so Papiro needs no camera permission.
 - Python can keep the screen on while the page goes by itself or is read
   aloud (files/papiro-despierta.txt).
 - Results of other screens reach Qt: the activity kept them for its own
@@ -130,6 +133,10 @@ RECEIVE = r'''
                     }).start();
                     return;
                 }
+                if ("papiro-camara.txt".equals(path)) {
+                    papiroCamera(new File(folder, path));
+                    return;
+                }
                 if ("papiro-voz.txt".equals(path)) {
                     papiroVoiceOrder(new File(folder, path));
                     return;
@@ -173,6 +180,46 @@ RECEIVE = r'''
             try { new java.io.FileOutputStream(partial).close(); } catch (java.io.IOException again) { }
         }
         partial.renameTo(new File(folder, "foto.salida"));
+    }
+
+    // Papiro: a photo of a sheet, with the phone's own camera app. How it went
+    // is left in files/papiro-camara-hecha.txt: "si", "no" (Back in the
+    // camera) or "sin" (there is no camera app). Android may close Papiro
+    // meanwhile: the answer then comes to the new activity.
+    private static final int PAPIRO_CAMERA = 0x5043;
+
+    private void papiroCamera(File note) {
+        final String name = papiroRead(note).trim();
+        note.delete();
+        if (name.isEmpty()) return;  // the same order seen twice
+        android.net.Uri uri = new android.net.Uri.Builder().scheme("content")
+                .authority(getPackageName() + ".compartir").appendPath("camara").appendPath(name).build();
+        final Intent take = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+        take.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, uri);
+        take.setClipData(android.content.ClipData.newRawUri(name, uri));
+        take.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        runOnUiThread(new Runnable() {
+            public void run() {
+                try {
+                    startActivityForResult(take, PAPIRO_CAMERA);
+                } catch (Exception e) {
+                    Log.w(TAG, "Papiro: sin cámara", e);
+                    papiroCameraTold("sin");
+                }
+            }
+        });
+    }
+
+    private void papiroCameraTold(String how) {
+        File partial = new File(getFilesDir(), "papiro-camara-hecha.txt.parcial");
+        try (java.io.FileWriter writer = new java.io.FileWriter(partial)) {
+            writer.write(how);
+        } catch (Exception e) {
+            Log.w(TAG, "Papiro: cámara sin apuntar", e);
+            return;
+        }
+        partial.renameTo(new File(getFilesDir(), "papiro-camara-hecha.txt"));
+        Log.i(TAG, "Papiro: cámara " + how);
     }
 
     private String papiroRead(File file) {
@@ -393,7 +440,8 @@ RECEIVE = r'''
 '''
 
 
-# The provider: other apps read files/compartir/NAME, nothing else, only
+# The provider: other apps read files/compartir/NAME, and the camera app
+# writes files/camara/NAME (made empty beforehand), nothing else, only
 # while Android lends them that address (the "Compartir" they were sent).
 PROVIDER = r'''package org.kivy.android;
 
@@ -410,10 +458,14 @@ import java.io.FileNotFoundException;
 public class PapiroShare extends ContentProvider {
     public boolean onCreate() { return true; }
 
+    private static boolean camera(Uri uri) {
+        return uri.getPathSegments().size() == 2 && "camara".equals(uri.getPathSegments().get(0));
+    }
+
     private File file(Uri uri) throws FileNotFoundException {
         String name = uri.getLastPathSegment();
-        File folder = new File(getContext().getFilesDir(), "compartir");
-        if (name == null || name.startsWith(".") || name.contains("/") || uri.getPathSegments().size() != 1)
+        File folder = new File(getContext().getFilesDir(), camera(uri) ? "camara" : "compartir");
+        if (name == null || name.startsWith(".") || name.contains("/") || uri.getPathSegments().size() != (camera(uri) ? 2 : 1))
             throw new FileNotFoundException(String.valueOf(uri));
         File file = new File(folder, name);
         if (!file.isFile()) throw new FileNotFoundException(String.valueOf(uri));
@@ -421,11 +473,12 @@ public class PapiroShare extends ContentProvider {
     }
 
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
+        if (camera(uri)) return ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.parseMode(mode));
         if (!"r".equals(mode)) throw new FileNotFoundException("solo lectura");
         return ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
-    public String getType(Uri uri) { return "application/pdf"; }
+    public String getType(Uri uri) { return camera(uri) ? "image/jpeg" : "application/pdf"; }
 
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String order) {
         File file;
@@ -474,7 +527,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "7"
+    version = "8"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
@@ -492,7 +545,8 @@ class ActivityRecipe(PythonRecipe):
                             NEW_INTENT + "        setIntent(intent);\n        papiroReceive(intent);\n",
                             "onNewIntent")
         text = replace_once(text, RESULT,
-                            RESULT + "        super.onActivityResult(requestCode, resultCode, intent);\n",
+                            RESULT + "        super.onActivityResult(requestCode, resultCode, intent);\n"
+                            "        if (requestCode == PAPIRO_CAMERA) papiroCameraTold(resultCode == RESULT_OK ? \"si\" : \"no\");\n",
                             "onActivityResult")
         activity.unlink()  # it may be a link to python-for-android's own copy
         activity.write_text(text, encoding="utf-8")

@@ -115,7 +115,7 @@ ApplicationWindow {
     readonly property var panels: {
         var within = (later, name) => later.panel === null ? [] : [later.panel[name]]
         return [colourPanel, passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion].concat(
-            within(documents, "question"), within(outlinePanel, "rename"), [documents],
+            [scanScreen], within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
              tones, voicePanel, countPanel, layersPanel, toolTray, penColours, pieceLook, results, outlinePanel])
@@ -131,6 +131,7 @@ ApplicationWindow {
         if (openPanel !== null) {
             var name = (openPanel.panel || openPanel).objectName
             if (openPanel === textEditor) textEditor.panel.finish()  // what was written stays
+            else if (openPanel === scanScreen) scanScreen.panel.goBack()
             else if (openPanel === thumbs) thumbs.panel.goBack()  // it has its own panels
             else openPanel.close()
             reader.log("Atrás cierra: " + name)
@@ -240,6 +241,7 @@ ApplicationWindow {
     Component.onCompleted: {
         reportBars.restart()
         if (reader.welcome) documents.made().greet()
+        if (reader.scanHalfway) { scanPaper(-1); reader.scan.goOn() }
         if (reader.startPage > 0 || reader.startPlace.length === 4) restore.start()
         if (reader.recovered > 0)
             notice.show(reader.recovered === 1 ? qsTr("Se ha recuperado 1 cambio sin guardar")
@@ -1457,6 +1459,7 @@ ApplicationWindow {
         copy: "M9 9h11v11H9z M15 9V4H4v11h5",
         note: "M4 4.5h16v11.500h-9l-4 4v-4H4z",
         link: "M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1 M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1",
+        camera: "M4 8h4l1.500-2.500h5L16 8h4v11H4z M12 10a3.200 3.200 0 1 1 0 6.400a3.200 3.200 0 1 1 0-6.400z",
         turn: "M19 12a7 7 0 1 1-2.500-5.400 M17 3v4h-4",
         swap: "M4 8.5h14 M14.5 5l3.5 3.5l-3.5 3.5 M20 15.5H6 M9.5 12l-3.5 3.5l3.5 3.5",
         grid: "M4.5 4.5h6v6h-6z M13.5 4.5h6v6h-6z M4.5 13.5h6v6h-6z M13.5 13.5h6v6h-6z",
@@ -2288,7 +2291,7 @@ ApplicationWindow {
     Later { id: outlinePanel; OutlinePanel { app: window; page: pages.currentPage } }
     Later { id: fieldEditor; FieldEditor { app: window } }
     Later { id: signaturePad; SignaturePad { app: window; onKept: window.startPlacing(kind) } }
-    Later { id: documents; Documents { app: window; onChooseAnother: picker.open() } }
+    Later { id: documents; Documents { app: window; onChooseAnother: picker.open(); onScanPaper: window.scanPaper(-1) } }
     Later {
         id: myData
         MyData {
@@ -2682,6 +2685,10 @@ ApplicationWindow {
     Later { id: voicePanel; VoicePanel { app: window } }
     Later { id: countPanel; CountPanel { app: window } }
     Later { id: layersPanel; LayersPanel { app: window } }
+    Later { id: scanScreen; ScanScreen { app: window } }
+    function scanPaper(at) { scanScreen.made().begin(at) }  // at: -1, a new PDF
+    // The sheets scanned are in the PDF that is open: their photos can go.
+    function scanPlaced() { if (scanScreen.panel !== null && scanScreen.panel.into >= 0) { scanScreen.panel.into = -1; reader.scan.forget() } }
     // Every page again, as it is now (other layers).
     function drawAgain() {
         var copy = Object.assign({}, revisions)

@@ -217,6 +217,7 @@ class Reader(QObject):
         self._links = None
         self._page_work = None
         self._reading = None
+        self._scan = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -294,6 +295,20 @@ class Reader(QObject):
             import leer
             self._reading = leer.Reading(self, DATA)
         return self._reading
+
+    @Property(QObject, constant=True)
+    def scan(self):
+        """Photos of paper turned into a PDF (app/escanear.py)."""
+        if self._scan is None:
+            import escanear
+            self._scan = escanear.Scan(self, DATA, DOCUMENTS)
+        return self._scan
+
+    @Property(bool, constant=True)
+    def scanHalfway(self):
+        """Android closed the app in the middle of a scan (the camera was open, say)."""
+        kept = (DATA / "escaneando" / "lista.json", DATA / "camara")
+        return any(place.exists() for place in kept) and self.scan.halfway
 
     @Slot(str, int, float, float, str, float, float)
     def putImage(self, url, page, fx, fy, what, wide, high):
@@ -836,6 +851,8 @@ class Reader(QObject):
         self._place += 1
         if self._reading is not None:
             self._reading.close()
+        if self._scan is not None:
+            self._scan.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()
