@@ -83,3 +83,5 @@ Una línea por PR.
   copia por cada fila de una tabla, en un .zip o en un solo PDF.
 - PR 24 (29-dic-2026): «Crear formulario»: con el dedo se ponen campos de texto, casillas, opciones, listas, fechas y huecos de firma en
   cualquier PDF, se mueven y se cambian; «Buscar huecos» los pone solo en todas las páginas, y un «Deshacer» los quita.
+- PR 25 (29-dic-2026): «Convertir»: el PDF sale como Word, PowerPoint, Excel (sus tablas), texto o una imagen por página, y se sacan sus
+  fotos; todas las páginas, una o algunas, para guardar o compartir. Si es un escaneado sin texto, lleva a «Reconocer texto».

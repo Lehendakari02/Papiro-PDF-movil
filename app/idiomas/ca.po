@@ -46,6 +46,10 @@ msgstr "%1 PDF, en un fitxer .zip."
 msgid "%1 páginas"
 msgstr "%1 pàgines"
 
+#: app/qml/ConvertPanel.qml
+msgid "%1 páginas son fotos, sin texto: pasa antes «Reconocer texto» para tenerlas escritas."
+msgstr "%1 pàgines són fotos, sense text: passa abans «Reconèixer el text» per tenir-les escrites."
+
 #: app/qml/Main.qml
 msgid "%1 resultados"
 msgstr "%1 resultats"
@@ -77,6 +81,10 @@ msgstr "1 canvi"
 #: app/qml/Main.qml
 msgid "1 hueco rellenado"
 msgstr "1 camp emplenat"
+
+#: app/qml/ConvertPanel.qml
+msgid "1 página es una foto, sin texto: pasa antes «Reconocer texto» para tenerla escrita."
+msgstr "1 pàgina és una foto, sense text: passa abans «Reconèixer el text» per tenir-la escrita."
 
 #: app/qml/Main.qml
 msgid "1 sitio cambiado."
@@ -123,6 +131,10 @@ msgstr "D'acord"
 #: app/qml/SendPanel.qml
 msgid "Ahora ocupa %1. Se hace una copia: tu PDF no cambia."
 msgstr "Ara ocupa %1. Es fa una còpia: el teu PDF no canvia."
+
+#: app/qml/ConvertPanel.qml
+msgid "Algunas"
+msgstr "Algunes"
 
 #: app/qml/Main.qml
 msgid "Alguno de esos caracteres no está en ninguna letra del móvil."
@@ -289,6 +301,14 @@ msgstr "Cercar buits"
 msgid "Buscar y reemplazar"
 msgstr "Cercar i substituir"
 
+#: app/qml/ConvertPanel.qml
+msgid "Cada página, en su propia hoja"
+msgstr "Cada pàgina, en el seu propi full"
+
+#: app/qml/ConvertPanel.qml
+msgid "Cada página, una imagen"
+msgstr "Cada pàgina, una imatge"
+
 #: app/qml/Main.qml
 msgid "Cambiado. Alguna letra no está en la fuente del documento y va en %1."
 msgstr "Canviat. Alguna lletra no és a la font del document i va en %1."
@@ -397,6 +417,7 @@ msgstr "Comentari esborrat"
 msgid "Comentario guardado"
 msgstr "Comentari desat"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/FormPanel.qml
 #: app/qml/SendPanel.qml
 #: app/qml/SeriesPanel.qml
@@ -418,6 +439,10 @@ msgstr "Amb vora"
 #: app/qml/Main.qml
 msgid "Con codo"
 msgstr "Amb colze"
+
+#: app/qml/ConvertPanel.qml
+msgid "Con mis marcas y lo que he escrito"
+msgstr "Amb les meves marques i el que he escrit"
 
 #: app/qml/LookPanel.qml
 msgid "Con relleno"
@@ -448,6 +473,18 @@ msgstr "Contrasenya"
 #: app/qml/SendPanel.qml
 msgid "Contraseña, de 4 letras o más"
 msgstr "Contrasenya, de 4 lletres o més"
+
+#: app/qml/ConvertPanel.qml
+msgid "Convertido"
+msgstr "Convertit"
+
+#: app/qml/ConvertPanel.qml
+msgid "Convertir"
+msgstr "Convertir"
+
+#: app/qml/Main.qml
+msgid "Convertir a Word, foto…"
+msgstr "Convertir a Word, foto…"
 
 #: app/qml/Main.qml
 msgid "Copia guardada"
@@ -767,6 +804,10 @@ msgstr "Aquesta no és la contrasenya. Torna-ho a provar amb «%1»."
 msgid "Esa imagen no se puede leer"
 msgstr "Aquesta imatge no es pot llegir"
 
+#: app/qml/ConvertPanel.qml
+msgid "Esas páginas son fotos, sin texto. Pasa antes «Reconocer texto»."
+msgstr "Aquestes pàgines són fotos, sense text. Passa abans «Reconèixer el text»."
+
 #: app/qml/ScanScreen.qml
 msgid "Escaneado"
 msgstr "Escanejat"
@@ -787,6 +828,10 @@ msgstr "Escriu la contrasenya de «%1»."
 #: app/qml/Main.qml
 msgid "Escribe la nota"
 msgstr "Escriu la nota"
+
+#: app/qml/ConvertPanel.qml
+msgid "Escribe las páginas así: 1-3, 7. Tiene %1."
+msgstr "Escriu les pàgines així: 1-3, 7. En té %1."
 
 #: app/qml/Main.qml
 msgid "Escribe lo que buscas"
@@ -836,6 +881,10 @@ msgstr "Aquest text està inclinat: no es pot canviar."
 #: app/qml/Main.qml
 msgid "Ese texto ya no está ahí. Toca el párrafo otra vez."
 msgstr "Aquest text ja no hi és. Torna a tocar el paràgraf."
+
+#: app/qml/ConvertPanel.qml
+msgid "Esta"
+msgstr "Aquesta"
 
 #: app/qml/Main.qml
 msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
@@ -901,6 +950,10 @@ msgstr "Aquest PDF ja té el seu text: no cal."
 #: app/qml/PagesPanel.qml
 msgid "Este tiene %1. Se queda como está."
 msgstr "Aquest en té %1. Es queda com està."
+
+#: app/qml/ConvertPanel.qml
+msgid "Excel, solo las tablas"
+msgstr "Excel, només les taules"
 
 #: app/qml/Main.qml
 msgid "Fecha"
@@ -1010,6 +1063,7 @@ msgid "Guardando…"
 msgstr "S'està desant…"
 
 #: app/qml/Conversation.qml
+#: app/qml/ConvertPanel.qml
 #: app/qml/FormPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -1236,6 +1290,10 @@ msgstr "Lletra més gran"
 msgid "Letra más pequeña"
 msgstr "Lletra més petita"
 
+#: app/qml/ConvertPanel.qml
+msgid "Ligera"
+msgstr "Lleugera"
+
 #: app/qml/Main.qml
 #: app/qml/TextEditor.qml
 msgid "Lista"
@@ -1431,6 +1489,10 @@ msgstr "Negreta"
 msgid "Ninguna"
 msgstr "Cap"
 
+#: app/qml/ConvertPanel.qml
+msgid "Nitidez"
+msgstr "Nitidesa"
+
 #: app/qml/Main.qml
 msgid "No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo."
 msgstr "No cap en aquesta pàgina: no s'ha canviat res. Escurça'l o treu alguna cosa de sota."
@@ -1463,6 +1525,10 @@ msgstr "No hi ha camps buits que demanin aquestes dades."
 msgid "No hay nada que cambiar"
 msgstr "No hi ha res per canviar"
 
+#: app/qml/ConvertPanel.qml
+msgid "No hay ninguna foto en esas páginas."
+msgstr "No hi ha cap foto en aquestes pàgines."
+
 #: app/qml/Main.qml
 msgid "No hay voz en este idioma (%1). Lee la más parecida."
 msgstr "No hi ha veu en aquest idioma (%1). Llegeix la més semblant."
@@ -1483,6 +1549,10 @@ msgstr "No emplenar"
 msgid "No se encuentra «%1»"
 msgstr "No es troba «%1»"
 
+#: app/qml/ConvertPanel.qml
+msgid "No se ha encontrado ninguna tabla."
+msgstr "No s’ha trobat cap taula."
+
 #: app/qml/Main.qml
 msgid "No se ha encontrado ningún hueco. Ponlos con un toque."
 msgstr "No s’ha trobat cap buit. Posa els camps amb un toc."
@@ -1499,6 +1569,7 @@ msgstr "No s’ha pogut canviar"
 msgid "No se ha podido cambiar el texto"
 msgstr "No s'ha pogut canviar el text"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/FormPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -1507,10 +1578,15 @@ msgstr "No s'ha pogut canviar el text"
 msgid "No se ha podido compartir"
 msgstr "No s'ha pogut compartir"
 
+#: app/qml/ConvertPanel.qml
+msgid "No se ha podido convertir."
+msgstr "No s’ha pogut convertir."
+
 #: app/qml/ScanScreen.qml
 msgid "No se ha podido crear el PDF"
 msgstr "No s'ha pogut crear el PDF"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/SeriesPanel.qml
 msgid "No se ha podido guardar"
 msgstr "No s'ha pogut desar"
@@ -1617,6 +1693,7 @@ msgstr "Nom del PDF"
 msgid "Nombre del perfil"
 msgstr "Nom del perfil"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/DressDialog.qml
 #: app/qml/TextEditor.qml
 msgid "Normal"
@@ -1705,6 +1782,7 @@ msgstr "Una altra persona"
 msgid "Otra tabla"
 msgstr "Una altra taula"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/SignaturePad.qml
 msgid "Otra vez"
 msgstr "Una altra vegada"
@@ -1730,6 +1808,11 @@ msgstr "Per obrir-lo"
 msgid "Para cambiarlo"
 msgstr "Per canviar-lo"
 
+#: app/qml/ConvertPanel.qml
+msgid "Para imprimir"
+msgstr "Per imprimir"
+
+#: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
 #: app/qml/SeriesPanel.qml
 msgid "Parar"
@@ -1791,6 +1874,10 @@ msgstr "S’està posant la imatge…"
 #: app/qml/CoverFind.qml
 msgid "Por comprobar"
 msgstr "Per comprovar"
+
+#: app/qml/ConvertPanel.qml
+msgid "Por ejemplo: 1-3, 7"
+msgstr "Per exemple: 1-3, 7"
 
 #: app/qml/Main.qml
 msgid "Por tramos"
@@ -1860,6 +1947,7 @@ msgstr "Pàgina %1"
 msgid "página %1"
 msgstr "pàgina %1"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/Documents.qml
 msgid "Página %1 de %2"
 msgstr "Pàgina %1 de %2"
@@ -1873,6 +1961,7 @@ msgstr "Pàgina o article"
 msgid "Página {0}"
 msgstr "Pàgina {0}"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Páginas"
 msgstr "Pàgines"
@@ -1987,6 +2076,7 @@ msgstr "Què es desa en marcar-la"
 msgid "Razón social"
 msgstr "Raó social"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
 #: app/qml/RecognizePanel.qml
 msgid "Reconocer texto"
@@ -2084,6 +2174,10 @@ msgstr "Rombe"
 #: app/qml/FormPanel.qml
 msgid "Sacar los datos a un archivo"
 msgstr "Treure les dades a un fitxer"
+
+#: app/qml/ConvertPanel.qml
+msgid "Sacar sus fotos"
+msgstr "Treure’n les fotos"
 
 #: app/qml/PagesPanel.qml
 msgid "Sacarlas a un PDF nuevo"
@@ -2227,6 +2321,10 @@ msgstr "Només la pàgina %1"
 msgid "Solo se puede mover dentro de su página"
 msgstr "Només es pot moure dins de la seva pàgina"
 
+#: app/qml/ConvertPanel.qml
+msgid "Son %1 imágenes, juntas en un .zip."
+msgstr "Són %1 imatges, juntes en un .zip."
+
 #: app/qml/VoicePanel.qml
 msgid "Son las voces de tu móvil: el texto no sale de él. Se añaden más en los ajustes de Android, en «Salida de texto a voz»."
 msgstr "Són les veus del teu mòbil: el text no en surt. Se n’afegeixen més als ajustos d’Android, a «Sortida de text a veu»."
@@ -2311,6 +2409,7 @@ msgstr "Telèfons"
 msgid "Terminar"
 msgstr "Acabar"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Texto"
@@ -2336,9 +2435,21 @@ msgstr "Text reconegut en %1 pàgines"
 msgid "Texto reconocido en 1 página"
 msgstr "Text reconegut en 1 pàgina"
 
+#: app/qml/ConvertPanel.qml
+msgid "Tiene %1 tablas, cada una en su hoja."
+msgstr "Té %1 taules, cadascuna al seu full."
+
+#: app/qml/ConvertPanel.qml
+msgid "Tiene 1 tabla."
+msgstr "Té 1 taula."
+
 #: app/qml/Main.qml
 msgid "Tildes y mayúsculas"
 msgstr "Accents i majúscules"
+
+#: app/qml/ConvertPanel.qml
+msgid "Tipo de imagen"
+msgstr "Tipus d'imatge"
 
 #: app/qml/TextEditor.qml
 msgid "Tipo de letra"
@@ -2376,6 +2487,10 @@ msgstr "Tota la foto"
 msgid "Todas"
 msgstr "Totes"
 
+#: app/qml/ConvertPanel.qml
+msgid "Todas (%1)"
+msgstr "Totes (%1)"
+
 #: app/qml/SeriesPanel.qml
 msgid "Todas en un solo PDF"
 msgstr "Totes en un sol PDF"
@@ -2408,6 +2523,10 @@ msgstr "Triangle"
 #: app/qml/Conversation.qml
 msgid "Tu nombre (si quieres que se vea)"
 msgstr "El teu nom (si vols que es vegi)"
+
+#: app/qml/ConvertPanel.qml
+msgid "Tu PDF no ha cambiado."
+msgstr "El teu PDF no ha canviat."
 
 #: app/qml/Documents.qml
 #: app/qml/Main.qml

@@ -223,6 +223,7 @@ class Reader(QObject):
         self._sending = None
         self._tables = None
         self._designer = None
+        self._converting = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -324,6 +325,14 @@ class Reader(QObject):
             import disenar
             self._designer = disenar.Designer(self)
         return self._designer
+
+    @Property(QObject, constant=True)
+    def converting(self):
+        """The PDF as a Word document, slides, pictures… (app/convertir.py)."""
+        if self._converting is None:
+            import convertir
+            self._converting = convertir.Converting(self, DATA / "convertir")
+        return self._converting
 
     @Property(QObject, constant=True)
     def sending(self):
@@ -913,6 +922,8 @@ class Reader(QObject):
             self._tables.close()
         if self._designer is not None:
             self._designer.close()
+        if self._converting is not None:
+            self._converting.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()

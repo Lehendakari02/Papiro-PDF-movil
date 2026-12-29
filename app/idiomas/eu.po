@@ -46,6 +46,10 @@ msgstr "%1 PDF, .zip fitxategi batean."
 msgid "%1 páginas"
 msgstr "%1 orrialde"
 
+#: app/qml/ConvertPanel.qml
+msgid "%1 páginas son fotos, sin texto: pasa antes «Reconocer texto» para tenerlas escritas."
+msgstr "%1 orri argazkiak dira, testurik gabe: erabili aurretik «Ezagutu testua», idatzita izateko."
+
 #: app/qml/Main.qml
 msgid "%1 resultados"
 msgstr "%1 emaitza"
@@ -77,6 +81,10 @@ msgstr "Aldaketa bat"
 #: app/qml/Main.qml
 msgid "1 hueco rellenado"
 msgstr "Eremu bat beteta"
+
+#: app/qml/ConvertPanel.qml
+msgid "1 página es una foto, sin texto: pasa antes «Reconocer texto» para tenerla escrita."
+msgstr "Orri 1 argazkia da, testurik gabe: erabili aurretik «Ezagutu testua», idatzita izateko."
 
 #: app/qml/Main.qml
 msgid "1 sitio cambiado."
@@ -123,6 +131,10 @@ msgstr "Ados"
 #: app/qml/SendPanel.qml
 msgid "Ahora ocupa %1. Se hace una copia: tu PDF no cambia."
 msgstr "Orain %1 hartzen du. Kopia bat egiten da: zure PDFa ez da aldatzen."
+
+#: app/qml/ConvertPanel.qml
+msgid "Algunas"
+msgstr "Batzuk"
 
 #: app/qml/Main.qml
 msgid "Alguno de esos caracteres no está en ninguna letra del móvil."
@@ -289,6 +301,14 @@ msgstr "Bilatu hutsuneak"
 msgid "Buscar y reemplazar"
 msgstr "Bilatu eta ordeztu"
 
+#: app/qml/ConvertPanel.qml
+msgid "Cada página, en su propia hoja"
+msgstr "Orri bakoitza, bere orrialdean"
+
+#: app/qml/ConvertPanel.qml
+msgid "Cada página, una imagen"
+msgstr "Orri bakoitza, irudi bat"
+
 #: app/qml/Main.qml
 msgid "Cambiado. Alguna letra no está en la fuente del documento y va en %1."
 msgstr "Aldatuta. Letraren bat ez dago dokumentuaren letra-tipoan, eta %1 erabili da."
@@ -397,6 +417,7 @@ msgstr "Iruzkina ezabatuta"
 msgid "Comentario guardado"
 msgstr "Iruzkina gordeta"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/FormPanel.qml
 #: app/qml/SendPanel.qml
 #: app/qml/SeriesPanel.qml
@@ -418,6 +439,10 @@ msgstr "Ertzarekin"
 #: app/qml/Main.qml
 msgid "Con codo"
 msgstr "Ukondoduna"
+
+#: app/qml/ConvertPanel.qml
+msgid "Con mis marcas y lo que he escrito"
+msgstr "Nire markekin eta idatzi dudanarekin"
 
 #: app/qml/LookPanel.qml
 msgid "Con relleno"
@@ -448,6 +473,18 @@ msgstr "Pasahitza"
 #: app/qml/SendPanel.qml
 msgid "Contraseña, de 4 letras o más"
 msgstr "Pasahitza, 4 letra edo gehiago"
+
+#: app/qml/ConvertPanel.qml
+msgid "Convertido"
+msgstr "Bihurtuta"
+
+#: app/qml/ConvertPanel.qml
+msgid "Convertir"
+msgstr "Bihurtu"
+
+#: app/qml/Main.qml
+msgid "Convertir a Word, foto…"
+msgstr "Bihurtu: Word, argazkia…"
 
 #: app/qml/Main.qml
 msgid "Copia guardada"
@@ -767,6 +804,10 @@ msgstr "Pasahitz hori ez da. Saiatu berriro «%1» irekitzen."
 msgid "Esa imagen no se puede leer"
 msgstr "Irudi hori ezin da irakurri"
 
+#: app/qml/ConvertPanel.qml
+msgid "Esas páginas son fotos, sin texto. Pasa antes «Reconocer texto»."
+msgstr "Orri horiek argazkiak dira, testurik gabe. Erabili aurretik «Ezagutu testua»."
+
 #: app/qml/ScanScreen.qml
 msgid "Escaneado"
 msgstr "Eskaneatua"
@@ -787,6 +828,10 @@ msgstr "Idatzi «%1» dokumentuaren pasahitza."
 #: app/qml/Main.qml
 msgid "Escribe la nota"
 msgstr "Idatzi oharra"
+
+#: app/qml/ConvertPanel.qml
+msgid "Escribe las páginas así: 1-3, 7. Tiene %1."
+msgstr "Idatzi orriak honela: 1-3, 7. %1 ditu."
 
 #: app/qml/Main.qml
 msgid "Escribe lo que buscas"
@@ -836,6 +881,10 @@ msgstr "Testu hori okertuta dago: ezin da aldatu."
 #: app/qml/Main.qml
 msgid "Ese texto ya no está ahí. Toca el párrafo otra vez."
 msgstr "Testu hori jada ez dago hor. Ukitu paragrafoa berriro."
+
+#: app/qml/ConvertPanel.qml
+msgid "Esta"
+msgstr "Hau"
 
 #: app/qml/Main.qml
 msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
@@ -901,6 +950,10 @@ msgstr "PDF honek badu bere testua: ez da behar."
 #: app/qml/PagesPanel.qml
 msgid "Este tiene %1. Se queda como está."
 msgstr "Honek %1 ditu. Dagoen bezala geratzen da."
+
+#: app/qml/ConvertPanel.qml
+msgid "Excel, solo las tablas"
+msgstr "Excel, taulak bakarrik"
 
 #: app/qml/Main.qml
 msgid "Fecha"
@@ -1010,6 +1063,7 @@ msgid "Guardando…"
 msgstr "Gordetzen…"
 
 #: app/qml/Conversation.qml
+#: app/qml/ConvertPanel.qml
 #: app/qml/FormPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -1236,6 +1290,10 @@ msgstr "Letra handiagoa"
 msgid "Letra más pequeña"
 msgstr "Letra txikiagoa"
 
+#: app/qml/ConvertPanel.qml
+msgid "Ligera"
+msgstr "Arina"
+
 #: app/qml/Main.qml
 #: app/qml/TextEditor.qml
 msgid "Lista"
@@ -1431,6 +1489,10 @@ msgstr "Lodia"
 msgid "Ninguna"
 msgstr "Bat ere ez"
 
+#: app/qml/ConvertPanel.qml
+msgid "Nitidez"
+msgstr "Zorroztasuna"
+
 #: app/qml/Main.qml
 msgid "No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo."
 msgstr "Ez da orri honetan sartzen: ez da ezer aldatu. Laburtu ezazu edo kendu zerbait azpitik."
@@ -1463,6 +1525,10 @@ msgstr "Ez dago datu hauek eskatzen dituen eremu hutsik."
 msgid "No hay nada que cambiar"
 msgstr "Ez dago ezer aldatzeko"
 
+#: app/qml/ConvertPanel.qml
+msgid "No hay ninguna foto en esas páginas."
+msgstr "Ez dago argazkirik orri horietan."
+
 #: app/qml/Main.qml
 msgid "No hay voz en este idioma (%1). Lee la más parecida."
 msgstr "Ez dago hizkuntza honetako ahotsik (%1). Antzekoena ari da irakurtzen."
@@ -1483,6 +1549,10 @@ msgstr "Ez bete"
 msgid "No se encuentra «%1»"
 msgstr "Ez da «%1» aurkitzen"
 
+#: app/qml/ConvertPanel.qml
+msgid "No se ha encontrado ninguna tabla."
+msgstr "Ez da taularik aurkitu."
+
 #: app/qml/Main.qml
 msgid "No se ha encontrado ningún hueco. Ponlos con un toque."
 msgstr "Ez da hutsunerik aurkitu. Jarri eremuak ukitu batez."
@@ -1499,6 +1569,7 @@ msgstr "Ezin izan da aldatu"
 msgid "No se ha podido cambiar el texto"
 msgstr "Ezin izan da testua aldatu"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/FormPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -1507,10 +1578,15 @@ msgstr "Ezin izan da testua aldatu"
 msgid "No se ha podido compartir"
 msgstr "Ezin izan da partekatu"
 
+#: app/qml/ConvertPanel.qml
+msgid "No se ha podido convertir."
+msgstr "Ezin izan da bihurtu."
+
 #: app/qml/ScanScreen.qml
 msgid "No se ha podido crear el PDF"
 msgstr "Ezin izan da PDFa sortu"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/SeriesPanel.qml
 msgid "No se ha podido guardar"
 msgstr "Ezin izan da gorde"
@@ -1617,6 +1693,7 @@ msgstr "PDFaren izena"
 msgid "Nombre del perfil"
 msgstr "Profilaren izena"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/DressDialog.qml
 #: app/qml/TextEditor.qml
 msgid "Normal"
@@ -1705,6 +1782,7 @@ msgstr "Beste pertsona bat"
 msgid "Otra tabla"
 msgstr "Beste taula bat"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/SignaturePad.qml
 msgid "Otra vez"
 msgstr "Berriro"
@@ -1730,6 +1808,11 @@ msgstr "Irekitzeko"
 msgid "Para cambiarlo"
 msgstr "Aldatzeko"
 
+#: app/qml/ConvertPanel.qml
+msgid "Para imprimir"
+msgstr "Inprimatzeko"
+
+#: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
 #: app/qml/SeriesPanel.qml
 msgid "Parar"
@@ -1791,6 +1874,10 @@ msgstr "Irudia jartzen…"
 #: app/qml/CoverFind.qml
 msgid "Por comprobar"
 msgstr "Egiaztatzeko"
+
+#: app/qml/ConvertPanel.qml
+msgid "Por ejemplo: 1-3, 7"
+msgstr "Adibidez: 1-3, 7"
 
 #: app/qml/Main.qml
 msgid "Por tramos"
@@ -1860,6 +1947,7 @@ msgstr "%1. orrialdea"
 msgid "página %1"
 msgstr "%1. orrialdea"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/Documents.qml
 msgid "Página %1 de %2"
 msgstr "%1. orrialdea, guztira %2"
@@ -1873,6 +1961,7 @@ msgstr "Orrialdea edo artikulua"
 msgid "Página {0}"
 msgstr "{0}. orrialdea"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Páginas"
 msgstr "Orrialdeak"
@@ -1987,6 +2076,7 @@ msgstr "Zer gordetzen den markatzean"
 msgid "Razón social"
 msgstr "Sozietatearen izena"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
 #: app/qml/RecognizePanel.qml
 msgid "Reconocer texto"
@@ -2084,6 +2174,10 @@ msgstr "Erronboa"
 #: app/qml/FormPanel.qml
 msgid "Sacar los datos a un archivo"
 msgstr "Atera datuak fitxategi batera"
+
+#: app/qml/ConvertPanel.qml
+msgid "Sacar sus fotos"
+msgstr "Argazkiak atera"
 
 #: app/qml/PagesPanel.qml
 msgid "Sacarlas a un PDF nuevo"
@@ -2227,6 +2321,10 @@ msgstr "%1. orrialdea bakarrik"
 msgid "Solo se puede mover dentro de su página"
 msgstr "Bere orriaren barruan bakarrik mugi daiteke"
 
+#: app/qml/ConvertPanel.qml
+msgid "Son %1 imágenes, juntas en un .zip."
+msgstr "%1 irudi dira, .zip batean elkarrekin."
+
 #: app/qml/VoicePanel.qml
 msgid "Son las voces de tu móvil: el texto no sale de él. Se añaden más en los ajustes de Android, en «Salida de texto a voz»."
 msgstr "Zure mugikorraren ahotsak dira: testua ez da bertatik ateratzen. Gehiago gehitzeko, Android-en ezarpenetan, «Testua ahots bihurtzea» atalean."
@@ -2311,6 +2409,7 @@ msgstr "Telefonoak"
 msgid "Terminar"
 msgstr "Amaitu"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Texto"
@@ -2336,9 +2435,21 @@ msgstr "Testua ezagututa %1 orrialdetan"
 msgid "Texto reconocido en 1 página"
 msgstr "Testua ezagututa orrialde batean"
 
+#: app/qml/ConvertPanel.qml
+msgid "Tiene %1 tablas, cada una en su hoja."
+msgstr "%1 taula ditu, bakoitza bere orrian."
+
+#: app/qml/ConvertPanel.qml
+msgid "Tiene 1 tabla."
+msgstr "Taula 1 du."
+
 #: app/qml/Main.qml
 msgid "Tildes y mayúsculas"
 msgstr "Azentuak eta maiuskulak"
+
+#: app/qml/ConvertPanel.qml
+msgid "Tipo de imagen"
+msgstr "Irudi mota"
 
 #: app/qml/TextEditor.qml
 msgid "Tipo de letra"
@@ -2376,6 +2487,10 @@ msgstr "Argazki osoa"
 msgid "Todas"
 msgstr "Guztiak"
 
+#: app/qml/ConvertPanel.qml
+msgid "Todas (%1)"
+msgstr "Guztiak (%1)"
+
 #: app/qml/SeriesPanel.qml
 msgid "Todas en un solo PDF"
 msgstr "Guztiak PDF bakar batean"
@@ -2408,6 +2523,10 @@ msgstr "Triangelua"
 #: app/qml/Conversation.qml
 msgid "Tu nombre (si quieres que se vea)"
 msgstr "Zure izena (ikustea nahi baduzu)"
+
+#: app/qml/ConvertPanel.qml
+msgid "Tu PDF no ha cambiado."
+msgstr "Zure PDFa ez da aldatu."
 
 #: app/qml/Documents.qml
 #: app/qml/Main.qml

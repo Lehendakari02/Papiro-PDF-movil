@@ -118,7 +118,7 @@ ApplicationWindow {
             [scanScreen, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -4398,6 +4398,11 @@ ApplicationWindow {
                         onClicked: { docMenu.close(); sendPanel.made().ask() }
                     }
                     MenuEntry {
+                        objectName: "menu-convertir"
+                        text: qsTr("Convertir a Word, foto…")
+                        onClicked: { docMenu.close(); convertPanel.made().ask(pages.currentPage) }
+                    }
+                    MenuEntry {
                         objectName: "menu-copia"
                         text: qsTr("Guardar una copia…")
                         onClicked: { docMenu.close(); copyPicker.open() }
@@ -4475,6 +4480,14 @@ ApplicationWindow {
     function formData() { formPanel.made().ask() }
     Later { id: formPanel; FormPanel { app: window; onTold: (text) => notice.show(text, false) } }
     Later { id: seriesPanel; SeriesPanel { app: window; onTold: (text) => notice.show(text, false) } }
+    Later {
+        id: convertPanel
+        ConvertPanel {
+            app: window
+            onKept: notice.show(qsTr("Guardado"), false)
+            onRecognize: recognizePanel.made().ask(pages.currentPage)
+        }
+    }
     Later { id: sendPanel; SendPanel { app: window; onKept: notice.show(qsTr("Copia guardada"), false) } }
     FileDialog {
         id: copyPicker

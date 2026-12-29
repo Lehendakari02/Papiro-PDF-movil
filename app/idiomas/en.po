@@ -46,6 +46,10 @@ msgstr "%1 PDFs, in a .zip file."
 msgid "%1 páginas"
 msgstr "%1 pages"
 
+#: app/qml/ConvertPanel.qml
+msgid "%1 páginas son fotos, sin texto: pasa antes «Reconocer texto» para tenerlas escritas."
+msgstr "%1 pages are photos, with no text: run “Recognize text” first to have them written."
+
 #: app/qml/Main.qml
 msgid "%1 resultados"
 msgstr "%1 results"
@@ -77,6 +81,10 @@ msgstr "1 change"
 #: app/qml/Main.qml
 msgid "1 hueco rellenado"
 msgstr "1 field filled in"
+
+#: app/qml/ConvertPanel.qml
+msgid "1 página es una foto, sin texto: pasa antes «Reconocer texto» para tenerla escrita."
+msgstr "1 page is a photo, with no text: run “Recognize text” first to have it written."
 
 #: app/qml/Main.qml
 msgid "1 sitio cambiado."
@@ -123,6 +131,10 @@ msgstr "OK"
 #: app/qml/SendPanel.qml
 msgid "Ahora ocupa %1. Se hace una copia: tu PDF no cambia."
 msgstr "It takes %1 now. A copy is made: your PDF doesn’t change."
+
+#: app/qml/ConvertPanel.qml
+msgid "Algunas"
+msgstr "Some"
 
 #: app/qml/Main.qml
 msgid "Alguno de esos caracteres no está en ninguna letra del móvil."
@@ -289,6 +301,14 @@ msgstr "Find blanks"
 msgid "Buscar y reemplazar"
 msgstr "Find and replace"
 
+#: app/qml/ConvertPanel.qml
+msgid "Cada página, en su propia hoja"
+msgstr "Each page on its own sheet"
+
+#: app/qml/ConvertPanel.qml
+msgid "Cada página, una imagen"
+msgstr "Each page, an image"
+
 #: app/qml/Main.qml
 msgid "Cambiado. Alguna letra no está en la fuente del documento y va en %1."
 msgstr "Changed. Some letters are not in the document's font and are written in %1."
@@ -397,6 +417,7 @@ msgstr "Comment deleted"
 msgid "Comentario guardado"
 msgstr "Comment saved"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/FormPanel.qml
 #: app/qml/SendPanel.qml
 #: app/qml/SeriesPanel.qml
@@ -418,6 +439,10 @@ msgstr "With a border"
 #: app/qml/Main.qml
 msgid "Con codo"
 msgstr "Elbow"
+
+#: app/qml/ConvertPanel.qml
+msgid "Con mis marcas y lo que he escrito"
+msgstr "With my marks and what I’ve written"
 
 #: app/qml/LookPanel.qml
 msgid "Con relleno"
@@ -448,6 +473,18 @@ msgstr "Password"
 #: app/qml/SendPanel.qml
 msgid "Contraseña, de 4 letras o más"
 msgstr "Password, 4 letters or more"
+
+#: app/qml/ConvertPanel.qml
+msgid "Convertido"
+msgstr "Converted"
+
+#: app/qml/ConvertPanel.qml
+msgid "Convertir"
+msgstr "Convert"
+
+#: app/qml/Main.qml
+msgid "Convertir a Word, foto…"
+msgstr "Convert to Word, photo…"
 
 #: app/qml/Main.qml
 msgid "Copia guardada"
@@ -767,6 +804,10 @@ msgstr "That is not the password. Try again with “%1”."
 msgid "Esa imagen no se puede leer"
 msgstr "That picture can’t be read"
 
+#: app/qml/ConvertPanel.qml
+msgid "Esas páginas son fotos, sin texto. Pasa antes «Reconocer texto»."
+msgstr "Those pages are photos, with no text. Run “Recognize text” first."
+
 #: app/qml/ScanScreen.qml
 msgid "Escaneado"
 msgstr "Scanned"
@@ -787,6 +828,10 @@ msgstr "Write the password of “%1”."
 #: app/qml/Main.qml
 msgid "Escribe la nota"
 msgstr "Write the note"
+
+#: app/qml/ConvertPanel.qml
+msgid "Escribe las páginas así: 1-3, 7. Tiene %1."
+msgstr "Write the pages like this: 1-3, 7. It has %1."
 
 #: app/qml/Main.qml
 msgid "Escribe lo que buscas"
@@ -836,6 +881,10 @@ msgstr "That text is slanted: it cannot be changed."
 #: app/qml/Main.qml
 msgid "Ese texto ya no está ahí. Toca el párrafo otra vez."
 msgstr "That text is no longer there. Touch the paragraph again."
+
+#: app/qml/ConvertPanel.qml
+msgid "Esta"
+msgstr "This one"
 
 #: app/qml/Main.qml
 msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
@@ -901,6 +950,10 @@ msgstr "This PDF already has its text: there’s no need."
 #: app/qml/PagesPanel.qml
 msgid "Este tiene %1. Se queda como está."
 msgstr "This one has %1. It stays as it is."
+
+#: app/qml/ConvertPanel.qml
+msgid "Excel, solo las tablas"
+msgstr "Excel, tables only"
 
 #: app/qml/Main.qml
 msgid "Fecha"
@@ -1010,6 +1063,7 @@ msgid "Guardando…"
 msgstr "Saving…"
 
 #: app/qml/Conversation.qml
+#: app/qml/ConvertPanel.qml
 #: app/qml/FormPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -1236,6 +1290,10 @@ msgstr "Bigger letters"
 msgid "Letra más pequeña"
 msgstr "Smaller letters"
 
+#: app/qml/ConvertPanel.qml
+msgid "Ligera"
+msgstr "Light"
+
 #: app/qml/Main.qml
 #: app/qml/TextEditor.qml
 msgid "Lista"
@@ -1431,6 +1489,10 @@ msgstr "Bold"
 msgid "Ninguna"
 msgstr "None"
 
+#: app/qml/ConvertPanel.qml
+msgid "Nitidez"
+msgstr "Sharpness"
+
 #: app/qml/Main.qml
 msgid "No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo."
 msgstr "It does not fit on this page: nothing has changed. Make it shorter or remove something below it."
@@ -1463,6 +1525,10 @@ msgstr "There are no empty fields that ask for these details."
 msgid "No hay nada que cambiar"
 msgstr "There is nothing to change"
 
+#: app/qml/ConvertPanel.qml
+msgid "No hay ninguna foto en esas páginas."
+msgstr "There are no photos on those pages."
+
 #: app/qml/Main.qml
 msgid "No hay voz en este idioma (%1). Lee la más parecida."
 msgstr "There is no voice in this language (%1). The closest one is reading."
@@ -1483,6 +1549,10 @@ msgstr "No filling in"
 msgid "No se encuentra «%1»"
 msgstr "“%1” cannot be found"
 
+#: app/qml/ConvertPanel.qml
+msgid "No se ha encontrado ninguna tabla."
+msgstr "No table found."
+
 #: app/qml/Main.qml
 msgid "No se ha encontrado ningún hueco. Ponlos con un toque."
 msgstr "No blanks found. Add the fields with a tap."
@@ -1499,6 +1569,7 @@ msgstr "It could not be changed"
 msgid "No se ha podido cambiar el texto"
 msgstr "The text could not be changed"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/FormPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -1507,10 +1578,15 @@ msgstr "The text could not be changed"
 msgid "No se ha podido compartir"
 msgstr "It could not be shared"
 
+#: app/qml/ConvertPanel.qml
+msgid "No se ha podido convertir."
+msgstr "It could not be converted."
+
 #: app/qml/ScanScreen.qml
 msgid "No se ha podido crear el PDF"
 msgstr "The PDF could not be created"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/SeriesPanel.qml
 msgid "No se ha podido guardar"
 msgstr "It could not be saved"
@@ -1617,6 +1693,7 @@ msgstr "Name of the PDF"
 msgid "Nombre del perfil"
 msgstr "Profile name"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/DressDialog.qml
 #: app/qml/TextEditor.qml
 msgid "Normal"
@@ -1705,6 +1782,7 @@ msgstr "Another person"
 msgid "Otra tabla"
 msgstr "Another table"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/SignaturePad.qml
 msgid "Otra vez"
 msgstr "Again"
@@ -1730,6 +1808,11 @@ msgstr "To open it"
 msgid "Para cambiarlo"
 msgstr "To change it"
 
+#: app/qml/ConvertPanel.qml
+msgid "Para imprimir"
+msgstr "For printing"
+
+#: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
 #: app/qml/SeriesPanel.qml
 msgid "Parar"
@@ -1791,6 +1874,10 @@ msgstr "Adding the picture…"
 #: app/qml/CoverFind.qml
 msgid "Por comprobar"
 msgstr "To check"
+
+#: app/qml/ConvertPanel.qml
+msgid "Por ejemplo: 1-3, 7"
+msgstr "For example: 1-3, 7"
 
 #: app/qml/Main.qml
 msgid "Por tramos"
@@ -1860,6 +1947,7 @@ msgstr "Page %1"
 msgid "página %1"
 msgstr "page %1"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/Documents.qml
 msgid "Página %1 de %2"
 msgstr "Page %1 of %2"
@@ -1873,6 +1961,7 @@ msgstr "Page or article"
 msgid "Página {0}"
 msgstr "Page {0}"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Páginas"
 msgstr "Pages"
@@ -1987,6 +2076,7 @@ msgstr "What is saved when it’s ticked"
 msgid "Razón social"
 msgstr "Company name"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
 #: app/qml/RecognizePanel.qml
 msgid "Reconocer texto"
@@ -2084,6 +2174,10 @@ msgstr "Diamond"
 #: app/qml/FormPanel.qml
 msgid "Sacar los datos a un archivo"
 msgstr "Take the data out to a file"
+
+#: app/qml/ConvertPanel.qml
+msgid "Sacar sus fotos"
+msgstr "Take out its photos"
 
 #: app/qml/PagesPanel.qml
 msgid "Sacarlas a un PDF nuevo"
@@ -2227,6 +2321,10 @@ msgstr "Only page %1"
 msgid "Solo se puede mover dentro de su página"
 msgstr "It can only be moved within its page"
 
+#: app/qml/ConvertPanel.qml
+msgid "Son %1 imágenes, juntas en un .zip."
+msgstr "There are %1 images, together in a .zip."
+
 #: app/qml/VoicePanel.qml
 msgid "Son las voces de tu móvil: el texto no sale de él. Se añaden más en los ajustes de Android, en «Salida de texto a voz»."
 msgstr "These are your phone’s own voices: the text never leaves it. You can add more in Android’s settings, under “Text-to-speech output”."
@@ -2311,6 +2409,7 @@ msgstr "Phone numbers"
 msgid "Terminar"
 msgstr "Done"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Texto"
@@ -2336,9 +2435,21 @@ msgstr "Text recognised on %1 pages"
 msgid "Texto reconocido en 1 página"
 msgstr "Text recognised on 1 page"
 
+#: app/qml/ConvertPanel.qml
+msgid "Tiene %1 tablas, cada una en su hoja."
+msgstr "It has %1 tables, each on its own sheet."
+
+#: app/qml/ConvertPanel.qml
+msgid "Tiene 1 tabla."
+msgstr "It has 1 table."
+
 #: app/qml/Main.qml
 msgid "Tildes y mayúsculas"
 msgstr "Accents and capitals"
+
+#: app/qml/ConvertPanel.qml
+msgid "Tipo de imagen"
+msgstr "Type of picture"
 
 #: app/qml/TextEditor.qml
 msgid "Tipo de letra"
@@ -2376,6 +2487,10 @@ msgstr "Whole photo"
 msgid "Todas"
 msgstr "All"
 
+#: app/qml/ConvertPanel.qml
+msgid "Todas (%1)"
+msgstr "All (%1)"
+
 #: app/qml/SeriesPanel.qml
 msgid "Todas en un solo PDF"
 msgstr "All in a single PDF"
@@ -2408,6 +2523,10 @@ msgstr "Triangle"
 #: app/qml/Conversation.qml
 msgid "Tu nombre (si quieres que se vea)"
 msgstr "Your name (if you want it shown)"
+
+#: app/qml/ConvertPanel.qml
+msgid "Tu PDF no ha cambiado."
+msgstr "Your PDF hasn’t changed."
 
 #: app/qml/Documents.qml
 #: app/qml/Main.qml
