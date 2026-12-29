@@ -216,6 +216,7 @@ class Reader(QObject):
         self._comments = None
         self._links = None
         self._page_work = None
+        self._reading = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -285,6 +286,14 @@ class Reader(QObject):
             import paginas
             self._page_work = paginas.PageWork(self, DOCUMENTS, DATA / "taller")
         return self._page_work
+
+    @Property(QObject, constant=True)
+    def reading(self):
+        """Reading aloud, only the text, counting words and layers (app/leer.py)."""
+        if self._reading is None:
+            import leer
+            self._reading = leer.Reading(self, DATA)
+        return self._reading
 
     @Slot(str, int, float, float, str, float, float)
     def putImage(self, url, page, fx, fy, what, wide, high):
@@ -358,6 +367,12 @@ class Reader(QObject):
         return int(float(os.environ.get("PAPIRO_GUARDAR_SOLO_S", "30")) * 1000)
 
     @Property(bool, constant=True)
+    def hasLayers(self):
+        """A plan or a map with layers (looked at without loading app/leer.py)."""
+        with self.lock:
+            return bool(self.document.is_pdf and self.document.get_ocgs())
+
+    @Property(bool, constant=True)
     def signed(self):
         """Signed with a certificate: never saved by itself, as on the computer."""
         if self._signed is None:
@@ -390,6 +405,8 @@ class Reader(QObject):
         old, new = self.document, pymupdf.open(stream=data, filetype="pdf")
         if new.needs_pass:
             new.authenticate(self.password or "")
+        if self._reading is not None:  # what layers are seen is not in the file
+            self._reading.same_layers(old, new)
         self._marks.document = new
         if self.images is not None:
             self.images.document = new
@@ -817,6 +834,8 @@ class Reader(QObject):
         """Another PDF takes over: a search still going stops."""
         self._search += 1
         self._place += 1
+        if self._reading is not None:
+            self._reading.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()

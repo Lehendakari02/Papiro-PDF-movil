@@ -6,6 +6,10 @@ msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: gl\nX-Source-Language
 msgid "%1 cambios"
 msgstr "%1 cambios"
 
+#: app/qml/CountPanel.qml
+msgid "%1 caracteres, %2 sin espacios"
+msgstr "%1 caracteres, %2 sen espazos"
+
 #: app/qml/Main.qml
 msgid "%1 de %2"
 msgstr "%1 de %2"
@@ -21,6 +25,10 @@ msgstr "%1 kB"
 #: app/qml/Main.qml
 msgid "%1 MB"
 msgstr "%1 MB"
+
+#: app/qml/CountPanel.qml
+msgid "%1 palabras"
+msgstr "%1 palabras"
 
 #: app/qml/Main.qml
 msgid "%1 resultados"
@@ -96,6 +104,10 @@ msgstr "Anotado"
 msgid "Anotar"
 msgstr "Anotar"
 
+#: app/qml/Main.qml
+msgid "Anterior"
+msgstr "Anterior"
+
 #: app/qml/MyData.qml
 msgid "Apellidos"
 msgstr "Apelidos"
@@ -103,6 +115,10 @@ msgstr "Apelidos"
 #: app/qml/Main.qml
 msgid "Aquí no hay texto"
 msgstr "Aquí non hai texto"
+
+#: app/qml/Main.qml
+msgid "Aquí no hay texto que leer. Si es un PDF escaneado, solo tiene imágenes."
+msgstr "Aquí non hai texto que ler. Se é un PDF escaneado, só ten imaxes."
 
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
@@ -220,6 +236,11 @@ msgstr "Cambios que non gardaches (%1)"
 msgid "Cancelar"
 msgstr "Cancelar"
 
+#: app/qml/LayersPanel.qml
+#: app/qml/Main.qml
+msgid "Capas"
+msgstr "Capas"
+
 #: app/qml/MyData.qml
 msgid "Cargo del representante"
 msgstr "Cargo do representante"
@@ -294,6 +315,15 @@ msgstr "Con remates"
 msgid "Con una flecha"
 msgstr "Cunha frecha"
 
+#: app/qml/CountPanel.qml
+msgid "Contando…"
+msgstr "Contando…"
+
+#: app/qml/CountPanel.qml
+#: app/qml/Main.qml
+msgid "Contar palabras"
+msgstr "Contar palabras"
+
 #: app/qml/Main.qml
 msgid "Contraseña"
 msgstr "Contrasinal"
@@ -354,6 +384,10 @@ msgstr "Deixar de escoller"
 #: app/qml/TextEditor.qml
 msgid "Deshacer"
 msgstr "Desfacer"
+
+#: app/qml/Main.qml
+msgid "Desplazamiento automático"
+msgstr "Desprazamento automático"
 
 #: app/qml/PagesPanel.qml
 msgid "Detrás de la página %1"
@@ -424,6 +458,10 @@ msgstr "Editar texto"
 #: app/qml/Main.qml
 msgid "El del móvil"
 msgstr "O do móbil"
+
+#: app/qml/LayersPanel.qml
+msgid "El PDF se abrirá con estas capas"
+msgstr "O PDF abrirase con estas capas"
 
 #: app/qml/Main.qml
 msgid "El PDF volverá a como estaba el %1."
@@ -540,6 +578,10 @@ msgstr "Ese texto xa non está aí. Toca o parágrafo outra vez."
 msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
 msgstr "Esta páxina é unha foto (escaneada): o seu texto aínda non se pode cambiar no móbil."
 
+#: app/qml/TextOnly.qml
+msgid "Esta página no tiene texto, solo imagen."
+msgstr "Esta páxina non ten texto, só imaxe."
+
 #: app/qml/Main.qml
 msgid "Este"
 msgstr "Este"
@@ -547,6 +589,10 @@ msgstr "Este"
 #: app/qml/OutlinePanel.qml
 msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
 msgstr "Este documento non ten índice. Podes ir a unha páxina con «Páxina» ou poñer os teus marcadores."
+
+#: app/qml/Main.qml
+msgid "Este móvil no tiene voces. Se añaden en los ajustes de Android, en «Salida de texto a voz»."
+msgstr "Este móbil non ten voces. Engádense nos axustes de Android, en «Saída de texto a voz»."
 
 #: app/qml/LinkEditor.qml
 msgid "Este PDF"
@@ -654,6 +700,10 @@ msgid "Guardar una copia…"
 msgstr "Gardar unha copia…"
 
 #: app/qml/Main.qml
+msgid "Has llegado al final"
+msgstr "Chegaches ao final"
+
+#: app/qml/Main.qml
 msgid "Hay letras de otras líneas encima: no se ha cambiado nada para no estropearlas."
 msgstr "Hai letras doutras liñas enriba: non se cambiou nada para non estragalas."
 
@@ -740,13 +790,33 @@ msgstr "Ir a…"
 msgid "Justificado"
 msgstr "Xustificado"
 
+#: app/qml/Main.qml
+msgid "La voz del móvil ha fallado. Prueba otra vez."
+msgstr "A voz do móbil fallou. Proba outra vez."
+
 #: app/qml/PagesPanel.qml
 msgid "Las páginas de otro PDF"
 msgstr "As páxinas doutro PDF"
 
+#: app/qml/Main.qml
+msgid "Lectura"
+msgstr "Lectura"
+
 #: app/qml/Documents.qml
 msgid "Lee, subraya, rellena y firma tus PDF. Todo se queda en tu móvil."
 msgstr "Le, subliña, cobre e asina os teus PDF. Todo queda no teu móbil."
+
+#: app/qml/Main.qml
+msgid "Leer"
+msgstr "Ler"
+
+#: app/qml/Main.qml
+msgid "Leer en voz alta"
+msgstr "Ler en voz alta"
+
+#: app/qml/Main.qml
+msgid "Letra"
+msgstr "Letra"
 
 #: app/qml/TextEditor.qml
 msgid "Letra más grande"
@@ -778,6 +848,10 @@ msgstr "O que marcaches en «%1» aínda non está no PDF."
 #: app/qml/Main.qml
 msgid "Lo que no has guardado se aparta y lo puedes recuperar."
 msgstr "O que non gardaches apártase e podes recuperalo."
+
+#: app/qml/CountPanel.qml
+msgid "Lo seleccionado"
+msgstr "O seleccionado"
 
 #: app/qml/OutlinePanel.qml
 msgid "Lo subrayado y anotado, página a página."
@@ -881,6 +955,22 @@ msgstr "Moi groso"
 msgid "Más"
 msgstr "Máis"
 
+#: app/qml/Main.qml
+msgid "Más deprisa"
+msgstr "Máis á présa"
+
+#: app/qml/Main.qml
+msgid "Más despacio"
+msgstr "Máis amodo"
+
+#: app/qml/Main.qml
+msgid "Más grande"
+msgstr "Máis grande"
+
+#: app/qml/Main.qml
+msgid "Más pequeña"
+msgstr "Máis pequena"
+
 #: app/qml/TextEditor.qml
 msgid "Más sangría"
 msgstr "Máis sangría"
@@ -912,6 +1002,10 @@ msgstr "Non hai campos baleiros que pidan estes datos."
 #: app/qml/PagesPanel.qml
 msgid "No hay nada que cambiar"
 msgstr "Non hai nada que cambiar"
+
+#: app/qml/Main.qml
+msgid "No hay voz en este idioma (%1). Lee la más parecida."
+msgstr "Non hai voz neste idioma (%1). Le a máis parecida."
 
 #: app/qml/Main.qml
 msgid "No queda sitio en el móvil para «%1»"
@@ -1068,6 +1162,10 @@ msgid "Pasa el dedo por encima. Sirve también en páginas escaneadas."
 msgstr "Pasa o dedo por riba. Serve tamén en páxinas escaneadas."
 
 #: app/qml/Main.qml
+msgid "Pausa"
+msgstr "Pausa"
+
+#: app/qml/Main.qml
 msgid "PDF con contraseña"
 msgstr "PDF con contrasinal"
 
@@ -1120,9 +1218,11 @@ msgstr "Punto"
 msgid "Página"
 msgstr "Páxina"
 
+#: app/qml/CountPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/TextOnly.qml
 msgid "Página %1"
 msgstr "Páxina %1"
 
@@ -1166,6 +1266,18 @@ msgstr "Páxinas de cada PDF"
 #: app/qml/PagesPanel.qml
 msgid "Páginas numeradas"
 msgstr "Páxinas numeradas"
+
+#: app/qml/CountPanel.qml
+msgid "Páginas sin texto, que no se cuentan: %1"
+msgstr "Páxinas sen texto, que non se contan: %1"
+
+#: app/qml/TextOnly.qml
+msgid "Párrafo copiado"
+msgstr "Parágrafo copiado"
+
+#: app/qml/LayersPanel.qml
+msgid "Que se abra así"
+msgstr "Que se abra así"
 
 #: app/qml/PagesPanel.qml
 msgid "Quitadas las que estaban en blanco"
@@ -1321,12 +1433,28 @@ msgid "Se ha recuperado 1 cambio sin guardar"
 msgstr "Recuperouse 1 cambio sen gardar"
 
 #: app/qml/Main.qml
+msgid "Se ha terminado de leer"
+msgstr "Rematouse de ler"
+
+#: app/qml/Main.qml
 msgid "Se han recuperado %1 cambios"
 msgstr "Recuperáronse %1 cambios"
 
 #: app/qml/Main.qml
 msgid "Se han recuperado %1 cambios sin guardar"
 msgstr "Recuperáronse %1 cambios sen gardar"
+
+#: app/qml/CountPanel.qml
+msgid "Se lee en unas %1 h"
+msgstr "Lese nunhas %1 h"
+
+#: app/qml/CountPanel.qml
+msgid "Se lee en unos %1 min"
+msgstr "Lese nuns %1 min"
+
+#: app/qml/Main.qml
+msgid "Seguir"
+msgstr "Seguir"
 
 #: app/qml/Main.qml
 msgid "Sellos e iniciales"
@@ -1337,6 +1465,7 @@ msgid "Sepia"
 msgstr "Sepia"
 
 #: app/qml/FieldEditor.qml
+#: app/qml/Main.qml
 msgid "Siguiente"
 msgstr "Seguinte"
 
@@ -1363,6 +1492,10 @@ msgstr "Sen recorte"
 #: app/qml/Main.qml
 msgid "Solo se puede mover dentro de su página"
 msgstr "Só se pode mover dentro da súa páxina"
+
+#: app/qml/VoicePanel.qml
+msgid "Son las voces de tu móvil: el texto no sale de él. Se añaden más en los ajustes de Android, en «Salida de texto a voz»."
+msgstr "Son as voces do teu móbil: o texto non sae del. Engádense máis nos axustes de Android, en «Saída de texto a voz»."
 
 #: app/qml/DressDialog.qml
 msgid "Suave"
@@ -1453,6 +1586,7 @@ msgstr "Todas"
 msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."
 msgstr "Aínda non hai ningunha. A primeira vez que gardas despois de abrir o documento, gárdase á parte como estaba."
 
+#: app/qml/CountPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Todo el documento"
 msgstr "Todo o documento"
@@ -1486,6 +1620,14 @@ msgstr "Unha páxina da 1 á %1, ou un sitio: «art. 14», «capítulo II», «3
 msgid "Usar"
 msgstr "Usar"
 
+#: app/qml/VoicePanel.qml
+msgid "Velocidad"
+msgstr "Velocidade"
+
+#: app/qml/Main.qml
+msgid "Velocidad: %1"
+msgstr "Velocidade: %1"
+
 #: app/qml/PagesPanel.qml
 msgid "Ver"
 msgstr "Ver"
@@ -1493,6 +1635,10 @@ msgstr "Ver"
 #: app/qml/Main.qml
 msgid "Ver la contraseña"
 msgstr "Ver o contrasinal"
+
+#: app/qml/Main.qml
+msgid "Ver solo el texto"
+msgstr "Ver só o texto"
 
 #: app/qml/OutlinePanel.qml
 msgid "Ver solo este color"
@@ -1519,6 +1665,11 @@ msgstr "Volver a esta"
 #: app/qml/PagesPanel.qml
 msgid "Volver al documento"
 msgstr "Volver ao documento"
+
+#: app/qml/Main.qml
+#: app/qml/VoicePanel.qml
+msgid "Voz"
+msgstr "Voz"
 
 #: app/qml/LinkEditor.qml
 msgid "Web o correo"

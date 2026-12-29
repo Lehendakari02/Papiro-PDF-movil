@@ -118,14 +118,15 @@ ApplicationWindow {
             within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, voicePanel, countPanel, layersPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
         return null
     }
     readonly property bool backCloses: openPanel !== null || searching || sel !== null || picked !== null
-                                       || drawing || reviewing || signing || editing || (unsaved && !reader.saving)
+                                       || drawing || reviewing || signing || editing
+                                       || voicing || scrolling || textOnly.opened || (unsaved && !reader.saving)
     function goBack() {
         if (openPanel !== null) {
             var name = (openPanel.panel || openPanel).objectName
@@ -143,6 +144,9 @@ ApplicationWindow {
         else if (signing) placing = ""
         else if (moving) stopMoving()
         else if (editing) stopEditing()
+        else if (voicing) reader.reading.stop()
+        else if (scrolling) stopScrolling()
+        else if (textOnly.opened) textOnly.close()
         else if (marks.changed && autoSaving) {
             saveQuestion.made().leaving = true  // saved by itself, then out
             reader.save()
@@ -206,6 +210,7 @@ ApplicationWindow {
                 window.report(moveTools.children[i].objectName, moveTools.children[i])
             for (i = 0; i < reviewTools.children.length; i++)
                 window.report(reviewTools.children[i].objectName, reviewTools.children[i])
+            ;[voiceTools, scrollTools, textTools].forEach((row) => Array.from(row.children).forEach((one) => window.report(one.objectName, one)))
             window.report("firma-esquina", stampCorner)
             var sheet = window.hasForm ? pages.itemAtIndex(pages.currentPage) : null
             for (i = 0; sheet && i < sheet.children.length; i++)
@@ -989,6 +994,32 @@ ApplicationWindow {
                 }
             }
 
+            // Leer en voz alta: the sentence, and in it the word.
+            Repeater {
+                model: window.saidRects[pageItem.index] || []
+                delegate: Rectangle {
+                    required property var modelData
+                    objectName: "frase"
+                    x: modelData[0] * pageItem.width - 2; y: modelData[1] * pageItem.height - 1
+                    width: (modelData[2] - modelData[0]) * pageItem.width + 4
+                    height: (modelData[3] - modelData[1]) * pageItem.height + 2
+                    radius: 3
+                    color: Qt.alpha(window.accentColor, 0.2)
+                }
+            }
+            Repeater {
+                model: window.wordRects[pageItem.index] || []
+                delegate: Rectangle {
+                    required property var modelData
+                    objectName: "palabra-leida"
+                    x: modelData[0] * pageItem.width - 2; y: modelData[1] * pageItem.height - 1
+                    width: (modelData[2] - modelData[0]) * pageItem.width + 4
+                    height: (modelData[3] - modelData[1]) * pageItem.height + 2
+                    radius: 3
+                    color: Qt.alpha(window.accentColor, 0.35)
+                }
+            }
+
             // Modo repaso: a cover over each thing highlighted.
             Repeater {
                 z: 2
@@ -1148,6 +1179,7 @@ ApplicationWindow {
                 if (window.signing) { stamp.goTo(where); return }
                 if (window.editing) { if (!window.moving) window.editAt(where); return }
                 if (window.reviewing && window.uncover(where)) return
+                if (window.voicing && window.readFrom(where)) return
                 // A tap lets go of what is selected or touched; on something
                 // marked, it offers to remove it.
                 if (window.sel !== null || window.picked !== null) {
@@ -1163,7 +1195,7 @@ ApplicationWindow {
             }
         }
 
-        onMovingChanged: if (moving) bubbleTimer.restart()
+        onMovingChanged: { if (moving) bubbleTimer.restart(); window.movedAt = Date.now() }
     }
 
     // ---- Drawing: one finger in "Anotar", a pen always. ----
@@ -1400,6 +1432,15 @@ ApplicationWindow {
         search: "M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13z M15.3 15.3L20 20",
         outline: "M4 6.5h1.5 M8.5 6.5H20 M4 12h1.5 M8.5 12H20 M4 17.5h1.5 M8.5 17.5H20",
         page: "M6.5 3.5h7l4 4v13h-11z M13.5 3.5v4h4 M9.5 12.5h5 M9.5 16h5",
+        book: "M12 6.5c-2-1.500-5-2-8-1.500v13c3-.5 6 0 8 1.500c2-1.500 5-2 8-1.500v-13c-3-.5-6 0-8 1.500z M12 6.5v13",
+        play: "M8 5.5l10.500 6.500l-10.500 6.500z",
+        pause: "M8.5 5.5v13 M15.5 5.5v13",
+        before: "M18 6l-8 6l8 6z M6.5 6v12",
+        after: "M6 6l8 6l-8 6z M17.5 6v12",
+        voice: "M4 10v4h3.500l4.500 4V6l-4.500 4z M15.500 9a4 4 0 0 1 0 6 M18 6.500a8 8 0 0 1 0 11",
+        lines: "M4 6h16 M4 10h16 M4 14h16 M4 18h9",
+        less: "M5 12h14",
+        more: "M12 5v14 M5 12h14",
         tone: "M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16z",
         toneFill: "M12 4a8 8 0 0 1 0 16z",
         back: "M19 12H5 M11 6l-6 6l6 6",
@@ -1461,6 +1502,8 @@ ApplicationWindow {
         width: window.touch + 8; height: window.touch + 8
         contentItem: Item { Icon { anchors.centerIn: parent; path: iconButton.iconPath } }
     }
+
+    Item { id: textHolder; anchors.fill: parent }  // «Solo el texto»: over the pages, under the bars
 
     // Top bar: name and page (or the search box). Slides away with a single
     // tap. Its colour goes up under the status bar; the text stays below it.
@@ -1719,6 +1762,7 @@ ApplicationWindow {
             width: parent.width - window.safeLeft - window.safeRight
             height: 64
             visible: !window.searching && !window.drawing && !window.reviewing && !window.signing && !window.editing
+                     && !window.voicing && !window.scrolling && !textOnly.opened
             BarButton {
                 objectName: "buscar"
                 iconPath: window.icons.search; label: qsTr("Buscar")
@@ -1741,7 +1785,7 @@ ApplicationWindow {
             }
             BarButton {
                 objectName: "aspecto"
-                iconPath: window.icons.tone; iconFill: window.icons.toneFill; label: qsTr("Aspecto")
+                iconPath: window.icons.book; label: qsTr("Lectura")
                 onClicked: tones.open()
             }
         }
@@ -1841,6 +1885,110 @@ ApplicationWindow {
                 Material.foreground: Material.accent
                 enabled: !window.changingText
                 onClicked: window.putParagraph()
+            }
+        }
+        // Leer en voz alta. A touch on the page: from there.
+        Row {
+            id: voiceTools
+            readonly property int buttons: 5
+            readonly property string state: window.voicing ? window.reader.reading.state : ""
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
+            height: 64
+            visible: window.voicing
+            BarButton {
+                objectName: "voz-antes"
+                iconPath: window.icons.before; label: qsTr("Anterior")
+                onClicked: window.reader.reading.step(-1)
+            }
+            BarButton {
+                objectName: "voz-pausa"
+                enabled: voiceTools.state !== "espera"
+                iconPath: voiceTools.state === "pausa" ? window.icons.play : window.icons.pause
+                label: voiceTools.state === "pausa" ? qsTr("Seguir") : qsTr("Pausa")
+                onClicked: window.reader.reading.playOrPause()
+            }
+            BarButton {
+                objectName: "voz-despues"
+                iconPath: window.icons.after; label: qsTr("Siguiente")
+                onClicked: window.reader.reading.step(1)
+            }
+            BarButton {
+                objectName: "voz-cual"
+                iconPath: window.icons.voice; label: qsTr("Voz")
+                onClicked: voicePanel.open()
+            }
+            BarButton {
+                objectName: "voz-fin"
+                iconPath: window.icons.close; label: qsTr("Cerrar")
+                onClicked: window.reader.reading.stop()
+            }
+        }
+        // Desplazamiento automático.
+        Row {
+            id: scrollTools
+            readonly property int buttons: 4
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
+            height: 64
+            visible: window.scrolling
+            BarButton {
+                objectName: "despacio"
+                iconPath: window.icons.less; label: qsTr("Más despacio")
+                enabled: window.scrollSpeed > 1; opacity: enabled ? 1 : 0.4
+                onClicked: window.setScrollSpeed(window.scrollSpeed - 1)
+            }
+            BarButton {
+                objectName: "desplaza-pausa"
+                iconPath: window.scrollPaused ? window.icons.play : window.icons.pause
+                label: window.scrollPaused ? qsTr("Seguir") : qsTr("Pausa")
+                onClicked: { window.scrollPaused = !window.scrollPaused; window.reader.reading.keepAwake(!window.scrollPaused) }
+            }
+            BarButton {
+                objectName: "deprisa"
+                iconPath: window.icons.more; label: qsTr("Más deprisa")
+                enabled: window.scrollSpeed < 20; opacity: enabled ? 1 : 0.4
+                onClicked: window.setScrollSpeed(window.scrollSpeed + 1)
+            }
+            BarButton {
+                objectName: "desplaza-fin"
+                iconPath: window.icons.close; label: qsTr("Cerrar")
+                onClicked: window.stopScrolling()
+            }
+        }
+        // Solo el texto.
+        Row {
+            id: textTools
+            readonly property int buttons: 5
+            x: window.safeLeft
+            width: parent.width - window.safeLeft - window.safeRight
+            height: 64
+            visible: textOnly.opened && !window.voicing && !window.scrolling
+            BarButton {
+                objectName: "letra-menos"
+                iconPath: "M3 18l5-12l5 12 M5 14h6 M16 12h6"; label: qsTr("Más pequeña")
+                onClicked: textOnly.panel.bigger(-2)
+            }
+            BarButton {
+                objectName: "letra-mas"
+                iconPath: "M3 18l5-12l5 12 M5 14h6 M16 12h6 M19 9v6"; label: qsTr("Más grande")
+                onClicked: textOnly.panel.bigger(2)
+            }
+            BarButton {
+                objectName: "letra-cual"
+                iconPath: "M5 19h5 M14 19h5 M7.5 19l4.500-14l4.500 14 M9 14.500h6"; label: qsTr("Letra")
+                on: textOnly.opened && textOnly.panel.serif
+                onClicked: { var p = textOnly.panel; p.serif = !p.serif; window.reader.reading.keep("solo-texto/con-remates", p.serif) }
+            }
+            BarButton {
+                objectName: "texto-voz"
+                iconPath: window.icons.voice; label: qsTr("Leer")
+                onClicked: window.startVoice()
+            }
+            BarButton {
+                objectName: "texto-fin"
+                iconPath: window.icons.close; label: qsTr("Cerrar")
+                onClicked: textOnly.close()
             }
         }
         // Modo repaso: cover everything again, or back to reading.
@@ -2444,6 +2592,150 @@ ApplicationWindow {
         return false
     }
 
+    // ---- Leer: aloud, only the text, by itself (app/leer.py). ----
+    // (Not made until it is used: the PDF opens sooner.)
+    property bool readerMade: false
+    readonly property bool voicing: readerMade && reader.reading.state !== ""
+    property var saidRects: ({})  // page -> the sentence being said, as fractions
+    property var wordRects: ({})
+    property real movedAt: 0      // the last time a finger moved the pages
+    // Another thing to do with the page: the voice and the scrolling leave.
+    readonly property bool elsewhere: searching || drawing || reviewing || signing || editing
+    onElsewhereChanged: if (elsewhere) {
+        if (voicing) reader.reading.stop()
+        if (scrolling) stopScrolling()
+        if (textOnly.opened) textOnly.close()
+    }
+    onVoicingChanged: { barsShown = true; reportBars.restart() }
+    onScrollingChanged: { barsShown = true; reportBars.restart() }
+    // How far down the page the first line seen is.
+    function seenFrom() {
+        var item = pages.itemAtIndex(pages.currentPage)
+        return item ? Math.max(0, (pages.contentY + topCover - item.y) / item.height) : 0
+    }
+    function startVoice() {
+        readerMade = true
+        clearSelection()
+        picked = null
+        stopScrolling()
+        if (textOnly.opened) {
+            var what = textOnly.panel.firstSeen()
+            if (what) reader.reading.startParagraph(what.page, what.paragraph)
+        }
+        else {
+            // The page on top, not the one a third of the way down.
+            var page = Math.max(0, pages.indexAt(pages.contentX + pages.width / 2, pages.contentY + topCover + 1))
+            var item = pages.itemAtIndex(page)
+            reader.reading.start(page, item ? Math.max(0, (pages.contentY + topCover - item.y) / item.height) : 0)
+        }
+        reader.log("Leer en voz alta: sí")
+    }
+    function readFrom(scenePoint) {
+        var place = placeOf(scenePoint)
+        return place !== null && place !== undefined && reader.reading.startAt(place.page, place.fx, place.fy)
+    }
+    function startTextOnly() {
+        readerMade = true
+        stopScrolling()
+        clearSelection()
+        picked = null
+        textOnly.made().open(pages.currentPage, seenFrom())
+        reportBars.restart()
+    }
+    // The pages follow the voice, unless a finger has just moved them.
+    function followVoice(page, rects) {
+        if (textOnly.opened || !rects.length || Date.now() - movedAt < 5000 || pages.moving) return
+        var item = pages.itemAtIndex(page)
+        var top = item ? item.y + rects[0][1] * item.height : 0
+        var bottom = item ? item.y + rects[rects.length - 1][3] * item.height : 0
+        if (item && top >= pages.contentY + topCover && bottom <= pages.contentY + pages.height - bottomBar.height) return
+        if (!item) { showPlace(page); item = pages.itemAtIndex(page) }
+        if (!item) return
+        followAnimation.to = clampY(item.y + rects[0][1] * item.height - topCover - pages.height * 0.12)
+        followAnimation.restart()
+    }
+    NumberAnimation {
+        id: followAnimation
+        target: pages; property: "contentY"; duration: 350; easing.type: Easing.InOutQuad
+        onFinished: window.settled++
+    }
+    Connections {
+        target: window.readerMade ? window.reader.reading : null
+        function onPlaceChanged(page, paragraph, from, to, rects) {
+            window.saidRects = rects
+            window.followVoice(page, rects[page] || [])
+        }
+        function onWordChanged(rects) { window.wordRects = rects }
+        function onStateChanged() {
+            if (window.reader.reading.state === "") { window.saidRects = ({}); window.wordRects = ({}) }
+            window.reader.log("Voz: " + (window.reader.reading.state || "no"))
+        }
+        function onNoted(what, language) {
+            notice.show(({ "sin-texto": qsTr("Aquí no hay texto que leer. Si es un PDF escaneado, solo tiene imágenes."),
+                           "sin-voces": qsTr("Este móvil no tiene voces. Se añaden en los ajustes de Android, en «Salida de texto a voz»."),
+                           "otro-idioma": qsTr("No hay voz en este idioma (%1). Lee la más parecida.").arg(language),
+                           "fin": qsTr("Se ha terminado de leer"),
+                           "fallo": qsTr("La voz del móvil ha fallado. Prueba otra vez.") })[what], false)
+        }
+    }
+    Later { id: textOnly; parent: textHolder; TextOnly { app: window } }
+    Later { id: voicePanel; VoicePanel { app: window } }
+    Later { id: countPanel; CountPanel { app: window } }
+    Later { id: layersPanel; LayersPanel { app: window } }
+    // Every page again, as it is now (other layers).
+    function drawAgain() {
+        var copy = Object.assign({}, revisions)
+        for (var p = 0; p < pageCount; p++) copy[p] = (copy[p] || 0) + 1
+        revisions = copy
+        settled++
+    }
+
+    // Desplazamiento automático: the pages (or the text) go up by themselves.
+    property bool scrolling: false
+    property bool scrollPaused: false
+    property int scrollSpeed: 5
+    function startScrolling() {
+        readerMade = true
+        if (voicing) reader.reading.stop()
+        clearSelection()
+        picked = null
+        scrollSpeed = reader.reading.scrollSpeed
+        scrollPaused = false
+        scrolling = true
+        reader.reading.keepAwake(true)
+        reader.log("Desplazamiento: sí")
+    }
+    function stopScrolling() {
+        if (!scrolling) return
+        scrolling = false
+        reader.reading.keepAwake(false)
+        settleTimer.restart()
+        reader.log("Desplazamiento: no")
+    }
+    function setScrollSpeed(speed) {
+        scrollSpeed = Math.max(1, Math.min(20, speed))
+        reader.reading.keep("auto_scroll_speed", scrollSpeed)
+        notice.show(qsTr("Velocidad: %1").arg(scrollSpeed), false)
+    }
+    FrameAnimation {
+        running: window.scrolling && !window.scrollPaused && window.openPanel === null && Qt.application.state === Qt.ApplicationActive
+        property real quiet: 0
+        onTriggered: {
+            var what = textOnly.opened ? textOnly.panel.view : pages
+            if (what.moving || what.dragging || pinch.active) return
+            // Points of the page in a second, as on the computer (a quarter more each step).
+            var pace = 1.7 * Math.pow(1.25, window.scrollSpeed - 1)
+            var scale = textOnly.opened ? textOnly.panel.size / 11 : pages.width * window.zoom / (window.pointWidths[pages.currentPage] || 595)
+            what.contentY += pace * scale * Math.min(frameTime, 0.1)
+            quiet += frameTime
+            if (quiet > 1) { quiet = 0; if (!textOnly.opened) window.settled++ }
+            if (what.atYEnd && (!textOnly.opened || textOnly.panel.last === window.pageCount - 1)) {
+                window.stopScrolling()
+                notice.show(qsTr("Has llegado al final"), false)
+            }
+        }
+    }
+
     // ---- Página: which page to go to. Near the top, clear of the keyboard. ----
     Later {
         id: goTo
@@ -2559,6 +2851,7 @@ ApplicationWindow {
                 for (var i = 0; i < swatches.count; i++)
                     window.report("papel-" + swatches.itemAt(i).modelData.tone, swatches.itemAt(i).children[0])
                 window.report("idioma", languageRow)
+                Array.from(waysToRead.children).forEach((one) => window.report(one.objectName, one))
             }
         }
         Column {
@@ -2566,6 +2859,7 @@ ApplicationWindow {
             spacing: 16
             Label {
                 text: qsTr("Aspecto de la página")
+                visible: window.height > 420
                 font.pixelSize: 18; font.bold: true
             }
             Row {
@@ -2601,6 +2895,32 @@ ApplicationWindow {
                             font.bold: window.tone === modelData.tone
                         }
                     }
+                }
+            }
+            Column {
+                id: waysToRead
+                width: parent.width
+                component Way: ItemDelegate {
+                    id: way
+                    property string iconPath
+                    width: parent.width; height: 52
+                    leftPadding: 56
+                    Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; path: way.iconPath }
+                }
+                Way {
+                    objectName: "leer-voz"
+                    iconPath: window.icons.voice; text: qsTr("Leer en voz alta")
+                    onClicked: { tones.close(); window.startVoice() }
+                }
+                Way {
+                    objectName: "solo-texto"
+                    iconPath: window.icons.lines; text: qsTr("Ver solo el texto")
+                    onClicked: { tones.close(); window.startTextOnly() }
+                }
+                Way {
+                    objectName: "desplazar"
+                    iconPath: "M12 4v15 M6.500 13.500l5.500 5.500l5.500-5.500"; text: qsTr("Desplazamiento automático")
+                    onClicked: { tones.close(); window.startScrolling() }
                 }
             }
             ItemDelegate {
@@ -3575,6 +3895,19 @@ ApplicationWindow {
                         docMenu.close()
                         if (!window.reader.share()) notice.show(qsTr("No se ha podido compartir"), false)
                     }
+                }
+                ItemDelegate {
+                    objectName: "menu-palabras"
+                    width: parent.width
+                    text: qsTr("Contar palabras")
+                    onClicked: { docMenu.close(); window.readerMade = true; countPanel.made().ask(window.sel) }
+                }
+                ItemDelegate {
+                    objectName: "menu-capas"
+                    width: parent.width
+                    visible: window.reader.hasLayers
+                    text: qsTr("Capas")
+                    onClicked: { docMenu.close(); window.readerMade = true; layersPanel.open() }
                 }
                 ItemDelegate {
                     objectName: "menu-versiones"

@@ -6,6 +6,10 @@ msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: eu\nX-Source-Language
 msgid "%1 cambios"
 msgstr "%1 aldaketa"
 
+#: app/qml/CountPanel.qml
+msgid "%1 caracteres, %2 sin espacios"
+msgstr "%1 karaktere, %2 zuriunerik gabe"
+
 #: app/qml/Main.qml
 msgid "%1 de %2"
 msgstr "%1/%2"
@@ -21,6 +25,10 @@ msgstr "%1 kB"
 #: app/qml/Main.qml
 msgid "%1 MB"
 msgstr "%1 MB"
+
+#: app/qml/CountPanel.qml
+msgid "%1 palabras"
+msgstr "%1 hitz"
 
 #: app/qml/Main.qml
 msgid "%1 resultados"
@@ -96,6 +104,10 @@ msgstr "Oharrak"
 msgid "Anotar"
 msgstr "Oharrak"
 
+#: app/qml/Main.qml
+msgid "Anterior"
+msgstr "Aurrekoa"
+
 #: app/qml/MyData.qml
 msgid "Apellidos"
 msgstr "Abizenak"
@@ -103,6 +115,10 @@ msgstr "Abizenak"
 #: app/qml/Main.qml
 msgid "Aquí no hay texto"
 msgstr "Hemen ez dago testurik"
+
+#: app/qml/Main.qml
+msgid "Aquí no hay texto que leer. Si es un PDF escaneado, solo tiene imágenes."
+msgstr "Hemen ez dago irakurtzeko testurik. PDF eskaneatua bada, irudiak baino ez ditu."
 
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
@@ -220,6 +236,11 @@ msgstr "Gorde ez zenituen aldaketak (%1)"
 msgid "Cancelar"
 msgstr "Utzi"
 
+#: app/qml/LayersPanel.qml
+#: app/qml/Main.qml
+msgid "Capas"
+msgstr "Geruzak"
+
 #: app/qml/MyData.qml
 msgid "Cargo del representante"
 msgstr "Ordezkariaren kargua"
@@ -294,6 +315,15 @@ msgstr "Serifduna"
 msgid "Con una flecha"
 msgstr "Gezi batekin"
 
+#: app/qml/CountPanel.qml
+msgid "Contando…"
+msgstr "Zenbatzen…"
+
+#: app/qml/CountPanel.qml
+#: app/qml/Main.qml
+msgid "Contar palabras"
+msgstr "Zenbatu hitzak"
+
 #: app/qml/Main.qml
 msgid "Contraseña"
 msgstr "Pasahitza"
@@ -354,6 +384,10 @@ msgstr "Utzi aukeratzeari"
 #: app/qml/TextEditor.qml
 msgid "Deshacer"
 msgstr "Desegin"
+
+#: app/qml/Main.qml
+msgid "Desplazamiento automático"
+msgstr "Korritze automatikoa"
 
 #: app/qml/PagesPanel.qml
 msgid "Detrás de la página %1"
@@ -424,6 +458,10 @@ msgstr "Editatu testua"
 #: app/qml/Main.qml
 msgid "El del móvil"
 msgstr "Mugikorrarena"
+
+#: app/qml/LayersPanel.qml
+msgid "El PDF se abrirá con estas capas"
+msgstr "PDFa geruza hauekin irekiko da"
 
 #: app/qml/Main.qml
 msgid "El PDF volverá a como estaba el %1."
@@ -540,6 +578,10 @@ msgstr "Testu hori jada ez dago hor. Ukitu paragrafoa berriro."
 msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
 msgstr "Orri hau argazki bat da (eskaneatua): bertako testua oraindik ezin da mugikorrean aldatu."
 
+#: app/qml/TextOnly.qml
+msgid "Esta página no tiene texto, solo imagen."
+msgstr "Orrialde honek ez du testurik, irudia baino ez."
+
 #: app/qml/Main.qml
 msgid "Este"
 msgstr "Hau"
@@ -547,6 +589,10 @@ msgstr "Hau"
 #: app/qml/OutlinePanel.qml
 msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
 msgstr "Dokumentu honek ez du aurkibiderik. Orrialde batera joan zaitezke «Orrialdea» sakatuta, edo zure laster-markak jarri."
+
+#: app/qml/Main.qml
+msgid "Este móvil no tiene voces. Se añaden en los ajustes de Android, en «Salida de texto a voz»."
+msgstr "Mugikor honek ez du ahotsik. Android-en ezarpenetan gehitzen dira, «Testua ahots bihurtzea» atalean."
 
 #: app/qml/LinkEditor.qml
 msgid "Este PDF"
@@ -654,6 +700,10 @@ msgid "Guardar una copia…"
 msgstr "Gorde kopia bat…"
 
 #: app/qml/Main.qml
+msgid "Has llegado al final"
+msgstr "Amaierara iritsi zara"
+
+#: app/qml/Main.qml
 msgid "Hay letras de otras líneas encima: no se ha cambiado nada para no estropearlas."
 msgstr "Beste lerro batzuetako letrak daude gainean: ez da ezer aldatu, ez hondatzeko."
 
@@ -740,13 +790,33 @@ msgstr "Joan hona…"
 msgid "Justificado"
 msgstr "Justifikatua"
 
+#: app/qml/Main.qml
+msgid "La voz del móvil ha fallado. Prueba otra vez."
+msgstr "Mugikorraren ahotsak huts egin du. Saiatu berriro."
+
 #: app/qml/PagesPanel.qml
 msgid "Las páginas de otro PDF"
 msgstr "Beste PDF baten orrialdeak"
 
+#: app/qml/Main.qml
+msgid "Lectura"
+msgstr "Irakurri"
+
 #: app/qml/Documents.qml
 msgid "Lee, subraya, rellena y firma tus PDF. Todo se queda en tu móvil."
 msgstr "Irakurri, azpimarratu, bete eta sinatu zure PDFak. Dena zure mugikorrean geratzen da."
+
+#: app/qml/Main.qml
+msgid "Leer"
+msgstr "Irakurri"
+
+#: app/qml/Main.qml
+msgid "Leer en voz alta"
+msgstr "Ozen irakurri"
+
+#: app/qml/Main.qml
+msgid "Letra"
+msgstr "Letra"
 
 #: app/qml/TextEditor.qml
 msgid "Letra más grande"
@@ -778,6 +848,10 @@ msgstr "«%1» dokumentuan markatutakoa oraindik ez dago PDFan."
 #: app/qml/Main.qml
 msgid "Lo que no has guardado se aparta y lo puedes recuperar."
 msgstr "Gorde ez duzuna aparte uzten da eta berreskura dezakezu."
+
+#: app/qml/CountPanel.qml
+msgid "Lo seleccionado"
+msgstr "Hautatutakoa"
 
 #: app/qml/OutlinePanel.qml
 msgid "Lo subrayado y anotado, página a página."
@@ -881,6 +955,22 @@ msgstr "Oso lodia"
 msgid "Más"
 msgstr "Gehiago"
 
+#: app/qml/Main.qml
+msgid "Más deprisa"
+msgstr "Azkarrago"
+
+#: app/qml/Main.qml
+msgid "Más despacio"
+msgstr "Motelago"
+
+#: app/qml/Main.qml
+msgid "Más grande"
+msgstr "Handiago"
+
+#: app/qml/Main.qml
+msgid "Más pequeña"
+msgstr "Txikiago"
+
 #: app/qml/TextEditor.qml
 msgid "Más sangría"
 msgstr "Koska handiagoa"
@@ -912,6 +1002,10 @@ msgstr "Ez dago datu hauek eskatzen dituen eremu hutsik."
 #: app/qml/PagesPanel.qml
 msgid "No hay nada que cambiar"
 msgstr "Ez dago ezer aldatzeko"
+
+#: app/qml/Main.qml
+msgid "No hay voz en este idioma (%1). Lee la más parecida."
+msgstr "Ez dago hizkuntza honetako ahotsik (%1). Antzekoena ari da irakurtzen."
 
 #: app/qml/Main.qml
 msgid "No queda sitio en el móvil para «%1»"
@@ -1068,6 +1162,10 @@ msgid "Pasa el dedo por encima. Sirve también en páginas escaneadas."
 msgstr "Pasatu hatza gainetik. Orri eskaneatuetan ere balio du."
 
 #: app/qml/Main.qml
+msgid "Pausa"
+msgstr "Pausatu"
+
+#: app/qml/Main.qml
 msgid "PDF con contraseña"
 msgstr "Pasahitza duen PDFa"
 
@@ -1120,9 +1218,11 @@ msgstr "Puntua"
 msgid "Página"
 msgstr "Orrialdea"
 
+#: app/qml/CountPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/TextOnly.qml
 msgid "Página %1"
 msgstr "%1. orrialdea"
 
@@ -1166,6 +1266,18 @@ msgstr "PDF bakoitzaren orrialdeak"
 #: app/qml/PagesPanel.qml
 msgid "Páginas numeradas"
 msgstr "Orrialdeak zenbakituta"
+
+#: app/qml/CountPanel.qml
+msgid "Páginas sin texto, que no se cuentan: %1"
+msgstr "Testurik gabeko orrialdeak, zenbatzen ez direnak: %1"
+
+#: app/qml/TextOnly.qml
+msgid "Párrafo copiado"
+msgstr "Paragrafoa kopiatuta"
+
+#: app/qml/LayersPanel.qml
+msgid "Que se abra así"
+msgstr "Horrela ireki dadila"
 
 #: app/qml/PagesPanel.qml
 msgid "Quitadas las que estaban en blanco"
@@ -1321,12 +1433,28 @@ msgid "Se ha recuperado 1 cambio sin guardar"
 msgstr "Gorde gabeko aldaketa bat berreskuratu da"
 
 #: app/qml/Main.qml
+msgid "Se ha terminado de leer"
+msgstr "Irakurtzen amaitu da"
+
+#: app/qml/Main.qml
 msgid "Se han recuperado %1 cambios"
 msgstr "%1 aldaketa berreskuratu dira"
 
 #: app/qml/Main.qml
 msgid "Se han recuperado %1 cambios sin guardar"
 msgstr "Gorde gabeko %1 aldaketa berreskuratu dira"
+
+#: app/qml/CountPanel.qml
+msgid "Se lee en unas %1 h"
+msgstr "%1 h inguru irakurtzeko"
+
+#: app/qml/CountPanel.qml
+msgid "Se lee en unos %1 min"
+msgstr "%1 min inguru irakurtzeko"
+
+#: app/qml/Main.qml
+msgid "Seguir"
+msgstr "Jarraitu"
 
 #: app/qml/Main.qml
 msgid "Sellos e iniciales"
@@ -1337,6 +1465,7 @@ msgid "Sepia"
 msgstr "Sepia"
 
 #: app/qml/FieldEditor.qml
+#: app/qml/Main.qml
 msgid "Siguiente"
 msgstr "Hurrengoa"
 
@@ -1363,6 +1492,10 @@ msgstr "Mozketarik gabe"
 #: app/qml/Main.qml
 msgid "Solo se puede mover dentro de su página"
 msgstr "Bere orriaren barruan bakarrik mugi daiteke"
+
+#: app/qml/VoicePanel.qml
+msgid "Son las voces de tu móvil: el texto no sale de él. Se añaden más en los ajustes de Android, en «Salida de texto a voz»."
+msgstr "Zure mugikorraren ahotsak dira: testua ez da bertatik ateratzen. Gehiago gehitzeko, Android-en ezarpenetan, «Testua ahots bihurtzea» atalean."
 
 #: app/qml/DressDialog.qml
 msgid "Suave"
@@ -1453,6 +1586,7 @@ msgstr "Guztiak"
 msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."
 msgstr "Oraindik ez dago bat ere. Dokumentua ireki ondoren lehen aldiz gordetzean, nola zegoen gordetzen da aparte."
 
+#: app/qml/CountPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Todo el documento"
 msgstr "Dokumentu osoa"
@@ -1486,6 +1620,14 @@ msgstr "Orrialde bat, 1etik %1(e)ra, edo leku bat: «art. 14», «II. kapitulua�
 msgid "Usar"
 msgstr "Erabili"
 
+#: app/qml/VoicePanel.qml
+msgid "Velocidad"
+msgstr "Abiadura"
+
+#: app/qml/Main.qml
+msgid "Velocidad: %1"
+msgstr "Abiadura: %1"
+
 #: app/qml/PagesPanel.qml
 msgid "Ver"
 msgstr "Ikusi"
@@ -1493,6 +1635,10 @@ msgstr "Ikusi"
 #: app/qml/Main.qml
 msgid "Ver la contraseña"
 msgstr "Ikusi pasahitza"
+
+#: app/qml/Main.qml
+msgid "Ver solo el texto"
+msgstr "Ikusi testua bakarrik"
 
 #: app/qml/OutlinePanel.qml
 msgid "Ver solo este color"
@@ -1519,6 +1665,11 @@ msgstr "Itzuli honetara"
 #: app/qml/PagesPanel.qml
 msgid "Volver al documento"
 msgstr "Itzuli dokumentura"
+
+#: app/qml/Main.qml
+#: app/qml/VoicePanel.qml
+msgid "Voz"
+msgstr "Ahotsa"
 
 #: app/qml/LinkEditor.qml
 msgid "Web o correo"

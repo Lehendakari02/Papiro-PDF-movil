@@ -159,10 +159,11 @@ class Annotations(QObject):
 
     # The page's text and coordinates.
     def _text(self, page):
-        if page not in self._texts:
+        text = self._texts.get(page)
+        if text is None:
             with self.lock:
-                self._texts[page] = read_page_text(self.document[page])
-        return self._texts[page]
+                text = self._texts[page] = read_page_text(self.document[page])
+        return text  # (not looked up again: a change in the other thread may have cleared them)
 
     def _point(self, page, fx, fy):
         r = self.document[page].rect
