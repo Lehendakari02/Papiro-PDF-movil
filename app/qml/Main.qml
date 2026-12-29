@@ -567,6 +567,7 @@ ApplicationWindow {
         if (lastQuery !== "") newText.forceActiveFocus()
         reader.log("Reemplazar: sí")
         reportReplace.restart()
+        if (hitIndex >= 0) Qt.callLater(showHit, hitIndex)  // the bar is taller now
         if (reader.signed)
             notice.show(qsTr("Este PDF está firmado: si cambias su texto, la firma dejará de valer."), false)
     }
