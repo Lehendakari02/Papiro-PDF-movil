@@ -267,6 +267,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Abrir el BOE en el emulador, con capturas
+        # Some 15 minutes when all goes well; every check that fails waits.
+        timeout-minutes: 40
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35

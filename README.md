@@ -197,6 +197,9 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
   está en pantalla y la lista no se mueve sola → volver al principio cuando llega.
 - El registro del emulador se perdía (el sistema escribe mucho y el búfer es pequeño) → se guarda entero desde el
   principio con `adb logcat` en segundo plano.
+- En el emulador falla casi todo desde un punto, con capturas que se ven bien, y tarda el doble → el emulador se quedó sin
+  conexión un segundo («device offline») y se cortó el registro que lee la prueba → el registro se vuelve a enganchar solo; tope
+  de 40 minutos. El aviso «Pixel Launcher isn't responding», que se comía el primer toque, se quita antes de empezar.
 - Los dos dedos escritos con `sendevent` no hacían nada → la pantalla táctil del emulador mide la presión y Android toma un
   toque sin presión por un dedo en el aire → mandar también `ABS_MT_PRESSURE`.
 - El doble toque y, a veces, el pellizco no salían en el emulador con `sendevent` → arranca un programa por cada dato
