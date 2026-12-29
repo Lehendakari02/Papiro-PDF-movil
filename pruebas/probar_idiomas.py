@@ -7,7 +7,7 @@ import os
 import sys
 
 from pantalla import ROOT, Screen, check, finish, main, wait
-from PySide6.QtCore import QPointF
+from PySide6.QtCore import Q_ARG, QMetaObject, QPoint, QPointF
 
 from app.core import i18n
 
@@ -39,6 +39,11 @@ def cut():
     return sorted(set(found))
 
 
+def call(name, value):
+    QMetaObject.invokeMethod(s.window, name, Q_ARG("QVariant", value))
+    wait(0.8)
+
+
 def words(name):
     return next((i.property("text") for i in s.items(s.item(name)) if i.property("text")), "")
 
@@ -53,6 +58,8 @@ check(i18n.language() == "es", "con el móvil en español, sale en español")
 seen = {}
 CODES = os.environ.get("PAPIRO_PRUEBA_IDIOMAS", "en ca eu gl es").split()  # one alone, to go faster
 for code in CODES:
+    while s.reader.marks.canUndo:  # what the last one left: with changes, Back asks before leaving
+        s.reader.marks.undo()
     choose(code)
     check(i18n.language() == code and s.reader.language == code, f"{code}: se elige en Aspecto")
     check(not s.popup("languageMenu") and not s.popup("tones"), f"{code}: y se cierra lo de elegir")
@@ -96,15 +103,72 @@ for code in CODES:
     s.tap("anotar", 0.8)
     problems["anotar"] = cut()
     s.shot(f"i-{code}-dibujar")
+    s.tap("herramienta", 0.8)
+    problems["herramientas"] = cut()
+    s.shot(f"i-{code}-herramientas")
+    s.tap("herramienta-box", 0.6)
+    s.tap("lapiz-color", 0.8)
+    problems["trazo"] = cut()
+    s.shot(f"i-{code}-trazo")
+    s.back()
+    s.drag([QPoint(80, 200), QPoint(150, 230), QPoint(220, 270)])
+    wait(0.6)
+    s.tap_at(QPoint(150, 200), 1.2)
+    problems["cogido"] = cut()
+    check(s.seen("duplicar"), f"{code}: lo puesto se coge")
+    s.shot(f"i-{code}-cogido")
+    s.tap("borrar", 0.6)
+    s.tap("herramienta", 0.8)
+    s.tap("herramienta-text", 0.6)
+    s.tap_at(QPoint(100, 330), 1.0)
+    s.tap("letra-tipo", 0.6)
+    problems["texto"] = cut()
+    s.shot(f"i-{code}-texto")
+    s.write("Hola")
+    s.tap("texto-listo", 1.5)
+    s.tap_at(QPoint(108, 330), 1.2)
+    check(s.seen("escribir-pieza"), f"{code}: el texto puesto se coge")
+    problems["texto-cogido"] = cut()
+    s.shot(f"i-{code}-texto-cogido")
+    s.tap("borrar", 0.6)
+    s.tap("herramienta", 0.8)
+    s.tap("herramienta-polygon", 0.6)
+    s.tap_at(QPoint(100, 200), 0.6)
+    problems["esquinas"] = cut()
+    s.shot(f"i-{code}-esquinas")
+    s.back()
     s.tap("listo", 0.6)
+    marks = s.reader.marks
+    start = next(i for i in range(200) if marks.selectionRects(s.page, s.page, i, s.page, i + 8))
+    call("setSelection", {"page": s.page, "start": start, "endPage": s.page, "stop": start + 8})
+    problems["elegido"] = cut()
+    s.shot(f"i-{code}-elegido")
+    s.tap("enlace", 1.0)
+    s.write("x")
+    s.tap("enlace-poner", 0.5)
+    problems["enlace"] = cut()
+    s.shot(f"i-{code}-enlace")
+    s.back()
+    call("setSelection", {"page": s.page, "start": start, "endPage": s.page, "stop": start + 8})
+    s.tap("ondulado", 0.8)
+    x0, y0, x1, y1 = marks.selectionRects(s.page, s.page, start, s.page, start + 8)[0]
+    s.tap_at(s.bring(s.page, (x0 + x1) / 2, (y0 + y1) / 2), 1.0)
+    s.tap("comentar", 1.0)
+    problems["comentario"] = cut()
+    s.shot(f"i-{code}-comentario")
+    s.tap("comentario-cancelar", 0.6)
+    problems["marca-cogida"] = cut()
+    s.shot(f"i-{code}-marca-cogida")
+    s.tap("borrar", 0.6)
     s.tap("documento", 0.8)
     s.tap("menu-editar", 1.0)
     wait(5, lambda: s.reader.edits.known(s.page))
     wait(0.4)
     problems["editar"] = cut()
     s.shot(f"i-{code}-editar")
-    # (On a phone on its side, only the first one is seen.)
-    s.tap(f"parrafo-{s.page}-{1 if s.window.height() > 500 else 0}", 1.0)
+    # (One of those between the bars: on a phone on its side there is little room.)
+    places = [(name, s.middle(s.item(name)).y()) for name in (f"parrafo-{s.page}-{i}" for i in (1, 0, 2, 3)) if s.item(name)]
+    s.tap(next(name for name, y in places if 70 < y < s.window.height() - 140), 1.0)
     s.tap("lineas", 0.5)
     problems["lineas"] = cut()
     s.shot(f"i-{code}-editar-lineas")

@@ -19,6 +19,8 @@ the copy of the bootstrap that goes into the app, before it is packed:
   files/compartir): Android's "Compartir" list opens, and the app picked
   reads the copy through a small provider of our own (PapiroShare, added to
   the manifest), which lends only that folder, only for reading.
+- Python can have a photo that Qt cannot read (HEIC) turned into a JPEG
+  (files/papiro-foto.txt).
 - Results of other screens reach Qt: the activity kept them for its own
   listeners only, so Android's file chooser ("Abrir") came back with nothing.
 
@@ -116,6 +118,13 @@ RECEIVE = r'''
                     papiroShare(new File(folder, path));
                     return;
                 }
+                if ("papiro-foto.txt".equals(path)) {
+                    new File(folder, path).delete();
+                    new Thread(new Runnable() {
+                        public void run() { papiroPhoto(folder); }
+                    }).start();
+                    return;
+                }
                 if (!"papiro-salir.txt".equals(path)) return;
                 new File(folder, path).delete();
                 runOnUiThread(new Runnable() {
@@ -124,6 +133,33 @@ RECEIVE = r'''
             }
         };
         papiroLeaveWatch.startWatching();
+    }
+
+    // Papiro: a photo Qt cannot read (HEIC, mostly), files/foto.entrada, as a
+    // JPEG upright and no longer than a printed page needs, files/foto.salida
+    // (empty if Android cannot read it either).
+    private void papiroPhoto(File folder) {
+        File partial = new File(folder, "foto.parcial");
+        try (java.io.OutputStream out = new java.io.FileOutputStream(partial)) {
+            android.graphics.Bitmap photo = android.graphics.ImageDecoder.decodeBitmap(
+                android.graphics.ImageDecoder.createSource(new File(folder, "foto.entrada")),
+                new android.graphics.ImageDecoder.OnHeaderDecodedListener() {
+                    public void onHeaderDecoded(android.graphics.ImageDecoder decoder,
+                            android.graphics.ImageDecoder.ImageInfo info, android.graphics.ImageDecoder.Source source) {
+                        decoder.setAllocator(android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE);
+                        int longest = Math.max(info.getSize().getWidth(), info.getSize().getHeight());
+                        if (longest > 3508) decoder.setTargetSize(
+                            Math.max(1, (int) (info.getSize().getWidth() * 3508L / longest)),
+                            Math.max(1, (int) (info.getSize().getHeight() * 3508L / longest)));
+                    }
+                });
+            photo.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, out);
+            Log.i(TAG, "Papiro: foto convertida");
+        } catch (Exception | OutOfMemoryError e) {
+            Log.w(TAG, "Papiro: foto que no se puede leer", e);
+            try { new java.io.FileOutputStream(partial).close(); } catch (java.io.IOException again) { }
+        }
+        partial.renameTo(new File(folder, "foto.salida"));
     }
 
     // Papiro: "Compartir" with the copy Python left in files/compartir.

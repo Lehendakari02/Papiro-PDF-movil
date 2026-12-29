@@ -22,7 +22,7 @@ from PySide6.QtGui import QGuiApplication
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from app.core.annotation_list import color_key, colors_of, document_entries, same_color
 from app.core.bookmarks import AddBookmark, changes_outline
-from app.core.commands import (HIGHLIGHT, MARKUP_KINDS, STRIKEOUT, UNDERLINE, CommandError,
+from app.core.commands import (HIGHLIGHT, MARKUP_KINDS, SQUIGGLY, STRIKEOUT, UNDERLINE, CommandError,
                                 markup_for_selection, new_name)
 from app.core.journal import net
 from app.core.drawing import INK, drawing_at, new_ink, page_drawings
@@ -36,8 +36,8 @@ from app.core.selection import caret_at, is_on_text, selected_text, selection_re
 COLORS = ["#ffeb3b", "#81c784", "#64b5f6", "#f48fb1", "#ff8a65"]
 # The pen: a colour for writing (red, blue, black, green, the marker yellow).
 PEN_COLORS = ["#d32f2f", "#1565c0", "#212121", "#2e7d32", "#ffeb3b"]
-WIDTHS = [1.0, 2.0, 4.0]  # fine, medium and thick, in points
-KIND_NAMES = {HIGHLIGHT: "Resaltado", UNDERLINE: "Subrayado", STRIKEOUT: "Tachado"}
+WIDTHS = [1.0, 2.0, 4.0, 8.0]  # fine, medium, thick and very thick, in points
+KIND_NAMES = {HIGHLIGHT: "Resaltado", UNDERLINE: "Subrayado", STRIKEOUT: "Tachado", SQUIGGLY: "Ondulado"}
 
 REACH = 8.0  # how far from a stroke a finger still touches it, in points
 
@@ -302,15 +302,15 @@ class Annotations(QObject):
         with self.lock:
             return next((n for n in page_notes(self.document, page) if n.name == name), None)
 
-    @Slot(int, "QVariantList", str, int, "QVariantList", result=bool)
-    def draw(self, page, points, color, width, pressures):
+    @Slot(int, "QVariantList", str, int, "QVariantList", float, result=bool)
+    def draw(self, page, points, color, width, pressures, opacity=1.0):
         """A stroke drawn on a page: points as [fx, fy] fractions; pressures (0 to
         1, one per point) only from a pen that feels them."""
         if not 0 <= page < self.document.page_count or len(points) < 2:
             return False
         stroke = [self._point(page, float(p[0]), float(p[1])) for p in points]
         felt = [float(p) for p in pressures] if len(pressures) == len(points) else []
-        order = new_ink(page, [stroke], to_color(color), WIDTHS[max(0, min(width, 2))],
+        order = new_ink(page, [stroke], to_color(color), WIDTHS[max(0, min(width, len(WIDTHS) - 1))], opacity,
                         pressures=[felt] if felt else ())
         if not self._do(order):
             return False
@@ -332,7 +332,8 @@ class Annotations(QObject):
                      n.rect[1] - REACH <= y <= n.rect[3] + REACH), None)
         if note is not None:
             return {"kind": note.kind, "name": note.name, "text": note.text,
-                    "editable": note.kind == NOTE and note.ours, "color": "", "colors": [],
+                    # One of another program, or answered: a conversation (comentarios.py).
+                    "editable": note.kind == NOTE and note.ours and not note.thread, "talks": bool(note.thread),
                     "rects": self._fractions(page, (note.rect,))}
         # A finger is wide: a mark on the text counts a little around it too.
         item = drawing_at(drawings, x, y, REACH) or next(
@@ -341,32 +342,8 @@ class Annotations(QObject):
                 for x0, y0, x1, y1 in d.rects)), None)
         if item is None or not item.removable:
             return None
-        return {"kind": item.kind, "name": item.name, "text": "", "editable": False,
-                "color": color_key(item.color), "colors": self._colors_for(item),
+        return {"kind": item.kind, "name": item.name, "text": "", "editable": False, "talks": False,
                 "rects": self._fractions(page, item.rects or (item.rect,))}
-
-    @staticmethod
-    def _colors_for(item):
-        """The colours a mark can change to: the ones it could be made with."""
-        if not item.ours or item.kind not in (*MARKUP_KINDS, INK):
-            return []
-        return COLORS if item.kind == HIGHLIGHT else PEN_COLORS
-
-    @Slot(int, str, str, result=bool)
-    def recolor(self, page, name, color):
-        """Another colour for something marked or drawn (it can be undone)."""
-        with self.lock:
-            item = next((d for d in page_drawings(self.document, page) if d.name == name), None)
-        if item is None or not self._colors_for(item):
-            return False
-        wanted = to_color(color)
-        if same_color(item.color, wanted):
-            return True
-        old = item.order()
-        if not self._do(Replace(old, replace(old, color=wanted))):
-            return False
-        print(f"Color cambiado en la página {page + 1}: {color}", flush=True)
-        return True
 
     @Slot(int, str, result=bool)
     def remove(self, page, name):

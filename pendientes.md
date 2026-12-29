@@ -7,8 +7,9 @@
   (el emulador dice por pasos en qué se va: «Pasos del arranque»).
 - Seguir adelgazando: las fuentes de reserva de MuPDF (chino, japonés, coreano…) son buena parte de `libmupdf.so` (32 MB). Quitarlas
   cambia lo que se ve en PDF sin fuentes incluidas en esas escrituras: decisión de Julen (igual en el ordenador).
-- Quitar los complementos de imágenes de Qt (`imageformats`, `iconengines`): arrastran QtPdf y QtSvg, unos 3 MB. Una
+- Quitar los complementos de imágenes de Qt que no se usan (el de JPEG sí: «Imagen» lo necesita): arrastran QtPdf y QtSvg, unos 3 MB. Una
   prueba sin ellos falló, pero seguramente fue el cierre por el orden de carga (ver «Fallos conocidos»): repetirla.
+- «Imagen» con una foto HEIC (la convierte Android, en Java): comprobarlo en el emulador o en un móvil de verdad.
 - Probar en un móvil de verdad.
 - M.6, lo que falta: la firma con certificado, más adelante.
 - M.3, lo que falta: la ronda de pulido con el dedo en un móvil de verdad.

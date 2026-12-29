@@ -26,13 +26,14 @@ from pathlib import Path
 from urllib.parse import unquote
 
 import pymupdf
-from PySide6.QtCore import (QEvent, QFile, QFileInfo, QIODevice, QMetaObject, QObject, Property, QSettings,
+from PySide6.QtCore import (QEvent, QFile, QFileInfo, QIODevice, QMetaObject, QObject, QPointF, Property, QSettings,
                             QTimer, Signal, Slot, QUrl, Qt)
-from PySide6.QtGui import QColor, QDesktopServices, QGuiApplication, QImage, QPainter
+from PySide6.QtGui import QColor, QDesktopServices, QGuiApplication, QImage, QPainter, QPen
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickImageProvider
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from app.core.doc_links import NAME_KEY, _annots, _shown_rect, _string
 from app.core.journal import Journal
 from app.core.outline import read_outline
 from app.core.save_checks import is_signed
@@ -61,10 +62,14 @@ VERSIONS = DATA / "versiones"       # each file as it was before saving (app.cor
 SHARED = DATA / "compartir"         # the copy being shared; the Java side lends it to the other app
 MY_DATA = DATA / "mis-datos.json"   # what forms ask for, only here
 SIGNATURE = DATA / "firma"          # the signature drawn once, only here
+PHOTO = DATA / "papiro-foto.txt"       # written here: the Java side turns foto.entrada into foto.salida, a JPEG
 SHARE = DATA / "papiro-compartir.txt"  # written here: the Java side opens Android's "Compartir"
 
 
 LINK_REACH = 6.0  # how far from a link a finger still touches it, in points
+
+
+SEARCH_PAUSE = 0.25  # seconds between one lot of results and the next
 
 
 def settings():
@@ -97,6 +102,16 @@ def tinted(image, tone):
         painter.fillRect(image.rect(), QColor(colour))
     painter.end()
     return image
+
+
+LINK_COLOR = QColor.fromRgbF(0.12, 0.35, 0.86)
+
+
+def own_link_lines(doc, page):
+    """The words of a page with a link put with Papiro: [(x0, y0, x1, y1)]."""
+    return [rect for xref in _annots(doc, page)[2]
+            if _string(doc, xref, NAME_KEY) and doc.xref_get_key(xref, "BS/S")[1] == "/U"
+            and (rect := _shown_rect(doc, page, xref)) is not None]
 
 
 class PageImages(QQuickImageProvider):
@@ -135,6 +150,7 @@ class PageImages(QQuickImageProvider):
         pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip, alpha=False)
         image = QImage(pixmap.samples_mv, pixmap.width, pixmap.height,
                        pixmap.stride, QImage.Format.Format_RGB888).copy()
+        self._link_lines(int(number), page, image, zoom, clip)
         image = tinted(image, tone)
         size.setWidth(image.width())
         size.setHeight(image.height())
@@ -142,6 +158,21 @@ class PageImages(QQuickImageProvider):
             print(f"Trozo de la página {int(number) + 1}: {image.width()}x{image.height()} "
                   f"en {time.perf_counter() - started:.2f} s", flush=True)
         return image
+
+
+    def _link_lines(self, number, page, image, zoom, clip):
+        """The blue line under the links put with Papiro, as on the computer
+        (other readers draw it themselves; the engine does not)."""
+        rects = own_link_lines(self.document, page)
+        if not rects:
+            return
+        left, top = (clip.x0, clip.y0) if clip is not None else (page.rect.x0, page.rect.y0)
+        painter = QPainter(image)
+        painter.setPen(QPen(LINK_COLOR, max(1.0, 1.2 * zoom)))
+        for x0, _y0, x1, y1 in rects:
+            y = (y1 - top) * zoom
+            painter.drawLine(QPointF((x0 - left) * zoom, y), QPointF((x1 - left) * zoom, y))
+        painter.end()
 
 
 class Reader(QObject):
@@ -153,7 +184,7 @@ class Reader(QObject):
     engine = None  # the screen's
     # Search results arrive page by page, so the first ones show at once:
     # (search number, page, [{"page", "rects", "nextRects", "before", "match", "after"}]).
-    searchFound = Signal(int, int, "QVariantList")
+    searchFound = Signal(int, "QVariantList")
     searchFinished = Signal(int, int)  # search number, how many results
     placeFound = Signal(int, int, float)  # an article looked for: number, page, top
     savingChanged = Signal()
@@ -161,6 +192,9 @@ class Reader(QObject):
     savedDone = Signal(bool, str)
     _saveOver = Signal(int, str)  # from the saving thread to the screen's
     autoSaveChanged = Signal()
+    # A picture chosen is on its page: the page and its name ("" if it could not be read).
+    imagePut = Signal(int, str)
+    _imageRead = Signal(object, int, float, float, str, float, float)
     # Another PDF could not be opened: its name, and why (Opener.why).
     openFailed = Signal(str, str)
     # Another PDF asks for its password: its name, and whether one was tried.
@@ -176,10 +210,14 @@ class Reader(QObject):
         self._marks = Annotations(document, self.lock, Journal(JOURNAL).of(path))
         self._forms = Forms(self._marks, SIGNATURE, MY_DATA)
         self._edits = None
+        self._pieces = None
+        self._comments = None
+        self._links = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
         self._saveOver.connect(self._saved)
+        self._imageRead.connect(self._put_image)
         self.created = self.created_screen = time.perf_counter()
         self.images = None  # the one that draws this document's pages
         self.path = str(path)
@@ -212,6 +250,71 @@ class Reader(QObject):
             editar.lend_fonts(DATA / "letras")
             self._edits = editar.Edits(self._marks, self.settings)
         return self._edits
+
+    @Property(QObject, constant=True)
+    def pieces(self):
+        """Shapes, and moving and changing what is on the page (app/piezas.py)."""
+        if self._pieces is None:
+            import piezas
+            self._pieces = piezas.Pieces(self._marks)
+        return self._pieces
+
+    @Property(QObject, constant=True)
+    def comments(self):
+        """Comments on marks, and answers to notes (app/comentarios.py)."""
+        if self._comments is None:
+            import comentarios
+            self._comments = comentarios.Comments(self._marks, self.pieces, self.settings)
+        return self._comments
+
+    @Property(QObject, constant=True)
+    def links(self):
+        """Putting and changing links (app/enlaces.py)."""
+        if self._links is None:
+            import enlaces
+            self._links = enlaces.Links(self._marks)
+        return self._links
+
+    @Slot(str, int, float, float, str, float, float)
+    def putImage(self, url, page, fx, fy, what, wide, high):
+        """A picture of the phone, centred on a place of a page and no bigger
+        than ``wide`` and ``high`` (parts of the page). Read apart (a
+        photo takes a while); the answer comes with ``imagePut``."""
+        threading.Thread(target=self._read_image, args=(url, page, fx, fy, what, wide, high), daemon=True).start()
+
+    def _read_image(self, url, page, *how):
+        import imagenes
+        started, picture = time.perf_counter(), None
+        try:
+            data = imagenes.bytes_of(url)
+            if data:
+                picture = imagenes.ready(data) or self._photo_by_android(data)
+        except (OSError, MemoryError) as error:
+            print(f"No se puede leer la imagen: {error}", flush=True)
+        print(f"Imagen leída: {len(picture or b'') // 1024} KB en {time.perf_counter() - started:.2f} s", flush=True)
+        self._imageRead.emit(picture, page, *how)
+
+    @staticmethod
+    def _photo_by_android(data):
+        """A photo that Qt cannot read (HEIC): Android turns it into a JPEG."""
+        if "ANDROID_PRIVATE" not in os.environ:
+            return None
+        given, made = DATA / "foto.entrada", DATA / "foto.salida"
+        try:
+            made.unlink(missing_ok=True)
+            given.write_bytes(data)
+            PHOTO.write_text("foto", encoding="utf-8")
+            until = time.monotonic() + 20
+            while not made.exists() and time.monotonic() < until:
+                time.sleep(0.05)
+            return made.read_bytes() or None if made.exists() else None
+        finally:
+            given.unlink(missing_ok=True)
+            made.unlink(missing_ok=True)
+
+    def _put_image(self, picture, page, *how):
+        name = self.pieces.putImage(page, picture, *how) if picture else ""
+        self.imagePut.emit(page, name)
 
     @Property(int, constant=True)
     def recovered(self):
@@ -707,14 +810,20 @@ class Reader(QObject):
     def _run_search(self, number, query, options):
         started = time.perf_counter()
         document = self._own_copy()
-        total = 0
-        for page_number, hits in search_document(document, query, options):
+        total, waiting, sent = 0, [], 0.0
+        sizes = {}  # of the pages, looked up once: a common word is on them thousands of times
+        for _page, hits in search_document(document, query, options):
             if number != self._search:
                 return  # a newer search took over
-            if not hits:
-                continue
             total += len(hits)
-            self.searchFound.emit(number, page_number, [self._hit(document, h) for h in hits])
+            waiting += [self._hit(document, h, sizes) for h in hits]
+            # A few times a second, not page by page: each time, the screen
+            # works out again everything that hangs from the results.
+            if waiting and time.perf_counter() - sent > SEARCH_PAUSE:
+                self.searchFound.emit(number, waiting)
+                waiting, sent = [], time.perf_counter()
+        if waiting:
+            self.searchFound.emit(number, waiting)
         document.close()
         print(f"Buscar «{query}»: {total} resultados en {time.perf_counter() - started:.2f} s", flush=True)
         self.searchFinished.emit(number, total)
@@ -764,9 +873,9 @@ class Reader(QObject):
         return document
 
     @staticmethod
-    def _hit(document, hit):
+    def _hit(document, hit, sizes):
         def fractions(page_number, rects):
-            r = document[page_number].rect
+            r = sizes.get(page_number) or sizes.setdefault(page_number, document[page_number].rect)
             return [[(x0 - r.x0) / r.width, (y0 - r.y0) / r.height,
                      (x1 - r.x0) / r.width, (y1 - r.y0) / r.height] for x0, y0, x1, y1 in rects]
         following = hit.page + 1 if hit.next_rects and hit.page + 1 < document.page_count else -1

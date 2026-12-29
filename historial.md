@@ -61,3 +61,7 @@ Una línea por PR.
   rapidez. Arreglado: en un PDF firmado, guardar dos veces perdía las notas del primer guardado. El arranque se mide por pasos.
 - PR 20 (29-dic-2026): «Editar texto» con el dedo: escribir en los párrafos del PDF, cambiar su aspecto, sus líneas y listas, moverlos,
   quitarlos y escribir donde no hay nada. «Buscar y reemplazar», en un sitio o en todos. Apuntado en `PLAN.md` cómo se reparte la app y qué se hace cuando esté completa.
+- PR 21 (29-dic-2026): «Anotar» con herramientas: doce formas, textos, globos con flecha y resaltar una zona (también en escaneados).
+  Lo ya puesto se coge con un toque: se mueve, se estira, se duplica y se le cambia el color (cualquiera), el grosor o la opacidad.
+  También subrayado ondulado, comentarios, respuestas a las notas de otras personas, enlaces e imágenes.
+  De paso, buscar una palabra muy repetida ya no para la pantalla (3.120 resultados en 800 páginas: de 4,3 s parada a 0,05; la búsqueda entera, de 5,2 s a 1,7 en el PC).

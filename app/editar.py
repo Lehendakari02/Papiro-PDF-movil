@@ -21,7 +21,7 @@ from PySide6.QtGui import QColor, QFont, QTextCharFormat, QTextCursor, QTextForm
 import papiro_core  # noqa: F401
 from app.core import text_edit
 from app.core.commands import CommandError
-from app.core.notes import (MAX_SIZE, MIN_SIZE, TEXT_BOX, TEXT_COLOR, Remove, Replace, new_text_box,
+from app.core.notes import (FONTS, MAX_SIZE, MIN_SIZE, TEXT_BOX, TEXT_COLOR, Remove, Replace, new_text_box,
                             page_notes, tidy_marks)
 from app.core.search import SearchOptions
 from app.core.replace_text import ReplaceText, missed_by_reason, reason_said, replace_text
@@ -99,6 +99,7 @@ class Edits(QObject):
         self._one = None     # the paragraph being written in
         self._box = None     # or the text of one's own (an AddTextBox), and whether it is new
         self._new = False
+        self._last = {}      # the letter of the last text put, for the next one
         # The document of the text box on the screen (a QQuickTextDocument: what
         # comes out of it dies with it, so it is asked for it each time).
         self._area = None
@@ -191,9 +192,18 @@ class Edits(QObject):
                 "align": one.align, "marker": one.marker, "number": number_for(one, those),
                 "spacing": spacing, "box": self.marks._fractions(page, (one.box,))[0]}
 
+    @Slot(int, float, float, float, float, str, float, result="QVariant")
+    def openCallout(self, page, tip_x, tip_y, fx, fy, color, width):
+        """A text in a frame, with an arrow to another place of the page."""
+        what = self.openNew(page, fx, fy)
+        self._box = replace(self._box, tip=self.marks._point(page, tip_x, tip_y),
+                            line_color=_tuple(color), line_width=width)
+        return what
+
     @Slot(int, float, float, result="QVariant")
     def openNew(self, page, fx, fy):
-        """Text where there is none, with the letter of the nearest one."""
+        """Text where there is none, with the letter of the nearest one (if
+        the page was read) or of the last one put."""
         x, y = self.marks._point(page, fx, fy)
 
         def away(one):
@@ -201,7 +211,7 @@ class Edits(QObject):
             return max(y0 - y, 0.0, y - y1) + 0.25 * max(x0 - x, 0.0, x - x1)
 
         those = self._known.get(page, ((), ""))[0]
-        look = {}
+        look = self._last
         if those:
             near = min(those, key=away)
             look = {"font": near.family, "bold": near.bold, "italic": near.italic,
@@ -242,7 +252,8 @@ class Edits(QObject):
         one = self._base
         pale = min(one.color) > 0.75  # white letters need a dark paper to be seen
         return {"bold": one.bold, "italic": one.italic, "color": _name(one.color), "size": one.size,
-                "paper": "#30343b" if pale else "#ffffff"}
+                "paper": "#30343b" if pale else "#ffffff",
+                "family": one.font if self._box is not None else one.family}
 
     @property
     def _writing(self):
@@ -309,7 +320,9 @@ class Edits(QObject):
         if self._base is None:
             return
         if self._box is not None:
-            if what in ("bold", "italic"):
+            if what == "family" and value in FONTS:
+                self._box = replace(self._box, font=value)
+            elif what in ("bold", "italic"):
                 self._box = replace(self._box, **{what: bool(value)})
             elif what == "color":
                 self._box = replace(self._box, color=_tuple(value))
@@ -401,6 +414,7 @@ class Edits(QObject):
             if not text.strip():
                 return None if self._new else Remove(self._own_now())
             if self._new:
+                self._last = {name: getattr(box, name) for name in ("font", "size", "color", "bold", "italic")}
                 return box
             old = self._own_now()
             box = replace(box, marks=tidy_marks(box.marks if text == old.text else (), len(text)))
