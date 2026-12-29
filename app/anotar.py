@@ -129,6 +129,11 @@ class Annotations(QObject):
         return brought
 
     @property
+    def text_changed(self):
+        """The text of the pages is not the one in the file."""
+        return any(getattr(order, "text_change", False) for order, _undone in self._unsaved)
+
+    @property
     def unsaved_count(self):
         return len(self._unsaved)
 
@@ -463,7 +468,7 @@ class Annotations(QObject):
     # Undo and redo.
     def _do(self, order):
         try:
-            pages = self.carry_out(order)
+            order, pages = self.carry_out(order)
         except CommandError as error:
             print(f"No se pudo: {error}", flush=True)
             return False
@@ -471,14 +476,17 @@ class Annotations(QObject):
         return True
 
     def carry_out(self, order):
-        """Makes the change and returns its pages; from any thread. Then
+        """Makes the change, from any thread: (the order made, its pages). Then
         ``carried_out``, in the screen's."""
         # Written down before letting go: Guardar, in its own thread, must
         # never find the change in the document and not in the list.
         with self.lock:
-            pages = order.apply(self.document)
+            if hasattr(order, "carry_out"):  # worked out and made in one go: another order comes out
+                order, pages = order.carry_out(self.document)
+            else:
+                pages = order.apply(self.document)
             self._record(order)
-        return pages
+        return order, pages
 
     def carried_out(self, order, pages):
         self._done.append(order)

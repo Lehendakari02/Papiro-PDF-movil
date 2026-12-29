@@ -754,8 +754,11 @@ class Reader(QObject):
         self.placeFound.emit(number, found.page if found else -1, top)
 
     def _own_copy(self):
-        """The document again, for a thread apart: the screen keeps drawing with the other."""
-        document = pymupdf.open(self.path)
+        """The document again, for a thread apart: the screen keeps drawing with
+        the other. With the text changed and not saved, as it is now."""
+        with self.lock:
+            data = self.document.tobytes() if self._marks.text_changed else None
+        document = pymupdf.open(stream=data, filetype="pdf") if data else pymupdf.open(self.path)
         if document.needs_pass:
             document.authenticate(self.password or "")
         return document

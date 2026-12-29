@@ -52,6 +52,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
     (a lo elegido o, sin elegir nada, a todo el párrafo). Dejar el dedo puesto lo coge para moverlo. Donde no hay texto deja
     escribir. El cambio se hace aparte, sin parar la pantalla; si no cabe, dice por qué y lo escrito sigue ahí. Lo que se está
     escribiendo se apunta cada 2 s. El módulo no se carga hasta que se usa, para que la app abra antes.
+  - **Buscar y reemplazar** (`replace_text.py` del ordenador): el botón de las flechas cruzadas al buscar, o el menú del
+    documento. «Este» cambia el resultado marcado y pasa al siguiente; «Todos», todos, y dice cuáles no se han podido.
   - La primera vez sale una bienvenida (`Documents.qml`, `greeting`): abrir un PDF o ver el de ejemplo.
   - **Idiomas** (`app/idioma.py`): español, inglés, catalán, euskera y gallego; el del móvil, u otro en «Aspecto». Los
     textos se escriben en español con `qsTr("…")`; tras añadir uno, `python herramientas/idiomas.py` y traducirlo en
@@ -81,7 +83,7 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
   doble toque) y la barra de abajo (buscar, índice, página, aspecto), y guarda capturas. `QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py [carpeta]`.
   `pruebas/probar_lector.py`: lo demás del lector (contraseña, girar, enlaces, buscar, colores, atrás), con las
   piezas comunes de `pruebas/pantalla.py`. `probar_estudiar.py`, `probar_rellenar.py`, `probar_editar.py`,
-  `probar_mover.py` (con `parrafos.py`) y `probar_idiomas.py`: lo suyo.
+  `probar_mover.py`, `probar_reemplazar.py` (con `parrafos.py`) y `probar_idiomas.py`: lo suyo.
   `bash pruebas/todas.sh [carpeta]` las pasa todas en los cuatro tamaños, varias a la vez.
   `PAPIRO_PRUEBA_TAMANO=915x412` prueba otro tamaño de pantalla (GitHub la pasa también en 360x640, 915x412 y 800x1280).
 - `.github/workflows/motor-android.yml`, en cada PR:
@@ -178,6 +180,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
   `-gpu swangle_indirect`.
 - El pellizco ampliaba hacia un lado y no alrededor de los dedos → los gestos puestos dentro de una `ListView` viven en su
   contenido, que se mueve, y `centroid.position` cambia al ampliar → usar `scenePosition` pasado a la lista.
+- Buscar tras cambiar el texto encontraba lo de antes → buscaba en el archivo, no en lo abierto → con cambios de texto sin guardar
+  busca en una copia de lo abierto (`_own_copy` en `app/main.py`).
 - El editor de texto se cerraba de golpe al cancelar → un `QTextCursor` sobre nada tumba la app (no es un error de Python) y lo
   que sale de un `QQuickTextDocument` muere con él → se pide cada vez y no se toca si el editor ya se está cerrando.
 - Tras un cambio, los marcos de los párrafos se quedaban viejos → QML atendía `pageChanged` antes que Python → señal propia

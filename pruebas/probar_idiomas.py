@@ -87,6 +87,9 @@ for code in CODES:
     s.tap("buscar", 0.8)
     problems["buscar"] = cut()
     s.shot(f"i-{code}-buscar")
+    s.tap("reemplazar", 0.8)
+    problems["reemplazar"] = cut()
+    s.shot(f"i-{code}-reemplazar")
     while s.state("backCloses"):
         s.back()
         wait(0.3)

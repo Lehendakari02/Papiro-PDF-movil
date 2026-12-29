@@ -557,6 +557,28 @@ ApplicationWindow {
         if (searching) runSearch(query)
     }
     property int searchFrom: 0     // the page where the search started
+    // Reemplazar: what is found becomes something else, here or everywhere.
+    property bool replacing: false
+    property int resumeAt: -1      // after changing one, the result to go on with
+    function startReplacing() {
+        if (!searching) openSearch()
+        edits = reader.edits
+        replacing = true
+        if (lastQuery !== "") newText.forceActiveFocus()
+        reader.log("Reemplazar: sí")
+        reportReplace.restart()
+        if (reader.signed)
+            notice.show(qsTr("Este PDF está firmado: si cambias su texto, la firma dejará de valer."), false)
+    }
+    function replaceIn(everywhere) {
+        if (changingText || !hits.length) return
+        var hit = hits[Math.max(0, hitIndex)]
+        // (The new text may have what was looked for: that one is not it.)
+        var again = newText.text.toLowerCase().indexOf(lastQuery.trim().toLowerCase()) >= 0
+        resumeAt = everywhere ? -1 : Math.max(0, hitIndex) + (again ? 1 : 0)
+        Qt.inputMethod.hide()
+        edits.replace(lastQuery, newText.text, wholeWord, exactText, everywhere ? -1 : hit.page, everywhere ? [] : hit.rects)
+    }
 
     function openSearch() {
         stopEditing()
@@ -570,6 +592,8 @@ ApplicationWindow {
         searchField.text = ""
         runSearch("")
         searching = false
+        replacing = false
+        newText.text = ""
         pages.forceActiveFocus()
         reader.log("Búsqueda cerrada")
     }
@@ -620,11 +644,15 @@ ApplicationWindow {
             var first = window.hits.length
             window.hits = window.hits.concat(found)
             // Go to the first result from where the reader was.
-            if (window.hitIndex < 0 && page >= window.searchFrom) window.showHit(first)
+            if (window.resumeAt >= 0) {
+                if (window.hits.length > window.resumeAt) { window.showHit(window.resumeAt); window.resumeAt = -1 }
+            }
+            else if (window.hitIndex < 0 && page >= window.searchFrom) window.showHit(first)
         }
         function onSearchFinished(number, total) {
             if (number !== window.searchNumber) return
             window.searchDone = true
+            window.resumeAt = -1
             if (window.hitIndex < 0 && window.hits.length) window.showHit(0)
         }
     }
@@ -1095,6 +1123,7 @@ ApplicationWindow {
         undo: "M9 8H15a5 5 0 0 1 0 10H8 M9 4L5 8l4 4",
         redo: "M15 8H9a5 5 0 0 0 0 10h7 M15 4l4 4l-4 4",
         done: "M5 12.5l4.5 4.5L19 7.5",
+        swap: "M4 8.5h14 M14.5 5l3.5 3.5l-3.5 3.5 M20 15.5H6 M9.5 12l-3.5 3.5l3.5 3.5",
         grid: "M4.5 4.5h6v6h-6z M13.5 4.5h6v6h-6z M4.5 13.5h6v6h-6z M13.5 13.5h6v6h-6z",
         trash: "M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10.5 11v5.5 M13.5 11v5.5"
     })
@@ -1141,7 +1170,7 @@ ApplicationWindow {
         id: topBar
         width: parent.width
         // While searching, one more row: how to search.
-        readonly property real extra: window.searching ? window.touch : 0
+        readonly property real extra: !window.searching ? 0 : window.touch + (window.replacing ? 56 : 0)
         height: 56 + window.statusBar + extra
         y: window.barsShown ? 0 : -height
         Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
@@ -1284,6 +1313,74 @@ ApplicationWindow {
                 color: option.checked ? Qt.alpha(window.accentColor, 0.15) : "transparent"
                 border.width: 1
                 border.color: option.checked ? window.accentColor : Qt.alpha(window.mutedColor, 0.5)
+            }
+        }
+    }
+    // Reemplazar: what to write instead, in this place or in all.
+    Item {
+        parent: topBar
+        visible: window.searching && window.replacing
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom
+                  leftMargin: window.safeLeft + 12; rightMargin: window.safeRight + 4; bottomMargin: window.touch }
+        height: 56
+        TextField {
+            id: newText
+            objectName: "texto-nuevo"
+            anchors { left: parent.left; right: replaceOne.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
+            height: 46
+            topPadding: 0; bottomPadding: 0; leftPadding: 10
+            verticalAlignment: TextInput.AlignVCenter
+            font.pixelSize: 17
+            color: window.inkColor
+            inputMethodHints: Qt.ImhNoAutoUppercase
+            Accessible.name: newHint.text
+            background: Rectangle {
+                radius: 8; color: "transparent"
+                border.width: newText.activeFocus ? 2 : 1
+                border.color: newText.activeFocus ? window.accentColor : Qt.alpha(window.mutedColor, 0.5)
+            }
+            Label {
+                id: newHint
+                x: parent.leftPadding
+                width: parent.width - x - 4
+                anchors.verticalCenter: parent.verticalCenter
+                visible: parent.text === "" && parent.preeditText === ""
+                text: qsTr("Cambiar por")
+                font.pixelSize: 17
+                fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11
+                color: window.mutedColor
+            }
+            onAccepted: Qt.inputMethod.hide()
+        }
+        ToolButton {
+            id: replaceOne
+            objectName: "cambiar-este"
+            anchors { right: replaceAll.left; verticalCenter: parent.verticalCenter }
+            height: window.touch
+            text: qsTr("Este"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+            Material.foreground: Material.accent
+            enabled: window.hits.length > 0 && !window.changingText
+            focusPolicy: Qt.NoFocus
+            onClicked: window.replaceIn(false)
+        }
+        ToolButton {
+            id: replaceAll
+            objectName: "cambiar-todos"
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            height: window.touch
+            text: qsTr("Todos"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+            Material.foreground: Material.accent
+            enabled: window.hits.length > 0 && window.searchDone && !window.changingText
+            focusPolicy: Qt.NoFocus
+            onClicked: window.replaceIn(true)
+        }
+        Timer {
+            id: reportReplace
+            interval: 400
+            onTriggered: {
+                window.report("texto-nuevo", newText)
+                window.report("cambiar-este", replaceOne)
+                window.report("cambiar-todos", replaceAll)
             }
         }
     }
@@ -1553,7 +1650,7 @@ ApplicationWindow {
             ToolButton {
                 id: resultsButton
                 objectName: "listaResultados"
-                anchors { left: parent.left; leftMargin: 8; right: previous.left; verticalCenter: parent.verticalCenter }
+                anchors { left: parent.left; leftMargin: 8; right: replaceButton.left; verticalCenter: parent.verticalCenter }
                 height: window.touch + 8
                 enabled: window.hits.length > 0
                 font.pixelSize: 16
@@ -1563,7 +1660,29 @@ ApplicationWindow {
                     : window.hits.length === 0 ? qsTr("No está en el documento")
                     : qsTr("%1 de %2").arg(window.hitIndex + 1).arg(window.hits.length)
                       + (window.searchDone ? "" : "…") + "   ·   " + qsTr("Lista")
+                contentItem: Label {
+                    text: resultsButton.text
+                    font: resultsButton.font
+                    fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11
+                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                    color: window.inkColor
+                    opacity: resultsButton.enabled ? 1 : 0.6
+                }
                 onClicked: results.open()
+            }
+            IconButton {
+                id: replaceButton
+                objectName: "reemplazar"
+                anchors { right: previous.left; verticalCenter: parent.verticalCenter }
+                iconPath: window.icons.swap
+                Accessible.name: qsTr("Reemplazar")
+                Rectangle {
+                    visible: window.replacing
+                    anchors.centerIn: parent
+                    width: 40; height: 36; radius: 8
+                    color: window.accentColor; opacity: 0.25
+                }
+                onClicked: if (window.replacing) window.replacing = false; else window.startReplacing()
             }
             IconButton {
                 id: previous
@@ -1845,8 +1964,17 @@ ApplicationWindow {
                         : what === "movido" ? qsTr("Movido") : what === "quitado" ? qsTr("Quitado")
                         : what === "puesto" ? qsTr("Texto puesto") : qsTr("Texto cambiado"))
         }
+        function onReplaced(count, missed, look) {
+            var text = count === 1 ? qsTr("1 sitio cambiado.") : qsTr("%1 sitios cambiados.").arg(count)
+            missed.forEach(function (m) {
+                text += " " + qsTr("Sin cambiar: %1 (página %2). %3").arg(m.count).arg(m.pages).arg(m.why)
+            })
+            notice.show(text)
+            window.searchAgain()
+        }
         function onFailed(why) {
             var text = window.whyNot(why)
+            window.resumeAt = -1
             if (window.moving && textEditor.panel && textEditor.panel.aside) window.stopMoving()
             if (textEditor.opened) textEditor.panel.complaint = text
             else notice.show(text, false)
@@ -1862,6 +1990,9 @@ ApplicationWindow {
         }
     }
     function whyNot(why) {
+        if (why.indexOf("two_pages") >= 0)
+            return qsTr("Empieza en una página y acaba en la siguiente: cámbialo a mano con «Editar texto».")
+        if (why.indexOf("too_long") >= 0) return qsTr("El texto nuevo no cabe ahí: no se ha cambiado nada.")
         if (why.indexOf("no_room") >= 0)
             return qsTr("No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo.")
         if (why.indexOf("not_there") >= 0) return qsTr("Ese texto ya no está ahí. Toca el párrafo otra vez.")
@@ -3123,6 +3254,12 @@ ApplicationWindow {
                     width: parent.width
                     text: qsTr("Editar texto")
                     onClicked: { docMenu.close(); window.startEditing() }
+                }
+                ItemDelegate {
+                    objectName: "menu-reemplazar"
+                    width: parent.width
+                    text: qsTr("Buscar y reemplazar")
+                    onClicked: { docMenu.close(); window.startReplacing() }
                 }
                 ItemDelegate {
                     objectName: "menu-firmar"

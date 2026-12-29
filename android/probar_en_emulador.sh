@@ -690,13 +690,26 @@ desc="y lo escrito queda en la página"; check wait_for "Texto cambiado en la p�
 shot editar-cambiado
 press editar-listo 3
 desc="«Listo» termina de editar"; check wait_for "Editar texto: listo" 5
+# Buscar y reemplazar: one place of the long PDF, with its unsaved changes.
+press documento 3
+press menu-reemplazar 4
+write articulo
+adb shell input keyevent 66
+sleep 8
+press texto-nuevo 2
+write punto
+sleep 1
+shot reemplazar
+press cambiar-este 6
+desc="«Este» cambia un sitio"; check wait_for "Reemplazado en 1 sitios" 30
+shot reemplazado
 echo "=== tiempos ==="
 log; grep -E "Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
 
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Editar|Párrafos|Texto|Cambio de texto" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

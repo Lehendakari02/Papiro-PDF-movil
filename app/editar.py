@@ -23,6 +23,8 @@ from app.core import text_edit
 from app.core.commands import CommandError
 from app.core.notes import (MAX_SIZE, MIN_SIZE, TEXT_BOX, TEXT_COLOR, Remove, Replace, new_text_box,
                             page_notes, tidy_marks)
+from app.core.search import SearchOptions
+from app.core.replace_text import ReplaceText, missed_by_reason, reason_said, replace_text
 from app.core.paragraphs import (LEVEL, LOWERED, RAISED, Format, cleaned, edit_paragraph, number_for, page_paragraphs)
 
 REACH = 6.0  # how far from a paragraph a finger still touches it, in points
@@ -76,6 +78,9 @@ class Edits(QObject):
     found = Signal(int, "QVariantList", str)
     stale = Signal(int)      # a page changed: its paragraphs have to be asked for again
     done = Signal(str, str)  # what was done, and the font it had to borrow
+    # Buscar y reemplazar: how many places were changed, and those that were not
+    # (one line for each reason).
+    replaced = Signal(int, "QVariantList", str)
     failed = Signal(str)     # why it could not be done; nothing has changed
     busyChanged = Signal()
     flowChanged = Signal()
@@ -441,6 +446,21 @@ class Edits(QObject):
             order = edit_paragraph(self._one, "", flow=self.flow)
         self._send(order, "quitado")
 
+    # ---- Buscar y reemplazar. ----
+    @Slot(str, str, bool, bool, int, "QVariantList")
+    def replace(self, query, new, whole_word, exact, page, rects):
+        """Writes ``new`` where ``query`` is found: in one place (its page and
+        its rectangles, as the search gave them) or, with page -1, in every
+        one. How it went comes with ``replaced`` or ``failed``."""
+        if self._busy:
+            return
+        order = replace_text(query, new, SearchOptions(whole_word, exact))
+        if page >= 0:
+            boxes = tuple((*self.marks._point(page, x0, y0), *self.marks._point(page, x1, y1))
+                          for x0, y0, x1, y1 in rects)
+            order = replace(order, only=(page, boxes))
+        self._send(order, "reemplazado")
+
     def _send(self, order, what):
         self._busy = True
         self.busyChanged.emit()
@@ -450,9 +470,9 @@ class Edits(QObject):
         started = time.perf_counter()
         try:
             with self.marks.lock:
-                prepared = getattr(order, "prepared", None)
-                order = prepared(self.marks.document) if prepared else order
-                pages = self.marks.carry_out(order)
+                if hasattr(order, "prepared") and not hasattr(order, "carry_out"):
+                    order = order.prepared(self.marks.document)
+                order, pages = self.marks.carry_out(order)
         except CommandError as error:
             self._over.emit(None, None, what, str(error))
         except Exception as error:  # a page made in a way nobody thought of: said, never a dead screen
@@ -471,6 +491,12 @@ class Edits(QObject):
         self.forget()
         self.marks.carried_out(order, pages)
         look = getattr(order, "look", "")
+        if isinstance(order, ReplaceText):
+            print(f"Reemplazado en {order.done} sitios; sin cambiar, {len(order.missed)}", flush=True)
+            self.replaced.emit(order.done, [
+                {"count": count, "pages": ", ".join(str(page + 1) for page in those[:8]) + ("…" if those[8:] else ""),
+                 "why": reason_said(why)} for why, count, those in missed_by_reason(order.missed)], look)
+            return
         print(f"Texto {what} en la página {pages[0] + 1}{' con ' + look if look else ''}", flush=True)
         self.done.emit(what, look)
 

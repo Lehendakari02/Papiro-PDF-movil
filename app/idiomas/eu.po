@@ -27,12 +27,20 @@ msgid "%1 resultados"
 msgstr "%1 emaitza"
 
 #: app/qml/Main.qml
+msgid "%1 sitios cambiados."
+msgstr "%1 leku aldatuta."
+
+#: app/qml/Main.qml
 msgid "1 cambio"
 msgstr "Aldaketa bat"
 
 #: app/qml/Main.qml
 msgid "1 hueco rellenado"
 msgstr "Eremu bat beteta"
+
+#: app/qml/Main.qml
+msgid "1 sitio cambiado."
+msgstr "Leku 1 aldatu da."
 
 #: app/qml/TextEditor.qml
 msgid "A la derecha"
@@ -133,6 +141,10 @@ msgid "Buscar en el documento"
 msgstr "Bilatu dokumentuan"
 
 #: app/qml/Main.qml
+msgid "Buscar y reemplazar"
+msgstr "Bilatu eta ordeztu"
+
+#: app/qml/Main.qml
 msgid "Cambiado. Alguna letra no está en la fuente del documento y va en %1."
 msgstr "Aldatuta. Letraren bat ez dago dokumentuaren letra-tipoan, eta %1 erabili da."
 
@@ -143,6 +155,10 @@ msgstr "Aldatu"
 #: app/qml/OutlinePanel.qml
 msgid "Cambiar el nombre"
 msgstr "Aldatu izena"
+
+#: app/qml/Main.qml
+msgid "Cambiar por"
+msgstr "Honekin aldatu"
 
 #: app/qml/Main.qml
 msgid "Cambios que no guardaste"
@@ -288,6 +304,14 @@ msgstr "Mugikorrarena"
 msgid "El PDF volverá a como estaba el %1."
 msgstr "PDFa une honetan zegoen bezala geratuko da: %1."
 
+#: app/qml/Main.qml
+msgid "El texto nuevo no cabe ahí: no se ha cambiado nada."
+msgstr "Testu berria ez da hor sartzen: ez da ezer aldatu."
+
+#: app/qml/Main.qml
+msgid "Empieza en una página y acaba en la siguiente: cámbialo a mano con «Editar texto»."
+msgstr "Orri batean hasi eta hurrengoan amaitzen da: aldatu eskuz «Editatu testua» erabiliz."
+
 #: app/qml/MyData.qml
 msgid "Empresa"
 msgstr "Enpresa"
@@ -339,6 +363,10 @@ msgstr "Testu hori jada ez dago hor. Ukitu paragrafoa berriro."
 #: app/qml/Main.qml
 msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
 msgstr "Orri hau argazki bat da (eskaneatua): bertako testua oraindik ezin da mugikorrean aldatu."
+
+#: app/qml/Main.qml
+msgid "Este"
+msgstr "Hau"
 
 #: app/qml/OutlinePanel.qml
 msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
@@ -741,6 +769,10 @@ msgid "Razón social"
 msgstr "Sozietatearen izena"
 
 #: app/qml/Main.qml
+msgid "Reemplazar"
+msgstr "Ordeztu"
+
+#: app/qml/Main.qml
 msgid "Rehacer"
 msgstr "Berregin"
 
@@ -821,6 +853,10 @@ msgstr "Sepia"
 msgid "Siguiente"
 msgstr "Hurrengoa"
 
+#: app/qml/Main.qml
+msgid "Sin cambiar: %1 (página %2). %3"
+msgstr "Aldatu gabe: %1 (%2. orria). %3"
+
 #: app/qml/TextEditor.qml
 msgid "Sin lista"
 msgstr "Zerrenda gabe"
@@ -893,6 +929,10 @@ msgstr "Ukitu paragrafo bat aldatzeko"
 #: app/qml/Main.qml
 msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."
 msgstr "Oraindik ez dago bat ere. Dokumentua ireki ondoren lehen aldiz gordetzean, nola zegoen gordetzen da aparte."
+
+#: app/qml/Main.qml
+msgid "Todos"
+msgstr "Guztiak"
 
 #: app/qml/Documents.qml
 #: app/qml/Main.qml

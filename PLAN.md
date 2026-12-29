@@ -47,8 +47,8 @@ dibujar, marcadores, lista de lo anotado, modo repaso, ir a un artículo, resume
 perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una copia y compartir.
 
 **Falta, por este orden:**
-1. **Editar texto**: ✅ párrafos (PR 20). Falta: elegir el tipo de letra y la separación entre letras, buscar y reemplazar y,
-   después, editar páginas escaneadas (necesita el reconocimiento de texto).
+1. **Editar texto**: ✅ párrafos, y buscar y reemplazar (PR 20). Falta: elegir el tipo de letra y la separación entre
+   letras y, después, editar páginas escaneadas (necesita el reconocimiento de texto).
 2. **Anotar**: cuadros de texto, formas (flecha, recuadro, nube, globo…), subrayado ondulado, comentarios y respuestas en
    las notas, cambiar el aspecto de lo puesto, resaltar una zona de un escaneado, imágenes y enlaces.
 3. **Páginas**: girar, mover, borrar, duplicar, insertar, extraer, unir, dividir, recortar, márgenes, números y marca de

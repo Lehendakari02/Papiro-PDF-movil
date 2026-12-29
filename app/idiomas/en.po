@@ -27,12 +27,20 @@ msgid "%1 resultados"
 msgstr "%1 results"
 
 #: app/qml/Main.qml
+msgid "%1 sitios cambiados."
+msgstr "%1 places changed."
+
+#: app/qml/Main.qml
 msgid "1 cambio"
 msgstr "1 change"
 
 #: app/qml/Main.qml
 msgid "1 hueco rellenado"
 msgstr "1 field filled in"
+
+#: app/qml/Main.qml
+msgid "1 sitio cambiado."
+msgstr "1 place changed."
 
 #: app/qml/TextEditor.qml
 msgid "A la derecha"
@@ -133,6 +141,10 @@ msgid "Buscar en el documento"
 msgstr "Search in the document"
 
 #: app/qml/Main.qml
+msgid "Buscar y reemplazar"
+msgstr "Find and replace"
+
+#: app/qml/Main.qml
 msgid "Cambiado. Alguna letra no está en la fuente del documento y va en %1."
 msgstr "Changed. Some letters are not in the document's font and are written in %1."
 
@@ -143,6 +155,10 @@ msgstr "Change"
 #: app/qml/OutlinePanel.qml
 msgid "Cambiar el nombre"
 msgstr "Rename"
+
+#: app/qml/Main.qml
+msgid "Cambiar por"
+msgstr "Change to"
 
 #: app/qml/Main.qml
 msgid "Cambios que no guardaste"
@@ -288,6 +304,14 @@ msgstr "The phone's"
 msgid "El PDF volverá a como estaba el %1."
 msgstr "The PDF will go back to how it was on %1."
 
+#: app/qml/Main.qml
+msgid "El texto nuevo no cabe ahí: no se ha cambiado nada."
+msgstr "The new text does not fit there: nothing has changed."
+
+#: app/qml/Main.qml
+msgid "Empieza en una página y acaba en la siguiente: cámbialo a mano con «Editar texto»."
+msgstr "It starts on one page and ends on the next: change it by hand with “Edit text”."
+
 #: app/qml/MyData.qml
 msgid "Empresa"
 msgstr "Company"
@@ -339,6 +363,10 @@ msgstr "That text is no longer there. Touch the paragraph again."
 #: app/qml/Main.qml
 msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
 msgstr "This page is a photo (scanned): its text cannot be changed on the phone yet."
+
+#: app/qml/Main.qml
+msgid "Este"
+msgstr "This one"
 
 #: app/qml/OutlinePanel.qml
 msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
@@ -741,6 +769,10 @@ msgid "Razón social"
 msgstr "Company name"
 
 #: app/qml/Main.qml
+msgid "Reemplazar"
+msgstr "Replace"
+
+#: app/qml/Main.qml
 msgid "Rehacer"
 msgstr "Redo"
 
@@ -821,6 +853,10 @@ msgstr "Sepia"
 msgid "Siguiente"
 msgstr "Next"
 
+#: app/qml/Main.qml
+msgid "Sin cambiar: %1 (página %2). %3"
+msgstr "Not changed: %1 (page %2). %3"
+
 #: app/qml/TextEditor.qml
 msgid "Sin lista"
 msgstr "No list"
@@ -893,6 +929,10 @@ msgstr "Touch a paragraph to change it"
 #: app/qml/Main.qml
 msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."
 msgstr "There are none yet. The first time you save after opening the document, a copy of how it was is kept."
+
+#: app/qml/Main.qml
+msgid "Todos"
+msgstr "All"
 
 #: app/qml/Documents.qml
 #: app/qml/Main.qml
