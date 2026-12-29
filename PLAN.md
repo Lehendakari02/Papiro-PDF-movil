@@ -11,7 +11,50 @@
 | M.6 | Rellenar y firmar | 🔶 Rellenar formularios, «Mis datos» con perfiles (otras personas y empresas), firmar con el dedo, iniciales y sellos (25/12/2026). Falta la firma con certificado, más adelante |
 | M.7 | Cámara a PDF y OCR | ⏳ |
 | M.8 | Publicar en Android | ⏳ |
+| M.10 | Todo lo de Papiro 1.4.0, para el dedo (ver «Comparado con la 1.4.0») | 🔶 Empezado el 29/12/2026 por «Editar texto» |
 | M.9 | iPhone (si se paga la cuenta de Apple) | ⏳ |
+
+## Comparado con la 1.4.0 (29-dic-2026)
+
+La lógica es la misma (`papiro/`, etiqueta v1.4.0): lo que falta es casi siempre la interfaz para el dedo.
+
+**Al día:** leer, buscar, índice, enlaces dentro del documento, papel claro, sepia y noche; resaltar, subrayar, tachar, notas,
+dibujar, marcadores, lista de lo anotado, modo repaso, ir a un artículo, resumen; formularios, «Mis datos» con
+perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una copia y compartir.
+
+**Falta, por este orden:**
+1. **Editar texto**, y buscar y reemplazar. Después, editar páginas escaneadas (necesita el reconocimiento de texto).
+2. **Anotar**: cuadros de texto, formas (flecha, recuadro, nube, globo…), subrayado ondulado, comentarios y respuestas en
+   las notas, cambiar el aspecto de lo puesto, resaltar una zona de un escaneado, imágenes y enlaces.
+3. **Páginas**: girar, mover, borrar, duplicar, insertar, extraer, unir, dividir, recortar, márgenes, números y marca de
+   agua, partir en dos, PDF en blanco.
+4. **Leer**: solo el texto, leer en voz alta (voces de Android), desplazamiento automático, contar palabras, capas,
+   volver tras un enlace, girar la vista.
+5. **Cámara a PDF y reconocer texto** (M.7) en los cinco idiomas: hay que compilar el motor de Android con Tesseract.
+6. **Tapar datos**, buscar y tapar por tipo de dato, comprimir, contraseña, proteger, preparar para enviar.
+7. **Formularios**: vaciar, guardar y traer sus datos, rellenar en serie, crear formularios.
+8. **Convertir**: imagen, texto, Word, PowerPoint, Excel, sacar imágenes. Comparar, adjuntos, medir, imprimir.
+9. **Firma con certificado** y comprobar firmas: hay que llevar pyHanko a Android y usar los certificados del móvil.
+
+**Cambia o se propone otra cosa:**
+- Dos documentos a la vez: en un móvil no caben; se propone pasar de uno a otro con un toque, y lado a lado en tabletas.
+- Muchos archivos a la vez y listas de tareas: al final y en versión sencilla (elegir varios y una sola tarea).
+- Traducir: los modelos pesan y son lentos en un móvil modesto; se propone mandar el texto a la app de traducir del móvil.
+- Escáner: es la cámara. Abrir Word y Excel sin la app de Office, después de ver cuánto pesa.
+- Tinta, lápiz y atajos de teclado: el lápiz, ya; los atajos, solo con teclado conectado.
+
+## Cifras de rapidez que hay que cumplir
+
+Con `papiro/tests/ejemplos/`, en un Android modesto (de varios años). Hasta tener uno, se mide en el emulador de GitHub en cada PR.
+
+| Qué | Meta en un móvil modesto | Emulador (25-dic) |
+|---|---|---|
+| Abrir la app, con el último PDF en su página | 2 s | 4 s |
+| Abrirla por primera vez tras instalarla | 6 s | 7,7 s |
+| Abrir un PDF de 520 páginas con la app abierta | 1 s | 0,8-0,9 s |
+| Pasar a una página aún no dibujada | 0,2 s | sin medir |
+| Pasar a una página escaneada | 0,4 s | sin medir |
+| Desplazarse y ampliar | sin tirones | sin medir |
 
 ## Resultados de M.0 (9-dic-2026, emulador x86_64 de GitHub, Android 15)
 

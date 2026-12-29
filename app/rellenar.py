@@ -43,13 +43,16 @@ class Forms(QObject):
     def __init__(self, marks, folder, data):
         super().__init__()
         self.marks = marks
-        self.document = marks.document
         self.lock = marks.lock
         self.folder = Path(folder)
         self._data_file = Path(data)
         self._profiles = self._read_data()
         self._who = 0  # whose data is offered: the last used in this document
         self._version = 0  # part of the picture's address: Qt keeps it by address
+
+    @property
+    def document(self):
+        return self.marks.document  # it can be another after saving (Reader._go_on)
 
     # ---- The form. ----
     @Property(bool, constant=True)

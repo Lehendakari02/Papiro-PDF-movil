@@ -36,7 +36,7 @@ import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program imp
 from app.core.journal import Journal
 from app.core.outline import read_outline
 from app.core.save_checks import is_signed
-from app.core.saving import SaveError, write_copy
+from app.core.saving import SaveError, write_copy, written_again_from
 from app.core.versions import VersionError, Versions
 from app.core.places import PlaceSearch, parse_wanted
 from app.core.annotation_list import document_entries
@@ -180,7 +180,7 @@ class Reader(QObject):
         self._kept_version = False  # a copy of the file as it was is kept once per session
         self._saveOver.connect(self._saved)
         self.created = self.created_screen = time.perf_counter()
-        self.document = document
+        self.images = None  # the one that draws this document's pages
         self.path = str(path)
         self.opener = opener
         self._welcome = opener is not None and opener.welcome
@@ -250,6 +250,27 @@ class Reader(QObject):
         self.savingChanged.emit()
         threading.Thread(target=self._save, daemon=True).start()
 
+    @property
+    def document(self):
+        return self._marks.document
+
+    def _go_on(self):
+        """After writing the document, well or not, with the lock held. A
+        signed PDF is written adding the changes at the end, and the engine
+        then takes them as saved: the next save, done from the same open
+        document, would leave them out (``app.core.saving.ADDED``). So it is
+        opened again from what was written, as the computer does."""
+        data = written_again_from(self.document)
+        if data is None:
+            return
+        old, new = self.document, pymupdf.open(stream=data, filetype="pdf")
+        if new.needs_pass:
+            new.authenticate(self.password or "")
+        self._marks.document = new
+        if self.images is not None:
+            self.images.document = new
+        old.close()
+
     def _save(self):
         started = time.perf_counter()
         with self.lock:  # nothing changes while it is written
@@ -263,6 +284,8 @@ class Reader(QObject):
                 error = failed.kind
             except Exception as failed:  # PyMuPDF raises several kinds of errors
                 error = str(failed) or "failed"
+            finally:
+                self._go_on()
         if error:
             print(f"No se pudo guardar: {error}", flush=True)
         else:
@@ -357,7 +380,10 @@ class Reader(QObject):
         address = QUrl(url)
         try:
             with self.lock:
-                temp = write_copy(self.document, DATA / "copia.pdf", self.password)
+                try:
+                    temp = write_copy(self.document, DATA / "copia.pdf", self.password)
+                finally:
+                    self._go_on()
             data = temp.read_bytes()
             temp.unlink(missing_ok=True)
         except (SaveError, OSError) as error:
@@ -402,7 +428,10 @@ class Reader(QObject):
             for old in SHARED.iterdir():  # only the last one is kept
                 old.unlink(missing_ok=True)
             with self.lock:
-                temp = Path(make(SHARED / name))
+                try:
+                    temp = Path(make(SHARED / name))
+                finally:
+                    self._go_on()
             temp.replace(SHARED / name)
             partial = SHARE.with_name(SHARE.name + ".parcial")
             partial.write_text(name + "\n", encoding="utf-8")
@@ -972,8 +1001,10 @@ def load(path, opener=None, password=None):
     engine = QQmlApplicationEngine()
     step("motor")
     lock = threading.RLock()
-    engine.addImageProvider("pdf", PageImages(document, lock))
+    images = PageImages(document, lock)
+    engine.addImageProvider("pdf", images)
     reader = Reader(document, path, opener, lock, password if document.is_encrypted or password else None)
+    reader.images = images
     dark_system_bars(reader.tone)
     step("lector")
     engine.setInitialProperties({"reader": reader})

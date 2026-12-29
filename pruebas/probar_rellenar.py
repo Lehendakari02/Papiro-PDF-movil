@@ -313,4 +313,50 @@ s.shot("r9-iniciales-en-todas")
 marks.undo()
 check([marks.count(n) for n in range(s.reader.pageCount)] == counts, "y se deshace de una vez")
 
+# ---- A PDF signed with a certificate: saving it again and again, sharing it
+# or a save that fails lose nothing (each came out without what was before). ----
+signed = DATA / "firmado.pdf"
+shutil.copy(ROOT / "papiro" / "tests" / "ejemplos" / "firmado.pdf", signed)
+s.open(signed)
+reader = s.reader
+check(reader.signed, "un PDF firmado se reconoce")
+
+
+def saved():
+    done = []
+    reader.savedDone.connect(lambda ok, why: done.append(ok))
+    reader.save()
+    wait(8, lambda: done)
+    return bool(done and done[0])
+
+
+def in_file():
+    with pymupdf.open(signed) as doc:
+        return [a.info["content"] for a in doc[0].annots() if a.info["content"].startswith("nota")]
+
+
+reader.marks.addNote(0, 0.5, 0.5, "nota uno")
+check(saved(), "se guarda")
+reader.marks.addNote(0, 0.5, 0.6, "nota dos")
+check(saved() and in_file() == ["nota uno", "nota dos"], f"dos veces, y están las dos notas ({in_file()})")
+reader.marks.addNote(0, 0.5, 0.7, "nota tres")
+check(reader.share(), "se comparte")
+real = main.save_in_place
+
+
+def fails(document, path, versions, password):
+    main.write_copy(document, path, password).unlink()
+    raise main.SaveError("failed")
+
+
+main.save_in_place = fails
+check(not saved(), "un guardado falla")
+main.save_in_place = real
+check(saved() and in_file() == ["nota uno", "nota dos", "nota tres"], f"y el siguiente lo lleva todo ({in_file()})")
+reader.marks.undo()
+check(saved() and in_file() == ["nota uno", "nota dos"], "y se puede deshacer después")
+s.shot("r11-firmado-guardado")
+original = (ROOT / "papiro" / "tests" / "ejemplos" / "firmado.pdf").read_bytes()
+check(signed.read_bytes().startswith(original), "lo firmado sigue igual, byte a byte: la firma vale")
+
 finish()

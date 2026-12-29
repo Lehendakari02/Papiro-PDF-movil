@@ -16,4 +16,4 @@
 - Rapidez en móviles modestos (requisito de Papiro-PDF, 18-dic): fijar cifras (abrir la app, abrir un PDF de cientos
   de páginas y uno escaneado, pasar páginas) y medirlas en un Android modesto y un iPhone.
 - Probar en móviles de verdad de varios tamaños (el ordenador ya prueba 360x640, 915x412 y 800x1280 en cada PR).
-- Volver a poner `papiro/` al día cuando salga la versión final del ordenador (funciones H.1 a H.15).
+- Lo que falta de Papiro 1.4.0, por orden: `PLAN.md`, «Comparado con la 1.4.0».

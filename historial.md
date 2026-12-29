@@ -57,3 +57,5 @@ Una línea por PR.
   PDF se dibuja solo la página donde se dejó y el primer arranque desempaqueta menos. El emulador mide el arranque por partes.
   Nuevo: «Sellos e iniciales» (✓, ✗, ●, fecha de hoy, iniciales en una página o en todas) y, en «Mis datos», perfiles de
   otras personas y empresas.
+- PR 19 (29-dic-2026): la lógica, al día con Papiro 1.4.0, y lo que falta en el móvil, comparado en `PLAN.md` con las cifras de
+  rapidez. Arreglado: en un PDF firmado, guardar dos veces perdía las notas del primer guardado. El arranque se mide por pasos.
