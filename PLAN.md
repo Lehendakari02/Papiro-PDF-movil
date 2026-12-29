@@ -51,8 +51,9 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
    letras y, después, editar páginas escaneadas (necesita el reconocimiento de texto).
 2. **Anotar**: ✅ formas, textos, globos, resaltar una zona, y coger lo puesto para moverlo, estirarlo, duplicarlo y cambiar
    su aspecto; subrayado ondulado, comentarios y respuestas, imágenes y enlaces (PR 21).
-3. **Páginas**: girar, mover, borrar, duplicar, insertar, extraer, unir, dividir, recortar, márgenes, números y marca de
-   agua, partir en dos, PDF en blanco.
+3. **Páginas**: ✅ girar, mover (con el dedo o por número), borrar, duplicar, insertar hojas, imágenes u otro PDF, extraer,
+   dividir, recortar los bordes, márgenes, números y marca de agua, partir en dos (PR 22). Falta: PDF en blanco, recortar a
+   mano, cambiar el tamaño, encabezados, e insertar un PDF con contraseña.
 4. **Leer**: solo el texto, leer en voz alta (voces de Android), desplazamiento automático, contar palabras, capas,
    volver tras un enlace, girar la vista.
 5. **Cámara a PDF y reconocer texto** (M.7) en los cinco idiomas: hay que compilar el motor de Android con Tesseract.

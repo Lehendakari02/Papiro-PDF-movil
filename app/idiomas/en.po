@@ -50,11 +50,20 @@ msgstr "On the right"
 msgid "A la izquierda"
 msgstr "On the left"
 
+#: app/qml/DressDialog.qml
+msgid "Abajo"
+msgstr "Bottom"
+
+#: app/qml/DressDialog.qml
+msgid "Abajo, derecha"
+msgstr "Bottom right"
+
 #: app/qml/Documents.qml
 msgid "Abierto ahora"
 msgstr "Open now"
 
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Abrir"
 msgstr "Open"
 
@@ -62,6 +71,10 @@ msgstr "Open"
 #: app/qml/Main.qml
 msgid "Abrir un PDF"
 msgstr "Open a PDF"
+
+#: app/qml/PagesPanel.qml
+msgid "Aceptar"
+msgstr "OK"
 
 #: app/qml/Main.qml
 msgid "Alguno de esos caracteres no está en ninguna letra del móvil."
@@ -107,6 +120,14 @@ msgstr "Drag from one end to the other."
 msgid "Arrastra desde lo que señalas hasta donde irá el texto."
 msgstr "Drag from what you’re pointing at to where the text goes."
 
+#: app/qml/DressDialog.qml
+msgid "Arriba"
+msgstr "Top"
+
+#: app/qml/DressDialog.qml
+msgid "Arriba, derecha"
+msgstr "Top right"
+
 #: app/qml/Main.qml
 msgid "Arrástralo a su sitio. El borde derecho cambia el ancho."
 msgstr "Drag it into place. The right edge changes the width."
@@ -124,6 +145,7 @@ msgid "Aspecto de la página"
 msgstr "Look of the page"
 
 #: app/qml/MyData.qml
+#: app/qml/PagesPanel.qml
 msgid "Añadir"
 msgstr "Add"
 
@@ -134,6 +156,7 @@ msgstr "Deleted"
 
 #: app/qml/Conversation.qml
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Borrar"
 msgstr "Delete"
 
@@ -185,11 +208,13 @@ msgstr "Changes you did not save (%1)"
 #: app/qml/ColourPanel.qml
 #: app/qml/Conversation.qml
 #: app/qml/Documents.qml
+#: app/qml/DressDialog.qml
 #: app/qml/FieldEditor.qml
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
 #: app/qml/OutlinePanel.qml
+#: app/qml/PagesPanel.qml
 #: app/qml/SignaturePad.qml
 #: app/qml/TextEditor.qml
 msgid "Cancelar"
@@ -215,6 +240,7 @@ msgstr "Company tax ID"
 msgid "Claro"
 msgstr "Light"
 
+#: app/qml/DressDialog.qml
 #: app/qml/TextEditor.qml
 msgid "Color"
 msgstr "Colour"
@@ -312,14 +338,26 @@ msgstr "How the PDF was before saving. Touch one to go back to it."
 msgid "Cómo está ahora se guarda también como versión, así que puedes volver."
 msgstr "How it is now is kept as a version too, so you can come back."
 
+#: app/qml/PagesPanel.qml
+msgid "De la 1 a la %1. Con 0, al principio. También puedes dejar el dedo sobre una y llevarla."
+msgstr "From 1 to %1. With 0, at the start. You can also hold your finger on one and drag it."
+
 #: app/qml/TextEditor.qml
 msgid "De máquina"
 msgstr "Typewriter"
+
+#: app/qml/PagesPanel.qml
+msgid "Dejar de elegir"
+msgstr "Stop choosing"
 
 #: app/qml/Main.qml
 #: app/qml/TextEditor.qml
 msgid "Deshacer"
 msgstr "Undo"
+
+#: app/qml/PagesPanel.qml
+msgid "Detrás de la página %1"
+msgstr "After page %1"
 
 #: app/qml/Main.qml
 msgid "Dibuja con un dedo. Con dos, mueve y amplía."
@@ -341,6 +379,10 @@ msgstr "Address"
 msgid "Dirección o correo"
 msgstr "Address or email"
 
+#: app/qml/PagesPanel.qml
+msgid "Dividir en varios PDF"
+msgstr "Split into several PDFs"
+
 #: app/qml/MyData.qml
 msgid "DNI / NIE"
 msgstr "ID (DNI / NIE)"
@@ -358,14 +400,20 @@ msgid "Documento: %1"
 msgstr "Document: %1"
 
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Documentos PDF (*.pdf)"
 msgstr "PDF documents (*.pdf)"
+
+#: app/qml/PagesPanel.qml
+msgid "Duplicadas"
+msgstr "Duplicated"
 
 #: app/qml/Main.qml
 msgid "Duplicado"
 msgstr "Duplicated"
 
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Duplicar"
 msgstr "Duplicate"
 
@@ -385,7 +433,20 @@ msgstr "The PDF will go back to how it was on %1."
 msgid "El texto nuevo no cabe ahí: no se ha cambiado nada."
 msgstr "The new text does not fit there: nothing has changed."
 
+#: app/qml/PagesPanel.qml
+msgid "Elegidas: %1"
+msgstr "Chosen: %1"
+
+#: app/qml/PagesPanel.qml
+msgid "Elegir"
+msgstr "Choose"
+
+#: app/qml/PagesPanel.qml
+msgid "Elegir un PDF"
+msgstr "Choose a PDF"
+
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Elegir una imagen"
 msgstr "Choose a picture"
 
@@ -459,9 +520,13 @@ msgstr "Write"
 msgid "Escribir aquí"
 msgstr "Write here"
 
-#: app/qml/Main.qml
-msgid "Escribir el número de la página"
-msgstr "Write the page number"
+#: app/qml/PagesPanel.qml
+msgid "Ese archivo no se puede leer"
+msgstr "That file can’t be read"
+
+#: app/qml/PagesPanel.qml
+msgid "Ese PDF tiene contraseña"
+msgstr "That PDF has a password"
 
 #: app/qml/Main.qml
 msgid "Ese texto está inclinado: no se puede cambiar."
@@ -496,6 +561,10 @@ msgstr "This PDF is signed: if you change its text, the signature will no longer
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
 msgstr "This PDF is signed: it is only saved when you ask."
 
+#: app/qml/PagesPanel.qml
+msgid "Este tiene %1. Se queda como está."
+msgstr "This one has %1. It stays as it is."
+
 #: app/qml/Main.qml
 msgid "Fecha de hoy: %1"
 msgstr "Today's date: %1"
@@ -528,9 +597,22 @@ msgstr "Sign"
 msgid "Flecha"
 msgstr "Arrow"
 
+#: app/qml/DressDialog.qml
+msgid "Fuerte"
+msgstr "Strong"
+
+#: app/qml/PagesPanel.qml
+msgid "Giradas"
+msgstr "Rotated"
+
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Girar"
 msgstr "Rotate"
+
+#: app/qml/PagesPanel.qml
+msgid "Girar a la izquierda"
+msgstr "Rotate left"
 
 #: app/qml/Main.qml
 msgid "Globo"
@@ -580,6 +662,30 @@ msgstr "Letters from other lines lie on top: nothing has changed, so as not to d
 msgid "Hay páginas de la 1 a la %1"
 msgstr "There are pages from 1 to %1"
 
+#: app/qml/PagesPanel.qml
+msgid "Hecho: «%1»"
+msgstr "Done: “%1”"
+
+#: app/qml/PagesPanel.qml
+msgid "Hechos %1 PDF, en «Tus documentos»"
+msgstr "%1 PDFs made, in “Your documents”"
+
+#: app/qml/PagesPanel.qml
+msgid "Hoja añadida"
+msgstr "Sheet added"
+
+#: app/qml/PagesPanel.qml
+msgid "Hoja de cuadros"
+msgstr "Squared sheet"
+
+#: app/qml/PagesPanel.qml
+msgid "Hoja de rayas"
+msgstr "Ruled sheet"
+
+#: app/qml/PagesPanel.qml
+msgid "Hoja en blanco"
+msgstr "Blank sheet"
+
 #: app/qml/MyData.qml
 msgid "IBAN (cuenta)"
 msgstr "IBAN (account)"
@@ -597,8 +703,17 @@ msgid "Imagen puesta"
 msgstr "Picture added"
 
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Imágenes (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
 msgstr "Pictures (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
+
+#: app/qml/PagesPanel.qml
+msgid "Imágenes, una por página"
+msgstr "Pictures, one per page"
+
+#: app/qml/DressDialog.qml
+msgid "Inclinada"
+msgstr "Slanted"
 
 #: app/qml/Main.qml
 msgid "Iniciales"
@@ -617,12 +732,17 @@ msgid "Ir"
 msgstr "Go"
 
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Ir a…"
 msgstr "Go to…"
 
 #: app/qml/TextEditor.qml
 msgid "Justificado"
 msgstr "Justified"
+
+#: app/qml/PagesPanel.qml
+msgid "Las páginas de otro PDF"
+msgstr "The pages of another PDF"
 
 #: app/qml/Documents.qml
 msgid "Lee, subraya, rellena y firma tus PDF. Todo se queda en tu móvil."
@@ -679,6 +799,14 @@ msgstr "Line"
 msgid "Línea discontinua"
 msgstr "Dashed line"
 
+#: app/qml/DressDialog.qml
+msgid "Marca de agua"
+msgstr "Watermark"
+
+#: app/qml/PagesPanel.qml
+msgid "Marca de agua puesta"
+msgstr "Watermark added"
+
 #: app/qml/Main.qml
 msgid "Marca de visto"
 msgstr "Check mark"
@@ -699,6 +827,18 @@ msgstr "Bookmarks"
 msgid "Marcar donde estoy"
 msgstr "Bookmark where I am"
 
+#: app/qml/PagesPanel.qml
+msgid "Margen al lado, para apuntes"
+msgstr "Margin at the side, for notes"
+
+#: app/qml/PagesPanel.qml
+msgid "Margen añadido"
+msgstr "Margin added"
+
+#: app/qml/PagesPanel.qml
+msgid "Margen debajo, para apuntes"
+msgstr "Margin below, for notes"
+
 #: app/qml/LookPanel.qml
 msgid "Medio"
 msgstr "Medium"
@@ -716,6 +856,7 @@ msgstr "My details"
 msgid "Mis iniciales"
 msgstr "My initials"
 
+#: app/qml/PagesPanel.qml
 #: app/qml/TextEditor.qml
 msgid "Mover"
 msgstr "Move"
@@ -723,6 +864,10 @@ msgstr "Move"
 #: app/qml/TextEditor.qml
 msgid "Mover lo de debajo"
 msgstr "Move what is below"
+
+#: app/qml/PagesPanel.qml
+msgid "Movidas"
+msgstr "Moved"
 
 #: app/qml/Main.qml
 msgid "Movido"
@@ -732,6 +877,10 @@ msgstr "Moved"
 msgid "Muy grueso"
 msgstr "Very thick"
 
+#: app/qml/PagesPanel.qml
+msgid "Más"
+msgstr "More"
+
 #: app/qml/TextEditor.qml
 msgid "Más sangría"
 msgstr "More indent"
@@ -739,6 +888,10 @@ msgstr "More indent"
 #: app/qml/TextEditor.qml
 msgid "Negrita"
 msgstr "Bold"
+
+#: app/qml/PagesPanel.qml
+msgid "Ninguna"
+msgstr "None"
 
 #: app/qml/Main.qml
 msgid "No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo."
@@ -755,6 +908,10 @@ msgstr "Don't save"
 #: app/qml/Main.qml
 msgid "No hay campos vacíos que pidan estos datos."
 msgstr "There are no empty fields that ask for these details."
+
+#: app/qml/PagesPanel.qml
+msgid "No hay nada que cambiar"
+msgstr "There is nothing to change"
 
 #: app/qml/Main.qml
 msgid "No queda sitio en el móvil para «%1»"
@@ -785,6 +942,10 @@ msgstr "The copy could not be saved"
 msgid "No se ha podido guardar. Los cambios siguen aquí, no se pierden."
 msgstr "It could not be saved. Your changes are still here, nothing is lost."
 
+#: app/qml/PagesPanel.qml
+msgid "No se ha podido hacer. El PDF sigue como estaba."
+msgstr "It couldn’t be done. The PDF is as it was."
+
 #: app/qml/Main.qml
 msgid "No se ha podido poner"
 msgstr "It could not be placed"
@@ -796,6 +957,10 @@ msgstr "It could not be recovered"
 #: app/qml/Main.qml
 msgid "No se ha podido volver a esa versión"
 msgstr "It was not possible to go back to that version"
+
+#: app/qml/PagesPanel.qml
+msgid "No se pueden borrar todas las páginas"
+msgstr "You can’t delete all the pages"
 
 #: app/qml/Main.qml
 msgid "Noche"
@@ -813,6 +978,7 @@ msgstr "Name of the bookmark"
 msgid "Nombre del perfil"
 msgstr "Profile name"
 
+#: app/qml/DressDialog.qml
 #: app/qml/TextEditor.qml
 msgid "Normal"
 msgstr "Normal"
@@ -844,6 +1010,18 @@ msgstr "Note added"
 msgid "Nube"
 msgstr "Cloud"
 
+#: app/qml/PagesPanel.qml
+msgid "Numerar"
+msgstr "Number"
+
+#: app/qml/DressDialog.qml
+msgid "Número de página"
+msgstr "Page number"
+
+#: app/qml/DressDialog.qml
+msgid "Números y marca de agua"
+msgstr "Numbers and watermark"
+
 #: app/qml/Main.qml
 msgid "Ondulado"
 msgstr "Wavy"
@@ -851,6 +1029,10 @@ msgstr "Wavy"
 #: app/qml/LookPanel.qml
 msgid "Opacidad"
 msgstr "Opacity"
+
+#: app/qml/PagesPanel.qml
+msgid "Orden invertido"
+msgstr "Order reversed"
 
 #: app/qml/Main.qml
 msgid "Otra firma"
@@ -873,6 +1055,14 @@ msgstr "Another colour"
 msgid "Palabra completa"
 msgstr "Whole word"
 
+#: app/qml/PagesPanel.qml
+msgid "Partidas en dos"
+msgstr "Split in two"
+
+#: app/qml/PagesPanel.qml
+msgid "Partir en dos (libro abierto)"
+msgstr "Split in two (open book)"
+
 #: app/qml/Main.qml
 msgid "Pasa el dedo por encima. Sirve también en páginas escaneadas."
 msgstr "Run your finger over it. It works on scanned pages too."
@@ -889,6 +1079,7 @@ msgstr "Polygon"
 msgid "Pon un marcador para volver a un sitio de un toque. Se guardan en el PDF y también salen en otros lectores."
 msgstr "Add a bookmark to come back to a place with one touch. They are saved in the PDF and other readers show them too."
 
+#: app/qml/DressDialog.qml
 #: app/qml/LinkEditor.qml
 msgid "Poner"
 msgstr "Add"
@@ -896,6 +1087,10 @@ msgstr "Add"
 #: app/qml/Main.qml
 msgid "Poner aquí"
 msgstr "Put here"
+
+#: app/qml/PagesPanel.qml
+msgid "Poner en orden inverso"
+msgstr "Reverse the order"
 
 #: app/qml/Main.qml
 msgid "Poniendo la imagen…"
@@ -927,6 +1122,7 @@ msgstr "Page"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
+#: app/qml/PagesPanel.qml
 msgid "Página %1"
 msgstr "Page %1"
 
@@ -943,11 +1139,40 @@ msgstr "Page or article"
 msgid "Página {0}"
 msgstr "Page {0}"
 
-#: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Páginas"
 msgstr "Pages"
 
+#: app/qml/PagesPanel.qml
+msgid "Páginas %1"
+msgstr "Pages %1"
+
+#: app/qml/PagesPanel.qml
+msgid "páginas %1"
+msgstr "pages %1"
+
+#: app/qml/PagesPanel.qml
+msgid "Páginas añadidas"
+msgstr "Pages added"
+
+#: app/qml/PagesPanel.qml
+msgid "Páginas borradas"
+msgstr "Pages deleted"
+
+#: app/qml/PagesPanel.qml
+msgid "Páginas de cada PDF"
+msgstr "Pages in each PDF"
+
+#: app/qml/PagesPanel.qml
+msgid "Páginas numeradas"
+msgstr "Pages numbered"
+
+#: app/qml/PagesPanel.qml
+msgid "Quitadas las que estaban en blanco"
+msgstr "The blank ones are gone"
+
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Quitado"
 msgstr "Removed"
 
@@ -962,9 +1187,21 @@ msgstr "Remove"
 msgid "Quitar el marcador"
 msgstr "Remove the bookmark"
 
+#: app/qml/PagesPanel.qml
+msgid "Quitar el recorte"
+msgstr "Remove the crop"
+
 #: app/qml/MyData.qml
 msgid "Quitar este perfil"
 msgstr "Remove this profile"
+
+#: app/qml/PagesPanel.qml
+msgid "Quitar las páginas en blanco"
+msgstr "Remove the blank pages"
+
+#: app/qml/DressDialog.qml
+msgid "Quitar los que hay"
+msgstr "Remove the current ones"
 
 #: app/qml/Documents.qml
 msgid "Quitar «%1»"
@@ -977,6 +1214,14 @@ msgstr "Remove last"
 #: app/qml/MyData.qml
 msgid "Razón social"
 msgstr "Company name"
+
+#: app/qml/PagesPanel.qml
+msgid "Recortadas"
+msgstr "Cropped"
+
+#: app/qml/PagesPanel.qml
+msgid "Recortar los bordes blancos"
+msgstr "Crop the white edges"
 
 #: app/qml/Main.qml
 msgid "Recuadro"
@@ -1039,6 +1284,14 @@ msgstr "Check the number: the letter or the check digit does not match."
 msgid "Rombo"
 msgstr "Diamond"
 
+#: app/qml/PagesPanel.qml
+msgid "Sacarlas a un PDF nuevo"
+msgstr "Take them to a new PDF"
+
+#: app/qml/PagesPanel.qml
+msgid "Saldrán %1 PDF. Este se queda como está."
+msgstr "You’ll get %1 PDFs. This one stays as it is."
+
 #: app/qml/Documents.qml
 msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
 msgstr "This deletes the copy of “%1” that Papiro keeps, with everything you have marked in it. It cannot be undone. The original file on your phone is not touched."
@@ -1095,9 +1348,25 @@ msgstr "Not changed: %1 (page %2). %3"
 msgid "Sin lista"
 msgstr "No list"
 
+#: app/qml/DressDialog.qml
+msgid "Sin marca. Por ejemplo, COPIA"
+msgstr "No watermark. For example, COPY"
+
+#: app/qml/DressDialog.qml
+msgid "Sin número"
+msgstr "No number"
+
+#: app/qml/PagesPanel.qml
+msgid "Sin recorte"
+msgstr "Not cropped"
+
 #: app/qml/Main.qml
 msgid "Solo se puede mover dentro de su página"
 msgstr "It can only be moved within its page"
+
+#: app/qml/DressDialog.qml
+msgid "Suave"
+msgstr "Light"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -1176,9 +1445,17 @@ msgstr "Touch what is covered to see it"
 msgid "Toca un párrafo para cambiarlo"
 msgstr "Touch a paragraph to change it"
 
+#: app/qml/PagesPanel.qml
+msgid "Todas"
+msgstr "All"
+
 #: app/qml/Main.qml
 msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."
 msgstr "There are none yet. The first time you save after opening the document, a copy of how it was is kept."
+
+#: app/qml/PagesPanel.qml
+msgid "Todo el documento"
+msgstr "The whole document"
 
 #: app/qml/Main.qml
 msgid "Todos"
@@ -1209,6 +1486,10 @@ msgstr "A page from 1 to %1, or a place: “art. 14”, “chapter II”, “3.2
 msgid "Usar"
 msgstr "Use"
 
+#: app/qml/PagesPanel.qml
+msgid "Ver"
+msgstr "View"
+
 #: app/qml/Main.qml
 msgid "Ver la contraseña"
 msgstr "Show the password"
@@ -1234,14 +1515,18 @@ msgid "Volver a esta"
 msgstr "Go back to this one"
 
 #: app/qml/Documents.qml
-#: app/qml/Main.qml
 #: app/qml/MyData.qml
+#: app/qml/PagesPanel.qml
 msgid "Volver al documento"
 msgstr "Back to the document"
 
 #: app/qml/LinkEditor.qml
 msgid "Web o correo"
 msgstr "Web or email"
+
+#: app/qml/PagesPanel.qml
+msgid "Ya están ahí"
+msgstr "They are already there"
 
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
@@ -1272,6 +1557,10 @@ msgstr "Open in the browser?"
 #: app/qml/Main.qml
 msgid "¿Con los datos de quién?"
 msgstr "Whose details?"
+
+#: app/qml/PagesPanel.qml
+msgid "¿Detrás de cuál?"
+msgstr "After which one?"
 
 #: app/qml/Main.qml
 msgid "¿Guardar los cambios?"

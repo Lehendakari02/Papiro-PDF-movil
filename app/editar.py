@@ -107,6 +107,7 @@ class Edits(QObject):
         self._read.connect(self._came)
         self._over.connect(self._finished)
         marks.pageChanged.connect(self._page_changed)
+        marks.pagesChanged.connect(self._pages_changed)
 
     def _in_background(self, work, *what):
         if self._apart is None:
@@ -150,6 +151,11 @@ class Edits(QObject):
     def _tell(self, page):
         those, why = self._known[page]
         self.found.emit(page, self.marks._fractions(page, [one.box for one in those]), why)
+
+    def _pages_changed(self, _places):
+        """The pages are others: what was read of each one is of another."""
+        for page in {*self._known, *self._asked, *self._times}:
+            self._page_changed(page)
 
     def _page_changed(self, page):
         self._times[page] = self._times.get(page, 0) + 1

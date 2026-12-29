@@ -37,8 +37,9 @@ ApplicationWindow {
     title: reader.name
     // Read from Python once (see `ratio` in the pages): the screen never waits
     // for Python while it draws.
-    readonly property int pageCount: reader.pageCount
-    readonly property var ratios: reader.ratios()
+    property int pageCount: reader.pageCount
+    property var ratios: reader.ratios()
+    readonly property int currentPage: pages.currentPage
     flags: Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint
     // Our own items keep clear of the system bars (see `safe`).
     topPadding: 0; bottomPadding: 0; leftPadding: 0; rightPadding: 0
@@ -113,11 +114,11 @@ ApplicationWindow {
     // closes them, the one on top first.
     readonly property var panels: {
         var within = (later, name) => later.panel === null ? [] : [later.panel[name]]
-        return [passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion].concat(
+        return [colourPanel, passwordDialog, saveQuestion, asideDialog, versionsDialog, linkQuestion].concat(
             within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, colourPanel, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -129,6 +130,7 @@ ApplicationWindow {
         if (openPanel !== null) {
             var name = (openPanel.panel || openPanel).objectName
             if (openPanel === textEditor) textEditor.panel.finish()  // what was written stays
+            else if (openPanel === thumbs) thumbs.panel.goBack()  // it has its own panels
             else openPanel.close()
             reader.log("Atrás cierra: " + name)
         }
@@ -366,7 +368,7 @@ ApplicationWindow {
 
     // ---- Anotar (app/anotar.py): marks on the text, drawing, removing. ----
     readonly property QtObject marks: reader.marks
-    readonly property var pointWidths: reader.widths()
+    property var pointWidths: reader.widths()
     // How many times each page changed: part of its image's address, so it is
     // drawn again (the old image stays until the new one is ready).
     property var revisions: ({})
@@ -378,6 +380,30 @@ ApplicationWindow {
             window.revisions = copy
             if (window.picked && window.picked.page === page) heldAgain.restart()
             window.settled++
+        }
+        // Pages moved, put, taken away or of another size: all of them again,
+        // and the reading goes on in the same one, wherever it is now.
+        function onPagesChanged(places) {
+            var page = pages.currentPage, at = -1
+            window.holdPlace()
+            var from = window.held
+            for (var i = page; i < places.length && at < 0; i++) at = places[i]
+            window.clearSelection()
+            window.picked = null
+            window.ratios = window.reader.ratios()
+            window.pointWidths = window.reader.widths()
+            window.pageCount = window.reader.pageCount
+            var copy = {}
+            for (var p = 0; p < window.pageCount; p++) copy[p] = (window.revisions[p] || 0) + 1
+            // (Kept growing for pages that are not there now: they may come back.)
+            for (var old in window.revisions) if (copy[old] === undefined) copy[old] = window.revisions[old] + 1
+            window.revisions = copy
+            window.settled++
+            pages.forceLayout()
+            window.showPlace(Math.max(0, Math.min(window.pageCount - 1, at < 0 ? window.pageCount - 1 : at)),
+                             from ? from.top : undefined, from ? from.left : undefined)
+            if (window.searching) window.searchAgain()
+            window.reader.log("Páginas ahora: " + window.pageCount)
         }
     }
     // (After Deshacer, what is held may be elsewhere, or not be there.)
@@ -851,7 +877,7 @@ ApplicationWindow {
             required property int index
             // Not asked to Python here: while Python draws a page, a call from
             // the screen would wait for it, and the fingers would feel stuck.
-            readonly property real ratio: window.ratios[index]
+            readonly property real ratio: window.ratios[index] || 1.414
             width: pages.width * window.zoom
             height: width * ratio
             color: window.paperColor
@@ -2136,6 +2162,10 @@ ApplicationWindow {
         if (done > 0) notice.show(done === 1 ? qsTr("1 hueco rellenado") : qsTr("%1 huecos rellenados").arg(done))
         else tell(qsTr("No hay campos vacíos que pidan estos datos."))
     }
+    function offer(text, label, what) { notice.offer(text, label, what) }
+    function askPage() { goTo.open() }
+    function showDocuments() { documents.open() }
+    function openKept(path) { reader.openKept(path) }
     function tell(text, canUndo) { notice.show(text, canUndo === true) }
     function bookmarkHere() {
         holdPlace()
@@ -3325,124 +3355,8 @@ ApplicationWindow {
     }
 
     // ---- Página: every page small, to see where one is and jump with a touch.
-    // The page shown is marked; the number can also be written (the "123").
-    Popup {
-        id: thumbs
-        objectName: "thumbs"
-        modal: true
-        x: 0; y: 0
-        width: window.width; height: window.height
-        padding: 0
-        background: Rectangle { color: window.night ? "#121316" : "#ecebe6" }
-        readonly property int columns: Math.max(3, Math.floor(room / 130))
-        readonly property real room: width - 16 - window.safeLeft - window.safeRight
-        readonly property real cell: room / columns
-        onOpened: {
-            grid.positionViewAtIndex(pages.currentPage, GridView.Center)
-            window.reader.log("Miniaturas: página " + (pages.currentPage + 1))
-            reportThumbs.restart()
-        }
-        Timer {
-            id: reportThumbs
-            interval: 400
-            onTriggered: {
-                window.report("cerrar-miniaturas", closeThumbs)
-                window.report("ir-numero", typePage)
-                var shown = grid.indexAt(grid.width / 2, grid.contentY + grid.height / 2)
-                if (shown >= 0 && grid.itemAtIndex(shown)) window.report("miniatura", grid.itemAtIndex(shown))
-                window.reader.log("Miniatura en el centro: " + (shown + 1))
-            }
-        }
-        Rectangle {
-            id: thumbsBar
-            width: parent.width
-            height: 56 + window.statusBar
-            color: window.barColor
-            IconButton {
-                id: closeThumbs
-                objectName: "cerrar-miniaturas"
-                anchors { left: parent.left; leftMargin: 4 + window.safeLeft; bottom: parent.bottom }
-                iconPath: window.icons.back
-                onClicked: thumbs.close()
-                Accessible.name: qsTr("Volver al documento")
-            }
-            Label {
-                anchors { left: closeThumbs.right; right: typePage.left; verticalCenter: closeThumbs.verticalCenter }
-                text: qsTr("Páginas")
-                font.pixelSize: 18
-                color: window.inkColor
-                elide: Text.ElideRight
-            }
-            ToolButton {
-                id: typePage
-                objectName: "ir-numero"
-                anchors { right: parent.right; rightMargin: 4 + window.safeRight; verticalCenter: closeThumbs.verticalCenter }
-                height: window.touch + 8
-                text: qsTr("Ir a…")
-                font.pixelSize: 16
-                Material.foreground: Material.accent
-                onClicked: { thumbs.close(); goTo.open() }
-                Accessible.name: qsTr("Escribir el número de la página")
-            }
-        }
-        GridView {
-            id: grid
-            objectName: "grid"
-            anchors { top: thumbsBar.bottom; left: parent.left; right: parent.right; bottom: parent.bottom
-                      leftMargin: 8 + window.safeLeft; rightMargin: 8 + window.safeRight
-                      bottomMargin: window.safeBottom }
-            clip: true
-            cellWidth: thumbs.cell
-            cellHeight: thumbs.cell * 1.414 + 28
-            model: thumbs.opened ? window.pageCount : 0
-            cacheBuffer: height
-            boundsBehavior: Flickable.StopAtBounds
-            onMovementEnded: reportThumbs.restart()
-            delegate: Item {
-                id: thumbItem
-                required property int index
-                objectName: "miniatura-" + index
-                width: grid.cellWidth; height: grid.cellHeight
-                readonly property bool here: index === pages.currentPage
-                Rectangle {
-                    id: frame
-                    readonly property real ratio: window.ratios[thumbItem.index] || 1.414
-                    // The page inside its cell, upright or lying, never cut.
-                    readonly property real room: thumbItem.width - 16
-                    width: ratio > 1.414 ? (thumbItem.height - 36) / ratio : room
-                    height: width * ratio
-                    anchors { horizontalCenter: parent.horizontalCenter; bottom: number.top; bottomMargin: 4 }
-                    color: window.paperColor
-                    border.width: thumbItem.here ? 3 : 1
-                    border.color: thumbItem.here ? window.accentColor : "#33000000"
-                    Image {
-                        anchors { fill: parent; margins: parent.border.width }
-                        asynchronous: true
-                        readonly property int pixels: Math.ceil(frame.width * window.dpr)
-                        sourceSize.width: pixels
-                        source: "image://pdf/page/" + window.tone + "/" + thumbItem.index + "/" + pixels
-                            + "/" + (window.revisions[thumbItem.index] || 0) + "/" + window.reader.key
-                    }
-                }
-                Label {
-                    id: number
-                    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 }
-                    text: thumbItem.index + 1
-                    font.pixelSize: 14
-                    font.bold: thumbItem.here
-                    color: thumbItem.here ? window.accentColor : window.inkColor
-                }
-                TapHandler {
-                    onTapped: {
-                        window.goToPage(thumbItem.index)  // first: closing takes the cells away
-                        thumbs.close()
-                    }
-                }
-                Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Página %1").arg(index + 1)
-            }
-        }
-    }
+    // and to put them in order.
+    Later { id: thumbs; PagesPanel { app: window } }
 
     // ---- The document's menu, from the bottom (touching its name). ----
     function sizeText(bytes) {
@@ -4064,6 +3978,9 @@ ApplicationWindow {
     Pane {
         id: notice
         objectName: "notice"
+        // Over the pages too: that panel covers the whole window.
+        parent: thumbs.opened ? thumbs.panel.contentItem : window.contentItem
+        z: 10
         property string message
         property bool undoable: true
         property string actionText: ""

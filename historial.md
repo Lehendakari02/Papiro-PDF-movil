@@ -65,3 +65,6 @@ Una línea por PR.
   Lo ya puesto se coge con un toque: se mueve, se estira, se duplica y se le cambia el color (cualquiera), el grosor o la opacidad.
   También subrayado ondulado, comentarios, respuestas a las notas de otras personas, enlaces e imágenes.
   De paso, buscar una palabra muy repetida ya no para la pantalla (3.120 resultados en 800 páginas: de 4,3 s parada a 0,05; la búsqueda entera, de 5,2 s a 1,7 en el PC).
+- PR 22 (29-dic-2026): «Página» sirve también para ordenar el PDF: girar, mover con el dedo, duplicar, borrar, añadir hojas, imágenes u otro
+  PDF, sacar páginas a un PDF nuevo, dividirlo, recortar, márgenes para apuntes, números y marca de agua. En uno de 520 páginas, cada
+  cambio tarda menos de medio segundo en el ordenador.
