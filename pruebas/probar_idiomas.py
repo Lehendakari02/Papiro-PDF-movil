@@ -58,6 +58,8 @@ check(i18n.language() == "es", "con el móvil en español, sale en español")
 seen = {}
 CODES = os.environ.get("PAPIRO_PRUEBA_IDIOMAS", "en ca eu gl es").split()  # one alone, to go faster
 for code in CODES:
+    while s.reader.marks.canUndo:  # what the last one left: with changes, Back asks before leaving
+        s.reader.marks.undo()
     choose(code)
     check(i18n.language() == code and s.reader.language == code, f"{code}: se elige en Aspecto")
     check(not s.popup("languageMenu") and not s.popup("tones"), f"{code}: y se cierra lo de elegir")
