@@ -672,13 +672,31 @@ adb shell am start -a android.intent.action.VIEW -d "file://$own/largo.pdf" -t a
 desc="un PDF de 520 páginas se abre"; check wait_for "Abierto: largo.pdf" 30
 sleep 4
 shot largo
+
+# Editar texto: a touch on a paragraph, some letters, and it is on the page.
+press documento 3
+press menu-editar 4
+desc="«Editar texto» encuentra los párrafos"; check wait_for "Sitio parrafo" 15
+shot editar-marcos
+press parrafo 3
+desc="un toque abre el párrafo"; check wait_for "Editar párrafo de la página" 10
+write abc
+sleep 1
+shot editar-escribir
+press lineas 2
+shot editar-lineas
+press texto-listo 4
+desc="y lo escrito queda en la página"; check wait_for "Texto cambiado en la página" 20
+shot editar-cambiado
+press editar-listo 3
+desc="«Listo» termina de editar"; check wait_for "Editar texto: listo" 5
 echo "=== tiempos ==="
-log; grep -E "Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
+log; grep -E "Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
 
 echo "=== registro ==="
 kill $logger 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado" /tmp/registro.txt
+grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Editar|Párrafos|Texto|Cambio de texto" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

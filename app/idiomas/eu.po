@@ -34,6 +34,14 @@ msgstr "Aldaketa bat"
 msgid "1 hueco rellenado"
 msgstr "Eremu bat beteta"
 
+#: app/qml/TextEditor.qml
+msgid "A la derecha"
+msgstr "Eskuinean"
+
+#: app/qml/TextEditor.qml
+msgid "A la izquierda"
+msgstr "Ezkerrean"
+
 #: app/qml/Documents.qml
 msgid "Abierto ahora"
 msgstr "Orain irekita"
@@ -46,6 +54,14 @@ msgstr "Ireki"
 #: app/qml/Main.qml
 msgid "Abrir un PDF"
 msgstr "Ireki PDF bat"
+
+#: app/qml/Main.qml
+msgid "Alguno de esos caracteres no está en ninguna letra del móvil."
+msgstr "Karaktere horietakoren bat ez dago mugikorreko letra-tipo batean ere."
+
+#: app/qml/TextEditor.qml
+msgid "Alinear y separar líneas"
+msgstr "Lerroak lerrokatu eta bereizi"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -64,6 +80,10 @@ msgstr "Oharrak"
 msgid "Apellidos"
 msgstr "Abizenak"
 
+#: app/qml/Main.qml
+msgid "Aquí no hay texto"
+msgstr "Hemen ez dago testurik"
+
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
 msgstr "Hemen agertzen da markatzen, marrazten edo idazten duzun guztia. Hasteko, utzi hatza hitz baten gainean."
@@ -71,6 +91,10 @@ msgstr "Hemen agertzen da markatzen, marrazten edo idazten duzun guztia. Hasteko
 #: app/qml/Documents.qml
 msgid "Aquí salen los PDF que abras. Elige uno con «Abrir un PDF», o mándalo desde otra app con «Compartir»."
 msgstr "Hemen agertzen dira irekitzen dituzun PDFak. Aukeratu bat «Ireki PDF bat» sakatuta, edo bidali beste aplikazio batetik «Partekatu» erabiliz."
+
+#: app/qml/Main.qml
+msgid "Arrástralo a su sitio. El borde derecho cambia el ancho."
+msgstr "Arrastatu bere lekura. Eskuineko ertzak zabalera aldatzen du."
 
 #: app/qml/Main.qml
 msgid "Aspa"
@@ -109,6 +133,10 @@ msgid "Buscar en el documento"
 msgstr "Bilatu dokumentuan"
 
 #: app/qml/Main.qml
+msgid "Cambiado. Alguna letra no está en la fuente del documento y va en %1."
+msgstr "Aldatuta. Letraren bat ez dago dokumentuaren letra-tipoan, eta %1 erabili da."
+
+#: app/qml/Main.qml
 msgid "Cambiar"
 msgstr "Aldatu"
 
@@ -130,12 +158,17 @@ msgstr "Gorde ez zenituen aldaketak (%1)"
 #: app/qml/MyData.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/SignaturePad.qml
+#: app/qml/TextEditor.qml
 msgid "Cancelar"
 msgstr "Utzi"
 
 #: app/qml/MyData.qml
 msgid "Cargo del representante"
 msgstr "Ordezkariaren kargua"
+
+#: app/qml/TextEditor.qml
+msgid "Centrado"
+msgstr "Erdian"
 
 #: app/qml/Main.qml
 msgid "Cerrar"
@@ -150,6 +183,7 @@ msgid "Claro"
 msgstr "Argia"
 
 #: app/qml/Main.qml
+#: app/qml/TextEditor.qml
 msgid "Color"
 msgstr "Kolorea"
 
@@ -189,6 +223,10 @@ msgstr "Kopiatu"
 msgid "Correo electrónico"
 msgstr "Helbide elektronikoa"
 
+#: app/qml/TextEditor.qml
+msgid "Cursiva"
+msgstr "Etzana"
+
 #: app/qml/MyData.qml
 msgid "Código postal"
 msgstr "Posta-kodea"
@@ -202,6 +240,7 @@ msgid "Cómo está ahora se guarda también como versión, así que puedes volve
 msgstr "Orain dagoen bezala ere bertsio gisa gordetzen da; beraz, itzul zaitezke."
 
 #: app/qml/Main.qml
+#: app/qml/TextEditor.qml
 msgid "Deshacer"
 msgstr "Desegin"
 
@@ -238,6 +277,10 @@ msgid "Documentos PDF (*.pdf)"
 msgstr "PDF dokumentuak (*.pdf)"
 
 #: app/qml/Main.qml
+msgid "Editar texto"
+msgstr "Editatu testua"
+
+#: app/qml/Main.qml
 msgid "El del móvil"
 msgstr "Mugikorrarena"
 
@@ -252,6 +295,10 @@ msgstr "Enpresa"
 #: app/qml/Main.qml
 msgid "En todas"
 msgstr "Guztietan"
+
+#: app/qml/TextEditor.qml
+msgid "Entre líneas"
+msgstr "Lerro artean"
 
 #: app/qml/Main.qml
 msgid "Esa contraseña no es. Prueba otra vez con «%1»."
@@ -274,12 +321,33 @@ msgid "Escribe un número de página o un sitio, como «art. 14»"
 msgstr "Idatzi orrialde-zenbaki bat edo leku bat, adibidez «art. 14»"
 
 #: app/qml/Main.qml
+msgid "Escribir aquí"
+msgstr "Idatzi hemen"
+
+#: app/qml/Main.qml
 msgid "Escribir el número de la página"
 msgstr "Idatzi orrialdearen zenbakia"
+
+#: app/qml/Main.qml
+msgid "Ese texto está inclinado: no se puede cambiar."
+msgstr "Testu hori okertuta dago: ezin da aldatu."
+
+#: app/qml/Main.qml
+msgid "Ese texto ya no está ahí. Toca el párrafo otra vez."
+msgstr "Testu hori jada ez dago hor. Ukitu paragrafoa berriro."
+
+#: app/qml/Main.qml
+msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
+msgstr "Orri hau argazki bat da (eskaneatua): bertako testua oraindik ezin da mugikorrean aldatu."
 
 #: app/qml/OutlinePanel.qml
 msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
 msgstr "Dokumentu honek ez du aurkibiderik. Orrialde batera joan zaitezke «Orrialdea» sakatuta, edo zure laster-markak jarri."
+
+#: app/qml/Main.qml
+#: app/qml/TextEditor.qml
+msgid "Este PDF está firmado: si cambias su texto, la firma dejará de valer."
+msgstr "PDF hau sinatuta dago: testua aldatzen baduzu, sinadurak balioa galduko du."
 
 #: app/qml/Main.qml
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
@@ -348,6 +416,10 @@ msgid "Guardar una copia…"
 msgstr "Gorde kopia bat…"
 
 #: app/qml/Main.qml
+msgid "Hay letras de otras líneas encima: no se ha cambiado nada para no estropearlas."
+msgstr "Beste lerro batzuetako letrak daude gainean: ez da ezer aldatu, ez hondatzeko."
+
+#: app/qml/Main.qml
 msgid "Hay páginas de la 1 a la %1"
 msgstr "Orrialdeak 1etik %1(e)ra doaz"
 
@@ -379,16 +451,30 @@ msgstr "Joan"
 msgid "Ir a…"
 msgstr "Joan hona…"
 
+#: app/qml/TextEditor.qml
+msgid "Justificado"
+msgstr "Justifikatua"
+
 #: app/qml/Documents.qml
 msgid "Lee, subraya, rellena y firma tus PDF. Todo se queda en tu móvil."
 msgstr "Irakurri, azpimarratu, bete eta sinatu zure PDFak. Dena zure mugikorrean geratzen da."
 
+#: app/qml/TextEditor.qml
+msgid "Letra más grande"
+msgstr "Letra handiagoa"
+
+#: app/qml/TextEditor.qml
+msgid "Letra más pequeña"
+msgstr "Letra txikiagoa"
+
 #: app/qml/Main.qml
+#: app/qml/TextEditor.qml
 msgid "Lista"
 msgstr "Zerrenda"
 
 #: app/qml/FieldEditor.qml
 #: app/qml/Main.qml
+#: app/qml/TextEditor.qml
 msgid "Listo"
 msgstr "Eginda"
 
@@ -432,6 +518,10 @@ msgstr "Markatu nagoen lekua"
 msgid "Medio"
 msgstr "Ertaina"
 
+#: app/qml/TextEditor.qml
+msgid "Menos sangría"
+msgstr "Koska txikiagoa"
+
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
 msgid "Mis datos"
@@ -440,6 +530,30 @@ msgstr "Nire datuak"
 #: app/qml/Main.qml
 msgid "Mis iniciales"
 msgstr "Nire inizialak"
+
+#: app/qml/TextEditor.qml
+msgid "Mover"
+msgstr "Mugitu"
+
+#: app/qml/TextEditor.qml
+msgid "Mover lo de debajo"
+msgstr "Mugitu azpikoa"
+
+#: app/qml/Main.qml
+msgid "Movido"
+msgstr "Lekuz aldatuta"
+
+#: app/qml/TextEditor.qml
+msgid "Más sangría"
+msgstr "Koska handiagoa"
+
+#: app/qml/TextEditor.qml
+msgid "Negrita"
+msgstr "Lodia"
+
+#: app/qml/Main.qml
+msgid "No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo."
+msgstr "Ez da orri honetan sartzen: ez da ezer aldatu. Laburtu ezazu edo kendu zerbait azpitik."
 
 #: app/qml/Main.qml
 msgid "No está en el documento"
@@ -464,6 +578,10 @@ msgstr "Ez da «%1» aurkitzen"
 #: app/qml/Main.qml
 msgid "No se ha podido abrir el enlace"
 msgstr "Ezin izan da esteka ireki"
+
+#: app/qml/Main.qml
+msgid "No se ha podido cambiar el texto"
+msgstr "Ezin izan da testua aldatu"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -596,8 +714,13 @@ msgstr "{0}. orrialdea"
 msgid "Páginas"
 msgstr "Orrialdeak"
 
+#: app/qml/Main.qml
+msgid "Quitado"
+msgstr "Kenduta"
+
 #: app/qml/Documents.qml
 #: app/qml/MyData.qml
+#: app/qml/TextEditor.qml
 msgid "Quitar"
 msgstr "Kendu"
 
@@ -698,14 +821,31 @@ msgstr "Sepia"
 msgid "Siguiente"
 msgstr "Hurrengoa"
 
+#: app/qml/TextEditor.qml
+msgid "Sin lista"
+msgstr "Zerrenda gabe"
+
+#: app/qml/Main.qml
+msgid "Solo se puede mover dentro de su página"
+msgstr "Bere orriaren barruan bakarrik mugi daiteke"
+
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Subrayado"
 msgstr "Azpimarra"
 
 #: app/qml/Main.qml
+#: app/qml/TextEditor.qml
 msgid "Subrayar"
 msgstr "Azpimarratu"
+
+#: app/qml/TextEditor.qml
+msgid "Subíndice"
+msgstr "Azpiindizea"
+
+#: app/qml/TextEditor.qml
+msgid "Superíndice"
+msgstr "Goi-indizea"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -713,6 +853,7 @@ msgid "Tachado"
 msgstr "Marratua"
 
 #: app/qml/Main.qml
+#: app/qml/TextEditor.qml
 msgid "Tachar"
 msgstr "Marratu"
 
@@ -730,12 +871,24 @@ msgid "Texto"
 msgstr "Testua"
 
 #: app/qml/Main.qml
+msgid "Texto cambiado"
+msgstr "Testua aldatuta"
+
+#: app/qml/Main.qml
+msgid "Texto puesto"
+msgstr "Testua jarrita"
+
+#: app/qml/Main.qml
 msgid "Tildes y mayúsculas"
 msgstr "Azentuak eta maiuskulak"
 
 #: app/qml/Main.qml
 msgid "Toca lo tapado para verlo"
 msgstr "Ukitu estalitakoa ikusteko"
+
+#: app/qml/Main.qml
+msgid "Toca un párrafo para cambiarlo"
+msgstr "Ukitu paragrafo bat aldatzeko"
 
 #: app/qml/Main.qml
 msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."

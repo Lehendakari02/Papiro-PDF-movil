@@ -82,6 +82,8 @@ class Annotations(QObject):
         for order, undone in entries:
             try:
                 with self.lock:
+                    if order is draft and hasattr(order, "prepared"):
+                        order = order.prepared(self.document)  # being written still: not worked out
                     (order.undo if undone else order.apply)(self.document)
             except CommandError as error:  # the file changed meanwhile: that one cannot go back
                 print(f"No se pudo recuperar un cambio: {error}", flush=True)
@@ -461,18 +463,27 @@ class Annotations(QObject):
     # Undo and redo.
     def _do(self, order):
         try:
-            # Written down before letting go: Guardar, in its own thread, must
-            # never find the change in the document and not in the list.
-            with self.lock:
-                pages = order.apply(self.document)
-                self._record(order)
+            pages = self.carry_out(order)
         except CommandError as error:
             print(f"No se pudo: {error}", flush=True)
             return False
+        self.carried_out(order, pages)
+        return True
+
+    def carry_out(self, order):
+        """Makes the change and returns its pages; from any thread. Then
+        ``carried_out``, in the screen's."""
+        # Written down before letting go: Guardar, in its own thread, must
+        # never find the change in the document and not in the list.
+        with self.lock:
+            pages = order.apply(self.document)
+            self._record(order)
+        return pages
+
+    def carried_out(self, order, pages):
         self._done.append(order)
         self._undone.clear()
         self._changed(pages, order)
-        return True
 
     def _changed(self, pages, order=None):
         if order is None or changes_outline(order):

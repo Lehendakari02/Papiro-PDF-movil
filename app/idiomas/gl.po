@@ -34,6 +34,14 @@ msgstr "1 cambio"
 msgid "1 hueco rellenado"
 msgstr "1 oco cuberto"
 
+#: app/qml/TextEditor.qml
+msgid "A la derecha"
+msgstr "Á dereita"
+
+#: app/qml/TextEditor.qml
+msgid "A la izquierda"
+msgstr "Á esquerda"
+
 #: app/qml/Documents.qml
 msgid "Abierto ahora"
 msgstr "Aberto agora"
@@ -46,6 +54,14 @@ msgstr "Abrir"
 #: app/qml/Main.qml
 msgid "Abrir un PDF"
 msgstr "Abrir un PDF"
+
+#: app/qml/Main.qml
+msgid "Alguno de esos caracteres no está en ninguna letra del móvil."
+msgstr "Algún deses caracteres non está en ningunha fonte do móbil."
+
+#: app/qml/TextEditor.qml
+msgid "Alinear y separar líneas"
+msgstr "Aliñar e separar liñas"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -64,6 +80,10 @@ msgstr "Anotar"
 msgid "Apellidos"
 msgstr "Apelidos"
 
+#: app/qml/Main.qml
+msgid "Aquí no hay texto"
+msgstr "Aquí non hai texto"
+
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
 msgstr "Aquí sae todo o que marques, debuxes ou escribas. Para empezar, deixa o dedo sobre unha palabra."
@@ -71,6 +91,10 @@ msgstr "Aquí sae todo o que marques, debuxes ou escribas. Para empezar, deixa o
 #: app/qml/Documents.qml
 msgid "Aquí salen los PDF que abras. Elige uno con «Abrir un PDF», o mándalo desde otra app con «Compartir»."
 msgstr "Aquí saen os PDF que abras. Escolle un con «Abrir un PDF», ou mándao desde outra app con «Compartir»."
+
+#: app/qml/Main.qml
+msgid "Arrástralo a su sitio. El borde derecho cambia el ancho."
+msgstr "Arrástrao ao seu sitio. O bordo dereito cambia o ancho."
 
 #: app/qml/Main.qml
 msgid "Aspa"
@@ -109,6 +133,10 @@ msgid "Buscar en el documento"
 msgstr "Buscar no documento"
 
 #: app/qml/Main.qml
+msgid "Cambiado. Alguna letra no está en la fuente del documento y va en %1."
+msgstr "Cambiado. Algunha letra non está na fonte do documento e vai en %1."
+
+#: app/qml/Main.qml
 msgid "Cambiar"
 msgstr "Cambiar"
 
@@ -130,12 +158,17 @@ msgstr "Cambios que non gardaches (%1)"
 #: app/qml/MyData.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/SignaturePad.qml
+#: app/qml/TextEditor.qml
 msgid "Cancelar"
 msgstr "Cancelar"
 
 #: app/qml/MyData.qml
 msgid "Cargo del representante"
 msgstr "Cargo do representante"
+
+#: app/qml/TextEditor.qml
+msgid "Centrado"
+msgstr "Centrado"
 
 #: app/qml/Main.qml
 msgid "Cerrar"
@@ -150,6 +183,7 @@ msgid "Claro"
 msgstr "Claro"
 
 #: app/qml/Main.qml
+#: app/qml/TextEditor.qml
 msgid "Color"
 msgstr "Cor"
 
@@ -189,6 +223,10 @@ msgstr "Copiar"
 msgid "Correo electrónico"
 msgstr "Correo electrónico"
 
+#: app/qml/TextEditor.qml
+msgid "Cursiva"
+msgstr "Cursiva"
+
 #: app/qml/MyData.qml
 msgid "Código postal"
 msgstr "Código postal"
@@ -202,6 +240,7 @@ msgid "Cómo está ahora se guarda también como versión, así que puedes volve
 msgstr "Como está agora gárdase tamén como versión, así que podes volver."
 
 #: app/qml/Main.qml
+#: app/qml/TextEditor.qml
 msgid "Deshacer"
 msgstr "Desfacer"
 
@@ -238,6 +277,10 @@ msgid "Documentos PDF (*.pdf)"
 msgstr "Documentos PDF (*.pdf)"
 
 #: app/qml/Main.qml
+msgid "Editar texto"
+msgstr "Editar texto"
+
+#: app/qml/Main.qml
 msgid "El del móvil"
 msgstr "O do móbil"
 
@@ -252,6 +295,10 @@ msgstr "Empresa"
 #: app/qml/Main.qml
 msgid "En todas"
 msgstr "En todas"
+
+#: app/qml/TextEditor.qml
+msgid "Entre líneas"
+msgstr "Entre liñas"
 
 #: app/qml/Main.qml
 msgid "Esa contraseña no es. Prueba otra vez con «%1»."
@@ -274,12 +321,33 @@ msgid "Escribe un número de página o un sitio, como «art. 14»"
 msgstr "Escribe un número de páxina ou un sitio, como «art. 14»"
 
 #: app/qml/Main.qml
+msgid "Escribir aquí"
+msgstr "Escribir aquí"
+
+#: app/qml/Main.qml
 msgid "Escribir el número de la página"
 msgstr "Escribir o número da páxina"
+
+#: app/qml/Main.qml
+msgid "Ese texto está inclinado: no se puede cambiar."
+msgstr "Ese texto está inclinado: non se pode cambiar."
+
+#: app/qml/Main.qml
+msgid "Ese texto ya no está ahí. Toca el párrafo otra vez."
+msgstr "Ese texto xa non está aí. Toca o parágrafo outra vez."
+
+#: app/qml/Main.qml
+msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
+msgstr "Esta páxina é unha foto (escaneada): o seu texto aínda non se pode cambiar no móbil."
 
 #: app/qml/OutlinePanel.qml
 msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
 msgstr "Este documento non ten índice. Podes ir a unha páxina con «Páxina» ou poñer os teus marcadores."
+
+#: app/qml/Main.qml
+#: app/qml/TextEditor.qml
+msgid "Este PDF está firmado: si cambias su texto, la firma dejará de valer."
+msgstr "Este PDF está asinado: se cambias o seu texto, a sinatura deixará de valer."
 
 #: app/qml/Main.qml
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
@@ -348,6 +416,10 @@ msgid "Guardar una copia…"
 msgstr "Gardar unha copia…"
 
 #: app/qml/Main.qml
+msgid "Hay letras de otras líneas encima: no se ha cambiado nada para no estropearlas."
+msgstr "Hai letras doutras liñas enriba: non se cambiou nada para non estragalas."
+
+#: app/qml/Main.qml
 msgid "Hay páginas de la 1 a la %1"
 msgstr "Hai páxinas da 1 á %1"
 
@@ -379,16 +451,30 @@ msgstr "Ir"
 msgid "Ir a…"
 msgstr "Ir a…"
 
+#: app/qml/TextEditor.qml
+msgid "Justificado"
+msgstr "Xustificado"
+
 #: app/qml/Documents.qml
 msgid "Lee, subraya, rellena y firma tus PDF. Todo se queda en tu móvil."
 msgstr "Le, subliña, cobre e asina os teus PDF. Todo queda no teu móbil."
 
+#: app/qml/TextEditor.qml
+msgid "Letra más grande"
+msgstr "Letra máis grande"
+
+#: app/qml/TextEditor.qml
+msgid "Letra más pequeña"
+msgstr "Letra máis pequena"
+
 #: app/qml/Main.qml
+#: app/qml/TextEditor.qml
 msgid "Lista"
 msgstr "Lista"
 
 #: app/qml/FieldEditor.qml
 #: app/qml/Main.qml
+#: app/qml/TextEditor.qml
 msgid "Listo"
 msgstr "Feito"
 
@@ -432,6 +518,10 @@ msgstr "Marcar onde estou"
 msgid "Medio"
 msgstr "Medio"
 
+#: app/qml/TextEditor.qml
+msgid "Menos sangría"
+msgstr "Menos sangría"
+
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
 msgid "Mis datos"
@@ -440,6 +530,30 @@ msgstr "Os meus datos"
 #: app/qml/Main.qml
 msgid "Mis iniciales"
 msgstr "As miñas iniciais"
+
+#: app/qml/TextEditor.qml
+msgid "Mover"
+msgstr "Mover"
+
+#: app/qml/TextEditor.qml
+msgid "Mover lo de debajo"
+msgstr "Mover o de debaixo"
+
+#: app/qml/Main.qml
+msgid "Movido"
+msgstr "Movido"
+
+#: app/qml/TextEditor.qml
+msgid "Más sangría"
+msgstr "Máis sangría"
+
+#: app/qml/TextEditor.qml
+msgid "Negrita"
+msgstr "Negra"
+
+#: app/qml/Main.qml
+msgid "No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo."
+msgstr "Non cabe nesta páxina: non se cambiou nada. Acúrtao ou quita algo de debaixo."
 
 #: app/qml/Main.qml
 msgid "No está en el documento"
@@ -464,6 +578,10 @@ msgstr "Non se atopa «%1»"
 #: app/qml/Main.qml
 msgid "No se ha podido abrir el enlace"
 msgstr "Non se puido abrir a ligazón"
+
+#: app/qml/Main.qml
+msgid "No se ha podido cambiar el texto"
+msgstr "Non se puido cambiar o texto"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -596,8 +714,13 @@ msgstr "Páxina {0}"
 msgid "Páginas"
 msgstr "Páxinas"
 
+#: app/qml/Main.qml
+msgid "Quitado"
+msgstr "Quitado"
+
 #: app/qml/Documents.qml
 #: app/qml/MyData.qml
+#: app/qml/TextEditor.qml
 msgid "Quitar"
 msgstr "Quitar"
 
@@ -698,14 +821,31 @@ msgstr "Sepia"
 msgid "Siguiente"
 msgstr "Seguinte"
 
+#: app/qml/TextEditor.qml
+msgid "Sin lista"
+msgstr "Sen lista"
+
+#: app/qml/Main.qml
+msgid "Solo se puede mover dentro de su página"
+msgstr "Só se pode mover dentro da súa páxina"
+
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Subrayado"
 msgstr "Subliñado"
 
 #: app/qml/Main.qml
+#: app/qml/TextEditor.qml
 msgid "Subrayar"
 msgstr "Subliñar"
+
+#: app/qml/TextEditor.qml
+msgid "Subíndice"
+msgstr "Subíndice"
+
+#: app/qml/TextEditor.qml
+msgid "Superíndice"
+msgstr "Superíndice"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -713,6 +853,7 @@ msgid "Tachado"
 msgstr "Riscado"
 
 #: app/qml/Main.qml
+#: app/qml/TextEditor.qml
 msgid "Tachar"
 msgstr "Riscar"
 
@@ -730,12 +871,24 @@ msgid "Texto"
 msgstr "Texto"
 
 #: app/qml/Main.qml
+msgid "Texto cambiado"
+msgstr "Texto cambiado"
+
+#: app/qml/Main.qml
+msgid "Texto puesto"
+msgstr "Texto posto"
+
+#: app/qml/Main.qml
 msgid "Tildes y mayúsculas"
 msgstr "Tiles e maiúsculas"
 
 #: app/qml/Main.qml
 msgid "Toca lo tapado para verlo"
 msgstr "Toca o tapado para velo"
+
+#: app/qml/Main.qml
+msgid "Toca un párrafo para cambiarlo"
+msgstr "Toca un parágrafo para cambialo"
 
 #: app/qml/Main.qml
 msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."
