@@ -716,7 +716,7 @@ press documento 3
 press menu-guardar-solo 4
 desc="«Guardar solo» se enciende en el menú del documento"; check wait_for "Guardar solo: sí" 10
 shot guardar-solo
-taps $cx $((height / 4)) 1; sleep 2
+taps $cx $((height * 6 / 100)) 1; sleep 2  # (the menu reaches almost to the top bar)
 saves=$(times "Guardado contrato")
 draw_line
 saved_soon() { for i in $(seq 1 45); do more_saved && return 0; sleep 1; done; return 1; }
