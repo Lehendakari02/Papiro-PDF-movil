@@ -102,5 +102,5 @@ Una línea por PR.
   Python de CTranslate2 y SentencePiece no existen para Android: van juntos en una biblioteca nuestra, llamada con `ctypes`.
 - PR 27 (30-dic-2026): «Varios a la vez» en «Tus documentos»: unir, numerar, comprimir, reconocer, contraseña, firmar, pasar a Word… muchos archivos de
   una vez, sobre copias. Compartir manda ya varios archivos juntos.
-- PR 27 (30-dic-2026): se abren también Word, Excel, PowerPoint, libros y fotos, que se pasan a PDF. Un PDF dañado ya no se queda en la lista, y
+- PR 27 (30-dic-2026): se abren también Word, Excel, PowerPoint, libros y fotos, que se pasan a PDF. Varios compartidos de golpe van a «Varios a la vez». Un PDF dañado ya no se queda en la lista, y
   uno recibido sin «.pdf» en el nombre se abre igual.

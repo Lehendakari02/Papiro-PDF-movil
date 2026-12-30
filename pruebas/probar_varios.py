@@ -9,6 +9,7 @@ import sys
 import pymupdf
 from pantalla import DATA, ROOT, Screen, check, finish, plain, wait
 from PySide6.QtCore import QObject, QUrl
+from PySide6.QtGui import QColor, QImage
 
 DATA.mkdir(exist_ok=True)
 
@@ -164,6 +165,26 @@ s.window.goBack()
 s.window.goBack()
 wait(0.4)
 s.reader.certified.forget()
+
+# ---- Two photos sent from another app: one PDF. ----
+paths = []
+for i in range(2):
+    file = main.DOCUMENTS / main.ARRIVING / "varios-1" / str(i) / "imagen.jpg"
+    file.parent.mkdir(parents=True)
+    picture = QImage(300, 200, QImage.Format.Format_RGB32)
+    picture.fill(QColor("#8db4e2"))
+    picture.save(str(file), "JPEG")
+    paths.append(str(file))
+main.SEVERAL.write_text("\n".join(paths) + "\n", encoding="utf-8")
+check(wait(8, lambda: panel() is not None and panel().property("opened") and panel().property("step") == 1), "varias fotos compartidas: pregunta qué hacer")
+check(plain(panel().property("works")) == ["unir"], "juntarlas, lo primero")
+s.shot("r13-compartidas")
+check(go() and work.outcomes[0]["files"] == 1, "y sale un PDF")
+check(not (main.DOCUMENTS / main.ARRIVING / "varios-1").exists(), "sin dejar nada por el camino")
+s.window.goBack()
+s.window.goBack()
+s.window.goBack()
+wait(0.4)
 
 # ---- A photo alone becomes a PDF; stopping. ----
 begin()

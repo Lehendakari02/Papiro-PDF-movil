@@ -87,6 +87,7 @@ STARTED = time.perf_counter()  # the imports done
 # The app's own folder: on the phone, its private files (ANDROID_PRIVATE).
 DATA = Path(os.environ.get("PAPIRO_DATOS") or os.environ.get("ANDROID_PRIVATE")
             or Path.home() / ".papiro-movil")
+SEVERAL = DATA / "papiro-varios.txt"  # the same, of several sent at once
 INBOX = DATA / "papiro-abrir.txt"   # written by the Java side: path of a PDF received
 LEAVE = DATA / "papiro-salir.txt"   # written here: the Java side sends the app to the background
 DOCUMENTS = DATA / "documentos"     # copies of the PDF received or chosen
@@ -239,6 +240,7 @@ class Reader(QObject):
     imagePut = Signal(int, str)
     _imageRead = Signal(object, int, float, float, str, float, float)
     # Another PDF could not be opened: its name, and why (Opener.why).
+    severalArrived = Signal("QVariantList")
     turning = Signal(str)  # a Word, a photo… being made a PDF
     openFailed = Signal(str, str)
     # Another PDF asks for its password: its name, and whether one was tried.
@@ -1250,6 +1252,7 @@ class Opener(QObject):
         self._made.connect(self._open_made)
         self.inbox = QTimer(self, interval=700)
         self.inbox.timeout.connect(self.check_inbox)
+        self.inbox.timeout.connect(self.check_several)
         self.inbox.start()
 
     def first(self):
@@ -1290,6 +1293,15 @@ class Opener(QObject):
         if path is None:
             return False
         return self.open(path, password)
+
+    def check_several(self):
+        """Several files sent at once from another app: «Varios a la vez»."""
+        if self.engine is None or not SEVERAL.exists():
+            return
+        paths = SEVERAL.read_text(encoding="utf-8").splitlines()
+        SEVERAL.unlink(missing_ok=True)
+        print(f"Recibidos de otra app: {len(paths)}", flush=True)
+        self.engine.reader.severalArrived.emit([QUrl.fromLocalFile(path).toString() for path in paths])
 
     def check_inbox(self):
         if not INBOX.exists():

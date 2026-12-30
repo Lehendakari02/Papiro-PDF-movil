@@ -5097,6 +5097,7 @@ ApplicationWindow {
             passwordDialog.made().wrong = tried
             passwordDialog.open()
         }
+        function onSeveralArrived(urls) { manyPanel.made().receive(urls) }
         function onTurning(name) { notice.show(qsTr("Pasando «%1» a PDF…").arg(name), false) }
         function onOpenFailed(name, why) {
             notice.show(why === "other" ? qsTr("Papiro no sabe abrir «%1»").arg(name)

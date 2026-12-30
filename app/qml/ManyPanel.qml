@@ -22,6 +22,7 @@ Popup {
     property bool signatureSeen: true
     property bool opening: false      // the certificate: its password was given to go on
     property string trouble: ""
+    property bool sent: false         // what other app sent is being copied
     property bool came: false         // something came out
     readonly property var all: work.added.concat(kept)
     readonly property var asked: chosen.length > 1 ? works : works.filter((w) => w !== "unir")
@@ -34,7 +35,7 @@ Popup {
                                     ["pdf-a", qsTr("PDF/A, para archivar")], ["contrasena", qsTr("Ponerles contraseña")]]
     readonly property var others: [["a-word", "Word"], ["a-powerpoint", "PowerPoint"], ["a-excel", "Excel"], ["a-texto", qsTr("Texto")], ["a-imagenes", qsTr("Imágenes")]]
     function ask() {
-        step = 0; trouble = ""; chosen = []; came = false; word.text = ""
+        step = 0; sent = false; trouble = ""; chosen = []; came = false; word.text = ""
         var last = work.remembered()
         works = last.works || []
         going = last.continuous !== false
@@ -42,6 +43,21 @@ Popup {
         opening = false; secret.text = ""
         kept = app.reader.documents().map((d) => ({ path: d.path, name: d.name, size: d.size }))
         open()
+    }
+    // Sent from another app: all of them, in their order; only what to do is asked.
+    function receive(urls) {
+        if (!opened) { ask(); sent = true }
+        work.add(urls)
+    }
+    Connections {
+        target: panel.work
+        function onAddedChanged() {
+            if (!panel.sent || panel.work.added.length === 0) return
+            panel.sent = false
+            panel.chosen = panel.work.added.map((d) => d.path)
+            if (panel.work.added.every((d) => /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(d.path))) panel.works = ["unir"]  // photos: one PDF
+            panel.step = 1
+        }
     }
     function touch(path) { chosen = chosen.indexOf(path) >= 0 ? chosen.filter((p) => p !== path) : chosen.concat([path]) }
     function toggle(name) {

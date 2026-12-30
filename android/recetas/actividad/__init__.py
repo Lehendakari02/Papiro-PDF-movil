@@ -69,14 +69,35 @@ RECEIVE = r'''
         if (Intent.ACTION_VIEW.equals(intent.getAction())) uri = intent.getData();
         else if (Intent.ACTION_SEND.equals(intent.getAction()))
             uri = (android.net.Uri) intent.getParcelableExtra(Intent.EXTRA_STREAM);
-        if (uri == null) return;
-        final android.net.Uri source = uri;
-        new Thread(new Runnable() {
-            public void run() { papiroCopy(source); }
-        }).start();
+        final java.util.ArrayList<android.net.Uri> several = Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())
+            ? intent.<android.net.Uri>getParcelableArrayListExtra(Intent.EXTRA_STREAM) : null;
+        if (several != null && several.size() == 1) uri = several.get(0);
+        final File arriving = new File(new File(getFilesDir(), "documentos"), ".llegando");
+        if (uri != null) {
+            final android.net.Uri source = uri;
+            new Thread(new Runnable() {
+                public void run() {
+                    File target = papiroCopy(source, arriving);
+                    if (target != null) papiroTell("papiro-abrir.txt", target.getAbsolutePath() + "\n" + source + "\n");
+                }
+            }).start();
+        } else if (several != null && several.size() > 1) {
+            // Each in a folder of its own: two photos can have the same name.
+            new Thread(new Runnable() {
+                public void run() {
+                    File folder = new File(arriving, "varios-" + System.currentTimeMillis());
+                    StringBuilder paths = new StringBuilder();
+                    for (int i = 0; i < several.size(); i++) {
+                        File target = several.get(i) == null ? null : papiroCopy(several.get(i), new File(folder, "" + i));
+                        if (target != null) paths.append(target.getAbsolutePath()).append("\n");
+                    }
+                    if (paths.length() > 0) papiroTell("papiro-varios.txt", paths.toString());
+                }
+            }).start();
+        }
     }
 
-    private void papiroCopy(android.net.Uri uri) {
+    private File papiroCopy(android.net.Uri uri, File folder) {
         String name = null;
         try (android.database.Cursor cursor = getContentResolver().query(uri,
                 new String[] {android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
@@ -95,7 +116,6 @@ RECEIVE = r'''
         }
         // Received apart: Python gives it its place, never over a copy with
         // things saved in it (app/documentos.py).
-        File folder = new File(new File(getFilesDir(), "documentos"), ".llegando");
         folder.mkdirs();
         File target = new File(folder, name);
         File partial = new File(folder, name + ".parcial");
@@ -107,22 +127,25 @@ RECEIVE = r'''
         } catch (Exception e) {
             Log.e(TAG, "Papiro: no se pudo copiar " + uri, e);
             partial.delete();
-            return;
+            return null;
         }
         if (!partial.renameTo(target)) {
             Log.e(TAG, "Papiro: no se pudo guardar " + target);
-            return;
+            return null;
         }
-        File note = new File(getFilesDir(), "papiro-abrir.txt");
-        File notePartial = new File(getFilesDir(), "papiro-abrir.txt.parcial");
-        try (java.io.FileWriter writer = new java.io.FileWriter(notePartial)) {
-            writer.write(target.getAbsolutePath() + "\n" + uri + "\n");
-        } catch (Exception e) {
-            Log.e(TAG, "Papiro: no se pudo avisar de " + target, e);
-            return;
-        }
-        notePartial.renameTo(note);
         Log.i(TAG, "Papiro: recibido " + target);
+        return target;
+    }
+
+    private void papiroTell(String name, String what) {
+        File partial = new File(getFilesDir(), name + ".parcial");
+        try (java.io.FileWriter writer = new java.io.FileWriter(partial)) {
+            writer.write(what);
+        } catch (Exception e) {
+            Log.e(TAG, "Papiro: no se pudo avisar de " + what, e);
+            return;
+        }
+        partial.renameTo(new File(getFilesDir(), name));
     }
 
     // Papiro: Python asks to leave (a Back with nothing to close, or once
@@ -745,7 +768,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "14"
+    version = "15"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False

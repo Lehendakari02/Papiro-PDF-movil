@@ -19,6 +19,7 @@ from pathlib import Path
 from PySide6.QtCore import Property, QFile, QFileInfo, QIODevice, QObject, QUrl, Signal, Slot
 
 import leer_letras
+from documentos import ARRIVING
 import otros
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from app.core import many_files as many
@@ -95,6 +96,11 @@ class Many(QObject):
                     target.unlink(missing_ok=True)
             finally:
                 source.close()
+                if f"/{ARRIVING}/" in source.fileName():  # sent from another app: this was its only copy
+                    source.remove()
+                    with contextlib.suppress(OSError):
+                        Path(source.fileName()).parent.rmdir()
+                        Path(source.fileName()).parent.parent.rmdir()
 
         def over():
             if job != self._job:

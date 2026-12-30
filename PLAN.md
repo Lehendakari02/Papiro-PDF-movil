@@ -71,7 +71,7 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
 11. **Varios archivos a la vez** ✅ del móvil o de la app: unir, reconocer, numerar seguido, quitar hojas en blanco y datos ocultos, comprimir,
     PDF/A, contraseña, y pasar a PDF, Word, PowerPoint, Excel, texto o imágenes, todo seguido (PR 27). También firmarlos todos con el certificado.
 12. **Abrir Word, Excel, PowerPoint, libros y fotos** ✅ desde la app o con «Abrir con» y «Compartir»: se hace un PDF aparte y el original no
-    cambia (PR 27). No hace falta la app de Office. Falta: recibir varios archivos de golpe desde «Compartir».
+    cambia (PR 27). No hace falta la app de Office. Varios compartidos de golpe van a «Varios a la vez».
 13. **Repaso entero de optimización para móviles**, lo último antes de publicar (Julen, 29/12/2026): arranque, memoria, batería,
     tamaño del `.apk` y fluidez, con medidas de antes y después. El del ordenador se hizo para PC y no basta.
 
