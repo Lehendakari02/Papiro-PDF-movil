@@ -1193,6 +1193,7 @@ ApplicationWindow {
                             Label {
                                 anchors { fill: parent; leftMargin: 4; rightMargin: 2 }
                                 visible: parent.width > 44 && parent.height > 11 && one.modelData.kind !== "list"  // a list shows its own
+                                         && !one.modelData.filled  // and what it holds would show through
                                 verticalAlignment: Text.AlignVCenter
                                 elide: Text.ElideRight
                                 text: one.modelData.title

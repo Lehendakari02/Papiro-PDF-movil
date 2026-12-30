@@ -159,4 +159,18 @@ wait(1)
 s.shot("f9-huecos")
 s.tap("campo-deshacer", 0.6)
 check(not fields(1) and not fields(2) and len(fields()) == count, "un solo «Deshacer» los quita todos")
+
+# ---- Over one already filled in: the name does not cover what it holds. ----
+with s.reader.marks.lock:
+    first = s.reader.marks.document[0]  # (held: a field dies with its page)
+    text = next(w for w in first.widgets() if w.field_type_string == "Text")
+    name, text.field_value = text.field_name, "Ane"
+    text.update()
+work._forget(None)
+wait(0.5)
+QMetaObject.invokeMethod(s.pages, "positionViewAtIndex", Q_ARG("int", 0), Q_ARG("int", 0))
+wait(0.8)
+s.shot("f10-relleno")
+filled = [f["title"] for f in work.fields(0) if f["filled"]]
+check(filled == [name.split(".")[-1]], f"solo el relleno calla su nombre ({filled}, {name})")
 finish()

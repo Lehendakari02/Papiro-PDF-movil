@@ -82,7 +82,7 @@ class Designer(QObject):
     # ---- What is seen. ----
     @Slot(int, result="QVariantList")
     def fields(self, page):
-        return [{"kind": f.spec.kind, "title": f.spec.title, "box": self.marks._fractions(page, [f.spec.rect])[0],
+        return [{"kind": f.spec.kind, "title": f.spec.title, "filled": bool(f.spec.value), "box": self.marks._fractions(page, [f.spec.rect])[0],
                  "held": (page, f.xref) == self._now, "locked": f.locked} for f in self._fields(page)]
 
     def _held(self):
