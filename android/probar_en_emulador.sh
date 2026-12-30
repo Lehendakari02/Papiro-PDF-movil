@@ -50,6 +50,19 @@ wait_for() {  # wait_for TEXT SECONDS: until the app writes TEXT in its log
   done
   return 1
 }
+said() {  # what the app and Android say, at the end or wherever this stops
+  echo "=== registro ==="
+  kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
+  log
+  grep -E "Trozo|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
+  echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
+  grep -v "extracting" /tmp/registro.txt \
+    | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \
+    | grep -vE "AppsFilter|WindowManager" | tail -250
+  echo "--- Fallos guardados por Android ---"
+  adb logcat -d -b crash | tail -80
+}
+trap 'echo "La prueba se ha quedado a medias"; said' EXIT
 fails=0
 check() { if "$@"; then echo "OK   $desc"; else echo "FALLA $desc"; fails=$((fails + 1)); fi; }
 
@@ -57,6 +70,11 @@ no_backup() { ! adb shell dumpsys package "$package" | grep -E "^ *(pkgF|f)lags=
 adb shell dumpsys package "$package" | grep -E "^ *(pkgF|f)lags="
 desc="Android no copia lo de la app a la nube"; check no_backup
 desc="se abre y enseña la primera página"; check wait_for "Primera página" 90
+if ! grep -q "Primera página" /tmp/registro.txt; then  # nothing to try: only why
+  shot sin-abrir
+  grep -E "$package|ActivityTaskManager|am_|lowmemory|DEBUG  |FATAL" /tmp/registro.txt | cut -c1-300 | tail -150
+  exit 1
+fi
 echo "Abierta en unos $(echo "$(date +%s.%N) - $start" | bc) s (desde que se pulsa el icono)"
 # Let the first pages finish drawing before touching (a slow emulator).
 sleep 8
@@ -975,15 +993,7 @@ desc="otra clave, no"; check refused adb install -r /tmp/otra.apk
 echo "=== tiempos ==="
 log; grep -E "Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
 
-echo "=== registro ==="
-kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
-log
-grep -E "Trozo|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
-echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
-grep -v "extracting" /tmp/registro.txt \
-  | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \
-  | grep -vE "AppsFilter|WindowManager" | tail -250
-echo "--- Fallos guardados por Android ---"
-adb logcat -d -b crash | tail -80
+trap - EXIT
+said
 echo "$fails comprobaciones fallan"
 [ "$fails" = 0 ]
