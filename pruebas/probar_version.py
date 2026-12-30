@@ -127,6 +127,38 @@ for github, state in ((GitHub(VERSION), "al-dia"), (GitHub(names=("x86_64",)), "
     news.look(True)
     still(news)
     check(news.state == state, f"{github.error or github.names or 'sin archivos'}: {state}")
+
+
+# On mobile data GitHub often says «too many questions»: then, from its page.
+class Shared(novedad.Connection):
+    tag, sums = "v3.0.0", True
+
+    def _open(self, url, timeout, method="GET"):
+        if url == novedad.updates.LATEST_URL:
+            raise urllib.error.HTTPError(url, 403, "rate limit exceeded", {}, None)
+        name = f"Papiro-PDF-{self.tag[1:]}-arm64.apk"
+        answer = Answer({"SHA256SUMS.txt": f"{hashlib.sha256(APK).hexdigest()}  {name}\n".encode(), name: APK}.get(url.rsplit("/", 1)[1], b""))
+        if url.endswith("SHA256SUMS.txt") and not self.sums:
+            raise urllib.error.HTTPError(url, 404, "", {}, None)
+        answer.url = f"{REPO}/tag/{self.tag}" if self.tag else REPO
+        answer.headers = {"Content-Length": str(len(APK))}
+        return answer
+
+
+for tag, sums, state in (("v3.0.0", True, "hay"), ("v3.0.0", False, "al-dia"), ("", True, "al-dia"), ("v" + VERSION, True, "al-dia")):
+    shared = Shared()
+    shared.tag, shared.sums = tag, sums
+    news = with_github(shared)
+    news.look(True)
+    still(news)
+    check(news.state == state, f"GitHub no contesta a su manera, y se mira en su página ({tag or 'sin versiones'}, {sums}): {state}")
+    if state == "hay":
+        ORDER.unlink(missing_ok=True)
+        news.fetch()
+        still(news)
+        check(news.state == "instalando" and ORDER.exists(), "y se descarga y comprueba igual")
+        ORDER.unlink(missing_ok=True)
+        (FOLDER / "Papiro-PDF-3.0.0-arm64.apk").unlink()
 off = GitHub()
 news = with_github(off, by_itself=True)
 SETTINGS.setValue(novedad.LOOKED, 0)

@@ -14,6 +14,8 @@ both are signed with the same key.
 import contextlib
 import hashlib
 import importlib.util
+import io
+import json
 import os
 import platform
 import re
@@ -22,8 +24,10 @@ import ssl
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
+from urllib.parse import unquote
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
@@ -68,11 +72,42 @@ class Connection:
     context = None
 
     def __call__(self, url, timeout):
+        try:
+            return self._open(url, timeout)
+        except urllib.error.HTTPError as error:
+            # GitHub answers so many questions an hour to each address, and
+            # phones on mobile data share theirs with thousands: then, its page.
+            if error.code not in (403, 429) or url != updates.LATEST_URL:
+                raise
+        return self._from_the_page(timeout)
+
+    def _open(self, url, timeout, method="GET"):
         if self.context is None:
             self.context = trusting_android()
         request = urllib.request.Request(
-            url, headers={"User-Agent": "Papiro-PDF", "Accept": "application/vnd.github+json"})
+            url, method=method, headers={"User-Agent": "Papiro-PDF", "Accept": "application/vnd.github+json, */*"})
         return urllib.request.urlopen(request, timeout=timeout, context=self.context)
+
+    def _from_the_page(self, timeout):
+        """The latest version as GitHub would describe it, from where its page leads and the list of its files."""
+        with self._open(f"{updates.RELEASES_PAGE}/latest", timeout, "HEAD") as answer:
+            page = answer.url
+        tag = unquote(page.partition("/releases/tag/")[2])
+        if not tag:
+            raise urllib.error.HTTPError(page, 404, "no version yet", {}, None)
+        files, folder = [], f"{updates.DOWNLOAD_PREFIX}{tag}/"
+        try:
+            with self._open(folder + updates.CHECKSUMS_NAME, timeout) as answer:
+                sums = answer.read(100_000).decode("utf-8", "replace")
+        except urllib.error.HTTPError as error:
+            if error.code != 404:
+                raise
+            sums = ""  # published, its files not there yet
+        for sha256, name in re.findall(r"^([0-9a-fA-F]{64}) [ *](\S+\.apk)$", sums, re.M):
+            with self._open(folder + name, timeout, "HEAD") as answer:
+                size = int(answer.headers.get("Content-Length") or 0)
+            files.append({"name": name, "browser_download_url": folder + name, "size": size, "digest": f"sha256:{sha256}"})
+        return io.BytesIO(json.dumps({"tag_name": tag, "html_url": page, "assets": files}).encode())
 
 
 def asset_for(release, machine=None):

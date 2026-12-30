@@ -286,8 +286,9 @@ jobs:
           pip install --quiet --no-compile --target app/papiro "$(grep -o 'openpyxl==[0-9.]*' papiro/pyproject.toml | head -1)"
           # Signing with a certificate: pyHanko, also Python alone. What it uses
           # and is not here (aiohttp, tzlocal…), app/certificado.py does without.
+          # tzdata: Python finds no time zones on Android, and pyHanko wants one.
           pip install --quiet --no-compile --no-deps --target app/papiro \
-            "$(grep -oi 'pyhanko==[0-9.]*' papiro/pyproject.toml | head -1)" pyhanko-certvalidator==0.33.2 asn1crypto==1.5.1 uritools==7.0.3
+            "$(grep -oi 'pyhanko==[0-9.]*' papiro/pyproject.toml | head -1)" pyhanko-certvalidator==0.33.2 asn1crypto==1.5.1 uritools==7.0.3 tzdata==2026.6
           rm -rf app/papiro/*.dist-info app/papiro/bin
           python -c "import sys; sys.path.insert(0, 'app/papiro'); import openpyxl; assert 'papiro' in openpyxl.__file__"
           # What Tesseract knows of each language, to read scanned pages.

@@ -50,6 +50,33 @@ from rellenar import Forms
 from version import VERSION
 from documentos import ARRIVING, forget_document, kept_documents, place_received, save_in_place
 
+
+
+class WholeLines:
+    """What is printed, a whole line at a time: on Android, what two threads said at once was lost."""
+
+    def __init__(self, out):
+        self._out, self._lock, self._mine = out, threading.Lock(), threading.local()
+
+    def write(self, text):
+        said = getattr(self._mine, "said", "") + text
+        whole, line_end, self._mine.said = said.rpartition("\n")
+        if line_end:
+            with self._lock:
+                self._out.write(whole + line_end)
+        return len(text)
+
+    def flush(self):
+        with self._lock:
+            self._out.flush()
+
+    def __getattr__(self, name):
+        return getattr(self._out, name)
+
+
+if os.environ.get("ANDROID_PRIVATE"):
+    sys.stdout = WholeLines(sys.stdout)
+
 HERE = Path(__file__).resolve().parent
 STARTED = time.perf_counter()  # the imports done
 # The app's own folder: on the phone, its private files (ANDROID_PRIVATE).
