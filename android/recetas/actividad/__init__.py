@@ -428,7 +428,7 @@ RECEIVE = r'''
         android.net.Uri uri = new android.net.Uri.Builder().scheme("content")
                 .authority(getPackageName() + ".compartir").appendPath(name).build();
         final Intent send = new Intent(Intent.ACTION_SEND);
-        send.setType("application/pdf");
+        send.setType(PapiroShare.kind(name));
         send.putExtra(Intent.EXTRA_STREAM, uri);
         send.setClipData(android.content.ClipData.newRawUri(name, uri));
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -478,7 +478,15 @@ public class PapiroShare extends ContentProvider {
         return ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
-    public String getType(Uri uri) { return camera(uri) ? "image/jpeg" : "application/pdf"; }
+    public String getType(Uri uri) { return camera(uri) ? "image/jpeg" : kind(uri.getLastPathSegment()); }
+
+    // By the end of its name: a PDF, the data of a form, several copies in a .zip…
+    static String kind(String name) {
+        String end = name == null ? "" : name.substring(name.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT);
+        if (end.equals("pdf") || end.isEmpty()) return "application/pdf";
+        String known = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(end);
+        return known == null ? "application/octet-stream" : known;
+    }
 
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String order) {
         File file;
@@ -527,7 +535,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "8"
+    version = "9"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False

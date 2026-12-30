@@ -534,6 +534,25 @@ press cerrar-datos 4
 desc="«Rellenar con mis datos» rellena lo que pide el formulario"; check wait_for "Rellenado con mis datos: 1 huecos" 15
 shot relleno-con-mis-datos
 press documento 3
+press menu-formulario 4
+desc="los datos del formulario salen a un Excel"; shot datos-formulario
+press datos-compartir 5
+check wait_for "Compartir: formulario.xlsx" 15
+shot compartir-datos
+adb shell input keyevent KEYCODE_BACK; sleep 2
+press documento 3
+press menu-crear 5
+desc="«Crear formulario»: hay de dónde elegir"; press campo-tipo 3; check wait_for "Sitio tipo-check" 15
+shot crear-tipos
+press tipo-check 3
+desc="un toque pone una casilla"; adb shell input tap $((width / 2)) $((height * 3 / 4)); check wait_for "Campo puesto en la página" 15
+sleep 2; shot crear-casilla
+desc="y tiene cómo cambiarla"; press campo-cambiar 4; check wait_for "Sitio campo-hecho" 15
+shot crear-como-es
+press campo-hecho 3
+press campo-quitar 3
+press campo-fin 3
+press documento 3
 press menu-firmar 4
 desc="«Firmar» pide dibujar la firma la primera vez"; check wait_for "Sitio papel-firma" 15
 read -r px py <<< "$(place papel-firma)"
@@ -788,6 +807,26 @@ press reconocer-si 2
 shot reconociendo
 desc="se reconoce dentro del móvil"; check wait_for "Aviso: Texto reconocido" 240
 shot reconocido
+# Tapar datos: a box with the finger, and out of the page.
+press documento 3
+adb shell input swipe $((width / 2)) $((height * 3 / 4)) $((width / 2)) $((height / 4)) 400; sleep 2
+press menu-tapar 4
+adb shell input swipe $((width / 5)) $((height * 2 / 5)) $((width * 3 / 5)) $((height * 9 / 20)) 700; sleep 2
+desc="el dedo marca lo que se quiere tapar"; check wait_for "Tapar: 1" 5
+shot tapar
+press tapar-ya 6
+desc="y se tapa"; check wait_for "Aviso: Tapado" 20
+shot tapado
+press tapar-listo 3
+# Preparar para enviar.
+press documento 3
+adb shell input swipe $((width / 2)) $((height * 3 / 4)) $((width / 2)) $((height / 4)) 400; sleep 2
+press menu-enviar 5
+shot enviar
+press enviar-preparar 4
+desc="la copia para enviar"; check wait_for "Copia lista" 60
+shot enviar-lista
+adb shell input keyevent KEYCODE_BACK; sleep 2
 # Escanear: a photo with the phone's camera app (the emulator has a make-believe
 # room in front of it), straight into a PDF.
 on_screen() {  # on_screen WHAT...: touches the first of those of another app (by its id or description)
@@ -827,7 +866,7 @@ log; grep -E "Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párra
 echo "=== registro ==="
 kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
 log
-grep -E "Trozo|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado" /tmp/registro.txt
+grep -E "Trozo|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

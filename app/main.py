@@ -219,6 +219,10 @@ class Reader(QObject):
         self._reading = None
         self._scan = None
         self._recognition = None
+        self._covering = None
+        self._sending = None
+        self._tables = None
+        self._designer = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -304,6 +308,38 @@ class Reader(QObject):
             import reconocer
             self._recognition = reconocer.Recognition(self, DATA)
         return self._recognition
+
+    @Property(QObject, constant=True)
+    def tables(self):
+        """The data of a form apart, and filling in with a table (app/tablas.py)."""
+        if self._tables is None:
+            import tablas
+            self._tables = tablas.Tables(self, DATA / "tablas")
+        return self._tables
+
+    @Property(QObject, constant=True)
+    def designer(self):
+        """Putting the fields of a form (app/disenar.py)."""
+        if self._designer is None:
+            import disenar
+            self._designer = disenar.Designer(self)
+        return self._designer
+
+    @Property(QObject, constant=True)
+    def sending(self):
+        """A copy ready to go to somebody (app/enviar.py)."""
+        if self._sending is None:
+            import enviar
+            self._sending = enviar.Sending(self, DATA / "enviar")
+        return self._sending
+
+    @Property(QObject, constant=True)
+    def covering(self):
+        """Taking data out of the pages (app/tapar.py)."""
+        if self._covering is None:
+            import tapar
+            self._covering = tapar.Covering(self)
+        return self._covering
 
     @Property(QObject, constant=True)
     def scan(self):
@@ -542,7 +578,6 @@ class Reader(QObject):
         wherever the person chose with Android's chooser (a content://
         address, which Qt writes), or in a folder of the computer. The open
         PDF does not change."""
-        address = QUrl(url)
         try:
             with self.lock:
                 try:
@@ -554,6 +589,12 @@ class Reader(QObject):
         except (SaveError, OSError) as error:
             print(f"No se pudo guardar la copia: {error}", flush=True)
             return False
+        return self._write_out(url, data)
+
+    @staticmethod
+    def _write_out(url, data):
+        """A PDF where the person chose with Android's chooser."""
+        address = QUrl(url)
         target = QFile(address.toLocalFile() if address.isLocalFile() else url)
         if not target.open(QIODevice.OpenModeFlag.WriteOnly | QIODevice.OpenModeFlag.Truncate):
             print(f"No se pudo guardar la copia en {url}", flush=True)
@@ -864,6 +905,14 @@ class Reader(QObject):
             self._scan.close()
         if self._recognition is not None:
             self._recognition.close()
+        if self._covering is not None:
+            self._covering.close()
+        if self._sending is not None:
+            self._sending.close()
+        if self._tables is not None:
+            self._tables.close()
+        if self._designer is not None:
+            self._designer.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()

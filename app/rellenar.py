@@ -39,11 +39,13 @@ class Forms(QObject):
     """The form of the open PDF, and the person's signature."""
 
     dataChanged = Signal()
+    anyChanged = Signal()
 
     def __init__(self, marks, folder, data):
         super().__init__()
         self.marks = marks
         self.lock = marks.lock
+        marks.pageChanged.connect(lambda _page: self.anyChanged.emit())  # «Crear formulario» makes one where there was none
         self.folder = Path(folder)
         self._data_file = Path(data)
         self._profiles = self._read_data()
@@ -55,7 +57,7 @@ class Forms(QObject):
         return self.marks.document  # it can be another after saving (Reader._go_on)
 
     # ---- The form. ----
-    @Property(bool, constant=True)
+    @Property(bool, notify=anyChanged)
     def any(self):
         """The PDF has a form to fill in."""
         with self.lock:
