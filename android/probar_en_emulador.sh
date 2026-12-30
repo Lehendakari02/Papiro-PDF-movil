@@ -482,13 +482,23 @@ find_text() {  # find_text TEXT: centre of what shows TEXT on the screen, or not
     | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' \
     | awk '{print int(($1 + $3) / 2), int(($2 + $4) / 2)}'
 }
-where=$(find_text contrato.pdf)
-if [ -z "$where" ]; then  # not among the recent ones: go to Downloads
-  menu=$(find_text Downloads); [ -n "$menu" ] && adb shell input tap $menu && sleep 3
-  where=$(find_text contrato.pdf)
-fi
-echo "contrato.pdf en el selector: ${where:-no está}"
-[ -n "$where" ] && adb shell input tap $where
+described() {  # described TEXT: the same, by what it is called for those who do not see it
+  adb shell cat /sdcard/pantalla.xml | tr '>' '\n' | grep -F "content-desc=\"$1\"" | head -1 \
+    | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' \
+    | awk '{print int(($1 + $3) / 2), int(($2 + $4) / 2)}'
+}
+choose_file() {  # choose_file NAME: in Android's chooser; not among the recent ones, from its menu to Downloads
+  local where menu
+  where=$(find_text "$1")
+  if [ -z "$where" ]; then
+    menu=$(described "Show roots"); [ -n "$menu" ] && adb shell input tap $menu && sleep 3
+    menu=$(find_text Downloads); [ -n "$menu" ] && adb shell input tap $menu && sleep 3
+    where=$(find_text "$1")
+  fi
+  echo "$1 en el selector: ${where:-no está}"
+  [ -n "$where" ] && adb shell input tap $where
+}
+choose_file contrato.pdf
 desc="«Abrir» con el selector de Android abre el PDF elegido"; check wait_for "Abrir: contrato.pdf" 20
 sleep 4
 shot abierto-desde-la-app
@@ -496,17 +506,12 @@ shot abierto-desde-la-app
 # Firmar con certificado: the test one, in a file closed the old way (it needs
 # the «legacy» part of OpenSSL), and its signature checked.
 adb push "$here/../pruebas/certificado-antiguo.p12" /sdcard/Download/certificado.p12 > /dev/null
+adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1
 press documento 3
 press menu-certificado 4
 shot certificado
 press certificado-archivo 5
-where=$(find_text certificado.p12)
-if [ -z "$where" ]; then
-  menu=$(find_text Downloads); [ -n "$menu" ] && adb shell input tap $menu && sleep 3
-  where=$(find_text certificado.p12)
-fi
-echo "certificado.p12 en el selector: ${where:-no está}"
-[ -n "$where" ] && adb shell input tap $where
+choose_file certificado.p12
 desc="se elige el certificado"; check wait_for "Certificado: archivo elegido" 20
 sleep 3
 press certificado-contrasena 3
