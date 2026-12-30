@@ -75,7 +75,7 @@ class Sending(QObject):
         self.folder.mkdir(parents=True, exist_ok=True)
         with self.reader.lock:
             try:
-                return Source(Path(write_copy(self.reader.document, self.folder / "base.pdf", self.reader.password)),
+                return Source(Path(write_copy(self.reader.document, self.folder / "base.pdf", self.reader.password)).replace(self.folder / "base.pdf"),
                               self.reader.password or None)
             finally:
                 self.reader._go_on()
