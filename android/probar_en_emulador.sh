@@ -745,7 +745,13 @@ press pagina-girar 5
 desc="las páginas elegidas se giran"; check wait_for "Páginas: giradas" 20
 press deshacer-aviso 4
 desc="y «Deshacer» las devuelve"; check wait_for "Páginas ahora: 520" 10
-adb shell input keyevent KEYCODE_BACK; sleep 2  # out of the panel (Deshacer left nothing chosen: another would leave the app)
+adb shell input keyevent KEYCODE_BACK; sleep 2  # nothing chosen
+adb shell input keyevent KEYCODE_BACK; sleep 2  # and out of the panel
+desc="atrás sale de Páginas y la app sigue abierta"; check still_open
+if ! still_open; then  # what Android says of it, and the app in front for what follows
+  adb logcat -d -v time -t 3000 | grep -vE "extracting|Sitio" | grep -iE "python|ActivityTaskManager|WindowManager|papiro|moveTask|KeyEvent|BackNav|ANR" | cut -c1-300 | tail -60
+  adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 4
+fi
 # Leer: aloud, with Android's own voices (the image of the emulator brings
 # Google's), and only the text.
 press aspecto 4

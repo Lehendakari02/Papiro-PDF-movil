@@ -1148,6 +1148,7 @@ class BackKey(QObject):
             return False
         if kind == QEvent.Type.KeyPress:
             self.taken = bool(self.window.property("backCloses"))
+            print("Atrás: " + ("para la pantalla" if self.taken else "para Android"), flush=True)
         elif self.taken:
             self.taken = False
             QMetaObject.invokeMethod(self.window, "goBack")
