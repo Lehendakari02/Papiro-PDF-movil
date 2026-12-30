@@ -27,6 +27,9 @@ the copy of the bootstrap that goes into the app, before it is packed:
 - Python can have a photo taken with the phone's camera app
   (files/papiro-camara.txt names it, in files/camara): that app writes it
   there, lent through PapiroShare, so Papiro needs no camera permission.
+- Python can print a PDF (files/papiro-imprimir.txt: its path, how many
+  sheets it has and what to say if the phone cannot): Android's own printing
+  screen opens with it.
 - Python can keep the screen on while the page goes by itself or is read
   aloud (files/papiro-despierta.txt).
 - Results of other screens reach Qt: the activity kept them for its own
@@ -126,6 +129,10 @@ RECEIVE = r'''
                     papiroShare(new File(folder, path));
                     return;
                 }
+                if ("papiro-imprimir.txt".equals(path)) {
+                    papiroPrint(new File(folder, path));
+                    return;
+                }
                 if ("papiro-foto.txt".equals(path)) {
                     new File(folder, path).delete();
                     new Thread(new Runnable() {
@@ -153,6 +160,65 @@ RECEIVE = r'''
             }
         };
         papiroLeaveWatch.startWatching();
+    }
+
+    // Papiro: a PDF made by Python, as it is, to Android's printing screen.
+    // The printer, the paper and the copies are chosen there.
+    private void papiroPrint(File note) {
+        final String[] said = papiroRead(note).split("\n");
+        note.delete();
+        if (said.length < 2) return;  // the same order seen twice
+        final File file = new File(said[0]);
+        final int count = Integer.parseInt(said[1].trim());
+        final String trouble = said.length > 2 ? said[2] : "";
+        runOnUiThread(new Runnable() {
+            public void run() {
+                try {
+                    ((android.print.PrintManager) getSystemService(PRINT_SERVICE)).print(
+                        file.getName(), papiroPages(file, count), null);
+                    Log.i(TAG, "Papiro: imprimir " + file.getName());
+                } catch (Exception e) {
+                    Log.w(TAG, "Papiro: no se puede imprimir", e);
+                    if (!trouble.isEmpty())
+                        android.widget.Toast.makeText(PythonActivity.this, trouble, android.widget.Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+    }
+
+    private android.print.PrintDocumentAdapter papiroPages(final File file, final int count) {
+        return new android.print.PrintDocumentAdapter() {
+            public void onLayout(android.print.PrintAttributes old, android.print.PrintAttributes now,
+                    android.os.CancellationSignal cancel, LayoutResultCallback told, android.os.Bundle extras) {
+                if (cancel.isCanceled()) { told.onLayoutCancelled(); return; }
+                told.onLayoutFinished(new android.print.PrintDocumentInfo.Builder(file.getName())
+                    .setContentType(android.print.PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
+                    .setPageCount(count).build(), old == null);
+            }
+
+            // (Apart: a big file must not stop the screen.)
+            public void onWrite(android.print.PageRange[] pages, final android.os.ParcelFileDescriptor target,
+                    final android.os.CancellationSignal cancel, final WriteResultCallback told) {
+                new Thread(new Runnable() {
+                    public void run() {
+                        try (java.io.InputStream in = new java.io.FileInputStream(file);
+                             java.io.OutputStream out = new java.io.FileOutputStream(target.getFileDescriptor())) {
+                            byte[] buffer = new byte[1 << 16];
+                            int read;
+                            while ((read = in.read(buffer)) > 0) {
+                                if (cancel.isCanceled()) { told.onWriteCancelled(); return; }
+                                out.write(buffer, 0, read);
+                            }
+                            Log.i(TAG, "Papiro: impreso entregado " + file.length());
+                            told.onWriteFinished(new android.print.PageRange[] {android.print.PageRange.ALL_PAGES});
+                        } catch (Exception e) {
+                            Log.w(TAG, "Papiro: impreso sin entregar", e);
+                            told.onWriteFailed(null);
+                        }
+                    }
+                }).start();
+            }
+        };
     }
 
     // Papiro: a photo Qt cannot read (HEIC, mostly), files/foto.entrada, as a
@@ -535,7 +601,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "9"
+    version = "10"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False

@@ -2,6 +2,7 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: en\nX-Source-Language: es\n"
 
+#: app/qml/ComparePanel.qml
 #: app/qml/Main.qml
 msgid "%1 cambios"
 msgstr "%1 changes"
@@ -46,6 +47,10 @@ msgstr "%1 PDFs, in a .zip file."
 msgid "%1 páginas"
 msgstr "%1 pages"
 
+#: app/qml/ConvertPanel.qml
+msgid "%1 páginas son fotos, sin texto: pasa antes «Reconocer texto» para tenerlas escritas."
+msgstr "%1 pages are photos, with no text: run “Recognize text” first to have them written."
+
 #: app/qml/Main.qml
 msgid "%1 resultados"
 msgstr "%1 results"
@@ -53,6 +58,10 @@ msgstr "%1 results"
 #: app/qml/Main.qml
 msgid "%1 sitios cambiados."
 msgstr "%1 places changed."
+
+#: app/qml/MeasuresPanel.qml
+msgid "%1, en total: %2"
+msgstr "%1, in total: %2"
 
 #: app/qml/SeriesPanel.qml
 msgid "%1: no se ha podido escribir."
@@ -70,13 +79,22 @@ msgstr "%1: “%3” isn’t a number or a date; “%2” is left as written."
 msgid "%1: «%3» no es una opción de «%2»; queda vacío."
 msgstr "%1: “%3” isn’t an option of “%2”; it’s left empty."
 
+#: app/qml/ComparePanel.qml
 #: app/qml/Main.qml
 msgid "1 cambio"
 msgstr "1 change"
 
+#: app/qml/ScalePanel.qml
+msgid "1 cm del papel son %1."
+msgstr "1 cm on paper is %1."
+
 #: app/qml/Main.qml
 msgid "1 hueco rellenado"
 msgstr "1 field filled in"
+
+#: app/qml/ConvertPanel.qml
+msgid "1 página es una foto, sin texto: pasa antes «Reconocer texto» para tenerla escrita."
+msgstr "1 page is a photo, with no text: run “Recognize text” first to have it written."
 
 #: app/qml/Main.qml
 msgid "1 sitio cambiado."
@@ -106,10 +124,15 @@ msgstr "Bottom right"
 msgid "Abierto ahora"
 msgstr "Open now"
 
+#: app/qml/ComparePanel.qml
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
 msgid "Abrir"
 msgstr "Open"
+
+#: app/qml/FilesPanel.qml
+msgid "Abrir o compartir"
+msgstr "Open or share"
 
 #: app/qml/Documents.qml
 #: app/qml/Main.qml
@@ -120,9 +143,22 @@ msgstr "Open a PDF"
 msgid "Aceptar"
 msgstr "OK"
 
+#: app/qml/FilesPanel.qml
+msgid "Adjuntado. Guarda para que quede en el PDF."
+msgstr "Attached. Save to keep it in the PDF."
+
+#: app/qml/FilesPanel.qml
+msgid "Adjuntar un archivo"
+msgstr "Attach a file"
+
 #: app/qml/SendPanel.qml
 msgid "Ahora ocupa %1. Se hace una copia: tu PDF no cambia."
 msgstr "It takes %1 now. A copy is made: your PDF doesn’t change."
+
+#: app/qml/ConvertPanel.qml
+#: app/qml/PrintPanel.qml
+msgid "Algunas"
+msgstr "Some"
 
 #: app/qml/Main.qml
 msgid "Alguno de esos caracteres no está en ninguna letra del móvil."
@@ -161,6 +197,10 @@ msgid "Apúntala: sin ella nadie puede abrir la copia, tampoco tú."
 msgstr "Write it down: without it nobody can open the copy, not even you."
 
 #: app/qml/Main.qml
+msgid "Aquí la otra tiene: «%1»"
+msgstr "The other one has here: “%1”"
+
+#: app/qml/Main.qml
 msgid "Aquí no hay texto"
 msgstr "There is no text here"
 
@@ -172,6 +212,10 @@ msgstr "There is no text to read here. If it’s a scanned PDF, it only has pict
 msgid "Aquí no hay texto que leer: es una imagen"
 msgstr "There is no text to read here: it’s a picture"
 
+#: app/qml/Main.qml
+msgid "Aquí ponía: «%1»"
+msgstr "It used to say here: “%1”"
+
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
 msgstr "Everything you mark, draw or write appears here. To start, hold your finger on a word."
@@ -180,9 +224,22 @@ msgstr "Everything you mark, draw or write appears here. To start, hold your fin
 msgid "Aquí salen los PDF que abras. Elige uno con «Abrir un PDF», o mándalo desde otra app con «Compartir»."
 msgstr "The PDFs you open appear here. Choose one with “Open a PDF”, or send it from another app with “Share”."
 
+#: app/qml/FilesPanel.qml
+#: app/qml/Main.qml
+msgid "Archivos adjuntos"
+msgstr "Attached files"
+
+#: app/qml/Main.qml
+msgid "Arrastra de un extremo al otro de algo que sepas cuánto mide."
+msgstr "Drag from end to end of something whose length you know."
+
 #: app/qml/Main.qml
 msgid "Arrastra de un extremo al otro."
 msgstr "Drag from one end to the other."
+
+#: app/qml/Main.qml
+msgid "Arrastra de un extremo al otro. Se pega solo a las líneas del plano."
+msgstr "Drag from one end to the other. It sticks to the lines of the plan."
 
 #: app/qml/Main.qml
 msgid "Arrastra desde lo que señalas hasta donde irá el texto."
@@ -218,6 +275,10 @@ msgstr "Look of the page"
 msgid "Automático"
 msgstr "Automatic"
 
+#: app/qml/ComparePanel.qml
+msgid "Añadido"
+msgstr "Added"
+
 #: app/qml/MyData.qml
 #: app/qml/PagesPanel.qml
 msgid "Añadir"
@@ -226,6 +287,10 @@ msgstr "Add"
 #: app/qml/ScanScreen.qml
 msgid "Añadir al PDF"
 msgstr "Add to the PDF"
+
+#: app/qml/MeasuresPanel.qml
+msgid "Aún no hay ninguna."
+msgstr "There are none yet."
 
 #: app/qml/Main.qml
 msgid "Aún no se ha tapado"
@@ -245,11 +310,13 @@ msgstr "Edges of the sheet"
 
 #: app/qml/Conversation.qml
 #: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
 msgid "Borrado"
 msgstr "Deleted"
 
 #: app/qml/Conversation.qml
 #: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Borrar"
 msgstr "Delete"
@@ -289,6 +356,18 @@ msgstr "Find blanks"
 msgid "Buscar y reemplazar"
 msgstr "Find and replace"
 
+#: app/qml/ConvertPanel.qml
+msgid "Cada página, en su propia hoja"
+msgstr "Each page on its own sheet"
+
+#: app/qml/ConvertPanel.qml
+msgid "Cada página, una imagen"
+msgstr "Each page, an image"
+
+#: app/qml/ComparePanel.qml
+msgid "Cambiado"
+msgstr "Changed"
+
 #: app/qml/Main.qml
 msgid "Cambiado. Alguna letra no está en la fuente del documento y va en %1."
 msgstr "Changed. Some letters are not in the document's font and are written in %1."
@@ -308,6 +387,10 @@ msgstr "Rename"
 #: app/qml/Main.qml
 msgid "Cambiar por"
 msgstr "Change to"
+
+#: app/qml/ScalePanel.qml
+msgid "Cambiar también las medidas ya puestas"
+msgstr "Also change the measurements already placed"
 
 #: app/qml/Main.qml
 msgid "Cambios que no guardaste"
@@ -397,6 +480,15 @@ msgstr "Comment deleted"
 msgid "Comentario guardado"
 msgstr "Comment saved"
 
+#: app/qml/ComparePanel.qml
+msgid "Comparar con otro"
+msgstr "Compare with another"
+
+#: app/qml/Main.qml
+msgid "Comparar con otro…"
+msgstr "Compare with another…"
+
+#: app/qml/ConvertPanel.qml
 #: app/qml/FormPanel.qml
 #: app/qml/SendPanel.qml
 #: app/qml/SeriesPanel.qml
@@ -419,6 +511,11 @@ msgstr "With a border"
 msgid "Con codo"
 msgstr "Elbow"
 
+#: app/qml/ConvertPanel.qml
+#: app/qml/PrintPanel.qml
+msgid "Con mis marcas y lo que he escrito"
+msgstr "With my marks and what I’ve written"
+
 #: app/qml/LookPanel.qml
 msgid "Con relleno"
 msgstr "Filled"
@@ -426,6 +523,10 @@ msgstr "Filled"
 #: app/qml/TextEditor.qml
 msgid "Con remates"
 msgstr "Serif"
+
+#: app/qml/PrintPanel.qml
+msgid "Con un marco en cada página"
+msgstr "With a frame round each page"
 
 #: app/qml/LookPanel.qml
 msgid "Con una flecha"
@@ -440,6 +541,15 @@ msgstr "Counting…"
 msgid "Contar palabras"
 msgstr "Count words"
 
+#: app/qml/MeasuresPanel.qml
+msgid "Contorno"
+msgstr "Outline"
+
+#: app/qml/MeasuresPanel.qml
+msgid "contorno %1"
+msgstr "outline %1"
+
+#: app/qml/ComparePanel.qml
 #: app/qml/Main.qml
 #: app/qml/SendPanel.qml
 msgid "Contraseña"
@@ -448,6 +558,18 @@ msgstr "Password"
 #: app/qml/SendPanel.qml
 msgid "Contraseña, de 4 letras o más"
 msgstr "Password, 4 letters or more"
+
+#: app/qml/ConvertPanel.qml
+msgid "Convertido"
+msgstr "Converted"
+
+#: app/qml/ConvertPanel.qml
+msgid "Convertir"
+msgstr "Convert"
+
+#: app/qml/Main.qml
+msgid "Convertir a Word, foto…"
+msgstr "Convert to Word, photo…"
 
 #: app/qml/Main.qml
 msgid "Copia guardada"
@@ -460,6 +582,10 @@ msgstr "Copied"
 #: app/qml/Main.qml
 msgid "Copiar"
 msgstr "Copy"
+
+#: app/qml/MeasuresPanel.qml
+msgid "Copiar la lista"
+msgstr "Copy the list"
 
 #: app/qml/Main.qml
 msgid "Copias"
@@ -529,6 +655,10 @@ msgstr "How the PDF was before saving. Touch one to go back to it."
 msgid "Cómo está ahora se guarda también como versión, así que puedes volver."
 msgstr "How it is now is kept as a version too, so you can come back."
 
+#: app/qml/ScalePanel.qml
+msgid "Dar las medidas en"
+msgstr "Give measurements in"
+
 #: app/qml/FormPanel.qml
 msgid "Datos del formulario"
 msgstr "Form data"
@@ -556,6 +686,10 @@ msgstr "Typewriter"
 #: app/qml/FormPanel.qml
 msgid "De una tabla con los nombres de los campos en la primera fila, o de un FDF."
 msgstr "From a table with the names of the fields in the first row, or from an FDF."
+
+#: app/qml/ScalePanel.qml
+msgid "Decimales"
+msgstr "Decimals"
 
 #: app/qml/PagesPanel.qml
 msgid "Dejar de elegir"
@@ -599,6 +733,10 @@ msgstr "Draw other initials"
 msgid "Dibujo"
 msgstr "Drawing"
 
+#: app/qml/ComparePanel.qml
+msgid "Dicen lo mismo"
+msgstr "They say the same"
+
 #: app/qml/MyData.qml
 msgid "Dirección"
 msgstr "Address"
@@ -606,6 +744,11 @@ msgstr "Address"
 #: app/qml/LinkEditor.qml
 msgid "Dirección o correo"
 msgstr "Address or email"
+
+#: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
+msgid "Distancia"
+msgstr "Distance"
 
 #: app/qml/PagesPanel.qml
 msgid "Dividir en varios PDF"
@@ -659,6 +802,10 @@ msgstr "Duplicate"
 msgid "Editar texto"
 msgstr "Edit text"
 
+#: app/qml/ComparePanel.qml
+msgid "El de antes"
+msgstr "The older one"
+
 #: app/qml/Main.qml
 msgid "El del móvil"
 msgstr "The phone's"
@@ -666,6 +813,18 @@ msgstr "The phone's"
 #: app/qml/FormPanel.qml
 msgid "El formulario ya tenía esos datos."
 msgstr "The form already had those data."
+
+#: app/qml/ComparePanel.qml
+msgid "El nuevo"
+msgstr "The newer one"
+
+#: app/qml/ComparePanel.qml
+msgid "El otro es…"
+msgstr "The other one is…"
+
+#: app/qml/ComparePanel.qml
+msgid "El otro PDF es un escaneado sin texto: ábrelo y pasa antes «Reconocer texto»."
+msgstr "The other PDF is a scan with no text: open it and run “Recognize text” first."
 
 #: app/qml/LayersPanel.qml
 msgid "El PDF se abrirá con estas capas"
@@ -696,6 +855,14 @@ msgstr "Choose (%1)"
 msgid "Elegir archivo"
 msgstr "Choose file"
 
+#: app/qml/ComparePanel.qml
+msgid "Elegir el otro PDF"
+msgstr "Choose the other PDF"
+
+#: app/qml/PrintPanel.qml
+msgid "Elegir impresora"
+msgstr "Choose printer"
+
 #: app/qml/SeriesPanel.qml
 msgid "Elegir la tabla"
 msgstr "Choose the table"
@@ -709,6 +876,10 @@ msgstr "Choose a PDF"
 #: app/qml/ScanScreen.qml
 msgid "Elegir una imagen"
 msgstr "Choose a picture"
+
+#: app/qml/ComparePanel.qml
+msgid "Elige otra versión de este documento y verás qué se ha añadido, quitado o cambiado."
+msgstr "Choose another version of this document to see what was added, removed or changed."
 
 #: app/qml/RecognizePanel.qml
 msgid "Empezar"
@@ -729,6 +900,14 @@ msgstr "Company"
 #: app/qml/CoverFind.qml
 msgid "Empresas (CIF)"
 msgstr "Companies (CIF)"
+
+#: app/qml/PrintPanel.qml
+msgid "En cada cara de papel"
+msgstr "On each side of paper"
+
+#: app/qml/Main.qml
+msgid "En la otra versión: «%1»"
+msgstr "In the other version: “%1”"
 
 #: app/qml/Main.qml
 msgid "En todas"
@@ -751,6 +930,10 @@ msgstr "Link removed"
 msgid "Entre líneas"
 msgstr "Line spacing"
 
+#: app/qml/FilesPanel.qml
+msgid "Es demasiado grande: como mucho, 100 MB."
+msgstr "It’s too big: 100 MB at most."
+
 #: app/qml/SendPanel.qml
 msgid "Es un formulario que solo abre Adobe Reader: desde aquí no se puede preparar."
 msgstr "It’s a form only Adobe Reader opens: it can’t be prepared here."
@@ -759,6 +942,10 @@ msgstr "It’s a form only Adobe Reader opens: it can’t be prepared here."
 msgid "Es un PDF/A."
 msgstr "It’s a PDF/A."
 
+#: app/qml/FilesPanel.qml
+msgid "Es un programa. No lo abras si no sabes quién lo ha metido ahí."
+msgstr "It’s a program. Don’t open it unless you know who put it there."
+
 #: app/qml/Main.qml
 msgid "Esa contraseña no es. Prueba otra vez con «%1»."
 msgstr "That is not the password. Try again with “%1”."
@@ -766,6 +953,22 @@ msgstr "That is not the password. Try again with “%1”."
 #: app/qml/Main.qml
 msgid "Esa imagen no se puede leer"
 msgstr "That picture can’t be read"
+
+#: app/qml/ComparePanel.qml
+msgid "Esa no es la contraseña."
+msgstr "That’s not the password."
+
+#: app/qml/ConvertPanel.qml
+msgid "Esas páginas son fotos, sin texto. Pasa antes «Reconocer texto»."
+msgstr "Those pages are photos, with no text. Run “Recognize text” first."
+
+#: app/qml/Main.qml
+msgid "Escala"
+msgstr "Scale"
+
+#: app/qml/ScalePanel.qml
+msgid "Escala del plano"
+msgstr "Scale of the plan"
 
 #: app/qml/ScanScreen.qml
 msgid "Escaneado"
@@ -776,6 +979,10 @@ msgstr "Scanned"
 msgid "Escanear"
 msgstr "Scan"
 
+#: app/qml/ScalePanel.qml
+msgid "Escribe cuánto mide en realidad."
+msgstr "Write how long it really is."
+
 #: app/qml/Conversation.qml
 msgid "Escribe el comentario"
 msgstr "Write the comment"
@@ -784,9 +991,18 @@ msgstr "Write the comment"
 msgid "Escribe la contraseña de «%1»."
 msgstr "Write the password of “%1”."
 
+#: app/qml/ScalePanel.qml
+msgid "Escribe la escala como en el plano: 1:50, 1:100…"
+msgstr "Write the scale as on the plan: 1:50, 1:100…"
+
 #: app/qml/Main.qml
 msgid "Escribe la nota"
 msgstr "Write the note"
+
+#: app/qml/ConvertPanel.qml
+#: app/qml/PrintPanel.qml
+msgid "Escribe las páginas así: 1-3, 7. Tiene %1."
+msgstr "Write the pages like this: 1-3, 7. It has %1."
 
 #: app/qml/Main.qml
 msgid "Escribe lo que buscas"
@@ -813,6 +1029,14 @@ msgstr "Write here"
 msgid "Ese archivo no se puede leer"
 msgstr "That file can’t be read"
 
+#: app/qml/FilesPanel.qml
+msgid "Ese archivo no se puede leer."
+msgstr "That file can’t be read."
+
+#: app/qml/ComparePanel.qml
+msgid "Ese archivo no se puede leer. Tiene que ser un PDF."
+msgstr "That file can’t be read. It has to be a PDF."
+
 #: app/qml/SeriesPanel.qml
 msgid "Ese archivo no se puede leer. Vale una tabla de Excel o CSV, con los nombres en la primera fila."
 msgstr "That file can’t be read. An Excel or CSV table will do, with the names in the first row."
@@ -825,6 +1049,10 @@ msgstr "That file can’t be read. An Excel or CSV table will do, or an FDF."
 msgid "Ese archivo no tiene datos."
 msgstr "That file has no data."
 
+#: app/qml/ComparePanel.qml
+msgid "Ese PDF pide contraseña."
+msgstr "That PDF asks for a password."
+
 #: app/qml/PagesPanel.qml
 msgid "Ese PDF tiene contraseña"
 msgstr "That PDF has a password"
@@ -836,6 +1064,11 @@ msgstr "That text is slanted: it cannot be changed."
 #: app/qml/Main.qml
 msgid "Ese texto ya no está ahí. Toca el párrafo otra vez."
 msgstr "That text is no longer there. Touch the paragraph again."
+
+#: app/qml/ConvertPanel.qml
+#: app/qml/PrintPanel.qml
+msgid "Esta"
+msgstr "This one"
 
 #: app/qml/Main.qml
 msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
@@ -857,6 +1090,10 @@ msgstr "This one"
 msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
 msgstr "This document has no contents. You can go to a page with “Page” or add your own bookmarks."
 
+#: app/qml/PrintPanel.qml
+msgid "Este móvil no puede imprimir."
+msgstr "This phone cannot print."
+
 #: app/qml/ScanScreen.qml
 msgid "Este móvil no tiene aplicación de cámara. Elige la foto en «Fotos»."
 msgstr "This phone has no camera app. Choose the photo in “Photos”."
@@ -868,6 +1105,10 @@ msgstr "This phone has no voices. You can add them in Android’s settings, unde
 #: app/qml/LinkEditor.qml
 msgid "Este PDF"
 msgstr "This PDF"
+
+#: app/qml/ComparePanel.qml
+msgid "Este PDF es un escaneado sin texto. Pasa antes «Reconocer texto»."
+msgstr "This PDF is a scan with no text. Run “Recognize text” first."
 
 #: app/qml/SendPanel.qml
 msgid "Este PDF está firmado con certificado: en la copia, la firma ya no valdrá. Para enviarlo firmado, usa «Compartir»."
@@ -890,6 +1131,10 @@ msgstr "This PDF is signed: if you redact anything, the signature will no longer
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
 msgstr "This PDF is signed: it is only saved when you ask."
 
+#: app/qml/FilesPanel.qml
+msgid "Este PDF no lleva ninguno. Puedes meterle un Excel, una foto u otro PDF, y viajan juntos."
+msgstr "This PDF has none. You can put a spreadsheet, a photo or another PDF in it, and they travel together."
+
 #: app/qml/SeriesPanel.qml
 msgid "Este PDF no tiene campos ni nombres entre llaves, como {Nombre}: no hay dónde poner los datos."
 msgstr "This PDF has no fields or names in braces, like {Nombre}: there’s nowhere to put the data."
@@ -901,6 +1146,10 @@ msgstr "This PDF already has its text: there’s no need."
 #: app/qml/PagesPanel.qml
 msgid "Este tiene %1. Se queda como está."
 msgstr "This one has %1. It stays as it is."
+
+#: app/qml/ConvertPanel.qml
+msgid "Excel, solo las tablas"
+msgstr "Excel, tables only"
 
 #: app/qml/Main.qml
 msgid "Fecha"
@@ -949,6 +1198,10 @@ msgstr "Sign and fill in"
 #: app/qml/Main.qml
 msgid "Flecha"
 msgstr "Arrow"
+
+#: app/qml/PrintPanel.qml
+msgid "Folleto"
+msgstr "Booklet"
 
 #: app/qml/FieldPanel.qml
 msgid "Formato de la fecha"
@@ -1000,6 +1253,7 @@ msgstr "Thick"
 msgid "Guarda el PDF tras un rato sin cambios y al salir de la app. Siempre puedes volver a una versión anterior."
 msgstr "Saves the PDF after a while with no changes and when you leave the app. You can always go back to a previous version."
 
+#: app/qml/FilesPanel.qml
 #: app/qml/Main.qml
 #: app/qml/SeriesPanel.qml
 msgid "Guardado"
@@ -1010,6 +1264,8 @@ msgid "Guardando…"
 msgstr "Saving…"
 
 #: app/qml/Conversation.qml
+#: app/qml/ConvertPanel.qml
+#: app/qml/FilesPanel.qml
 #: app/qml/FormPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -1121,6 +1377,22 @@ msgstr "Picture"
 msgid "Imagen puesta"
 msgstr "Picture added"
 
+#: app/qml/PrintPanel.qml
+msgid "Impares"
+msgstr "Odd"
+
+#: app/qml/PrintPanel.qml
+msgid "Imprimir"
+msgstr "Print"
+
+#: app/qml/Main.qml
+msgid "Imprimir…"
+msgstr "Print…"
+
+#: app/qml/PrintPanel.qml
+msgid "Imprímelo por las dos caras, girando por el lado corto; se dobla por la mitad y se grapa."
+msgstr "Print it on both sides, flipping on the short edge; fold it in half and staple it."
+
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
 #: app/qml/ScanScreen.qml
@@ -1172,9 +1444,21 @@ msgstr "The copy is ready"
 msgid "La copia se abrirá sin contraseña."
 msgstr "The copy will open without a password."
 
+#: app/qml/ScalePanel.qml
+msgid "La escala sale %1."
+msgstr "The scale comes to %1."
+
+#: app/qml/ScalePanel.qml
+msgid "La misma en todas las páginas"
+msgstr "The same on every page"
+
 #: app/qml/RecognizePanel.qml
 msgid "La página sin texto"
 msgstr "The page without text"
+
+#: app/qml/ScalePanel.qml
+msgid "La que pone"
+msgstr "As written"
 
 #: app/qml/SeriesPanel.qml
 msgid "La tabla tiene %1 filas. Toca un sitio para cambiar su columna."
@@ -1236,10 +1520,18 @@ msgstr "Bigger letters"
 msgid "Letra más pequeña"
 msgstr "Smaller letters"
 
+#: app/qml/ConvertPanel.qml
+msgid "Ligera"
+msgstr "Light"
+
 #: app/qml/Main.qml
 #: app/qml/TextEditor.qml
 msgid "Lista"
 msgstr "List"
+
+#: app/qml/MeasuresPanel.qml
+msgid "Lista copiada: pégala en una hoja de cálculo o en un mensaje."
+msgstr "List copied: paste it into a spreadsheet or a message."
 
 #: app/qml/FieldEditor.qml
 #: app/qml/FieldPanel.qml
@@ -1261,9 +1553,17 @@ msgstr "As it is"
 msgid "Lo escrito arriba"
 msgstr "Typed above"
 
+#: app/qml/ScalePanel.qml
+msgid "Lo que acabas de medir, ¿cuánto mide en realidad?"
+msgstr "How long is what you have just measured, in reality?"
+
 #: app/qml/Main.qml
 msgid "Lo que has marcado en «%1» todavía no está en el PDF."
 msgstr "What you have marked in “%1” is not in the PDF yet."
+
+#: app/qml/ScalePanel.qml
+msgid "Lo que has medido: %1."
+msgstr "What you measured: %1."
 
 #: app/qml/Main.qml
 msgid "Lo que no has guardado se aparta y lo puedes recuperar."
@@ -1284,6 +1584,10 @@ msgstr "Town"
 #: app/qml/SeriesPanel.qml
 msgid "Los datos van a los campos del formulario o donde ponga el nombre de la columna entre llaves, como {Nombre}."
 msgstr "The data go to the fields of the form, or wherever the column’s name is written in braces, like {Nombre}."
+
+#: app/qml/Main.qml
+msgid "Los lados se cruzan: así la superficie no es fiable."
+msgstr "The sides cross: the area cannot be trusted like this."
 
 #: app/qml/Main.qml
 msgid "Lápiz"
@@ -1337,9 +1641,30 @@ msgstr "Margin added"
 msgid "Margen debajo, para apuntes"
 msgstr "Margin below, for notes"
 
+#: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
+msgid "Medida"
+msgstr "Measurement"
+
+#: app/qml/Main.qml
+msgid "Medida: %1"
+msgstr "Measurement: %1"
+
+#: app/qml/MeasuresPanel.qml
+msgid "Medidas"
+msgstr "Measurements"
+
 #: app/qml/LookPanel.qml
 msgid "Medio"
 msgstr "Medium"
+
+#: app/qml/Main.qml
+msgid "Medir en un plano"
+msgstr "Measure on a plan"
+
+#: app/qml/ScalePanel.qml
+msgid "Medirlo ahora"
+msgstr "Measure it now"
 
 #: app/qml/SendPanel.qml
 msgid "Menos"
@@ -1348,6 +1673,10 @@ msgstr "Less"
 #: app/qml/TextEditor.qml
 msgid "Menos sangría"
 msgstr "Less indent"
+
+#: app/qml/ScalePanel.qml
+msgid "Mide en el plano algo que sepas cuánto mide, como una puerta o una pared con su cota."
+msgstr "On the plan, measure something whose length you know, such as a door or a wall with its dimension written."
 
 #: app/qml/Main.qml
 msgid "Mira las cajas y, si están bien, «Tapar»."
@@ -1404,6 +1733,7 @@ msgid "Más despacio"
 msgstr "Slower"
 
 #: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
 msgid "Más grande"
 msgstr "Bigger"
 
@@ -1430,6 +1760,10 @@ msgstr "Bold"
 #: app/qml/PagesPanel.qml
 msgid "Ninguna"
 msgstr "None"
+
+#: app/qml/ConvertPanel.qml
+msgid "Nitidez"
+msgstr "Sharpness"
 
 #: app/qml/Main.qml
 msgid "No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo."
@@ -1463,6 +1797,14 @@ msgstr "There are no empty fields that ask for these details."
 msgid "No hay nada que cambiar"
 msgstr "There is nothing to change"
 
+#: app/qml/ConvertPanel.qml
+msgid "No hay ninguna foto en esas páginas."
+msgstr "There are no photos on those pages."
+
+#: app/qml/PrintPanel.qml
+msgid "No hay ninguna página que imprimir."
+msgstr "There are no pages to print."
+
 #: app/qml/Main.qml
 msgid "No hay voz en este idioma (%1). Lee la más parecida."
 msgstr "There is no voice in this language (%1). The closest one is reading."
@@ -1483,6 +1825,10 @@ msgstr "No filling in"
 msgid "No se encuentra «%1»"
 msgstr "“%1” cannot be found"
 
+#: app/qml/ConvertPanel.qml
+msgid "No se ha encontrado ninguna tabla."
+msgstr "No table found."
+
 #: app/qml/Main.qml
 msgid "No se ha encontrado ningún hueco. Ponlos con un toque."
 msgstr "No blanks found. Add the fields with a tap."
@@ -1490,6 +1836,10 @@ msgstr "No blanks found. Add the fields with a tap."
 #: app/qml/Main.qml
 msgid "No se ha podido abrir el enlace"
 msgstr "The link could not be opened"
+
+#: app/qml/FilesPanel.qml
+msgid "No se ha podido adjuntar."
+msgstr "It could not be attached."
 
 #: app/qml/FieldPanel.qml
 msgid "No se ha podido cambiar"
@@ -1499,6 +1849,8 @@ msgstr "It could not be changed"
 msgid "No se ha podido cambiar el texto"
 msgstr "The text could not be changed"
 
+#: app/qml/ConvertPanel.qml
+#: app/qml/FilesPanel.qml
 #: app/qml/FormPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -1507,10 +1859,16 @@ msgstr "The text could not be changed"
 msgid "No se ha podido compartir"
 msgstr "It could not be shared"
 
+#: app/qml/ConvertPanel.qml
+msgid "No se ha podido convertir."
+msgstr "It could not be converted."
+
 #: app/qml/ScanScreen.qml
 msgid "No se ha podido crear el PDF"
 msgstr "The PDF could not be created"
 
+#: app/qml/ConvertPanel.qml
+#: app/qml/FilesPanel.qml
 #: app/qml/SeriesPanel.qml
 msgid "No se ha podido guardar"
 msgstr "It could not be saved"
@@ -1540,6 +1898,10 @@ msgstr "None could be made."
 msgid "No se ha podido hacer. El PDF sigue como estaba."
 msgstr "It couldn’t be done. The PDF is as it was."
 
+#: app/qml/PrintPanel.qml
+msgid "No se ha podido imprimir."
+msgstr "It could not be printed."
+
 #: app/qml/ScanScreen.qml
 msgid "No se ha podido leer esa foto"
 msgstr "That photo could not be read"
@@ -1547,6 +1909,10 @@ msgstr "That photo could not be read"
 #: app/qml/Main.qml
 msgid "No se ha podido poner"
 msgstr "It could not be placed"
+
+#: app/qml/FilesPanel.qml
+msgid "No se ha podido quitar"
+msgstr "It could not be removed"
 
 #: app/qml/Main.qml
 msgid "No se ha podido reconocer el texto"
@@ -1571,6 +1937,10 @@ msgstr "No data found. Type above what you want to redact."
 #: app/qml/Main.qml
 msgid "No se han encontrado letras"
 msgstr "No letters were found"
+
+#: app/qml/ComparePanel.qml
+msgid "No se han podido comparar."
+msgstr "They could not be compared."
 
 #: app/qml/FormPanel.qml
 msgid "No se han podido guardar los datos"
@@ -1597,6 +1967,7 @@ msgid "Noche"
 msgstr "Night"
 
 #: app/qml/FieldPanel.qml
+#: app/qml/MeasuresPanel.qml
 #: app/qml/MyData.qml
 msgid "Nombre"
 msgstr "Name"
@@ -1617,6 +1988,7 @@ msgstr "Name of the PDF"
 msgid "Nombre del perfil"
 msgstr "Profile name"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/DressDialog.qml
 #: app/qml/TextEditor.qml
 msgid "Normal"
@@ -1656,6 +2028,10 @@ msgstr "Number"
 #: app/qml/DressDialog.qml
 msgid "Número de página"
 msgstr "Page number"
+
+#: app/qml/MeasuresPanel.qml
+msgid "Número más pequeño"
+msgstr "Smaller number"
 
 #: app/qml/DressDialog.qml
 msgid "Números y marca de agua"
@@ -1705,6 +2081,7 @@ msgstr "Another person"
 msgid "Otra tabla"
 msgstr "Another table"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/SignaturePad.qml
 msgid "Otra vez"
 msgstr "Again"
@@ -1730,10 +2107,21 @@ msgstr "To open it"
 msgid "Para cambiarlo"
 msgstr "To change it"
 
+#: app/qml/ConvertPanel.qml
+msgid "Para imprimir"
+msgstr "For printing"
+
+#: app/qml/ComparePanel.qml
+#: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
+#: app/qml/PrintPanel.qml
 #: app/qml/SeriesPanel.qml
 msgid "Parar"
 msgstr "Stop"
+
+#: app/qml/PrintPanel.qml
+msgid "Pares"
+msgstr "Even"
 
 #: app/qml/PagesPanel.qml
 msgid "Partidas en dos"
@@ -1764,6 +2152,11 @@ msgid "PDF/A, para archivar: lo piden juzgados y algunas sedes"
 msgstr "PDF/A, for archiving: courts and some official sites ask for it"
 
 #: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
+msgid "Perímetro"
+msgstr "Perimeter"
+
+#: app/qml/Main.qml
 msgid "Polígono"
 msgstr "Polygon"
 
@@ -1788,9 +2181,22 @@ msgstr "Reverse the order"
 msgid "Poniendo la imagen…"
 msgstr "Adding the picture…"
 
+#: app/qml/MeasuresPanel.qml
+msgid "Ponle nombre: Salón, Pasillo…"
+msgstr "Name it: Living room, Hall…"
+
+#: app/qml/ScalePanel.qml
+msgid "Por algo que sé"
+msgstr "From a known length"
+
 #: app/qml/CoverFind.qml
 msgid "Por comprobar"
 msgstr "To check"
+
+#: app/qml/ConvertPanel.qml
+#: app/qml/PrintPanel.qml
+msgid "Por ejemplo: 1-3, 7"
+msgstr "For example: 1-3, 7"
 
 #: app/qml/Main.qml
 msgid "Por tramos"
@@ -1845,11 +2251,15 @@ msgid "Punto"
 msgstr "Dot"
 
 #: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
 msgid "Página"
 msgstr "Page"
 
+#: app/qml/ComparePanel.qml
 #: app/qml/CountPanel.qml
+#: app/qml/FilesPanel.qml
 #: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
 #: app/qml/TextOnly.qml
@@ -1860,6 +2270,7 @@ msgstr "Page %1"
 msgid "página %1"
 msgstr "page %1"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/Documents.qml
 msgid "Página %1 de %2"
 msgstr "Page %1 of %2"
@@ -1873,7 +2284,9 @@ msgstr "Page or article"
 msgid "Página {0}"
 msgstr "Page {0}"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/PrintPanel.qml
 msgid "Páginas"
 msgstr "Pages"
 
@@ -1925,12 +2338,18 @@ msgstr "Whoever made this PDF protected it, so it can’t be done."
 msgid "Quitadas las que estaban en blanco"
 msgstr "The blank ones are gone"
 
+#: app/qml/ComparePanel.qml
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
 msgid "Quitado"
 msgstr "Removed"
 
+#: app/qml/FilesPanel.qml
+msgid "Quitado. «Deshacer» lo devuelve."
+msgstr "Removed. “Undo” brings it back."
+
 #: app/qml/Documents.qml
+#: app/qml/FilesPanel.qml
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
@@ -1975,6 +2394,10 @@ msgstr "Remove “%1”"
 msgid "Quitar última"
 msgstr "Remove last"
 
+#: app/qml/MeasuresPanel.qml
+msgid "Qué es"
+msgstr "What it is"
+
 #: app/qml/FieldPanel.qml
 msgid "Qué hay que poner aquí"
 msgstr "What goes here"
@@ -1987,6 +2410,7 @@ msgstr "What is saved when it’s ticked"
 msgid "Razón social"
 msgstr "Company name"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
 #: app/qml/RecognizePanel.qml
 msgid "Reconocer texto"
@@ -2085,6 +2509,10 @@ msgstr "Diamond"
 msgid "Sacar los datos a un archivo"
 msgstr "Take the data out to a file"
 
+#: app/qml/ConvertPanel.qml
+msgid "Sacar sus fotos"
+msgstr "Take out its photos"
+
 #: app/qml/PagesPanel.qml
 msgid "Sacarlas a un PDF nuevo"
 msgstr "Take them to a new PDF"
@@ -2092,6 +2520,14 @@ msgstr "Take them to a new PDF"
 #: app/qml/PagesPanel.qml
 msgid "Saldrán %1 PDF. Este se queda como está."
 msgstr "You’ll get %1 PDFs. This one stays as it is."
+
+#: app/qml/PrintPanel.qml
+msgid "Sale 1 cara de papel."
+msgstr "It takes 1 side of paper."
+
+#: app/qml/PrintPanel.qml
+msgid "Salen %1 caras de papel."
+msgstr "It takes %1 sides of paper."
 
 #: app/qml/Main.qml
 msgid "Salir sin tapar"
@@ -2145,6 +2581,10 @@ msgstr "About %1 h to read"
 msgid "Se lee en unos %1 min"
 msgstr "About %1 min to read"
 
+#: app/qml/ScalePanel.qml
+msgid "Se mide el papel, en centímetros."
+msgstr "The paper itself is measured, in centimetres."
+
 #: app/qml/FieldPanel.qml
 msgid "Se puede escribir otra cosa"
 msgstr "Something else can be typed"
@@ -2187,6 +2627,10 @@ msgstr "No column"
 msgid "Sin contraseña"
 msgstr "No password"
 
+#: app/qml/ScalePanel.qml
+msgid "Sin escala"
+msgstr "No scale"
+
 #: app/qml/SeriesPanel.qml
 msgid "Sin hacer: %1."
 msgstr "Not made: %1."
@@ -2227,6 +2671,10 @@ msgstr "Only page %1"
 msgid "Solo se puede mover dentro de su página"
 msgstr "It can only be moved within its page"
 
+#: app/qml/ConvertPanel.qml
+msgid "Son %1 imágenes, juntas en un .zip."
+msgstr "There are %1 images, together in a .zip."
+
 #: app/qml/VoicePanel.qml
 msgid "Son las voces de tu móvil: el texto no sale de él. Se añaden más en los ajustes de Android, en «Salida de texto a voz»."
 msgstr "These are your phone’s own voices: the text never leaves it. You can add more in Android’s settings, under “Text-to-speech output”."
@@ -2248,6 +2696,15 @@ msgstr "Underline"
 #: app/qml/TextEditor.qml
 msgid "Subíndice"
 msgstr "Subscript"
+
+#: app/qml/ScalePanel.qml
+msgid "Suele estar en una esquina. Vale si esta página (%1) tiene el tamaño del plano original; si no, usa «Por algo que sé»."
+msgstr "It is usually in a corner. It is right if this page (%1) is the size of the original plan; if not, use “From a known length”."
+
+#: app/qml/Main.qml
+#: app/qml/MeasuresPanel.qml
+msgid "Superficie"
+msgstr "Area"
 
 #: app/qml/TextEditor.qml
 msgid "Superíndice"
@@ -2311,6 +2768,7 @@ msgstr "Phone numbers"
 msgid "Terminar"
 msgstr "Done"
 
+#: app/qml/ConvertPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Texto"
@@ -2336,13 +2794,33 @@ msgstr "Text recognised on %1 pages"
 msgid "Texto reconocido en 1 página"
 msgstr "Text recognised on 1 page"
 
+#: app/qml/ConvertPanel.qml
+msgid "Tiene %1 tablas, cada una en su hoja."
+msgstr "It has %1 tables, each on its own sheet."
+
+#: app/qml/ConvertPanel.qml
+msgid "Tiene 1 tabla."
+msgstr "It has 1 table."
+
 #: app/qml/Main.qml
 msgid "Tildes y mayúsculas"
 msgstr "Accents and capitals"
 
+#: app/qml/ConvertPanel.qml
+msgid "Tipo de imagen"
+msgstr "Type of picture"
+
 #: app/qml/TextEditor.qml
 msgid "Tipo de letra"
 msgstr "Font"
+
+#: app/qml/Main.qml
+msgid "Toca cada esquina de la habitación. Al final, «Terminar»."
+msgstr "Touch each corner of the room. At the end, “Finish”."
+
+#: app/qml/Main.qml
+msgid "Toca cada esquina del recorrido. Al final, «Terminar»."
+msgstr "Touch each corner of the path. At the end, “Finish”."
 
 #: app/qml/Main.qml
 msgid "Toca cada esquina. Al final, «Terminar»."
@@ -2376,9 +2854,18 @@ msgstr "Whole photo"
 msgid "Todas"
 msgstr "All"
 
+#: app/qml/ConvertPanel.qml
+#: app/qml/PrintPanel.qml
+msgid "Todas (%1)"
+msgstr "All (%1)"
+
 #: app/qml/SeriesPanel.qml
 msgid "Todas en un solo PDF"
 msgstr "All in a single PDF"
+
+#: app/qml/ComparePanel.qml
+msgid "Todas las palabras son iguales. Las fotos y los dibujos no se comparan."
+msgstr "Every word is the same. Photos and drawings are not compared."
 
 #: app/qml/Main.qml
 msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."
@@ -2409,6 +2896,10 @@ msgstr "Triangle"
 msgid "Tu nombre (si quieres que se vea)"
 msgstr "Your name (if you want it shown)"
 
+#: app/qml/ConvertPanel.qml
+msgid "Tu PDF no ha cambiado."
+msgstr "Your PDF hasn’t changed."
+
 #: app/qml/Documents.qml
 #: app/qml/Main.qml
 msgid "Tus documentos"
@@ -2426,14 +2917,23 @@ msgstr "A box for each letter (ID number, postcode…)"
 msgid "Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2»."
 msgstr "A page from 1 to %1, or a place: “art. 14”, “chapter II”, “3.2”."
 
+#: app/qml/MeasuresPanel.qml
+msgid "Unidad"
+msgstr "Unit"
+
 #: app/qml/ColourPanel.qml
 msgid "Usar"
 msgstr "Use"
+
+#: app/qml/ScalePanel.qml
+msgid "Usar esta escala"
+msgstr "Use this scale"
 
 #: app/qml/FormPanel.qml
 msgid "Vaciar el formulario"
 msgstr "Clear the form"
 
+#: app/qml/ComparePanel.qml
 #: app/qml/FormPanel.qml
 msgid "Vale"
 msgstr "OK"
@@ -2450,6 +2950,7 @@ msgstr "Speed"
 msgid "Velocidad: %1"
 msgstr "Speed: %1"
 
+#: app/qml/MeasuresPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Ver"
 msgstr "View"
@@ -2473,6 +2974,10 @@ msgstr "See a sample document"
 #: app/qml/Main.qml
 msgid "Versiones anteriores"
 msgstr "Previous versions"
+
+#: app/qml/FilesPanel.qml
+msgid "Vienen dentro de este PDF. Abre solo los de quien te fíes."
+msgstr "They come inside this PDF. Only open those from people you trust."
 
 #: app/qml/Main.qml
 #: app/qml/ScanScreen.qml

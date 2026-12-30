@@ -11,6 +11,7 @@ Item {
     required property var pages
     readonly property var piece: app.picked && app.picked.movable ? app.picked : null
     property var live: null       // how it would be, while a finger takes it
+    property int gripped: -1     // the handle the finger has (-1: all of it)
     readonly property bool held: live !== null
     readonly property var now: live || piece
     // Room between the thing and its frame: more round a small one, for the
@@ -37,6 +38,7 @@ Item {
         }
     }
     function take(handle, from, to) {
+        gripped = handle
         var shape = app.pieces.drag(handle, from.x / width, from.y / height, to.x / width, to.y / height)
         if (shape) live = shape
     }
@@ -131,7 +133,12 @@ Item {
             anchors.fill: parent
             preventStealing: true
             property point from
-            onPressed: (mouse) => from = mapToItem(frame, mouse.x, mouse.y)
+            onPressed: (mouse) => {
+                from = mapToItem(frame, mouse.x, mouse.y)
+                // A corner of a measure sticks to the plan: its lines are read.
+                if (frame.piece.measure !== undefined)
+                    frame.app.reader.measuring.seenAt(frame.piece.page, frame.width / frame.app.pointWidths[frame.piece.page])
+            }
             onPositionChanged: (mouse) => frame.take(grip.handle, from, mapToItem(frame, mouse.x, mouse.y))
             onReleased: frame.letGo()
             onCanceled: frame.live = null

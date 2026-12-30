@@ -223,6 +223,11 @@ class Reader(QObject):
         self._sending = None
         self._tables = None
         self._designer = None
+        self._converting = None
+        self._comparing = None
+        self._attached = None
+        self._measuring = None
+        self._printing = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -324,6 +329,46 @@ class Reader(QObject):
             import disenar
             self._designer = disenar.Designer(self)
         return self._designer
+
+    @Property(QObject, constant=True)
+    def converting(self):
+        """The PDF as a Word document, slides, pictures… (app/convertir.py)."""
+        if self._converting is None:
+            import convertir
+            self._converting = convertir.Converting(self, DATA / "convertir")
+        return self._converting
+
+    @Property(QObject, constant=True)
+    def comparing(self):
+        """What changed from another version (app/comparar.py)."""
+        if self._comparing is None:
+            import comparar
+            self._comparing = comparar.Comparing(self, DATA / "comparar")
+        return self._comparing
+
+    @Property(QObject, constant=True)
+    def attached(self):
+        """The files the PDF carries inside (app/adjuntos.py)."""
+        if self._attached is None:
+            import adjuntos
+            self._attached = adjuntos.Attached(self)
+        return self._attached
+
+    @Property(QObject, constant=True)
+    def measuring(self):
+        """Measuring on a plan, at its scale (app/medir.py)."""
+        if self._measuring is None:
+            import medir
+            self._measuring = medir.Measuring(self)
+        return self._measuring
+
+    @Property(QObject, constant=True)
+    def printing(self):
+        """The pages on their way to Android's printing screen (app/imprimir.py)."""
+        if self._printing is None:
+            import imprimir
+            self._printing = imprimir.Printing(self, DATA / "imprimir", DATA / "papiro-imprimir.txt")
+        return self._printing
 
     @Property(QObject, constant=True)
     def sending(self):
@@ -913,6 +958,10 @@ class Reader(QObject):
             self._tables.close()
         if self._designer is not None:
             self._designer.close()
+        if self._converting is not None:
+            self._converting.close()
+        if self._comparing is not None:
+            self._comparing.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()

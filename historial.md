@@ -83,3 +83,11 @@ Una línea por PR.
   copia por cada fila de una tabla, en un .zip o en un solo PDF.
 - PR 24 (29-dic-2026): «Crear formulario»: con el dedo se ponen campos de texto, casillas, opciones, listas, fechas y huecos de firma en
   cualquier PDF, se mueven y se cambian; «Buscar huecos» los pone solo en todas las páginas, y un «Deshacer» los quita.
+- PR 25 (29-dic-2026): «Convertir»: el PDF sale como Word, PowerPoint, Excel (sus tablas), texto o una imagen por página, y se sacan sus
+  fotos; todas las páginas, una o algunas, para guardar o compartir. Si es un escaneado sin texto, lleva a «Reconocer texto».
+- PR 25 (29-dic-2026): «Comparar con otro»: qué cambió entre dos versiones, en una lista y marcado en la página, pasando de un cambio a
+  otro. «Archivos adjuntos»: se ven, se sacan, se meten y se quitan los que lleva el PDF dentro, avisando de los que son un programa.
+- PR 25 (29-dic-2026): «Medir en un plano»: distancias, recorridos y superficies a su escala, con una lupa sobre el dedo y pegándose solo
+  a las líneas del plano. La escala se escribe o sale de algo que se sabe cuánto mide. Lista con totales, para copiarla a una hoja de cálculo.
+- PR 25 (29-dic-2026): «Imprimir», con la pantalla de impresión de Android: todas las páginas, unas o las pares e impares, varias por cara de papel
+  o en folleto, con las marcas o sin ellas.
