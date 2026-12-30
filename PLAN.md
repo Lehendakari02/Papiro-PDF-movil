@@ -63,7 +63,8 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
 
 **Falta, por este orden:**
 1. **Editar texto**: ✅ párrafos, y buscar y reemplazar (PR 20). Tipo de letra (las del móvil) y separación entre letras
-   ✅ (PR 27). Falta: editar páginas escaneadas.
+   ✅ (PR 27). También el texto de una
+   página escaneada: se reconoce al tocarla y se cambia en la propia imagen ✅ (PR 27).
 2. **Anotar**: ✅ formas, textos, globos, resaltar una zona, y coger lo puesto para moverlo, estirarlo, duplicarlo y cambiar
    su aspecto; subrayado ondulado, comentarios y respuestas, imágenes y enlaces (PR 21).
 3. **Páginas**: ✅ girar, mover (con el dedo o por número), borrar, duplicar, insertar hojas, imágenes u otro PDF, extraer,
@@ -71,14 +72,14 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
    recortar a mano, cambiar el tamaño, encabezados y pies, e insertar un PDF con contraseña ✅ (PR 27).
 4. **Leer**: ✅ en voz alta (voces de Android, que no sacan el texto del móvil), solo el texto, desplazamiento automático,
    contar palabras, capas, volver tras un enlace (PR 23). Falta: seguir leyendo con la pantalla apagada (hace falta un
-   servicio de Android con su aviso) y marcar desde «Solo el texto». Girar la vista no se hace: el móvil ya se tumba,
+   servicio de Android con su aviso). Marcar desde «Solo el texto» ✅ (PR 27). Girar la vista no se hace: el móvil ya se tumba,
    y «Páginas» → «Girar» endereza las torcidas.
 5. **Cámara a PDF**: ✅ con la cámara del móvil o con sus fotos, bordes que se encuentran solos y se corrigen con el dedo, y aspecto (PR 23).
-   **Reconocer texto** ✅ en los cinco idiomas, dentro del móvil y sin parar la pantalla (PR 23). Falta: editar el texto de un escaneado.
+   **Reconocer texto** ✅ en los cinco idiomas, dentro del móvil y sin parar la pantalla (PR 23).
 6. **Tapar datos** ✅ con el dedo, y buscar y tapar por tipo de dato (PR 24). **Preparar para enviar** ✅ en una sola ventana:
    comprimir, tamaño máximo, contraseña, proteger y PDF/A (PR 24).
 7. **Formularios**: ✅ vaciar, sacar y traer sus datos, y rellenar en serie (PR 24), y crear formularios (PR 24).
-8. **Convertir**: ✅ imagen, texto, Word, PowerPoint, Excel, sacar imágenes (PR 25), comparar y adjuntos (PR 25), medir (PR 25) e imprimir (PR 25). Falta: imprimir una página en varias hojas (póster).
+8. **Convertir**: ✅ imagen, texto, Word, PowerPoint, Excel, sacar imágenes (PR 25), comparar y adjuntos (PR 25), medir (PR 25) e imprimir (PR 25). Una página en varias hojas (póster) ✅ (PR 27).
 9. **Firma con certificado** ✅ con un archivo .p12 o con uno instalado en el móvil, vista o sin ver, en los huecos que traiga el PDF, con
    sello de tiempo si se quiere, y **comprobar firmas** (PR 26). Falta: el DNIe por NFC.
 10. **Traducir** ✅ una página o lo seleccionado, dentro del móvil, con el mismo motor y los mismos idiomas que el ordenador; cada idioma

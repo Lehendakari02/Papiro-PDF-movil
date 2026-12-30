@@ -347,7 +347,8 @@ Popup {
                         objectName: "letras-" + index
                         width: buttons.width * 2 / 15
                         text: "abc"
-                        font.letterSpacing: modelData * 30  // more than it is, to be told apart
+                        leftPadding: 2; rightPadding: 2
+                        font.letterSpacing: modelData * 25  // more than it is, to be told apart
                         on: Math.abs((editor.now.apart || 0) - modelData) < 0.01
                         onClicked: editor.give("apart", modelData)
                         Accessible.name: [qsTr("Juntas"), qsTr("Normal"), qsTr("Un poco separadas"), qsTr("Separadas"), qsTr("Muy separadas")][index]

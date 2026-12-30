@@ -77,6 +77,10 @@ msgstr "%1 places changed."
 msgid "%1 y %2 más"
 msgstr "%1 and %2 more"
 
+#: app/qml/PrintPanel.qml
+msgid "%1 × %1 hojas"
+msgstr "%1 × %1 sheets"
+
 #: app/qml/MeasuresPanel.qml
 msgid "%1, en total: %2"
 msgstr "%1, in total: %2"
@@ -435,6 +439,10 @@ msgstr "Find and replace"
 msgid "Cada página, en su propia hoja"
 msgstr "Each page on its own sheet"
 
+#: app/qml/PrintPanel.qml
+msgid "Cada página, muy grande, en varias hojas para recortar y pegar."
+msgstr "Each page, very large, on several sheets to cut and glue."
+
 #: app/qml/ConvertPanel.qml
 msgid "Cada página, una imagen"
 msgstr "Each page, an image"
@@ -671,7 +679,7 @@ msgstr "Password"
 
 #: app/qml/ManyPanel.qml
 msgid "Contraseña (4 letras o más)"
-msgstr "Password (4 characters or more)"
+msgstr "Password (4 or more)"
 
 #: app/qml/CertificatePanel.qml
 #: app/qml/ManyPanel.qml
@@ -1325,14 +1333,22 @@ msgstr "That text is no longer there. Touch the paragraph again."
 msgid "Eso no es un certificado. El archivo acaba en .p12 o .pfx."
 msgstr "That is not a certificate. The file ends in .p12 or .pfx."
 
+#: app/qml/Main.qml
+msgid "Espera a que se reconozca el texto"
+msgstr "Wait until the text is recognized"
+
 #: app/qml/ConvertPanel.qml
 #: app/qml/PrintPanel.qml
 msgid "Esta"
 msgstr "This one"
 
 #: app/qml/Main.qml
-msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
-msgstr "This page is a photo (scanned): its text cannot be changed on the phone yet."
+msgid "Esta página es una foto y no se ha podido leer su texto."
+msgstr "This page is a photo and its text could not be read."
+
+#: app/qml/Main.qml
+msgid "Esta página está tumbada: gírala antes en «Página» → «Elegir» → «Girar»."
+msgstr "This page is on its side: turn it first in “Page” → “Choose” → “Rotate”."
 
 #: app/qml/TranslatePanel.qml
 msgid "Esta página no tiene texto que se pueda leer. Si es un escaneado, pasa antes «Reconocer texto»."
@@ -2845,9 +2861,9 @@ msgstr "Pages numbered"
 msgid "Páginas sin texto, que no se cuentan: %1"
 msgstr "Pages without text, not counted: %1"
 
-#: app/qml/TextOnly.qml
-msgid "Párrafo copiado"
-msgstr "Paragraph copied"
+#: app/qml/PrintPanel.qml
+msgid "Póster"
+msgstr "Poster"
 
 #: app/qml/CertificatePanel.qml
 msgid "Que la firma se vea en la página"

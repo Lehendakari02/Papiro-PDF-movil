@@ -108,3 +108,5 @@ Una línea por PR.
   tercio de lo de antes. La prueba del emulador mide también lo que tarda cada página y la memoria.
 - PR 27 (30-dic-2026): restos de «Páginas» (tamaño del papel, recortar a mano, textos arriba y abajo, añadir un PDF con contraseña, PDF en blanco) y de «Editar texto»
   (tipo de letra y separación entre letras). Botón discreto «Apoyar» a Ko-fi. Con el móvil tumbado, «Poner» y el panel de «Lectura» caben enteros.
+- PR 27 (30-dic-2026): se cambia el texto de una página escaneada (se reconoce sola al tocarla), «Solo el texto» deja elegir palabras para resaltar, subrayar, copiar o traducir, y enseña
+  lo ya marcado; e «Imprimir» saca una página en póster.

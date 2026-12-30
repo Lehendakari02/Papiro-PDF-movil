@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pymupdf
 from pantalla import LOG, ROOT, Screen, check, finish, wait
-from PySide6.QtCore import QPointF
+from PySide6.QtCore import QPoint, QPointF
 
 import leer
 from app.core import voices
@@ -183,7 +183,29 @@ for _ in range(14):
 wait(1)
 check(panel.property("last") == 5 and panel.property("currentPage") >= 3, f"va escribiendo las demás páginas ({panel.property('last') + 1})")
 s.hold_at(QPointF(s.window.width() / 2, s.window.height() / 2).toPoint())
-check(told("Aviso: Párrafo copiado"), "dejar el dedo copia el párrafo")
+check(s.state("sel") is not None and s.seen("color-0") and s.whole("subrayar"), "dejar el dedo elige la palabra, y sale lo que se puede hacer")
+s.shot("l6-elegida")
+s.back()
+check(s.state("sel") is None and panel.property("opened"), "atrás la suelta")
+middle = QPointF(s.window.width() / 2, s.window.height() / 2).toPoint()
+s.touch((0, "press", middle))
+wait(1.2)
+for i in range(8):
+    s.touch((0, "move", middle + QPoint(8 * i, 5 * i)))
+    wait(0.05)
+s.touch((0, "release", middle + QPoint(56, 35)))
+wait(0.6)
+words = next(one for one in reversed(LOG) if "Seleccionado: «" in one).split("«")[1]
+check(len(words.split()) > 2, f"sin levantarlo, más palabras («{words}»)")
+s.shot("l6-varias")
+shown = panel.property("currentPage")
+marks = s.reader.marks
+made = [marks.count(p) for p in range(marks.document.page_count)]
+s.tap("color-0", 1.2)
+check(sum(marks.count(p) for p in range(marks.document.page_count)) == sum(made) + 1, "un toque las resalta en la página")
+s.shot("l6-resaltadas")
+marks.undo()
+wait(0.8)
 at = panel.property("currentPage")
 s.back()
 check(not panel.property("opened") and abs(s.page - at) <= 1, f"al salir, en la página que se leía ({at + 1}, {s.page + 1})")

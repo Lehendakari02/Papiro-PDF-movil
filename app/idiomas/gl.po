@@ -77,6 +77,10 @@ msgstr "%1 sitios cambiados."
 msgid "%1 y %2 más"
 msgstr "%1 e %2 máis"
 
+#: app/qml/PrintPanel.qml
+msgid "%1 × %1 hojas"
+msgstr "%1 × %1 follas"
+
 #: app/qml/MeasuresPanel.qml
 msgid "%1, en total: %2"
 msgstr "%1, en total: %2"
@@ -434,6 +438,10 @@ msgstr "Buscar e substituír"
 #: app/qml/ConvertPanel.qml
 msgid "Cada página, en su propia hoja"
 msgstr "Cada páxina, na súa propia folla"
+
+#: app/qml/PrintPanel.qml
+msgid "Cada página, muy grande, en varias hojas para recortar y pegar."
+msgstr "Cada páxina, moi grande, en varias follas para recortar e pegar."
 
 #: app/qml/ConvertPanel.qml
 msgid "Cada página, una imagen"
@@ -1325,14 +1333,22 @@ msgstr "Ese texto xa non está aí. Toca o parágrafo outra vez."
 msgid "Eso no es un certificado. El archivo acaba en .p12 o .pfx."
 msgstr "Iso non é un certificado. O ficheiro remata en .p12 ou .pfx."
 
+#: app/qml/Main.qml
+msgid "Espera a que se reconozca el texto"
+msgstr "Agarda a que se recoñeza o texto"
+
 #: app/qml/ConvertPanel.qml
 #: app/qml/PrintPanel.qml
 msgid "Esta"
 msgstr "Esta"
 
 #: app/qml/Main.qml
-msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
-msgstr "Esta páxina é unha foto (escaneada): o seu texto aínda non se pode cambiar no móbil."
+msgid "Esta página es una foto y no se ha podido leer su texto."
+msgstr "Esta páxina é unha foto e non se puido ler o seu texto."
+
+#: app/qml/Main.qml
+msgid "Esta página está tumbada: gírala antes en «Página» → «Elegir» → «Girar»."
+msgstr "Esta páxina está deitada: xíraa antes en «Páxina» → «Escoller» → «Xirar»."
 
 #: app/qml/TranslatePanel.qml
 msgid "Esta página no tiene texto que se pueda leer. Si es un escaneado, pasa antes «Reconocer texto»."
@@ -2845,9 +2861,9 @@ msgstr "Páxinas numeradas"
 msgid "Páginas sin texto, que no se cuentan: %1"
 msgstr "Páxinas sen texto, que non se contan: %1"
 
-#: app/qml/TextOnly.qml
-msgid "Párrafo copiado"
-msgstr "Parágrafo copiado"
+#: app/qml/PrintPanel.qml
+msgid "Póster"
+msgstr "Póster"
 
 #: app/qml/CertificatePanel.qml
 msgid "Que la firma se vea en la página"

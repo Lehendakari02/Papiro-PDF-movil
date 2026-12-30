@@ -3184,6 +3184,7 @@ ApplicationWindow {
         var place = placeOf(scenePoint)
         if (place && !changingText) editPlace(place)
     }
+    property var scansTried: ({})  // pages read to change their text
     function editPlace(place) {
         if (!edits.known(place.page)) { wantedText = place; edits.ask(place.page); return }
         var mark = marks.markAt(place.page, place.fx, place.fy)
@@ -3194,8 +3195,17 @@ ApplicationWindow {
         var index = edits.at(place.page, place.fx, place.fy)
         if (index >= 0) { textEditor.made().ask(edits.open(place.page, index)); return }
         var why = whyNone[place.page] || ""
-        if (why.indexOf("scan") >= 0)
-            notice.show(qsTr("Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."), false)
+        if (why.indexOf("unread") >= 0 && !scansTried[place.page] && reader.recognition.possible) {
+            // A photo: its text is read first (seconds), and the finger's paragraph opens by itself.
+            if (reader.recognition.total > 0) { notice.show(qsTr("Espera a que se reconozca el texto"), false); return }
+            scansTried[place.page] = true
+            wantedText = place
+            recognitionMade = true
+            reader.recognition.start([place.page], true)
+        } else if (why.indexOf("lying") >= 0)
+            notice.show(qsTr("Esta página está tumbada: gírala antes en «Página» → «Elegir» → «Girar»."), false)
+        else if (why.indexOf("scan") >= 0)
+            notice.show(qsTr("Esta página es una foto y no se ha podido leer su texto."), false)
         else if (why.indexOf("not_level") >= 0) notice.show(whyNot(why), false)
         else notice.offer(qsTr("Aquí no hay texto"), qsTr("Escribir aquí"), function () {
             if (window.editing) textEditor.made().ask(window.edits.openNew(place.page, place.fx, place.fy))
@@ -3862,7 +3872,7 @@ ApplicationWindow {
             if (end === null) return null
             return window.sceneOf(end.page, atEnd ? end.r[2] : end.r[0], end.r[3])
         }
-        visible: tip !== null && !window.drawing
+        visible: tip !== null && !window.drawing && !textOnly.opened
         width: window.touch; height: window.touch
         x: tip ? tip.x - width / 2 : 0
         y: tip ? tip.y : 0
@@ -3938,6 +3948,7 @@ ApplicationWindow {
         below: window.touch + 8
         box: {
             pages.contentX; pages.contentY; window.zoom; pages.contentHeight
+            if (textOnly.opened) return textOnly.panel.chosenBox
             if (window.selFirst === null || window.selLast === null || window.handleHeld
                     || pages.moving || pinch.active || window.drawing) return null
             var a = window.sceneOf(window.selFirst.page, window.selFirst.r[0], window.selFirst.r[1])

@@ -4,7 +4,7 @@ printing screen.
 The printer, the paper, how many copies and the colour are chosen there, as in
 any other app. What that screen does not know how to do is done here, in a PDF
 apart: only some pages, with or without what was written on them, several on
-each sheet or a booklet to fold (the sums are the desktop program's,
+each sheet, a booklet to fold or a poster to glue together (the sums are the desktop program's,
 ``app.core.printing``). The Java side (android/recetas/actividad) watches for
 the note that says it is ready.
 """
@@ -19,11 +19,13 @@ import pymupdf
 from PySide6.QtCore import Property, QLocale, QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
-from app.core.printing import BOOKLET, Layout, PageRangeError, Subset, choose_pages, parse_pages, sheets
+from app.core.printing import (BOOKLET, Layout, PageRangeError, Poster, Subset, choose_pages, parse_pages, plan_poster,
+                               poster_lines, sheets)
 from app.core.saving import write_copy
 
 SETTING = "imprimir/opciones"
-KEPT = ("notes", "perSheet", "frame")
+KEPT = ("notes", "perSheet", "frame", "across")
+POSTER = -1  # «perSheet»: each page over several sheets
 MARGIN = 14.0   # points that most printers leave white round the sheet
 A4, LETTER = (595.28, 841.89), (612.0, 792.0)
 
@@ -54,6 +56,35 @@ def imposed(source, pages, per_sheet, frame, told=lambda done, total: None):
             if frame:
                 sheet.draw_rect(box, color=(0.6, 0.6, 0.6), width=0.5)
         told(done + 1, len(sides))
+    return out
+
+
+def poster(size, across):
+    """How a page of ``size`` is shared out over ``across`` by ``across`` sheets."""
+    short, long = paper()
+    return plan_poster(*size, (short - 2 * MARGIN, long - 2 * MARGIN), (long - 2 * MARGIN, short - 2 * MARGIN),
+                       Poster(columns=across, rows=across))
+
+
+def spread(source, names, across, told=lambda: None):
+    """Each page (``names``: their numbers in the document) over several sheets, with where to cut and to glue, in a new document."""
+    out = pymupdf.open()
+    short, long = paper()
+    for number in range(source.page_count):
+        rect = source[number].rect
+        plan = poster((rect.width, rect.height), across)
+        for sheet in plan.sheets:
+            page = out.new_page(width=long if plan.landscape else short, height=short if plan.landscape else long)
+            left = top = MARGIN + plan.edge
+            piece = pymupdf.Rect(sheet.left, sheet.top, sheet.right, sheet.bottom)
+            box = pymupdf.Rect(left, top, left + piece.width * plan.scale, top + piece.height * plan.scale)
+            if source[number].get_contents():
+                page.show_pdf_page(box, source, number, clip=piece + (rect.x0, rect.y0, rect.x0, rect.y0))
+            for x0, y0, x1, y1 in poster_lines(plan, sheet):
+                page.draw_line((x0 + MARGIN, y0 + MARGIN), (x1 + MARGIN, y1 + MARGIN), color=(0.4, 0.4, 0.4), width=0.5)
+            # Which one it is: row and column, in the corner that is cut off.
+            page.insert_text((left + 12, MARGIN + plan.edge - 6), f"{names[number] + 1}: {sheet.row + 1}-{sheet.column + 1}", fontsize=7, color=(0.4, 0.4, 0.4))
+            told()
     return out
 
 
@@ -101,6 +132,10 @@ class Printing(QObject):
             pages = self._pages(wanted, self.reader.pageCount)
         except PageRangeError:
             return 0
+        if wanted.get("perSheet") == POSTER:
+            with self.reader.lock:
+                rects = [self.reader.document[page].rect for page in pages]
+            return sum(len(poster((r.width, r.height), int(wanted["across"])).sheets) for r in rects)
         return len(sheets(pages, self._per_sheet(wanted)))
 
     @staticmethod
@@ -110,7 +145,8 @@ class Printing(QObject):
 
     @Slot("QVariantMap")
     def make(self, wanted):
-        """``wanted``: {"pages": "" (all) or "1-3, 7", "subset", "notes", "frame": bool, "perSheet": 0 (booklet), 1, 2, 4…}."""
+        """``wanted``: {"pages": "" (all) or "1-3, 7", "subset", "notes", "frame": bool, "perSheet": 0 (booklet), 1, 2, 4… or -1 (a poster,
+        of "across" by "across" sheets)}."""
         if self._busy:
             return
         wanted = dict(wanted)
@@ -195,8 +231,9 @@ class Printing(QObject):
         else:
             for page in source:
                 page.remove_rotation()  # one kept on its side is drawn as it is read
-            with imposed(source, list(range(source.page_count)), per_sheet, bool(wanted["frame"]),
-                         lambda done, total: self._told(asked)) as out:
+            with (spread(source, pages, int(wanted["across"]), lambda: self._told(asked)) if per_sheet == POSTER else
+                  imposed(source, list(range(source.page_count)), per_sheet, bool(wanted["frame"]),
+                          lambda done, total: self._told(asked))) as out:
                 count = out.page_count
                 out.save(final, garbage=1, deflate=True)
         self._told(asked)

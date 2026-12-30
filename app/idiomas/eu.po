@@ -77,6 +77,10 @@ msgstr "%1 leku aldatuta."
 msgid "%1 y %2 más"
 msgstr "%1 eta beste %2"
 
+#: app/qml/PrintPanel.qml
+msgid "%1 × %1 hojas"
+msgstr "%1 × %1 orri"
+
 #: app/qml/MeasuresPanel.qml
 msgid "%1, en total: %2"
 msgstr "%1, guztira: %2"
@@ -435,6 +439,10 @@ msgstr "Bilatu eta ordeztu"
 msgid "Cada página, en su propia hoja"
 msgstr "Orri bakoitza, bere orrialdean"
 
+#: app/qml/PrintPanel.qml
+msgid "Cada página, muy grande, en varias hojas para recortar y pegar."
+msgstr "Orri bakoitza, oso handia, moztu eta itsasteko hainbat paperetan."
+
 #: app/qml/ConvertPanel.qml
 msgid "Cada página, una imagen"
 msgstr "Orri bakoitza, irudi bat"
@@ -671,7 +679,7 @@ msgstr "Pasahitza"
 
 #: app/qml/ManyPanel.qml
 msgid "Contraseña (4 letras o más)"
-msgstr "Pasahitza (4 letra edo gehiago)"
+msgstr "Pasahitza (4 edo gehiago)"
 
 #: app/qml/CertificatePanel.qml
 #: app/qml/ManyPanel.qml
@@ -1325,14 +1333,22 @@ msgstr "Testu hori jada ez dago hor. Ukitu paragrafoa berriro."
 msgid "Eso no es un certificado. El archivo acaba en .p12 o .pfx."
 msgstr "Hori ez da ziurtagiri bat. Fitxategia .p12 edo .pfx amaieraz doa."
 
+#: app/qml/Main.qml
+msgid "Espera a que se reconozca el texto"
+msgstr "Itxaron testua ezagutu arte"
+
 #: app/qml/ConvertPanel.qml
 #: app/qml/PrintPanel.qml
 msgid "Esta"
 msgstr "Hau"
 
 #: app/qml/Main.qml
-msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
-msgstr "Orri hau argazki bat da (eskaneatua): bertako testua oraindik ezin da mugikorrean aldatu."
+msgid "Esta página es una foto y no se ha podido leer su texto."
+msgstr "Orri hau argazki bat da eta ezin izan da haren testua irakurri."
+
+#: app/qml/Main.qml
+msgid "Esta página está tumbada: gírala antes en «Página» → «Elegir» → «Girar»."
+msgstr "Orri hau etzanda dago: biratu lehenik «Orrialdea» → «Aukeratu» → «Biratu» atalean."
 
 #: app/qml/TranslatePanel.qml
 msgid "Esta página no tiene texto que se pueda leer. Si es un escaneado, pasa antes «Reconocer texto»."
@@ -2845,9 +2861,9 @@ msgstr "Orrialdeak zenbakituta"
 msgid "Páginas sin texto, que no se cuentan: %1"
 msgstr "Testurik gabeko orrialdeak, zenbatzen ez direnak: %1"
 
-#: app/qml/TextOnly.qml
-msgid "Párrafo copiado"
-msgstr "Paragrafoa kopiatuta"
+#: app/qml/PrintPanel.qml
+msgid "Póster"
+msgstr "Posterra"
 
 #: app/qml/CertificatePanel.qml
 msgid "Que la firma se vea en la página"

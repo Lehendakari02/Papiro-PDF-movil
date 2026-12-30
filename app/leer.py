@@ -13,10 +13,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PySide6.QtCore import Property, QLocale, QObject, Signal, Slot
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QColor, QGuiApplication
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from app.core import layers, read_aloud, voices, word_count
+from app.core.drawing import MARKUP_KINDS, page_drawings
 from app.core.reading import reading_text
 from app.core.read_aloud import Place, Script
 from app.core.selection import selection_rects
@@ -45,6 +46,7 @@ class Reading(QObject):
     noted = Signal(str, str)
     placeFound = Signal(int, int)             # …the paragraph to begin with
     textReady = Signal(int, "QVariantList")   # «Solo el texto»: a page's paragraphs
+    marksReady = Signal(int, "QVariantList")  # …what is marked in each one
     counted = Signal(str, "QVariantMap")      # "seleccion", "pagina" or "documento"
     _told = Signal(str, int, object)
     _found = Signal(int, object)
@@ -68,6 +70,7 @@ class Reading(QObject):
         self._start = 0          # where in the paragraph the voice began this time
         self._word = 0           # …and the word it is in
         self._stale = False      # paused, and it must begin again (another voice, or a call)
+        self._shown = {}         # page -> its paragraphs, those on «Solo el texto»
         self._nearest = None     # the language already said to have no voice
         self._sentence = None
         self._counts = 0
@@ -91,6 +94,7 @@ class Reading(QObject):
         self._script = None
 
     def _other_pages(self, _places):
+        self._shown = {}
         self._apart.submit(self._forget)
         self.stop()
 
@@ -410,13 +414,58 @@ class Reading(QObject):
             passages = self._paragraphs(page)
             with self.marks.lock:
                 height = self.marks.document[page].rect.height
-            for passage in passages:
+            self._shown[page] = passages
+            marked = self._marked(page, passages)
+            for passage, its_marks in zip(passages, marked):
                 its_page, letter = passage.place(0)
                 top = self.marks._text(page).box(letter)[1] / height if its_page == page else 0.0
-                found.append({"text": passage.text, "heading": passage.heading, "top": max(0.0, min(1.0, top))})
+                found.append({"text": passage.text, "heading": passage.heading, "marks": its_marks, "top": max(0.0, min(1.0, top))})
         except Exception as failure:
             print(f"Solo el texto: {failure!r}", flush=True)
         self.textReady.emit(page, found)
+
+    def _marked(self, page, passages):
+        """What is marked in each paragraph: "from,to,kind,colour;…", for its letters."""
+        with self.marks.lock:
+            drawn = [one for one in page_drawings(self.marks.document, page) if one.kind in MARKUP_KINDS]
+        if not drawn:
+            return [""] * len(passages)
+        text, on = self.marks._text(page), {}
+        for letter in range(len(text)):
+            x0, y0, x1, y1 = text.box(letter)
+            x, y = (x0 + x1) / 2, (y0 + y1) / 2
+            for one in drawn:
+                if any(a <= x <= c and b <= y <= d for a, b, c, d in one.rects):
+                    on[letter] = (one.kind, QColor.fromRgbF(*one.color[:3]).name())
+        found = []
+        for passage in passages:
+            runs = []
+            for offset in range(len(passage.text)):
+                its_page, letter = passage.place(offset)
+                look = on.get(letter) if its_page == page else None
+                if look and runs and runs[-1][1] == offset and runs[-1][2] == look:
+                    runs[-1][1] = offset + 1
+                elif look:
+                    runs.append([offset, offset + 1, look])
+            found.append(";".join(f"{first},{last},{kind},{color}" for first, last, (kind, color) in runs))
+        return found
+
+    @Slot(int)
+    def wantMarks(self, page):
+        """Something was marked, or taken away, on a page being shown."""
+        def look():
+            with contextlib.suppress(Exception):  # it is seen again when the page is
+                self.marksReady.emit(page, self._marked(page, self._shown[page]))
+        self._apart.submit(look)
+
+    @Slot(int, int, int, int, result="QVariant")
+    def chosen(self, page, paragraph, first, last):
+        """Some letters of a paragraph, as a selection on the pages, or None."""
+        passages = self._shown.get(page, ())
+        if not 0 <= paragraph < len(passages) or last <= first:
+            return None
+        (p0, c0), (p1, c1) = passages[paragraph].place(first), passages[paragraph].place(last - 1)
+        return {"page": p0, "start": c0, "endPage": p1, "stop": c1 + 1}
 
     # ---- how many words ----
     @Slot(int, "QVariant")
