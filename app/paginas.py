@@ -157,6 +157,14 @@ class PageWork(QObject):
                     file.unlink(missing_ok=True)
         return self._send(make, "puestas", at, len(urls))
 
+    @Slot(int, str, int, result=bool)
+    def addScan(self, at, path, count):
+        """The sheets just scanned (app/escanear.py), before page ``at``; with
+        them in, what was being scanned goes."""
+        def make(doc):
+            return page_orders.insert_pages(at, [Path(path)])
+        return self._send(make, "puestas", at, count)
+
     @Slot(result=bool)
     def reverse(self):
         return self._send(lambda doc: page_orders.reorder_pages(page_orders.reversed_order(doc.page_count))

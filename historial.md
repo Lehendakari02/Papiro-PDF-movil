@@ -68,3 +68,10 @@ Una línea por PR.
 - PR 22 (29-dic-2026): «Página» sirve también para ordenar el PDF: girar, mover con el dedo, duplicar, borrar, añadir hojas, imágenes u otro
   PDF, sacar páginas a un PDF nuevo, dividirlo, recortar, márgenes para apuntes, números y marca de agua. En uno de 520 páginas, cada
   cambio tarda menos de medio segundo en el ordenador.
+- PR 23 (29-dic-2026): «Lectura» (antes «Aspecto»): leer en voz alta con las voces del móvil, ver solo el texto con la letra al gusto y
+  desplazamiento automático. En el menú del documento, contar palabras y capas de planos y mapas.
+- PR 23 (29-dic-2026): «Escanear»: fotos de hojas de papel, con la cámara del móvil o de las que ya hay, a un PDF nuevo o al que se lee.
+  Encuentra la hoja, la endereza y la limpia. Papiro no pide permiso de cámara: usa la aplicación de cámara del móvil.
+- PR 23 (29-dic-2026): «Reconocer texto» en páginas escaneadas, dentro del móvil: castellano, inglés, catalán, euskera y gallego. Se ofrece
+  al abrir un escaneado; mientras trabaja se puede seguir leyendo, y si Android cierra la app, sigue por donde iba.
+  De paso, la app de Android ya sabe leer fotos JPEG, WebP y GIF por sí misma: la herramienta que la empaqueta dejaba esas piezas donde Qt no las busca.

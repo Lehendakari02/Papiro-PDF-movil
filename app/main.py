@@ -216,6 +216,9 @@ class Reader(QObject):
         self._comments = None
         self._links = None
         self._page_work = None
+        self._reading = None
+        self._scan = None
+        self._recognition = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -285,6 +288,36 @@ class Reader(QObject):
             import paginas
             self._page_work = paginas.PageWork(self, DOCUMENTS, DATA / "taller")
         return self._page_work
+
+    @Property(QObject, constant=True)
+    def reading(self):
+        """Reading aloud, only the text, counting words and layers (app/leer.py)."""
+        if self._reading is None:
+            import leer
+            self._reading = leer.Reading(self, DATA)
+        return self._reading
+
+    @Property(QObject, constant=True)
+    def recognition(self):
+        """Reading the letters of scanned pages (app/reconocer.py)."""
+        if self._recognition is None:
+            import reconocer
+            self._recognition = reconocer.Recognition(self, DATA)
+        return self._recognition
+
+    @Property(QObject, constant=True)
+    def scan(self):
+        """Photos of paper turned into a PDF (app/escanear.py)."""
+        if self._scan is None:
+            import escanear
+            self._scan = escanear.Scan(self, DATA, DOCUMENTS)
+        return self._scan
+
+    @Property(bool, constant=True)
+    def scanHalfway(self):
+        """Android closed the app in the middle of a scan (the camera was open, say)."""
+        kept = (DATA / "escaneando" / "lista.json", DATA / "camara")
+        return any(place.exists() for place in kept) and self.scan.halfway
 
     @Slot(str, int, float, float, str, float, float)
     def putImage(self, url, page, fx, fy, what, wide, high):
@@ -358,6 +391,12 @@ class Reader(QObject):
         return int(float(os.environ.get("PAPIRO_GUARDAR_SOLO_S", "30")) * 1000)
 
     @Property(bool, constant=True)
+    def hasLayers(self):
+        """A plan or a map with layers (looked at without loading app/leer.py)."""
+        with self.lock:
+            return bool(self.document.is_pdf and self.document.get_ocgs())
+
+    @Property(bool, constant=True)
     def signed(self):
         """Signed with a certificate: never saved by itself, as on the computer."""
         if self._signed is None:
@@ -390,6 +429,8 @@ class Reader(QObject):
         old, new = self.document, pymupdf.open(stream=data, filetype="pdf")
         if new.needs_pass:
             new.authenticate(self.password or "")
+        if self._reading is not None:  # what layers are seen is not in the file
+            self._reading.same_layers(old, new)
         self._marks.document = new
         if self.images is not None:
             self.images.document = new
@@ -817,6 +858,12 @@ class Reader(QObject):
         """Another PDF takes over: a search still going stops."""
         self._search += 1
         self._place += 1
+        if self._reading is not None:
+            self._reading.close()
+        if self._scan is not None:
+            self._scan.close()
+        if self._recognition is not None:
+            self._recognition.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()
@@ -1101,6 +1148,7 @@ class BackKey(QObject):
             return False
         if kind == QEvent.Type.KeyPress:
             self.taken = bool(self.window.property("backCloses"))
+            print("Atrás: " + ("para la pantalla" if self.taken else "para Android"), flush=True)
         elif self.taken:
             self.taken = False
             QMetaObject.invokeMethod(self.window, "goBack")

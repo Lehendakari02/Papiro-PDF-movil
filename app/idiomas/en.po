@@ -6,6 +6,10 @@ msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: en\nX-Source-Language
 msgid "%1 cambios"
 msgstr "%1 changes"
 
+#: app/qml/CountPanel.qml
+msgid "%1 caracteres, %2 sin espacios"
+msgstr "%1 characters, %2 without spaces"
+
 #: app/qml/Main.qml
 msgid "%1 de %2"
 msgstr "%1 of %2"
@@ -21,6 +25,10 @@ msgstr "%1 kB"
 #: app/qml/Main.qml
 msgid "%1 MB"
 msgstr "%1 MB"
+
+#: app/qml/CountPanel.qml
+msgid "%1 palabras"
+msgstr "%1 words"
 
 #: app/qml/Main.qml
 msgid "%1 resultados"
@@ -96,6 +104,10 @@ msgstr "Annotated"
 msgid "Anotar"
 msgstr "Annotate"
 
+#: app/qml/Main.qml
+msgid "Anterior"
+msgstr "Previous"
+
 #: app/qml/MyData.qml
 msgid "Apellidos"
 msgstr "Surnames"
@@ -103,6 +115,14 @@ msgstr "Surnames"
 #: app/qml/Main.qml
 msgid "Aquí no hay texto"
 msgstr "There is no text here"
+
+#: app/qml/Main.qml
+msgid "Aquí no hay texto que leer. Si es un PDF escaneado, solo tiene imágenes."
+msgstr "There is no text to read here. If it’s a scanned PDF, it only has pictures."
+
+#: app/qml/Main.qml
+msgid "Aquí no hay texto que leer: es una imagen"
+msgstr "There is no text to read here: it’s a picture"
 
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
@@ -137,6 +157,7 @@ msgid "Aspa"
 msgstr "Cross"
 
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 msgid "Aspecto"
 msgstr "Look"
 
@@ -144,10 +165,30 @@ msgstr "Look"
 msgid "Aspecto de la página"
 msgstr "Look of the page"
 
+#: app/qml/RecognizePanel.qml
+msgid "Automático"
+msgstr "Automatic"
+
 #: app/qml/MyData.qml
 #: app/qml/PagesPanel.qml
 msgid "Añadir"
 msgstr "Add"
+
+#: app/qml/ScanScreen.qml
+msgid "Añadir al PDF"
+msgstr "Add to the PDF"
+
+#: app/qml/ScanScreen.qml
+msgid "Blanco y negro"
+msgstr "Black and white"
+
+#: app/qml/ScanScreen.qml
+msgid "Bordes"
+msgstr "Edges"
+
+#: app/qml/ScanScreen.qml
+msgid "Bordes de la hoja"
+msgstr "Edges of the sheet"
 
 #: app/qml/Conversation.qml
 #: app/qml/Main.qml
@@ -215,10 +256,16 @@ msgstr "Changes you did not save (%1)"
 #: app/qml/MyData.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/ScanScreen.qml
 #: app/qml/SignaturePad.qml
 #: app/qml/TextEditor.qml
 msgid "Cancelar"
 msgstr "Cancel"
+
+#: app/qml/LayersPanel.qml
+#: app/qml/Main.qml
+msgid "Capas"
+msgstr "Layers"
 
 #: app/qml/MyData.qml
 msgid "Cargo del representante"
@@ -294,6 +341,15 @@ msgstr "Serif"
 msgid "Con una flecha"
 msgstr "With an arrow"
 
+#: app/qml/CountPanel.qml
+msgid "Contando…"
+msgstr "Counting…"
+
+#: app/qml/CountPanel.qml
+#: app/qml/Main.qml
+msgid "Contar palabras"
+msgstr "Count words"
+
 #: app/qml/Main.qml
 msgid "Contraseña"
 msgstr "Password"
@@ -321,6 +377,14 @@ msgstr "Correct"
 #: app/qml/MyData.qml
 msgid "Correo electrónico"
 msgstr "Email"
+
+#: app/qml/ScanScreen.qml
+msgid "Creando el PDF…"
+msgstr "Creating the PDF…"
+
+#: app/qml/ScanScreen.qml
+msgid "Crear PDF"
+msgstr "Create PDF"
 
 #: app/qml/TextEditor.qml
 msgid "Cursiva"
@@ -350,10 +414,19 @@ msgstr "Typewriter"
 msgid "Dejar de elegir"
 msgstr "Stop choosing"
 
+#: app/qml/ScanScreen.qml
+msgid "Descartar"
+msgstr "Discard"
+
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
 msgid "Deshacer"
 msgstr "Undo"
+
+#: app/qml/Main.qml
+msgid "Desplazamiento automático"
+msgstr "Automatic scrolling"
 
 #: app/qml/PagesPanel.qml
 msgid "Detrás de la página %1"
@@ -395,6 +468,10 @@ msgstr "Representative's ID"
 msgid "Doble flecha"
 msgstr "Double arrow"
 
+#: app/qml/ScanScreen.qml
+msgid "Documento"
+msgstr "Document"
+
 #: app/qml/Main.qml
 msgid "Documento: %1"
 msgstr "Document: %1"
@@ -425,6 +502,10 @@ msgstr "Edit text"
 msgid "El del móvil"
 msgstr "The phone's"
 
+#: app/qml/LayersPanel.qml
+msgid "El PDF se abrirá con estas capas"
+msgstr "The PDF will open with these layers"
+
 #: app/qml/Main.qml
 msgid "El PDF volverá a como estaba el %1."
 msgstr "The PDF will go back to how it was on %1."
@@ -447,8 +528,13 @@ msgstr "Choose a PDF"
 
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/ScanScreen.qml
 msgid "Elegir una imagen"
 msgstr "Choose a picture"
+
+#: app/qml/RecognizePanel.qml
+msgid "Empezar"
+msgstr "Start"
 
 #: app/qml/Main.qml
 msgid "Empieza en una página y acaba en la siguiente: cámbialo a mano con «Editar texto»."
@@ -486,6 +572,15 @@ msgstr "That is not the password. Try again with “%1”."
 #: app/qml/Main.qml
 msgid "Esa imagen no se puede leer"
 msgstr "That picture can’t be read"
+
+#: app/qml/ScanScreen.qml
+msgid "Escaneado"
+msgstr "Scanned"
+
+#: app/qml/Documents.qml
+#: app/qml/ScanScreen.qml
+msgid "Escanear"
+msgstr "Scan"
 
 #: app/qml/Conversation.qml
 msgid "Escribe el comentario"
@@ -540,6 +635,14 @@ msgstr "That text is no longer there. Touch the paragraph again."
 msgid "Esta página es una foto (escaneada): su texto todavía no se puede cambiar en el móvil."
 msgstr "This page is a photo (scanned): its text cannot be changed on the phone yet."
 
+#: app/qml/TextOnly.qml
+msgid "Esta página no tiene texto, solo imagen."
+msgstr "This page has no text, only a picture."
+
+#: app/qml/Main.qml
+msgid "Estas páginas son imágenes: no se puede buscar ni subrayar"
+msgstr "These pages are pictures: you can’t search or underline"
+
 #: app/qml/Main.qml
 msgid "Este"
 msgstr "This one"
@@ -547,6 +650,14 @@ msgstr "This one"
 #: app/qml/OutlinePanel.qml
 msgid "Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores."
 msgstr "This document has no contents. You can go to a page with “Page” or add your own bookmarks."
+
+#: app/qml/ScanScreen.qml
+msgid "Este móvil no tiene aplicación de cámara. Elige la foto en «Fotos»."
+msgstr "This phone has no camera app. Choose the photo in “Photos”."
+
+#: app/qml/Main.qml
+msgid "Este móvil no tiene voces. Se añaden en los ajustes de Android, en «Salida de texto a voz»."
+msgstr "This phone has no voices. You can add them in Android’s settings, under “Text-to-speech output”."
 
 #: app/qml/LinkEditor.qml
 msgid "Este PDF"
@@ -560,6 +671,10 @@ msgstr "This PDF is signed: if you change its text, the signature will no longer
 #: app/qml/Main.qml
 msgid "Este PDF está firmado: solo se guarda cuando tú lo pides."
 msgstr "This PDF is signed: it is only saved when you ask."
+
+#: app/qml/RecognizePanel.qml
+msgid "Este PDF ya tiene su texto: no hace falta."
+msgstr "This PDF already has its text: there’s no need."
 
 #: app/qml/PagesPanel.qml
 msgid "Este tiene %1. Se queda como está."
@@ -597,6 +712,14 @@ msgstr "Sign"
 msgid "Flecha"
 msgstr "Arrow"
 
+#: app/qml/ScanScreen.qml
+msgid "Foto sin retocar"
+msgstr "Untouched photo"
+
+#: app/qml/ScanScreen.qml
+msgid "Fotos"
+msgstr "Photos"
+
 #: app/qml/DressDialog.qml
 msgid "Fuerte"
 msgstr "Strong"
@@ -607,6 +730,7 @@ msgstr "Rotated"
 
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/ScanScreen.qml
 msgid "Girar"
 msgstr "Rotate"
 
@@ -617,6 +741,10 @@ msgstr "Rotate left"
 #: app/qml/Main.qml
 msgid "Globo"
 msgstr "Callout"
+
+#: app/qml/ScanScreen.qml
+msgid "Gris"
+msgstr "Grey"
 
 #: app/qml/LookPanel.qml
 msgid "Grueso"
@@ -653,6 +781,14 @@ msgstr "Save a copy"
 msgid "Guardar una copia…"
 msgstr "Save a copy…"
 
+#: app/qml/ScanScreen.qml
+msgid "Hacer foto"
+msgstr "Take photo"
+
+#: app/qml/Main.qml
+msgid "Has llegado al final"
+msgstr "You’ve reached the end"
+
 #: app/qml/Main.qml
 msgid "Hay letras de otras líneas encima: no se ha cambiado nada para no estropearlas."
 msgstr "Letters from other lines lie on top: nothing has changed, so as not to damage them."
@@ -662,6 +798,10 @@ msgstr "Letters from other lines lie on top: nothing has changed, so as not to d
 msgid "Hay páginas de la 1 a la %1"
 msgstr "There are pages from 1 to %1"
 
+#: app/qml/ScanScreen.qml
+msgid "Haz una foto a cada hoja, mejor sobre algo oscuro. Papiro la endereza y la limpia, sin que salga de tu móvil."
+msgstr "Take a photo of each sheet, best on something dark. Papiro straightens and cleans it, and it never leaves your phone."
+
 #: app/qml/PagesPanel.qml
 msgid "Hecho: «%1»"
 msgstr "Done: “%1”"
@@ -669,6 +809,10 @@ msgstr "Done: “%1”"
 #: app/qml/PagesPanel.qml
 msgid "Hechos %1 PDF, en «Tus documentos»"
 msgstr "%1 PDFs made, in “Your documents”"
+
+#: app/qml/ScanScreen.qml
+msgid "Hoja %1 de %2"
+msgstr "Sheet %1 of %2"
 
 #: app/qml/PagesPanel.qml
 msgid "Hoja añadida"
@@ -685,6 +829,14 @@ msgstr "Ruled sheet"
 #: app/qml/PagesPanel.qml
 msgid "Hoja en blanco"
 msgstr "Blank sheet"
+
+#: app/qml/ScanScreen.qml
+msgid "Hoja quitada"
+msgstr "Sheet removed"
+
+#: app/qml/PagesPanel.qml
+msgid "Hojas de papel, con la cámara"
+msgstr "Paper sheets, with the camera"
 
 #: app/qml/MyData.qml
 msgid "IBAN (cuenta)"
@@ -704,6 +856,7 @@ msgstr "Picture added"
 
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/ScanScreen.qml
 msgid "Imágenes (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
 msgstr "Pictures (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
 
@@ -740,13 +893,49 @@ msgstr "Go to…"
 msgid "Justificado"
 msgstr "Justified"
 
+#: app/qml/RecognizePanel.qml
+msgid "La página sin texto"
+msgstr "The page without text"
+
+#: app/qml/Main.qml
+msgid "La voz del móvil ha fallado. Prueba otra vez."
+msgstr "The phone’s voice failed. Try again."
+
+#: app/qml/RecognizePanel.qml
+msgid "Las %1 páginas sin texto"
+msgstr "The %1 pages without text"
+
+#: app/qml/ScanScreen.qml
+msgid "Las hojas que has fotografiado aún no están en ningún PDF."
+msgstr "The sheets you photographed are not in any PDF yet."
+
 #: app/qml/PagesPanel.qml
 msgid "Las páginas de otro PDF"
 msgstr "The pages of another PDF"
 
+#: app/qml/Main.qml
+msgid "Lectura"
+msgstr "Reading"
+
+#: app/qml/RecognizePanel.qml
+msgid "Lee las letras de las páginas escaneadas, para poder buscar, subrayar y copiar. Se hace en tu móvil y puedes seguir leyendo mientras."
+msgstr "Reads the letters of scanned pages, so you can search, underline and copy. It’s done on your phone, and you can go on reading meanwhile."
+
 #: app/qml/Documents.qml
 msgid "Lee, subraya, rellena y firma tus PDF. Todo se queda en tu móvil."
 msgstr "Read, highlight, fill in and sign your PDFs. Everything stays on your phone."
+
+#: app/qml/Main.qml
+msgid "Leer"
+msgstr "Read"
+
+#: app/qml/Main.qml
+msgid "Leer en voz alta"
+msgstr "Read aloud"
+
+#: app/qml/Main.qml
+msgid "Letra"
+msgstr "Font"
 
 #: app/qml/TextEditor.qml
 msgid "Letra más grande"
@@ -763,6 +952,7 @@ msgstr "List"
 
 #: app/qml/FieldEditor.qml
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
 msgid "Listo"
 msgstr "Done"
@@ -778,6 +968,10 @@ msgstr "What you have marked in “%1” is not in the PDF yet."
 #: app/qml/Main.qml
 msgid "Lo que no has guardado se aparta y lo puedes recuperar."
 msgstr "What you have not saved is set aside and you can recover it."
+
+#: app/qml/CountPanel.qml
+msgid "Lo seleccionado"
+msgstr "Selected text"
 
 #: app/qml/OutlinePanel.qml
 msgid "Lo subrayado y anotado, página a página."
@@ -847,6 +1041,10 @@ msgstr "Medium"
 msgid "Menos sangría"
 msgstr "Less indent"
 
+#: app/qml/RecognizePanel.qml
+msgid "Mirando qué páginas son imágenes…"
+msgstr "Checking which pages are pictures…"
+
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
 msgid "Mis datos"
@@ -881,6 +1079,22 @@ msgstr "Very thick"
 msgid "Más"
 msgstr "More"
 
+#: app/qml/Main.qml
+msgid "Más deprisa"
+msgstr "Faster"
+
+#: app/qml/Main.qml
+msgid "Más despacio"
+msgstr "Slower"
+
+#: app/qml/Main.qml
+msgid "Más grande"
+msgstr "Bigger"
+
+#: app/qml/Main.qml
+msgid "Más pequeña"
+msgstr "Smaller"
+
 #: app/qml/TextEditor.qml
 msgid "Más sangría"
 msgstr "More indent"
@@ -914,6 +1128,10 @@ msgid "No hay nada que cambiar"
 msgstr "There is nothing to change"
 
 #: app/qml/Main.qml
+msgid "No hay voz en este idioma (%1). Lee la más parecida."
+msgstr "There is no voice in this language (%1). The closest one is reading."
+
+#: app/qml/Main.qml
 msgid "No queda sitio en el móvil para «%1»"
 msgstr "There is no space left on the phone for “%1”"
 
@@ -934,6 +1152,10 @@ msgstr "The text could not be changed"
 msgid "No se ha podido compartir"
 msgstr "It could not be shared"
 
+#: app/qml/ScanScreen.qml
+msgid "No se ha podido crear el PDF"
+msgstr "The PDF could not be created"
+
 #: app/qml/Main.qml
 msgid "No se ha podido guardar la copia"
 msgstr "The copy could not be saved"
@@ -946,9 +1168,17 @@ msgstr "It could not be saved. Your changes are still here, nothing is lost."
 msgid "No se ha podido hacer. El PDF sigue como estaba."
 msgstr "It couldn’t be done. The PDF is as it was."
 
+#: app/qml/ScanScreen.qml
+msgid "No se ha podido leer esa foto"
+msgstr "That photo could not be read"
+
 #: app/qml/Main.qml
 msgid "No se ha podido poner"
 msgstr "It could not be placed"
+
+#: app/qml/Main.qml
+msgid "No se ha podido reconocer el texto"
+msgstr "The text could not be recognised"
 
 #: app/qml/Main.qml
 msgid "No se ha podido recuperar"
@@ -957,6 +1187,10 @@ msgstr "It could not be recovered"
 #: app/qml/Main.qml
 msgid "No se ha podido volver a esa versión"
 msgstr "It was not possible to go back to that version"
+
+#: app/qml/Main.qml
+msgid "No se han encontrado letras"
+msgstr "No letters were found"
 
 #: app/qml/PagesPanel.qml
 msgid "No se pueden borrar todas las páginas"
@@ -973,6 +1207,10 @@ msgstr "Name"
 #: app/qml/OutlinePanel.qml
 msgid "Nombre del marcador"
 msgstr "Name of the bookmark"
+
+#: app/qml/ScanScreen.qml
+msgid "Nombre del PDF"
+msgstr "Name of the PDF"
 
 #: app/qml/MyData.qml
 msgid "Nombre del perfil"
@@ -1038,6 +1276,10 @@ msgstr "Order reversed"
 msgid "Otra firma"
 msgstr "Another signature"
 
+#: app/qml/ScanScreen.qml
+msgid "Otra foto"
+msgstr "Another photo"
+
 #: app/qml/MyData.qml
 msgid "Otra persona"
 msgstr "Another person"
@@ -1045,6 +1287,10 @@ msgstr "Another person"
 #: app/qml/SignaturePad.qml
 msgid "Otra vez"
 msgstr "Again"
+
+#: app/qml/RecognizePanel.qml
+msgid "Otra vez la página %1, que ya tiene texto"
+msgstr "Page %1 again, which already has text"
 
 #: app/qml/LookPanel.qml
 #: app/qml/Main.qml
@@ -1054,6 +1300,10 @@ msgstr "Another colour"
 #: app/qml/Main.qml
 msgid "Palabra completa"
 msgstr "Whole word"
+
+#: app/qml/Main.qml
+msgid "Parar"
+msgstr "Stop"
 
 #: app/qml/PagesPanel.qml
 msgid "Partidas en dos"
@@ -1066,6 +1316,10 @@ msgstr "Split in two (open book)"
 #: app/qml/Main.qml
 msgid "Pasa el dedo por encima. Sirve también en páginas escaneadas."
 msgstr "Run your finger over it. It works on scanned pages too."
+
+#: app/qml/Main.qml
+msgid "Pausa"
+msgstr "Pause"
 
 #: app/qml/Main.qml
 msgid "PDF con contraseña"
@@ -1120,9 +1374,11 @@ msgstr "Dot"
 msgid "Página"
 msgstr "Page"
 
+#: app/qml/CountPanel.qml
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
+#: app/qml/TextOnly.qml
 msgid "Página %1"
 msgstr "Page %1"
 
@@ -1167,6 +1423,18 @@ msgstr "Pages in each PDF"
 msgid "Páginas numeradas"
 msgstr "Pages numbered"
 
+#: app/qml/CountPanel.qml
+msgid "Páginas sin texto, que no se cuentan: %1"
+msgstr "Pages without text, not counted: %1"
+
+#: app/qml/TextOnly.qml
+msgid "Párrafo copiado"
+msgstr "Paragraph copied"
+
+#: app/qml/LayersPanel.qml
+msgid "Que se abra así"
+msgstr "Open like this"
+
 #: app/qml/PagesPanel.qml
 msgid "Quitadas las que estaban en blanco"
 msgstr "The blank ones are gone"
@@ -1179,6 +1447,7 @@ msgstr "Removed"
 #: app/qml/Documents.qml
 #: app/qml/LinkEditor.qml
 #: app/qml/MyData.qml
+#: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
 msgid "Quitar"
 msgstr "Remove"
@@ -1214,6 +1483,15 @@ msgstr "Remove last"
 #: app/qml/MyData.qml
 msgid "Razón social"
 msgstr "Company name"
+
+#: app/qml/Main.qml
+#: app/qml/RecognizePanel.qml
+msgid "Reconocer texto"
+msgstr "Recognize text"
+
+#: app/qml/Main.qml
+msgid "Reconociendo texto: %1 de %2"
+msgstr "Recognising text: %1 of %2"
 
 #: app/qml/PagesPanel.qml
 msgid "Recortadas"
@@ -1321,12 +1599,29 @@ msgid "Se ha recuperado 1 cambio sin guardar"
 msgstr "1 unsaved change has been recovered"
 
 #: app/qml/Main.qml
+msgid "Se ha terminado de leer"
+msgstr "Finished reading"
+
+#: app/qml/Main.qml
 msgid "Se han recuperado %1 cambios"
 msgstr "%1 changes have been recovered"
 
 #: app/qml/Main.qml
 msgid "Se han recuperado %1 cambios sin guardar"
 msgstr "%1 unsaved changes have been recovered"
+
+#: app/qml/CountPanel.qml
+msgid "Se lee en unas %1 h"
+msgstr "About %1 h to read"
+
+#: app/qml/CountPanel.qml
+msgid "Se lee en unos %1 min"
+msgstr "About %1 min to read"
+
+#: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
+msgid "Seguir"
+msgstr "Continue"
 
 #: app/qml/Main.qml
 msgid "Sellos e iniciales"
@@ -1337,6 +1632,7 @@ msgid "Sepia"
 msgstr "Sepia"
 
 #: app/qml/FieldEditor.qml
+#: app/qml/Main.qml
 msgid "Siguiente"
 msgstr "Next"
 
@@ -1356,13 +1652,25 @@ msgstr "No watermark. For example, COPY"
 msgid "Sin número"
 msgstr "No number"
 
+#: app/qml/Main.qml
+msgid "Sin poder leer: %1"
+msgstr "Could not be read: %1"
+
 #: app/qml/PagesPanel.qml
 msgid "Sin recorte"
 msgstr "Not cropped"
 
+#: app/qml/RecognizePanel.qml
+msgid "Solo la página %1"
+msgstr "Only page %1"
+
 #: app/qml/Main.qml
 msgid "Solo se puede mover dentro de su página"
 msgstr "It can only be moved within its page"
+
+#: app/qml/VoicePanel.qml
+msgid "Son las voces de tu móvil: el texto no sale de él. Se añaden más en los ajustes de Android, en «Salida de texto a voz»."
+msgstr "These are your phone’s own voices: the text never leaves it. You can add more in Android’s settings, under “Text-to-speech output”."
 
 #: app/qml/DressDialog.qml
 msgid "Suave"
@@ -1422,6 +1730,14 @@ msgid "Texto puesto"
 msgstr "Text added"
 
 #: app/qml/Main.qml
+msgid "Texto reconocido en %1 páginas"
+msgstr "Text recognised on %1 pages"
+
+#: app/qml/Main.qml
+msgid "Texto reconocido en 1 página"
+msgstr "Text recognised on 1 page"
+
+#: app/qml/Main.qml
 msgid "Tildes y mayúsculas"
 msgstr "Accents and capitals"
 
@@ -1445,6 +1761,10 @@ msgstr "Touch what is covered to see it"
 msgid "Toca un párrafo para cambiarlo"
 msgstr "Touch a paragraph to change it"
 
+#: app/qml/ScanScreen.qml
+msgid "Toda la foto"
+msgstr "Whole photo"
+
 #: app/qml/PagesPanel.qml
 msgid "Todas"
 msgstr "All"
@@ -1453,6 +1773,7 @@ msgstr "All"
 msgid "Todavía no hay ninguna. Cada vez que guardas por primera vez al abrir el documento, se guarda aparte cómo estaba."
 msgstr "There are none yet. The first time you save after opening the document, a copy of how it was is kept."
 
+#: app/qml/CountPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Todo el documento"
 msgstr "The whole document"
@@ -1486,6 +1807,14 @@ msgstr "A page from 1 to %1, or a place: “art. 14”, “chapter II”, “3.2
 msgid "Usar"
 msgstr "Use"
 
+#: app/qml/VoicePanel.qml
+msgid "Velocidad"
+msgstr "Speed"
+
+#: app/qml/Main.qml
+msgid "Velocidad: %1"
+msgstr "Speed: %1"
+
 #: app/qml/PagesPanel.qml
 msgid "Ver"
 msgstr "View"
@@ -1493,6 +1822,10 @@ msgstr "View"
 #: app/qml/Main.qml
 msgid "Ver la contraseña"
 msgstr "Show the password"
+
+#: app/qml/Main.qml
+msgid "Ver solo el texto"
+msgstr "See only the text"
 
 #: app/qml/OutlinePanel.qml
 msgid "Ver solo este color"
@@ -1507,6 +1840,7 @@ msgid "Versiones anteriores"
 msgstr "Previous versions"
 
 #: app/qml/Main.qml
+#: app/qml/ScanScreen.qml
 msgid "Volver"
 msgstr "Back"
 
@@ -1519,6 +1853,11 @@ msgstr "Go back to this one"
 #: app/qml/PagesPanel.qml
 msgid "Volver al documento"
 msgstr "Back to the document"
+
+#: app/qml/Main.qml
+#: app/qml/VoicePanel.qml
+msgid "Voz"
+msgstr "Voice"
 
 #: app/qml/LinkEditor.qml
 msgid "Web o correo"
@@ -1557,6 +1896,10 @@ msgstr "Open in the browser?"
 #: app/qml/Main.qml
 msgid "¿Con los datos de quién?"
 msgstr "Whose details?"
+
+#: app/qml/ScanScreen.qml
+msgid "¿Descartar lo escaneado?"
+msgstr "Discard the scan?"
 
 #: app/qml/PagesPanel.qml
 msgid "¿Detrás de cuál?"

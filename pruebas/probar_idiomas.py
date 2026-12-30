@@ -7,10 +7,29 @@ import os
 import sys
 
 from pantalla import ROOT, Screen, check, finish, main, wait
-from PySide6.QtCore import Q_ARG, QMetaObject, QPoint, QPointF
+from PySide6.QtCore import Q_ARG, QMetaObject, QPoint, QPointF, QUrl
 
-from app.core import i18n
+import leer
+from app.core import i18n, voices
 
+
+class Silent:
+    """A voice that never ends its paragraph."""
+
+    def voices(self):
+        return [voices.Voice("es-a", "es-a", "es-ES"), voices.Voice("en-a", "en-a", "en-US")]
+
+    def poll(self):
+        return voices.Progress(voices.SPEAKING)
+
+    def speak(self, *_text): pass
+    def pause(self): pass
+    def resume(self): pass
+    def stop(self): pass
+    def close(self): pass
+
+
+leer.make_engine = lambda folder: Silent()
 s = Screen(sys.argv[1] if len(sys.argv) > 1 else ROOT / "pruebas" / "capturas")
 s.open(main.sample())
 OUTLINE = {title for _level, title, *_rest in s.reader.document.get_toc()}  # the PDF's own: cut with "…"
@@ -202,6 +221,49 @@ for code in CODES:
     s.tap("mover-cancelar", 0.8)
     s.tap("texto-cancelar", 0.6)
     s.tap("editar-listo", 0.6)
+    for name, how in (("voz", ("aspecto", "leer-voz")), ("voz-cual", ("voz-cual",))):
+        for step in how:
+            s.tap(step, 0.8)
+        problems[name] = cut()
+        s.shot(f"i-{code}-{name}")
+    s.back()
+    s.back()
+    for name, how in (("solo-texto", ("aspecto", "solo-texto")), ("desplazar", ("aspecto", "desplazar")),
+                      ("palabras", ("documento", "menu-palabras"))):
+        for step in how:
+            s.tap(step, 1.0)
+        problems[name] = cut()
+        s.shot(f"i-{code}-{name}")
+        s.back()
+    s.reader.recognition.looked.emit()  # (made, so that its panel can be seen)
+    s.window.recognize()
+    wait(1.0)
+    s.reader.recognition._looked([0, 1, 2], [3], True)
+    wait(0.3)
+    problems["reconocer"] = cut()
+    s.shot(f"i-{code}-reconocer")
+    s.back()
+    s.window.scanPaper(-1)
+    wait(0.8)
+    problems["escanear"] = cut()
+    s.shot(f"i-{code}-escanear")
+    s.reader.scan.addPhotos([QUrl.fromLocalFile(str(ROOT / "android" / "icono.png")).toString()])
+    wait(6, lambda: s.reader.scan.pages and s.reader.scan.pages[0]["page"])
+    wait(0.5)
+    problems["escaneada"] = cut()
+    s.shot(f"i-{code}-escaneada")
+    s.tap("escanear-crear", 0.8)
+    problems["escanear-nombre"] = cut()
+    s.back()
+    s.tap("escanear-aspecto", 0.6)
+    problems["escanear-aspecto"] = cut()
+    s.back()
+    s.tap("escanear-bordes", 0.8)
+    problems["bordes"] = cut()
+    s.back()
+    s.back()
+    problems["descartar"] = cut()
+    s.tap("escanear-descartar", 0.6)
     problems = {where: texts for where, texts in problems.items() if texts}
     check(not problems, f"{code}: todo cabe {problems or ''}")
 check(len({tuple(words) for words in seen.values()}) == len(CODES), f"cada idioma, el suyo {seen}")

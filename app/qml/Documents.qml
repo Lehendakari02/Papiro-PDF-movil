@@ -8,6 +8,7 @@ Popup {
     id: documents
     required property var app       // the main window: its reader, colours and sizes
     signal chooseAnother()
+    signal scanPaper()
     objectName: "documents"
     modal: true
     x: 0; y: 0
@@ -26,6 +27,7 @@ Popup {
         onTriggered: {
             documents.app.report("cerrar-documentos", closeButton)
             documents.app.report("abrir-otro", anotherButton)
+            documents.app.report("escanear", scanButton)
             documents.app.report("ver-ejemplo", sampleButton)
             for (var i = 0; i < Math.min(list.count, 4); i++) {
                 var row = list.itemAtIndex(i)
@@ -172,27 +174,46 @@ Popup {
         width: parent.width
         height: 72 + documents.app.gestureBar
         color: documents.app.barColor
-        Button {
-            id: anotherButton
-            objectName: "abrir-otro"
+        Row {
+            id: ways
             y: 8
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(parent.width - 32, 420)
-            height: 56
-            background: Rectangle {
-                color: anotherButton.down ? Qt.darker(documents.app.accentColor, 1.15) : documents.app.accentColor
-                radius: height / 2
+            spacing: 12
+            readonly property real room: Math.min(parent.width - 32, 460)
+            Way {
+                id: scanButton
+                objectName: "escanear"
+                strong: false
+                width: (ways.room - ways.spacing) * 0.42
+                text: qsTr("Escanear")
+                onClicked: { documents.stopGreeting(); documents.scanPaper() }
             }
-            Material.foreground: documents.app.night ? "#121316" : "white"
-            text: qsTr("Abrir un PDF")
-            font.pixelSize: 17
-            font.capitalization: Font.MixedCase
-            onClicked: { documents.close(); documents.chooseAnother() }
+            Way {
+                id: anotherButton
+                objectName: "abrir-otro"
+                width: (ways.room - ways.spacing) * 0.58
+                text: qsTr("Abrir un PDF")
+                onClicked: { documents.close(); documents.chooseAnother() }
+            }
         }
+    }
+    component Way: Button {
+        id: way
+        property bool strong: true
+        height: 56
+        leftPadding: 10; rightPadding: 10
+        background: Rectangle {
+            radius: height / 2
+            color: !way.strong ? "transparent" : way.down ? Qt.darker(documents.app.accentColor, 1.15) : documents.app.accentColor
+            border { width: way.strong ? 0 : 1.5; color: documents.app.accentColor }
+        }
+        Material.foreground: !strong ? documents.app.accentColor : documents.app.night ? "#121316" : "white"
+        font.pixelSize: 17
+        font.capitalization: Font.MixedCase
     }
 
     readonly property alias question: question
-    Dialog {
+    AskDialog {
         id: question
         objectName: "forgetQuestion"
         parent: Overlay.overlay

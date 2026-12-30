@@ -21,6 +21,14 @@ the copy of the bootstrap that goes into the app, before it is packed:
   the manifest), which lends only that folder, only for reading.
 - Python can have a photo that Qt cannot read (HEIC) turned into a JPEG
   (files/papiro-foto.txt).
+- Python can have a text said by the phone's voices (files/papiro-voz.txt,
+  see app/voces.py): only those that work inside the phone. The manifest asks
+  to see Android's voice engines, hidden from apps since Android 11.
+- Python can have a photo taken with the phone's camera app
+  (files/papiro-camara.txt names it, in files/camara): that app writes it
+  there, lent through PapiroShare, so Papiro needs no camera permission.
+- Python can keep the screen on while the page goes by itself or is read
+  aloud (files/papiro-despierta.txt).
 - Results of other screens reach Qt: the activity kept them for its own
   listeners only, so Android's file chooser ("Abrir") came back with nothing.
 
@@ -125,6 +133,18 @@ RECEIVE = r'''
                     }).start();
                     return;
                 }
+                if ("papiro-camara.txt".equals(path)) {
+                    papiroCamera(new File(folder, path));
+                    return;
+                }
+                if ("papiro-voz.txt".equals(path)) {
+                    papiroVoiceOrder(new File(folder, path));
+                    return;
+                }
+                if ("papiro-despierta.txt".equals(path)) {
+                    papiroAwake(papiroRead(new File(folder, path)).startsWith("1"));
+                    return;
+                }
                 if (!"papiro-salir.txt".equals(path)) return;
                 new File(folder, path).delete();
                 runOnUiThread(new Runnable() {
@@ -162,6 +182,239 @@ RECEIVE = r'''
         partial.renameTo(new File(folder, "foto.salida"));
     }
 
+    // Papiro: a photo of a sheet, with the phone's own camera app. How it went
+    // is left in files/papiro-camara-hecha.txt: "si", "no" (Back in the
+    // camera) or "sin" (there is no camera app). Android may close Papiro
+    // meanwhile: the answer then comes to the new activity.
+    private static final int PAPIRO_CAMERA = 0x5043;
+
+    private void papiroCamera(File note) {
+        final String name = papiroRead(note).trim();
+        note.delete();
+        if (name.isEmpty()) return;  // the same order seen twice
+        android.net.Uri uri = new android.net.Uri.Builder().scheme("content")
+                .authority(getPackageName() + ".compartir").appendPath("camara").appendPath(name).build();
+        final Intent take = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+        take.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, uri);
+        take.setClipData(android.content.ClipData.newRawUri(name, uri));
+        take.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        runOnUiThread(new Runnable() {
+            public void run() {
+                try {
+                    startActivityForResult(take, PAPIRO_CAMERA);
+                } catch (Exception e) {
+                    Log.w(TAG, "Papiro: sin cámara", e);
+                    papiroCameraTold("sin");
+                }
+            }
+        });
+    }
+
+    private void papiroCameraTold(String how) {
+        File partial = new File(getFilesDir(), "papiro-camara-hecha.txt.parcial");
+        try (java.io.FileWriter writer = new java.io.FileWriter(partial)) {
+            writer.write(how);
+        } catch (Exception e) {
+            Log.w(TAG, "Papiro: cámara sin apuntar", e);
+            return;
+        }
+        partial.renameTo(new File(getFilesDir(), "papiro-camara-hecha.txt"));
+        Log.i(TAG, "Papiro: cámara " + how);
+    }
+
+    private String papiroRead(File file) {
+        try {
+            return new String(java.nio.file.Files.readAllBytes(file.toPath()), "UTF-8");
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private void papiroAwake(final boolean on) {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                int flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+                if (on) getWindow().addFlags(flag); else getWindow().clearFlags(flag);
+            }
+        });
+    }
+
+    // Papiro: the phone's voices. An order is its number, what to do ("voces",
+    // "di", "calla", "adios") and, for "di", the voice, the speed and the
+    // text. Where it is goes to files/papiro-voz-ahora.txt: the number and
+    // "voces", "palabra FROM LENGTH", "fin", "quitada" (a call, music) or
+    // "fallo". All of it one thing at a time (synchronized).
+    private android.speech.tts.TextToSpeech papiroVoice;
+    private boolean papiroVoiceReady;
+    private String papiroVoiceWaiting;      // the order come before the voices were ready
+    private String papiroVoiceNow = "";     // the number of what is being said
+    private String papiroVoiceLast = "";
+    private android.media.AudioFocusRequest papiroSound;
+
+    private synchronized void papiroVoiceTold(String number, String what) {
+        File partial = new File(getFilesDir(), "papiro-voz-ahora.txt.parcial");
+        try (java.io.FileWriter writer = new java.io.FileWriter(partial)) {
+            writer.write(number + " " + what);
+        } catch (Exception e) {
+            Log.w(TAG, "Papiro: voz sin apuntar", e);
+            return;
+        }
+        partial.renameTo(new File(getFilesDir(), "papiro-voz-ahora.txt"));
+    }
+
+    private synchronized void papiroVoiceOrder(File file) {
+        String order = papiroRead(file);
+        String number = order.split("\n", 2)[0];
+        if (number.isEmpty() || number.equals(papiroVoiceLast)) return;  // two orders at once: the last is seen twice
+        papiroVoiceLast = number;
+        if (papiroVoice != null && papiroVoiceReady) {
+            papiroVoiceDo(order);
+            return;
+        }
+        String[] parts = order.split("\n", 3);
+        if (parts.length > 1 && (parts[1].equals("calla") || parts[1].equals("adios"))) {
+            papiroVoiceWaiting = null;
+            return;
+        }
+        papiroVoiceWaiting = order;
+        if (papiroVoice != null) return;
+        papiroVoice = new android.speech.tts.TextToSpeech(getApplicationContext(),
+            new android.speech.tts.TextToSpeech.OnInitListener() {
+                public void onInit(final int status) {
+                    // (Apart: the main thread must not wait for the list of voices.)
+                    new Thread(new Runnable() { public void run() { papiroVoiceBegun(status); } }).start();
+                }
+            });
+    }
+
+    private synchronized void papiroVoiceBegun(int status) {
+        String order = papiroVoiceWaiting;
+        papiroVoiceWaiting = null;
+        if (papiroVoice == null) return;
+        if (status != android.speech.tts.TextToSpeech.SUCCESS) {
+            Log.w(TAG, "Papiro: sin voces (" + status + ")");
+            papiroVoice.shutdown();
+            papiroVoice = null;
+            if (order != null) papiroVoiceTold(order.split("\n", 2)[0], "fallo");
+            return;
+        }
+        papiroVoiceReady = true;
+        papiroVoice.setAudioAttributes(papiroVoiceKind());
+        papiroVoice.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+            public void onStart(String id) { }
+            public void onDone(String id) { papiroVoiceEnded(id, "fin"); }
+            public void onError(String id) { papiroVoiceEnded(id, "fallo"); }
+            public void onError(String id, int code) { papiroVoiceEnded(id, "fallo"); }
+            public void onRangeStart(String id, int start, int end, int frame) {
+                papiroVoiceWord(id, start, end);
+            }
+        });
+        if (order != null) papiroVoiceDo(order);
+    }
+
+    private synchronized void papiroVoiceWord(String id, int start, int end) {
+        if (id.equals(papiroVoiceNow)) papiroVoiceTold(id, "palabra " + start + " " + (end - start));
+    }
+
+    private synchronized void papiroVoiceEnded(String id, String how) {
+        if (!id.equals(papiroVoiceNow)) return;
+        papiroVoiceNow = "";
+        papiroVoiceTold(id, how);
+    }
+
+    private android.media.AudioAttributes papiroVoiceKind() {
+        return new android.media.AudioAttributes.Builder()
+            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build();
+    }
+
+    private void papiroVoiceDo(String order) {
+        String[] parts = order.split("\n", 5);
+        String number = parts[0], what = parts.length > 1 ? parts[1] : "";
+        try {
+            if (what.equals("voces")) {
+                papiroVoiceList();
+                papiroVoiceTold(number, "voces");
+            } else if (what.equals("di") && parts.length == 5) {
+                android.speech.tts.Voice chosen = null;
+                for (android.speech.tts.Voice voice : papiroVoice.getVoices())
+                    if (voice.getName().equals(parts[2])) chosen = voice;
+                if (!papiroSoundAsked() || chosen == null) {
+                    papiroVoiceTold(number, chosen == null ? "fallo" : "quitada");
+                    return;
+                }
+                papiroVoice.setVoice(chosen);
+                papiroVoice.setSpeechRate(Float.parseFloat(parts[3]));
+                papiroVoiceNow = number;
+                if (papiroVoice.speak(parts[4], android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, number)
+                        != android.speech.tts.TextToSpeech.SUCCESS) papiroVoiceEnded(number, "fallo");
+            } else {
+                papiroVoiceNow = "";
+                papiroVoice.stop();
+                papiroSoundLeft();
+                if (what.equals("adios")) {
+                    papiroVoice.shutdown();
+                    papiroVoice = null;
+                    papiroVoiceReady = false;
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Papiro: la voz ha fallado", e);
+            papiroVoiceNow = "";
+            papiroVoiceTold(number, "fallo");
+        }
+    }
+
+    // files/papiro-voces.txt: name, language and quality of each voice that is
+    // in the phone. Those that need the network send the text out: never.
+    private void papiroVoiceList() throws java.io.IOException {
+        StringBuilder list = new StringBuilder();
+        java.util.Set<android.speech.tts.Voice> voices = papiroVoice.getVoices();
+        if (voices != null) for (android.speech.tts.Voice voice : voices) {
+            if (voice.isNetworkConnectionRequired()) continue;
+            if (voice.getFeatures() != null && voice.getFeatures().contains(
+                    android.speech.tts.TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+            java.util.Locale locale = voice.getLocale();
+            String country = locale.getCountry();
+            list.append(voice.getName()).append('\t')
+                .append(new java.util.Locale(locale.getLanguage(), country).toLanguageTag()).append('\t')
+                .append(voice.getQuality()).append('\n');
+        }
+        try (java.io.FileWriter writer = new java.io.FileWriter(new File(getFilesDir(), "papiro-voces.txt"))) {
+            writer.write(list.toString());
+        }
+    }
+
+    // A call or music takes the sound: the voice stops, and goes on from that
+    // word when it is asked to.
+    private boolean papiroSoundAsked() {
+        if (papiroSound != null) return true;
+        android.media.AudioManager audio = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+        android.media.AudioFocusRequest wanted = new android.media.AudioFocusRequest.Builder(
+                android.media.AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(papiroVoiceKind()).setWillPauseWhenDucked(true)
+            .setOnAudioFocusChangeListener(new android.media.AudioManager.OnAudioFocusChangeListener() {
+                public void onAudioFocusChange(int change) { if (change < 0) papiroSoundTaken(); }
+            }).build();
+        if (audio.requestAudioFocus(wanted) != android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return false;
+        papiroSound = wanted;
+        return true;
+    }
+
+    private void papiroSoundLeft() {
+        if (papiroSound == null) return;
+        ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).abandonAudioFocusRequest(papiroSound);
+        papiroSound = null;
+    }
+
+    private synchronized void papiroSoundTaken() {
+        String number = papiroVoiceNow;
+        papiroVoiceNow = "";
+        if (papiroVoice != null) papiroVoice.stop();
+        papiroSoundLeft();
+        if (!number.isEmpty()) papiroVoiceTold(number, "quitada");
+    }
+
     // Papiro: "Compartir" with the copy Python left in files/compartir.
     private void papiroShare(File note) {
         String name;
@@ -187,7 +440,8 @@ RECEIVE = r'''
 '''
 
 
-# The provider: other apps read files/compartir/NAME, nothing else, only
+# The provider: other apps read files/compartir/NAME, and the camera app
+# writes files/camara/NAME (made empty beforehand), nothing else, only
 # while Android lends them that address (the "Compartir" they were sent).
 PROVIDER = r'''package org.kivy.android;
 
@@ -204,10 +458,14 @@ import java.io.FileNotFoundException;
 public class PapiroShare extends ContentProvider {
     public boolean onCreate() { return true; }
 
+    private static boolean camera(Uri uri) {
+        return uri.getPathSegments().size() == 2 && "camara".equals(uri.getPathSegments().get(0));
+    }
+
     private File file(Uri uri) throws FileNotFoundException {
         String name = uri.getLastPathSegment();
-        File folder = new File(getContext().getFilesDir(), "compartir");
-        if (name == null || name.startsWith(".") || name.contains("/") || uri.getPathSegments().size() != 1)
+        File folder = new File(getContext().getFilesDir(), camera(uri) ? "camara" : "compartir");
+        if (name == null || name.startsWith(".") || name.contains("/") || uri.getPathSegments().size() != (camera(uri) ? 2 : 1))
             throw new FileNotFoundException(String.valueOf(uri));
         File file = new File(folder, name);
         if (!file.isFile()) throw new FileNotFoundException(String.valueOf(uri));
@@ -215,11 +473,12 @@ public class PapiroShare extends ContentProvider {
     }
 
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
+        if (camera(uri)) return ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.parseMode(mode));
         if (!"r".equals(mode)) throw new FileNotFoundException("solo lectura");
         return ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
-    public String getType(Uri uri) { return "application/pdf"; }
+    public String getType(Uri uri) { return camera(uri) ? "image/jpeg" : "application/pdf"; }
 
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String order) {
         File file;
@@ -242,6 +501,11 @@ public class PapiroShare extends ContentProvider {
 '''
 
 MANIFEST_END = "    </application>"
+# Since Android 11 an app sees the voice engines only if it says it uses them.
+MANIFEST_VOICES = (
+    '\n    <queries>\n        <intent>\n'
+    '            <action android:name="android.intent.action.TTS_SERVICE" />\n'
+    '        </intent>\n    </queries>\n')
 MANIFEST_PROVIDER = (
     '        <provider android:name="org.kivy.android.PapiroShare"\n'
     '                  android:authorities="{{ args.package }}.compartir"\n'
@@ -263,7 +527,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "6"
+    version = "8"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
@@ -281,7 +545,8 @@ class ActivityRecipe(PythonRecipe):
                             NEW_INTENT + "        setIntent(intent);\n        papiroReceive(intent);\n",
                             "onNewIntent")
         text = replace_once(text, RESULT,
-                            RESULT + "        super.onActivityResult(requestCode, resultCode, intent);\n",
+                            RESULT + "        super.onActivityResult(requestCode, resultCode, intent);\n"
+                            "        if (requestCode == PAPIRO_CAMERA) papiroCameraTold(resultCode == RESULT_OK ? \"si\" : \"no\");\n",
                             "onActivityResult")
         activity.unlink()  # it may be a link to python-for-android's own copy
         activity.write_text(text, encoding="utf-8")
@@ -294,7 +559,7 @@ class ActivityRecipe(PythonRecipe):
         extract.write_text(text, encoding="utf-8")
         manifest = Path(self.ctx.bootstrap.build_dir, "templates", "AndroidManifest.tmpl.xml")
         text = replace_once(manifest.read_text(encoding="utf-8"), MANIFEST_END,
-                            MANIFEST_PROVIDER + MANIFEST_END, "</application> in the manifest")
+                            MANIFEST_PROVIDER + MANIFEST_END + MANIFEST_VOICES, "</application> in the manifest")
         manifest.unlink()
         manifest.write_text(text, encoding="utf-8")
         info("Actividad: todas las teclas a la app y PDF recibidos de otras apps")

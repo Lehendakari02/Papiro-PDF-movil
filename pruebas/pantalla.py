@@ -170,6 +170,7 @@ class Screen:
                     break
                 x, low = self.window.width() // 2, self.window.height() - 40
                 self.drag([QPoint(x, low - 20 * i) for i in range(9)])
+                wait(0.8)  # until it is still: a touch before that only stops it
         if check(self.seen(name), f"se ve «{name}»"):
             self.tap_at(self.middle(self.item(name)), pause)
 

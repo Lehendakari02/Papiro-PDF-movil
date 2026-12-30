@@ -211,7 +211,7 @@ Popup {
             }
         }
     }
-    Dialog {
+    AskDialog {
         id: removeQuestion
         objectName: "removeProfile"
         modal: true

@@ -78,6 +78,7 @@ Popup {
             for (var i = 0; i < count; i++) pages.push(first + i)
             if (["movidas", "duplicadas", "puestas", "hoja"].indexOf(what) >= 0 && (panel.choosing || what !== "hoja")) panel.choose(pages)
             else if (what !== "giradas" && what !== "recortadas" && what !== "enteras" && what !== "margen") panel.stopChoosing()
+            if (what === "puestas") panel.app.scanPlaced()
             if (what !== "giradas") grid.positionViewAtIndex(Math.min(first, panel.app.pageCount - 1), GridView.Contain)
             panel.app.tell(said, true)
             reportThumbs.restart()
@@ -430,6 +431,7 @@ Popup {
                         ["rayas", qsTr("Hoja de rayas"), () => panel.work.addSheet(sheet.at, "ruled")],
                         ["cuadros", qsTr("Hoja de cuadros"), () => panel.work.addSheet(sheet.at, "squared")],
                         ["otro", qsTr("Las páginas de otro PDF"), () => otherPdf.open()],
+                        ["escanear", qsTr("Hojas de papel, con la cámara"), () => panel.app.scanPaper(sheet.at)],
                         ["imagen", qsTr("Imágenes, una por página"), () => pictures.open()]]
             } else if (kind === "chosen") {
                 about = qsTr("Páginas %1").arg(panel.spoken(pages))
@@ -495,7 +497,7 @@ Popup {
         onAccepted: panel.work.addFiles(sheet.at, selectedFiles.map((one) => one.toString()), true)
     }
 
-    component NumberDialog: Dialog {
+    component NumberDialog: AskDialog {
         id: numberDialog
         property alias field: numberField
         property string hint
