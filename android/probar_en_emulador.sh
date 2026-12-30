@@ -54,7 +54,7 @@ said() {  # what the app and Android say, at the end or wherever this stops
   echo "=== registro ==="
   kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
   log
-  grep -E "Trozo|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
+  grep -E "Trozo|Pasado a PDF|No se puede pasar|Varios:|Traduc|Idioma descargado|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
   echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
   grep -v "extracting" /tmp/registro.txt \
     | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \
@@ -1041,15 +1041,5 @@ log; grep -E "Traducido:|Texto reconocido:|Páginas escaneadas|Hoja vista|Escane
 
 trap - EXIT
 said
-echo "=== registro ==="
-kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
-log
-grep -E "Trozo|Pasado a PDF|No se puede pasar|Varios:|Traduc|Idioma descargado|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
-echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
-grep -v "extracting" /tmp/registro.txt \
-  | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \
-  | grep -vE "AppsFilter|WindowManager" | tail -250
-echo "--- Fallos guardados por Android ---"
-adb logcat -d -b crash | tail -80
 echo "$fails comprobaciones fallan"
 [ "$fails" = 0 ]
