@@ -75,7 +75,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
   - **Páginas** (`app/paginas.py`, con `page_orders.py` y sus vecinos del ordenador, y `PagesPanel.qml`): «Página» enseña todas;
     un toque va a una y dejar el dedo la coge para llevarla a otro sitio (cerca del borde, las páginas pasan solas). «Elegir»
     marca varias para girarlas, moverlas, duplicarlas, borrarlas, recortarlas o sacarlas a un PDF nuevo. «Numerar»
-    (`DressDialog.qml`) pone números y marca de agua. Los cambios se hacen aparte; `pagesChanged` dice a la pantalla dónde está
+    (`DressDialog.qml`) pone números, un texto arriba o abajo y marca de agua. «Más» recorta a mano (`CropDialog.qml`) y cambia el
+    tamaño del papel. El «+» de «Tus documentos» hace un PDF en blanco, de rayas o de cuadros. Los cambios se hacen aparte; `pagesChanged` dice a la pantalla dónde está
     ahora cada página, y se sigue leyendo en la misma.
   - **Escanear** (`app/escanear.py`, `ScanScreen.qml`, con `photo_scan.py` del ordenador): la foto la hace la aplicación de cámara del
     móvil, a la que la parte Java presta un archivo. Lo que se está escaneando se guarda en `escaneando/` según llega, porque Android

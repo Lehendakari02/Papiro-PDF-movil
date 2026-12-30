@@ -199,8 +199,8 @@ Popup {
         }
         Grid {
             id: buttons
-            readonly property int count: editor.own ? 9 : 14
-            columns: width > 560 ? count : editor.own ? 5 : 7
+            readonly property int count: editor.own ? 9 : 15
+            columns: width > 560 ? count : editor.own ? 5 : 8
             readonly property real cell: width / columns
             width: parent.width
             enabled: !editor.app.changingText
@@ -230,11 +230,10 @@ Popup {
                 on: editor.now.strike
                 onClicked: editor.give("strike", !editor.now.strike)
             }
-            Tool {  // of a text of one's own: the three every reader has
+            Tool {  // of a text of one's own: the three every reader has; of the document's: the phone's
                 objectName: "letra-tipo"; name: qsTr("Tipo de letra")
-                visible: editor.own
                 text: "Aa"
-                font.family: editor.families[editor.base.family] || Qt.application.font.family
+                font.family: editor.now.font || editor.families[editor.base.family] || Qt.application.font.family
                 on: editor.tray === "family"
                 onClicked: editor.tray = on ? "" : "family"
             }
@@ -310,8 +309,54 @@ Popup {
             }
         }
         // What the button just touched offers.
+        Column {
+            visible: editor.tray === "family" && !editor.own
+            width: parent.width
+            ListView {
+                id: fonts
+                objectName: "tipos"
+                width: parent.width; height: 44
+                orientation: ListView.Horizontal
+                clip: true
+                model: parent.visible ? [""].concat(editor.app.edits.fonts()) : []
+                delegate: Choice {
+                    required property string modelData
+                    required property int index
+                    objectName: "tipo-letra-" + index
+                    width: Math.max(72, implicitContentWidth + 24)
+                    text: modelData === "" ? qsTr("La que tenía") : modelData
+                    font.family: modelData || Qt.application.font.family
+                    on: editor.now.font === modelData
+                    onClicked: editor.give("font", modelData)
+                }
+            }
+            Row {
+                Label {
+                    width: buttons.width / 3; height: 44
+                    leftPadding: 8
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Entre letras"); font.pixelSize: 14
+                    color: editor.app.inkColor
+                }
+                Repeater {
+                    model: [-0.025, 0, 0.03, 0.06, 0.1]
+                    delegate: Choice {
+                        required property real modelData
+                        required property int index
+                        objectName: "letras-" + index
+                        width: buttons.width * 2 / 15
+                        text: "abc"
+                        font.letterSpacing: modelData * 30  // more than it is, to be told apart
+                        on: Math.abs((editor.now.apart || 0) - modelData) < 0.01
+                        onClicked: editor.give("apart", modelData)
+                        Accessible.name: [qsTr("Juntas"), qsTr("Normal"), qsTr("Un poco separadas"), qsTr("Separadas"), qsTr("Muy separadas")][index]
+                    }
+                }
+            }
+        }
         Row {
-            visible: editor.tray === "family"
+            visible: editor.tray === "family" && editor.own
             Repeater {
                 model: ["sans", "serif", "mono"]
                 delegate: Choice {

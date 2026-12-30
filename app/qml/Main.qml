@@ -115,7 +115,7 @@ ApplicationWindow {
     readonly property var panels: {
         var within = (later, name) => later.panel === null ? [] : [later.panel[name]]
         return [colourPanel, passwordDialog, saveQuestion, coverQuestion, asideDialog, versionsDialog, linkQuestion].concat(
-            [scanScreen, manyPanel, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
+            [scanScreen, manyPanel, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(documents, "blank"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
              tones, voicePanel, newsPanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, translatePanel, filesPanel, printPanel, certificatePanel, signaturesPanel, scalePanel, measuresPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
@@ -2956,7 +2956,7 @@ ApplicationWindow {
     Later { id: outlinePanel; OutlinePanel { app: window; page: pages.currentPage } }
     Later { id: fieldEditor; FieldEditor { app: window } }
     Later { id: signaturePad; SignaturePad { app: window; onKept: window.startPlacing(kind) } }
-    Later { id: documents; Documents { app: window; onChooseAnother: picker.open(); onScanPaper: window.scanPaper(-1); onManyAtOnce: manyPanel.made().ask() } }
+    Later { id: documents; Documents { app: window; onChooseAnother: picker.open(); onScanPaper: window.scanPaper(-1); onManyAtOnce: manyPanel.made().ask(); onStartBlank: (kind) => window.startBlank(kind) } }
     Later {
         id: myData
         MyData {
@@ -2981,6 +2981,12 @@ ApplicationWindow {
     function offer(text, label, what) { notice.offer(text, label, what) }
     function askPage() { goTo.open() }
     function showDocuments() { documents.open() }
+    // A new PDF with one empty sheet, to write on it at once.
+    function startBlank(kind) {
+        var path = reader.pageWork.createBlank(kind, qsTr("Apuntes"))
+        if (path === "") tell(qsTr("No se ha podido crear"))
+        else openKept(path)
+    }
     function openKept(path) { reader.openKept(path) }
     function tell(text, canUndo) { notice.show(text, canUndo === true) }
     function bookmarkHere() {
@@ -5161,11 +5167,18 @@ ApplicationWindow {
     }
 
     // ---- A PDF that asks for its password. ----
+    // The one of another PDF, not to open it: then(password).
+    function askPassword(tried, then) {
+        passwordDialog.made().wrong = tried
+        passwordDialog.made().then = then
+        passwordDialog.open()
+    }
     Connections {
         target: window.reader
         function onPasswordNeeded(name, tried) {
             passwordDialog.made().name = name
             passwordDialog.made().wrong = tried
+            passwordDialog.made().then = null
             passwordDialog.open()
         }
         function onSeveralArrived(urls) { manyPanel.made().receive(urls) }
@@ -5185,6 +5198,7 @@ ApplicationWindow {
             objectName: "passwordDialog"
             property string name
             property bool wrong: false
+            property var then: null
             modal: true
             x: (window.width - width) / 2
             y: window.statusBar + 56
@@ -5199,15 +5213,16 @@ ApplicationWindow {
             }
             onClosed: { passwordField.text = ""; Qt.inputMethod.hide() }
             Timer { id: reportPassword; interval: 400; onTriggered: window.report("abrir-contrasena", unlockButton) }
-            onAccepted: window.reader.unlock(passwordField.text)
+            onAccepted: then ? then(passwordField.text) : window.reader.unlock(passwordField.text)
             Column {
                 width: parent.width
                 spacing: 12
                 Label {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    text: passwordDialogPanel.wrong ? qsTr("Esa contraseña no es. Prueba otra vez con «%1».").arg(passwordDialogPanel.name)
-                                               : qsTr("Escribe la contraseña de «%1».").arg(passwordDialogPanel.name)
+                    text: passwordDialogPanel.then ? (passwordDialogPanel.wrong ? qsTr("Esa contraseña no es. Prueba otra vez.") : qsTr("Escríbela para añadir sus páginas."))
+                        : passwordDialogPanel.wrong ? qsTr("Esa contraseña no es. Prueba otra vez con «%1».").arg(passwordDialogPanel.name)
+                                                    : qsTr("Escribe la contraseña de «%1».").arg(passwordDialogPanel.name)
                     color: passwordDialogPanel.wrong ? (window.night ? "#f2a19a" : "#b3261e") : window.inkColor
                     font.pixelSize: 16
                 }
@@ -5236,7 +5251,7 @@ ApplicationWindow {
                 Button {
                     id: unlockButton
                     objectName: "abrir-contrasena"
-                    text: qsTr("Abrir"); flat: true; focusPolicy: Qt.NoFocus
+                    text: passwordDialogPanel.then ? qsTr("Aceptar") : qsTr("Abrir"); flat: true; focusPolicy: Qt.NoFocus
                     enabled: passwordField.text !== ""
                     DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
                 }

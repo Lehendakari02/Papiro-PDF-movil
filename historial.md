@@ -106,3 +106,5 @@ Una línea por PR.
   uno recibido sin «.pdf» en el nombre se abre igual.
 - PR 27 (30-dic-2026): repaso de velocidad, primera parte: abrir otro PDF, tres veces más rápido en el ordenador, y la app arranca creando un
   tercio de lo de antes. La prueba del emulador mide también lo que tarda cada página y la memoria.
+- PR 27 (30-dic-2026): restos de «Páginas» (tamaño del papel, recortar a mano, textos arriba y abajo, añadir un PDF con contraseña, PDF en blanco) y de «Editar texto»
+  (tipo de letra y separación entre letras). Botón discreto «Apoyar» a Ko-fi. Con el móvil tumbado, «Poner» y el panel de «Lectura» caben enteros.

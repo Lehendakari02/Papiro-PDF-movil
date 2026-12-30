@@ -32,11 +32,26 @@ Papiro no se anuncia hasta entonces. Lo hace la sesión que termine el móvil, c
 `docs/publicacion.md` de Papiro-PDF, apartado «Cuando la versión móvil esté completa» (manda lo que diga allí ese día):
 1. README y descripción de Papiro-PDF: el móvil y su descarga.
 2. AlternativeTo: añadir Android a la ficha. Uptodown: ficha nueva para Android.
-3. Ko-fi y GitHub Sponsors: el texto que dice «Windows, Mac y Linux».
+3. Ko-fi y GitHub Sponsors: el texto que dice «Windows, Mac y Linux». El de Ko-fi lo pega Julen; está preparado aquí debajo.
 4. winget: nada, es solo para Windows.
 5. La identificación que pide Google desde 2027: lo decide Julen.
 
+6. El anuncio: el enlace principal es el de descarga. Ko-fi, como mucho, en una línea al final: «Es gratis; si te sirve, puedes
+   apoyarlo aquí».
+
 Lo que necesite sus cuentas, con él y de una en una.
+
+**Apoyar el proyecto (Julen, 30/12/2026).** En la app, un botón discreto «♡ Apoyar» que abre https://ko-fi.com/papiropdf, como
+en el ordenador: está al final de «Tus documentos». Ningún aviso que salte solo ni funciones de pago. No se abren redes
+sociales ni se usan las plantillas de promoción de Ko-fi. Texto para la página de Ko-fi, cuando el móvil esté publicado:
+
+> Papiro PDF es un editor de PDF gratuito y de código abierto para Windows, Mac, Linux y ahora también Android. Sirve para
+> leer, subrayar, rellenar, firmar y ordenar tus PDF. Sin anuncios, sin cuentas y sin marcas de agua, y tus documentos no
+> salen de tu ordenador ni de tu móvil.
+>
+> Es gratis y lo seguirá siendo, con todas sus funciones para todo el mundo. Si te sirve, puedes apoyarlo aquí. ¡Gracias!
+>
+> Descarga: https://github.com/Lehendakari02/Papiro-PDF
 
 ## Comparado con la 1.4.0 (29-dic-2026)
 
@@ -47,13 +62,13 @@ dibujar, marcadores, lista de lo anotado, modo repaso, ir a un artículo, resume
 perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una copia y compartir.
 
 **Falta, por este orden:**
-1. **Editar texto**: ✅ párrafos, y buscar y reemplazar (PR 20). Falta: elegir el tipo de letra y la separación entre
-   letras y, después, editar páginas escaneadas (necesita el reconocimiento de texto).
+1. **Editar texto**: ✅ párrafos, y buscar y reemplazar (PR 20). Tipo de letra (las del móvil) y separación entre letras
+   ✅ (PR 27). Falta: editar páginas escaneadas.
 2. **Anotar**: ✅ formas, textos, globos, resaltar una zona, y coger lo puesto para moverlo, estirarlo, duplicarlo y cambiar
    su aspecto; subrayado ondulado, comentarios y respuestas, imágenes y enlaces (PR 21).
 3. **Páginas**: ✅ girar, mover (con el dedo o por número), borrar, duplicar, insertar hojas, imágenes u otro PDF, extraer,
-   dividir, recortar los bordes, márgenes, números y marca de agua, partir en dos (PR 22). Falta: PDF en blanco, recortar a
-   mano, cambiar el tamaño, encabezados, e insertar un PDF con contraseña.
+   dividir, recortar los bordes, márgenes, números y marca de agua, partir en dos (PR 22); PDF en blanco para apuntes,
+   recortar a mano, cambiar el tamaño, encabezados y pies, e insertar un PDF con contraseña ✅ (PR 27).
 4. **Leer**: ✅ en voz alta (voces de Android, que no sacan el texto del móvil), solo el texto, desplazamiento automático,
    contar palabras, capas, volver tras un enlace (PR 23). Falta: seguir leyendo con la pantalla apagada (hace falta un
    servicio de Android con su aviso) y marcar desde «Solo el texto». Girar la vista no se hace: el móvil ya se tumba,

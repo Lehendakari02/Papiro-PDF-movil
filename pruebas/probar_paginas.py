@@ -4,6 +4,7 @@
 """
 
 import sys
+from unittest.mock import patch
 
 import pymupdf
 from pantalla import DATA, LOG, ROOT, Screen, check, finish, wait
@@ -164,7 +165,8 @@ check(s.state("pageCount") == 36 and marks.document[0].get_images() and marks.do
 s.shot("p7-puestas")
 work_.addFiles(0, ["file://" + str(ROOT / "pruebas" / "secreto.pdf")], False)
 done()
-check(s.state("pageCount") == 36 and "Aviso: Ese PDF tiene contraseña" in LOG, "uno con contraseña, lo dice")
+check(s.state("pageCount") == 36 and s.item("passwordField") is not None, "uno con contraseña, la pide")
+s.back()
 for _ in range(3):
     marks.undo()
     wait(0.3)
@@ -203,16 +205,77 @@ while marks.canUndo:
     wait(0.1)
 check(order() == list(range(1, 31)) and not marks.changed, "todo se deshace")
 
+# ---- Another paper size, a cut by hand and a PDF with password. ----
+def size(page):
+    with s.reader.lock:
+        rect = marks.document[page].rect
+        return round(rect.width), round(rect.height)
+
+
+s.tap("pagina", 1.0)
+s.tap("paginas-elegir", 0.5)
+pick(0)
+pick(1)
+s.tap("pagina-mas", 0.8)
+s.tap("paginas-tamano", 0.8)
+s.shot("p7-tamano")
+s.tap("paginas-a5", 0.2)
+done()
+check([size(p) for p in range(3)] == [(420, 595), (420, 595), (595, 842)], f"dos páginas, a A5 ({[size(p) for p in range(3)]})")
+s.tap("pagina-mas", 0.8)
+s.tap("paginas-tamano", 0.8)
+s.tap("paginas-a5", 0.2)
+done()
+check(any("No hay nada que cambiar" in one for one in LOG) or not s.reader.pageWork.busy, "otra vez a A5: no cambia nada")
+marks.undo()
+wait(0.3)
+check(size(0) == (595, 842), "y se deshace")
+s.tap("pagina-mas", 0.8)
+s.tap("paginas-recortar-mano", 1.0)
+s.shot("p7-recortar-mano")
+grip = s.middle(s.item("recorte-esquina-0"))
+s.drag([grip + QPoint(4 * i, 5 * i) for i in range(11)])
+wait(0.4)
+s.shot("p7-recortado")
+s.tap("recorte-listo", 0.2)
+done()
+check(size(0)[0] < 580 and size(0)[1] < 820 and size(0) == size(1) and size(2) == (595, 842), f"recortadas a mano las dos ({size(0)})")
+marks.undo()
+wait(0.3)
+secret = DATA / "con-clave.pdf"
+with pymupdf.open() as doc:
+    doc.new_page().insert_text((72, 120), "Hoja 99", fontsize=60)
+    doc.save(secret, encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="hola", owner_pw="hola")
+work_.addFiles(1, [secret.as_uri()], False)
+done()
+check(s.item("passwordField") is not None, "un PDF con contraseña la pide")
+s.write("mal")
+s.tap("abrir-contrasena", 0.3)
+done()
+check(marks.document.page_count == 30, "con otra, no")
+s.shot("p7-contrasena")
+s.write("hola")
+s.tap("abrir-contrasena", 0.3)
+done()
+check(order(0, 3) == [1, 99, 2], f"y con la suya se añade ({order(0, 3)})")
+marks.undo()
+wait(0.3)
+s.back()
+s.back()
+
 # ---- Numbers and a watermark. ----
 s.tap("pagina", 1.0)
 s.tap("paginas-numeros", 0.8)
 s.tap("numero-2", 0.3)
 s.item("marca-texto").setProperty("text", "COPIA")
+s.item("texto-arriba").setProperty("text", "Tema 4")
+s.item("texto-abajo").setProperty("text", "Curso 2027")
 wait(0.4)
 s.shot("p8-numeros")
 s.tap("vestir-poner", 0.2)
 done()
 check("1 / 30" in marks.document[0].get_text() and "COPIA" in marks.document[4].get_text(), "números y marca de agua")
+check("Tema 4" in marks.document[2].get_text() and "Curso 2027" in marks.document[2].get_text(), "y un texto arriba y otro abajo")
 s.tap("paginas-numeros", 0.8)
 s.tap("vestir-quitar", 0.2)
 done()
@@ -248,4 +311,19 @@ s.reader.save()
 wait(6, lambda: not marks.changed)
 with pymupdf.open(work) as saved:
     check([saved[p].get_text().split("\n")[0] for p in range(3)] == ["Hoja 2", "Hoja 3", "Hoja 1"], "y así se guarda")
+
+# ---- A new PDF, empty. ----
+s.tap("abrir", 1.0)
+s.shot("p11-documentos")
+with patch("main.QDesktopServices") as outside:
+    s.tap("apoyar", 0.5)
+check(outside.openUrl.call_args[0][0].toString() == "https://ko-fi.com/papiropdf", "«Apoyar», al final de la lista, abre Ko-fi")
+s.tap("nuevo", 0.8)
+s.shot("p12-nuevo")
+s.back()
+check(not s.seen("nuevo-ruled") and s.seen("nuevo"), "Atrás cierra solo esa hoja")
+s.tap("nuevo", 0.8)
+s.tap("nuevo-ruled", 2.0)
+check(s.reader.name.startswith("Apuntes") and s.reader.marks.document.page_count == 1, f"un PDF nuevo, de rayas ({s.reader.name})")
+s.shot("p13-apuntes")
 finish()

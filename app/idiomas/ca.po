@@ -134,6 +134,14 @@ msgstr "A la dreta"
 msgid "A la izquierda"
 msgstr "A l'esquerra"
 
+#: app/qml/PagesPanel.qml
+msgid "A3, el doble"
+msgstr "A3, el doble"
+
+#: app/qml/PagesPanel.qml
+msgid "A5, la mitad"
+msgstr "A5, la meitat"
+
 #: app/qml/DressDialog.qml
 msgid "Abajo"
 msgstr "A baix"
@@ -161,6 +169,7 @@ msgstr "Obrir o compartir"
 msgid "Abrir un documento"
 msgstr "Obrir un document"
 
+#: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
 msgid "Aceptar"
 msgstr "D'acord"
@@ -237,6 +246,18 @@ msgstr "Anterior"
 #: app/qml/MyData.qml
 msgid "Apellidos"
 msgstr "Cognoms"
+
+#: app/qml/Documents.qml
+msgid "Apoyar"
+msgstr "Donar suport"
+
+#: app/qml/Documents.qml
+msgid "Apoyar el proyecto, en Ko-fi"
+msgstr "Donar suport al projecte, a Ko-fi"
+
+#: app/qml/Main.qml
+msgid "Apuntes"
+msgstr "Apunts"
 
 #: app/qml/SendPanel.qml
 msgid "Apúntala: sin ella nadie puede abrir la copia, tampoco tú."
@@ -442,6 +463,10 @@ msgstr "Canviar l'enllaç"
 msgid "Cambiar el nombre"
 msgstr "Canviar el nom"
 
+#: app/qml/PagesPanel.qml
+msgid "Cambiar el tamaño del papel"
+msgstr "Canvia la mida del paper"
+
 #: app/qml/Main.qml
 msgid "Cambiar por"
 msgstr "Canviar per"
@@ -484,6 +509,10 @@ msgstr "Capes"
 #: app/qml/MyData.qml
 msgid "Cargo del representante"
 msgstr "Càrrec del representant"
+
+#: app/qml/PagesPanel.qml
+msgid "Carta"
+msgstr "Carta"
 
 #: app/qml/Main.qml
 msgid "Casilla"
@@ -543,6 +572,10 @@ msgstr "Comentari esborrat"
 #: app/qml/Conversation.qml
 msgid "Comentario guardado"
 msgstr "Comentari desat"
+
+#: app/qml/PagesPanel.qml
+msgid "Como la primera de ellas"
+msgstr "Com la primera"
 
 #: app/qml/ComparePanel.qml
 msgid "Comparar con otro"
@@ -1109,6 +1142,10 @@ msgid "Entre estos dos idiomas no se puede traducir."
 msgstr "Entre aquests dos idiomes no es pot traduir."
 
 #: app/qml/TextEditor.qml
+msgid "Entre letras"
+msgstr "Entre lletres"
+
+#: app/qml/TextEditor.qml
 msgid "Entre líneas"
 msgstr "Entre línies"
 
@@ -1143,6 +1180,10 @@ msgstr "És una traducció automàtica: per a una cosa important, revisa-la."
 #: app/qml/Main.qml
 msgid "Esa contraseña no es. Prueba otra vez con «%1»."
 msgstr "Aquesta no és la contrasenya. Torna-ho a provar amb «%1»."
+
+#: app/qml/Main.qml
+msgid "Esa contraseña no es. Prueba otra vez."
+msgstr "Aquesta contrasenya no és. Torna-ho a provar."
 
 #: app/qml/Main.qml
 msgid "Esa imagen no se puede leer"
@@ -1224,6 +1265,10 @@ msgstr "Escriure"
 msgid "Escribir aquí"
 msgstr "Escriu aquí"
 
+#: app/qml/Main.qml
+msgid "Escríbela para añadir sus páginas."
+msgstr "Escriu-la per afegir-ne les pàgines."
+
 #: app/qml/PagesPanel.qml
 msgid "Ese archivo no se puede leer"
 msgstr "Aquest fitxer no es pot llegir"
@@ -1266,10 +1311,6 @@ msgstr "Aquest certificat ja no és al mòbil. Tria’n un altre."
 #: app/qml/ComparePanel.qml
 msgid "Ese PDF pide contraseña."
 msgstr "Aquest PDF demana contrasenya."
-
-#: app/qml/PagesPanel.qml
-msgid "Ese PDF tiene contraseña"
-msgstr "Aquest PDF té contrasenya"
 
 #: app/qml/Main.qml
 msgid "Ese texto está inclinado: no se puede cambiar."
@@ -1621,14 +1662,17 @@ msgstr "Full %1 de %2"
 msgid "Hoja añadida"
 msgstr "Full afegit"
 
+#: app/qml/Documents.qml
 #: app/qml/PagesPanel.qml
 msgid "Hoja de cuadros"
 msgstr "Full quadriculat"
 
+#: app/qml/Documents.qml
 #: app/qml/PagesPanel.qml
 msgid "Hoja de rayas"
 msgstr "Full ratllat"
 
+#: app/qml/Documents.qml
 #: app/qml/PagesPanel.qml
 msgid "Hoja en blanco"
 msgstr "Full en blanc"
@@ -1725,6 +1769,10 @@ msgid "Izquierda"
 msgstr "Esquerra"
 
 #: app/qml/TextEditor.qml
+msgid "Juntas"
+msgstr "Juntes"
+
+#: app/qml/TextEditor.qml
 msgid "Justificado"
 msgstr "Justificat"
 
@@ -1751,6 +1799,10 @@ msgstr "La pàgina sense text"
 #: app/qml/ScalePanel.qml
 msgid "La que pone"
 msgstr "La que hi posa"
+
+#: app/qml/TextEditor.qml
+msgid "La que tenía"
+msgstr "La que tenia"
 
 #: app/qml/SeriesPanel.qml
 msgid "La tabla tiene %1 filas. Toca un sitio para cambiar su columna."
@@ -1860,6 +1912,10 @@ msgstr "El que has marcat a «%1» encara no és al PDF."
 #: app/qml/ScalePanel.qml
 msgid "Lo que has medido: %1."
 msgstr "El que has mesurat: %1."
+
+#: app/qml/PagesPanel.qml
+msgid "Lo que hay en la página crece o encoge con ella"
+msgstr "El que hi ha a la pàgina creix o s'encongeix amb ella"
 
 #: app/qml/Main.qml
 msgid "Lo que no has guardado se aparta y lo puedes recuperar."
@@ -2040,6 +2096,10 @@ msgstr "Mogut"
 msgid "Muy grueso"
 msgstr "Molt gruixut"
 
+#: app/qml/TextEditor.qml
+msgid "Muy separadas"
+msgstr "Molt separades"
+
 #: app/qml/PagesPanel.qml
 msgid "Más"
 msgstr "Més"
@@ -2215,6 +2275,10 @@ msgstr "No s’ha pogut comprovar"
 #: app/qml/ConvertPanel.qml
 msgid "No se ha podido convertir."
 msgstr "No s’ha pogut convertir."
+
+#: app/qml/Main.qml
+msgid "No se ha podido crear"
+msgstr "No s'ha pogut crear"
 
 #: app/qml/ScanScreen.qml
 msgid "No se ha podido crear el PDF"
@@ -2451,8 +2515,8 @@ msgid "Número más pequeño"
 msgstr "Número més petit"
 
 #: app/qml/DressDialog.qml
-msgid "Números y marca de agua"
-msgstr "Números i marca d'aigua"
+msgid "Números, textos y marca de agua"
+msgstr "Números, textos i marca d'aigua"
 
 #: app/qml/SendPanel.qml
 msgid "Ocupa %1."
@@ -2584,6 +2648,14 @@ msgstr "Pausa"
 #: app/qml/Main.qml
 msgid "PDF con contraseña"
 msgstr "PDF amb contrasenya"
+
+#: app/qml/Documents.qml
+msgid "PDF en blanco"
+msgstr "PDF en blanc"
+
+#: app/qml/Documents.qml
+msgid "PDF nuevo, para escribir en él"
+msgstr "PDF nou, per escriure-hi"
 
 #: app/qml/ManyPanel.qml
 msgid "PDF/A, para archivar"
@@ -2912,6 +2984,18 @@ msgstr "Reconeixent text: %1 de %2"
 msgid "Recortadas"
 msgstr "Retallades"
 
+#: app/qml/CropDialog.qml
+msgid "Recortar"
+msgstr "Retallar"
+
+#: app/qml/CropDialog.qml
+msgid "Recortar %1 páginas"
+msgstr "Retalla %1 pàgines"
+
+#: app/qml/PagesPanel.qml
+msgid "Recortar a mano"
+msgstr "Retalla a mà"
+
 #: app/qml/PagesPanel.qml
 msgid "Recortar los bordes blancos"
 msgstr "Retalla les vores blanques"
@@ -3099,6 +3183,10 @@ msgstr "Seguretat Social"
 msgid "Sellos e iniciales"
 msgstr "Segells i inicials"
 
+#: app/qml/TextEditor.qml
+msgid "Separadas"
+msgstr "Separades"
+
 #: app/qml/Main.qml
 msgid "Sepia"
 msgstr "Sèpia"
@@ -3225,6 +3313,10 @@ msgstr "Ratllat"
 msgid "Tachar"
 msgstr "Ratllar"
 
+#: app/qml/PagesPanel.qml
+msgid "Tamaño cambiado"
+msgstr "Mida canviada"
+
 #: app/qml/FieldPanel.qml
 msgid "Tamaño de la letra"
 msgstr "Mida de la lletra"
@@ -3288,7 +3380,12 @@ msgstr "Text canviat"
 msgid "Texto de ayuda (opcional)"
 msgstr "Text d’ajuda (opcional)"
 
+#: app/qml/DressDialog.qml
+msgid "Texto en todas las páginas"
+msgstr "Text a totes les pàgines"
+
 #: app/qml/Main.qml
+#: app/qml/PagesPanel.qml
 msgid "Texto puesto"
 msgstr "Text posat"
 
@@ -3455,6 +3552,10 @@ msgstr "Toca'ls en l'ordre en què els vulguis."
 msgid "Un PDF/A no puede llevar contraseña ni adjuntos."
 msgstr "Un PDF/A no pot portar contrasenya ni adjunts."
 
+#: app/qml/TextEditor.qml
+msgid "Un poco separadas"
+msgstr "Una mica separades"
+
 #: app/qml/FieldPanel.qml
 msgid "Una casilla para cada letra (DNI, código postal…)"
 msgstr "Una casella per a cada lletra (DNI, codi postal…)"
@@ -3568,6 +3669,7 @@ msgstr "Versió de Papiro"
 msgid "Vienen dentro de este PDF. Abre solo los de quien te fíes."
 msgstr "Venen dins d’aquest PDF. Obre només els de qui et refiïs."
 
+#: app/qml/CropDialog.qml
 #: app/qml/Main.qml
 #: app/qml/ScanScreen.qml
 msgid "Volver"
