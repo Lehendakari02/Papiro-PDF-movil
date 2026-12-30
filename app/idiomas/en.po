@@ -158,8 +158,8 @@ msgstr "Open or share"
 
 #: app/qml/Documents.qml
 #: app/qml/Main.qml
-msgid "Abrir un PDF"
-msgstr "Open a PDF"
+msgid "Abrir un documento"
+msgstr "Open a document"
 
 #: app/qml/PagesPanel.qml
 msgid "Aceptar"
@@ -262,13 +262,13 @@ msgstr "There is no text to read here: it’s a picture"
 msgid "Aquí ponía: «%1»"
 msgstr "It used to say here: “%1”"
 
+#: app/qml/Documents.qml
+msgid "Aquí sale lo que abras. Elige un PDF, un Word, una foto… con «Abrir un documento», o mándalo desde otra app con «Compartir»."
+msgstr "What you open appears here. Choose a PDF, a Word file, a photo… with “Open a document”, or send it from another app with “Share”."
+
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
 msgstr "Everything you mark, draw or write appears here. To start, hold your finger on a word."
-
-#: app/qml/Documents.qml
-msgid "Aquí salen los PDF que abras. Elige uno con «Abrir un PDF», o mándalo desde otra app con «Compartir»."
-msgstr "The PDFs you open appear here. Choose one with “Open a PDF”, or send it from another app with “Share”."
 
 #: app/qml/FilesPanel.qml
 #: app/qml/Main.qml
@@ -641,6 +641,7 @@ msgid "Contraseña (4 letras o más)"
 msgstr "Password (4 characters or more)"
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Contraseña del certificado"
 msgstr "Certificate password"
 
@@ -1010,6 +1011,7 @@ msgid "Elegir archivo"
 msgstr "Choose file"
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Elegir el archivo (.p12 o .pfx)"
 msgstr "Choose the file (.p12 or .pfx)"
 
@@ -1034,6 +1036,7 @@ msgid "Elegir los archivos"
 msgstr "Choose the files"
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Elegir un certificado"
 msgstr "Choose a certificate"
 
@@ -1146,6 +1149,7 @@ msgid "Esa imagen no se puede leer"
 msgstr "That picture can’t be read"
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Esa no es la contraseña del certificado."
 msgstr "That is not the certificate’s password."
 
@@ -1245,14 +1249,17 @@ msgid "Ese archivo no tiene datos."
 msgstr "That file has no data."
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Ese certificado está caducado, o todavía no vale."
 msgstr "That certificate has expired, or is not valid yet."
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Ese certificado no sirve para firmar."
 msgstr "That certificate cannot be used for signing."
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Ese certificado ya no está en el móvil. Elige otro."
 msgstr "That certificate is no longer on the phone. Choose another."
 
@@ -1273,6 +1280,7 @@ msgid "Ese texto ya no está ahí. Toca el párrafo otra vez."
 msgstr "That text is no longer there. Touch the paragraph again."
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Eso no es un certificado. El archivo acaba en .p12 o .pfx."
 msgstr "That is not a certificate. The file ends in .p12 or .pfx."
 
@@ -1411,6 +1419,7 @@ msgid "Firma sin nombre"
 msgstr "Unnamed signature"
 
 #: app/qml/Main.qml
+#: app/qml/ManyPanel.qml
 msgid "Firmado"
 msgstr "Signed"
 
@@ -1443,6 +1452,10 @@ msgstr "Sign with certificate"
 #: app/qml/Main.qml
 msgid "Firmar y rellenar"
 msgstr "Sign and fill in"
+
+#: app/qml/ManyPanel.qml
+msgid "Firmarlos con mi certificado"
+msgstr "Sign them with my certificate"
 
 #: app/qml/SignaturesPanel.qml
 msgid "Firmas de este PDF"
@@ -2213,6 +2226,7 @@ msgid "No se ha podido descargar. Comprueba la conexión a internet y el espacio
 msgstr "Could not download it. Check your internet connection and the free space."
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "No se ha podido firmar."
 msgstr "It could not be signed."
 
@@ -2261,12 +2275,17 @@ msgid "No se ha podido leer esa foto"
 msgstr "That photo could not be read"
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "No se ha podido leer ese archivo."
 msgstr "That file could not be read."
 
 #: app/qml/NewsPanel.qml
 msgid "No se ha podido mirar. Comprueba la conexión a internet."
 msgstr "Could not check. Check your internet connection."
+
+#: app/qml/Main.qml
+msgid "No se ha podido pasar «%1» a PDF"
+msgstr "“%1” could not be turned into a PDF"
 
 #: app/qml/CertificatePanel.qml
 msgid "No se ha podido pedir el sello de tiempo. Mira si hay internet, o firma sin él."
@@ -2501,6 +2520,10 @@ msgstr "Another colour"
 msgid "Palabra completa"
 msgstr "Whole word"
 
+#: app/qml/Main.qml
+msgid "Papiro no sabe abrir «%1»"
+msgstr "Papiro can't open “%1”"
+
 #: app/qml/SendPanel.qml
 msgid "Para abrirlo"
 msgstr "To open it"
@@ -2545,6 +2568,10 @@ msgstr "Run your finger over it. It works on scanned pages too."
 #: app/qml/Main.qml
 msgid "Pasa el dedo por lo que quieras tapar. Un toque quita la caja."
 msgstr "Drag your finger over what you want to redact. A tap removes the box."
+
+#: app/qml/Main.qml
+msgid "Pasando «%1» a PDF…"
+msgstr "Turning “%1” into a PDF…"
 
 #: app/qml/ManyPanel.qml
 msgid "Pasarlos también a"
@@ -2765,6 +2792,10 @@ msgstr "Make them smaller"
 #: app/qml/LayersPanel.qml
 msgid "Que se abra así"
 msgstr "Open like this"
+
+#: app/qml/ManyPanel.qml
+msgid "Que se vea la firma, al final de la última página"
+msgstr "Show the signature, at the end of the last page"
 
 #: app/qml/SendPanel.qml
 msgid "Quien hizo este PDF lo protegió, y así no se puede."
@@ -3469,6 +3500,7 @@ msgid "Usar otro certificado"
 msgstr "Use another certificate"
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Usar uno instalado en el móvil"
 msgstr "Use one installed on the phone"
 
@@ -3585,10 +3617,6 @@ msgstr "Me"
 #: app/qml/Main.qml
 msgid "«%1» está dañado y no se puede abrir"
 msgstr "“%1” is damaged and cannot be opened"
-
-#: app/qml/Main.qml
-msgid "«%1» no es un PDF"
-msgstr "“%1” is not a PDF"
 
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml

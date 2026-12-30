@@ -65,18 +65,20 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
 7. **Formularios**: ✅ vaciar, sacar y traer sus datos, y rellenar en serie (PR 24), y crear formularios (PR 24).
 8. **Convertir**: ✅ imagen, texto, Word, PowerPoint, Excel, sacar imágenes (PR 25), comparar y adjuntos (PR 25), medir (PR 25) e imprimir (PR 25). Falta: imprimir una página en varias hojas (póster).
 9. **Firma con certificado** ✅ con un archivo .p12 o con uno instalado en el móvil, vista o sin ver, en los huecos que traiga el PDF, con
-   sello de tiempo si se quiere, y **comprobar firmas** (PR 26). Falta: firmar varios de una vez y el DNIe por NFC.
+   sello de tiempo si se quiere, y **comprobar firmas** (PR 26). Falta: el DNIe por NFC.
 10. **Traducir** ✅ una página o lo seleccionado, dentro del móvil, con el mismo motor y los mismos idiomas que el ordenador; cada idioma
     se descarga una vez, cuando se pide (PR 27). Falta: medirlo en un móvil modesto.
 11. **Varios archivos a la vez** ✅ del móvil o de la app: unir, reconocer, numerar seguido, quitar hojas en blanco y datos ocultos, comprimir,
-    PDF/A, contraseña, y pasar a PDF, Word, PowerPoint, Excel, texto o imágenes, todo seguido (PR 27). Falta: firmar varios de una vez.
-12. **Repaso entero de optimización para móviles**, lo último antes de publicar (Julen, 29/12/2026): arranque, memoria, batería,
+    PDF/A, contraseña, y pasar a PDF, Word, PowerPoint, Excel, texto o imágenes, todo seguido (PR 27). También firmarlos todos con el certificado.
+12. **Abrir Word, Excel, PowerPoint, libros y fotos** ✅ desde la app o con «Abrir con» y «Compartir»: se hace un PDF aparte y el original no
+    cambia (PR 27). No hace falta la app de Office. Falta: recibir varios archivos de golpe desde «Compartir».
+13. **Repaso entero de optimización para móviles**, lo último antes de publicar (Julen, 29/12/2026): arranque, memoria, batería,
     tamaño del `.apk` y fluidez, con medidas de antes y después. El del ordenador se hizo para PC y no basta.
 
 **Cambia o se propone otra cosa:**
 - Dos documentos a la vez: en un móvil no caben; se propone pasar de uno a otro con un toque, y lado a lado en tabletas.
 - Traducir: dentro de Papiro, como en el ordenador. Si en un móvil modesto va mal, enseñárselo a Julen con las cifras.
-- Escáner: es la cámara. Abrir Word y Excel sin la app de Office, después de ver cuánto pesa.
+- Escáner: es la cámara.
 - Tinta, lápiz y atajos de teclado: el lápiz, ya; los atajos, solo con teclado conectado.
 
 ## Cifras de rapidez que hay que cumplir

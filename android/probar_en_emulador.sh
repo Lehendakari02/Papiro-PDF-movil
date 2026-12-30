@@ -563,6 +563,15 @@ press abrir-contrasena 4
 desc="y con ella se abre"; check wait_for "Abierto: secreto.pdf" 20
 sleep 3
 shot con-contrasena
+# A Word from another app, made a PDF by itself.
+adb push "$here/../papiro/tests/ejemplos/office/apuntes.doc" /data/local/tmp/apuntes.doc > /dev/null
+adb shell chmod 644 /data/local/tmp/apuntes.doc
+adb shell run-as "$package" cp /data/local/tmp/apuntes.doc files/entrada/apuntes.doc
+adb shell am start -a android.intent.action.VIEW -d "file://$own/apuntes.doc" -t application/msword \
+  --grant-read-uri-permission -p "$package" > /dev/null
+desc="un Word se pasa a PDF"; check wait_for "Pasado a PDF: apuntes.doc" 60
+desc="y se abre"; check wait_for "Abierto: apuntes.pdf" 20
+sleep 3; shot word
 
 # A form: a text, a box to tick, and the signature drawn and put on it.
 adb push "$here/../papiro/tests/ejemplos/formulario.pdf" /data/local/tmp/formulario.pdf > /dev/null
@@ -1035,7 +1044,7 @@ said
 echo "=== registro ==="
 kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
 log
-grep -E "Trozo|Varios:|Traduc|Idioma descargado|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
+grep -E "Trozo|Pasado a PDF|No se puede pasar|Varios:|Traduc|Idioma descargado|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
 echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
 grep -v "extracting" /tmp/registro.txt \
   | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \

@@ -825,6 +825,7 @@ ApplicationWindow {
     }
     Later { id: signaturesPanel; SignaturesPanel { app: window } }
     Later { id: translatePanel; TranslatePanel { app: window } }
+    readonly property bool manyOpened: manyPanel.panel !== null && manyPanel.panel.opened
     Later { id: manyPanel; ManyPanel { app: window } }
     Later { id: comparePanel; ComparePanel { app: window } }
     Later { id: filesPanel; FilesPanel { app: window; onTold: (text) => notice.show(text, false) } }
@@ -2886,8 +2887,9 @@ ApplicationWindow {
     // ---- Abrir: Android's own file chooser (it also reaches Drive and others). ----
     FileDialog {
         id: picker
-        title: qsTr("Abrir un PDF")
-        nameFilters: [qsTr("Documentos PDF (*.pdf)")]
+        // No filter: PDF, Word, Excel, photos… (app/otros.py), and Android
+        // hides what it does not know the kind of.
+        title: qsTr("Abrir un documento")
         onAccepted: window.reader.openUrl(selectedFile.toString())
         onRejected: if (documents.panel && documents.panel.greeting) documents.open()
     }
@@ -5095,8 +5097,10 @@ ApplicationWindow {
             passwordDialog.made().wrong = tried
             passwordDialog.open()
         }
+        function onTurning(name) { notice.show(qsTr("Pasando «%1» a PDF…").arg(name), false) }
         function onOpenFailed(name, why) {
-            notice.show(why === "other" ? qsTr("«%1» no es un PDF").arg(name)
+            notice.show(why === "other" ? qsTr("Papiro no sabe abrir «%1»").arg(name)
+                        : why === "convert" ? qsTr("No se ha podido pasar «%1» a PDF").arg(name)
                         : why === "missing" ? qsTr("No se encuentra «%1»").arg(name)
                         : why === "space" ? qsTr("No queda sitio en el móvil para «%1»").arg(name)
                         : qsTr("«%1» está dañado y no se puede abrir").arg(name), false)

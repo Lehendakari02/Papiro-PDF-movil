@@ -38,6 +38,7 @@ Popup {
     }
     Connections {
         target: panel.work
+        enabled: !panel.app.manyOpened  // «Varios a la vez» asks for it by itself
         function onChanged() {
             if (panel.wantedPlace === "") return
             var at = panel.work.places.findIndex((one) => one.name === panel.wantedPlace)

@@ -131,6 +131,40 @@ s.window.goBack()
 wait(0.4)
 check(not s.popup("manyPanel"), "y acaba por cerrarlo")
 
+# ---- Signing them, with the test certificate. ----
+P12 = ROOT / "papiro" / "tests" / "ejemplos" / "certificado-prueba.p12"
+s.reader.certified.forget()
+begin()
+panel().setProperty("works", [])
+choose("Contrato", "Anexo")
+s.tap("varios-seguir", 0.6)
+tick("firmar")
+check(s.seen("varios-certificado") and not s.item("varios-seguir").property("enabled"), "firmar pide un certificado")
+s.shot("r10-certificado")
+s.reader.certified.takeFile(QUrl.fromLocalFile(str(P12)).toString())
+wait(0.4)
+s.item("varios-secreto").setProperty("text", "no es")
+s.tap("varios-seguir", 0.3)
+check(wait(10, lambda: "contraseña" in panel().property("trouble")), "con otra contraseña, lo dice")
+s.item("varios-secreto").setProperty("text", "prueba")
+wait(0.3)
+s.shot("r11-firmar")
+check(go(), "y con la suya, firma")
+wait(0.4)
+s.shot("r12-firmados")
+check([one["notes"] for one in work.outcomes] == [["firmar"]] * 2, f"los dos ({work.outcomes})")
+from app.core import signature_check  # noqa: E402
+for path in work._made:
+    found = signature_check.check_signatures(path, [], [], None)
+    with pymupdf.open(path) as doc:
+        check(len(found) == 1 and found[0].intact and found[0].page == doc.page_count - 1, f"{path.name}: una firma entera, en la última página")
+check(not s.reader.certified.ready, "y la contraseña no se queda")
+s.window.goBack()
+s.window.goBack()
+s.window.goBack()
+wait(0.4)
+s.reader.certified.forget()
+
 # ---- A photo alone becomes a PDF; stopping. ----
 begin()
 work.add([QUrl.fromLocalFile(str(DATA / "Foto.png")).toString()])

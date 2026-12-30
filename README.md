@@ -47,6 +47,9 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
     ● (se ponen varios seguidos, tocando dónde), la fecha de hoy y las iniciales, en una página o en todas.
     **Mis datos** (`MyData.qml`, con `my_data.py` del ordenador; `mis-datos.json`, solo en la app): «Rellenar con mis
     datos» pone los que pida el formulario, y al tocar un hueco se ofrece el suyo.
+  - **Abrir lo que no es un PDF** (`app/otros.py` y `Opener.receive` en `app/main.py`, con `other_formats.py` del ordenador): Word, Excel,
+    PowerPoint, libros, texto y fotos (HEIC, por Android) se pasan a PDF en un hilo aparte y salen en «Tus documentos». Qué es lo dice
+    el contenido, no el nombre. El mismo archivo abierto otra vez da el mismo PDF, con lo guardado en él.
   - **Varios a la vez** (`app/varios.py` y `ManyPanel.qml`, con `many_files.py` y `combine.py` del ordenador), en «Tus documentos»:
     se eligen por orden, de la app o del móvil (también Word, Excel o fotos), se marca qué hacer y se hace todo seguido sobre copias.
     Lo que sale se deja en Papiro, se comparte (varios archivos de una vez) o se guarda; al cerrar no queda nada más.

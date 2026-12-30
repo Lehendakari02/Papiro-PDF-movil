@@ -87,7 +87,12 @@ RECEIVE = r'''
         if (name == null || name.isEmpty()) name = uri.getLastPathSegment();
         if (name == null || name.isEmpty()) name = "documento.pdf";
         name = name.replaceAll("[/\\\\:*?\"<>|]", "_");
-        if (!name.toLowerCase().endsWith(".pdf")) name += ".pdf";
+        if (name.lastIndexOf('.') < name.length() - 6 || name.lastIndexOf('.') < 1) {
+            // No ending: the one of the kind Android says it is.
+            String ending = android.webkit.MimeTypeMap.getSingleton()
+                .getExtensionFromMimeType(getContentResolver().getType(uri));
+            name += "." + (ending == null ? "pdf" : ending);
+        }
         // Received apart: Python gives it its place, never over a copy with
         // things saved in it (app/documentos.py).
         File folder = new File(new File(getFilesDir(), "documentos"), ".llegando");
@@ -740,7 +745,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "13"
+    version = "14"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False

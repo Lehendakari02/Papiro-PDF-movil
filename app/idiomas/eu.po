@@ -158,8 +158,8 @@ msgstr "Ireki edo partekatu"
 
 #: app/qml/Documents.qml
 #: app/qml/Main.qml
-msgid "Abrir un PDF"
-msgstr "Ireki PDF bat"
+msgid "Abrir un documento"
+msgstr "Ireki dokumentu bat"
 
 #: app/qml/PagesPanel.qml
 msgid "Aceptar"
@@ -262,13 +262,13 @@ msgstr "Hemen ez dago irakurtzeko testurik: irudi bat da"
 msgid "Aquí ponía: «%1»"
 msgstr "Hemen zioen: «%1»"
 
+#: app/qml/Documents.qml
+msgid "Aquí sale lo que abras. Elige un PDF, un Word, una foto… con «Abrir un documento», o mándalo desde otra app con «Compartir»."
+msgstr "Hemen agertzen da irekitzen duzuna. Aukeratu PDF bat, Word bat, argazki bat… «Ireki dokumentu bat» sakatuta, edo bidali beste aplikazio batetik «Partekatu» erabiliz."
+
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
 msgstr "Hemen agertzen da markatzen, marrazten edo idazten duzun guztia. Hasteko, utzi hatza hitz baten gainean."
-
-#: app/qml/Documents.qml
-msgid "Aquí salen los PDF que abras. Elige uno con «Abrir un PDF», o mándalo desde otra app con «Compartir»."
-msgstr "Hemen agertzen dira irekitzen dituzun PDFak. Aukeratu bat «Ireki PDF bat» sakatuta, edo bidali beste aplikazio batetik «Partekatu» erabiliz."
 
 #: app/qml/FilesPanel.qml
 #: app/qml/Main.qml
@@ -641,6 +641,7 @@ msgid "Contraseña (4 letras o más)"
 msgstr "Pasahitza (4 letra edo gehiago)"
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Contraseña del certificado"
 msgstr "Ziurtagiriaren pasahitza"
 
@@ -1010,6 +1011,7 @@ msgid "Elegir archivo"
 msgstr "Aukeratu fitxategia"
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Elegir el archivo (.p12 o .pfx)"
 msgstr "Aukeratu fitxategia (.p12 edo .pfx)"
 
@@ -1034,6 +1036,7 @@ msgid "Elegir los archivos"
 msgstr "Aukeratu fitxategiak"
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Elegir un certificado"
 msgstr "Aukeratu ziurtagiri bat"
 
@@ -1146,6 +1149,7 @@ msgid "Esa imagen no se puede leer"
 msgstr "Irudi hori ezin da irakurri"
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Esa no es la contraseña del certificado."
 msgstr "Hori ez da ziurtagiriaren pasahitza."
 
@@ -1245,14 +1249,17 @@ msgid "Ese archivo no tiene datos."
 msgstr "Fitxategi horrek ez du daturik."
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Ese certificado está caducado, o todavía no vale."
 msgstr "Ziurtagiri hori iraungita dago, edo oraindik ez du balio."
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Ese certificado no sirve para firmar."
 msgstr "Ziurtagiri horrek ez du sinatzeko balio."
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Ese certificado ya no está en el móvil. Elige otro."
 msgstr "Ziurtagiri hori jada ez dago mugikorrean. Aukeratu beste bat."
 
@@ -1273,6 +1280,7 @@ msgid "Ese texto ya no está ahí. Toca el párrafo otra vez."
 msgstr "Testu hori jada ez dago hor. Ukitu paragrafoa berriro."
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Eso no es un certificado. El archivo acaba en .p12 o .pfx."
 msgstr "Hori ez da ziurtagiri bat. Fitxategia .p12 edo .pfx amaieraz doa."
 
@@ -1411,6 +1419,7 @@ msgid "Firma sin nombre"
 msgstr "Izenik gabeko sinadura"
 
 #: app/qml/Main.qml
+#: app/qml/ManyPanel.qml
 msgid "Firmado"
 msgstr "Sinatuta"
 
@@ -1443,6 +1452,10 @@ msgstr "Sinatu ziurtagiriarekin"
 #: app/qml/Main.qml
 msgid "Firmar y rellenar"
 msgstr "Sinatu eta bete"
+
+#: app/qml/ManyPanel.qml
+msgid "Firmarlos con mi certificado"
+msgstr "Nire ziurtagiriarekin sinatu"
 
 #: app/qml/SignaturesPanel.qml
 msgid "Firmas de este PDF"
@@ -2213,6 +2226,7 @@ msgid "No se ha podido descargar. Comprueba la conexión a internet y el espacio
 msgstr "Ezin izan da deskargatu. Egiaztatu interneteko konexioa eta leku librea."
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "No se ha podido firmar."
 msgstr "Ezin izan da sinatu."
 
@@ -2261,12 +2275,17 @@ msgid "No se ha podido leer esa foto"
 msgstr "Ezin izan da argazki hori irakurri"
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "No se ha podido leer ese archivo."
 msgstr "Ezin izan da fitxategi hori irakurri."
 
 #: app/qml/NewsPanel.qml
 msgid "No se ha podido mirar. Comprueba la conexión a internet."
 msgstr "Ezin izan da begiratu. Egiaztatu interneteko konexioa."
+
+#: app/qml/Main.qml
+msgid "No se ha podido pasar «%1» a PDF"
+msgstr "Ezin izan da «%1» PDF bihurtu"
 
 #: app/qml/CertificatePanel.qml
 msgid "No se ha podido pedir el sello de tiempo. Mira si hay internet, o firma sin él."
@@ -2501,6 +2520,10 @@ msgstr "Beste kolore bat"
 msgid "Palabra completa"
 msgstr "Hitz osoa"
 
+#: app/qml/Main.qml
+msgid "Papiro no sabe abrir «%1»"
+msgstr "Papirok ez daki «%1» irekitzen"
+
 #: app/qml/SendPanel.qml
 msgid "Para abrirlo"
 msgstr "Irekitzeko"
@@ -2545,6 +2568,10 @@ msgstr "Pasatu hatza gainetik. Orri eskaneatuetan ere balio du."
 #: app/qml/Main.qml
 msgid "Pasa el dedo por lo que quieras tapar. Un toque quita la caja."
 msgstr "Pasatu hatza estali nahi duzunaren gainetik. Ukitu batek kutxa kentzen du."
+
+#: app/qml/Main.qml
+msgid "Pasando «%1» a PDF…"
+msgstr "«%1» PDF bihurtzen…"
 
 #: app/qml/ManyPanel.qml
 msgid "Pasarlos también a"
@@ -2765,6 +2792,10 @@ msgstr "Txikiagotu"
 #: app/qml/LayersPanel.qml
 msgid "Que se abra así"
 msgstr "Horrela ireki dadila"
+
+#: app/qml/ManyPanel.qml
+msgid "Que se vea la firma, al final de la última página"
+msgstr "Sinadura ikus dadila, azken orriaren amaieran"
 
 #: app/qml/SendPanel.qml
 msgid "Quien hizo este PDF lo protegió, y así no se puede."
@@ -3469,6 +3500,7 @@ msgid "Usar otro certificado"
 msgstr "Erabili beste ziurtagiri bat"
 
 #: app/qml/CertificatePanel.qml
+#: app/qml/ManyPanel.qml
 msgid "Usar uno instalado en el móvil"
 msgstr "Erabili mugikorrean instalatutako bat"
 
@@ -3585,10 +3617,6 @@ msgstr "Ni"
 #: app/qml/Main.qml
 msgid "«%1» está dañado y no se puede abrir"
 msgstr "«%1» hondatuta dago eta ezin da ireki"
-
-#: app/qml/Main.qml
-msgid "«%1» no es un PDF"
-msgstr "«%1» ez da PDF bat"
 
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml

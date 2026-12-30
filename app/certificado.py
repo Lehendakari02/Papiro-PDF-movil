@@ -458,6 +458,13 @@ class Certified(QObject):
             self.signed.emit(str(target))
         self._do("firmar", work, over)
 
+    def forMany(self, seen):
+        """To sign many at once (app/varios.py): seen, in a corner of the last page."""
+        signing = {"signer": self._signer, "how": seen, "png": self._drawn() if seen else None,
+                   "server": DEFAULT_TIMESTAMP_SERVER if self.option("timestamp") else "", "close": self.option("close")}
+        self.lock()  # the password was for these
+        return signing
+
     # ---- What the signatures of the PDF are worth. ----
     @Property("QVariantList", notify=checkedChanged)
     def report(self):

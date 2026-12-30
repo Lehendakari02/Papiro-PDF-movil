@@ -16,12 +16,18 @@ Popup {
     property var chosen: []           // paths, in the order they were touched
     property var works: []            // what to do: the names of app/varios.py
     property bool going: true         // the numbers go on from one to the next
+    readonly property var certified: signing ? app.reader.certified : null
+    readonly property bool signing: works.indexOf("firmar") >= 0
+    readonly property bool haveCertificate: certified !== null && certified.certificate.kind !== undefined
+    property bool signatureSeen: true
+    property bool opening: false      // the certificate: its password was given to go on
     property string trouble: ""
     property bool came: false         // something came out
     readonly property var all: work.added.concat(kept)
     readonly property var asked: chosen.length > 1 ? works : works.filter((w) => w !== "unir")
     readonly property bool toTurn: all.some((d) => chosen.indexOf(d.path) >= 0 && !d.path.toLowerCase().endsWith(".pdf"))  // a Word, a picture: into a PDF
     readonly property bool passwordShort: works.indexOf("contrasena") >= 0 && word.text.length < 4
+    readonly property bool signatureReady: !signing || (haveCertificate && (certified.ready || certified.certificate.kind !== "archivo" || secret.text !== ""))
     readonly property var changes: [["reconocer", qsTr("Reconocer el texto de los escaneados")], ["quitar-en-blanco", qsTr("Quitar las hojas en blanco")],
                                     ["numerar", qsTr("Numerar las páginas")], ["fijar", qsTr("Dejar fijo lo rellenado y las notas")],
                                     ["datos-ocultos", qsTr("Quitar los datos ocultos (autor, fechas…)")], ["comprimir", qsTr("Que pesen menos")],
@@ -32,6 +38,8 @@ Popup {
         var last = work.remembered()
         works = last.works || []
         going = last.continuous !== false
+        signatureSeen = last.visible !== false
+        opening = false; secret.text = ""
         kept = app.reader.documents().map((d) => ({ path: d.path, name: d.name, size: d.size }))
         open()
     }
@@ -47,7 +55,9 @@ Popup {
     function start() {
         Qt.inputMethod.hide()
         trouble = ""
-        work.start(chosen, asked.length ? asked : ["a-pdf"], { password: word.text, continuous: going }, chosen.length > 1 ? qsTr("%1 y %2 más").arg(nameOf(chosen[0])).arg(chosen.length - 1) : nameOf(chosen[0]))
+        if (signing && !certified.ready) { opening = true; certified.unlock(secret.text); return }
+        secret.text = ""
+        work.start(chosen, asked.length ? asked : ["a-pdf"], { password: word.text, continuous: going, visible: signatureSeen }, chosen.length > 1 ? qsTr("%1 y %2 más").arg(nameOf(chosen[0])).arg(chosen.length - 1) : nameOf(chosen[0]))
     }
     // Back: a step, not everything.
     function back() {
@@ -64,8 +74,10 @@ Popup {
             "sin tablas": qsTr("No tiene ninguna tabla."), "sin imágenes": qsTr("No lleva ninguna imagen."),
             "sin texto": qsTr("Es un escaneado sin texto: marca también «Reconocer el texto»."), "nada que hacer": qsTr("No había nada que cambiar.") }
         var notes = {
+            "firmar": qsTr("Firmado"),
             "firma": qsTr("Estaba firmado: en la copia, la firma ya no vale."), "a medias": qsTr("Alguna página escaneada se ha quedado sin texto."),
             "sin letras que leer": qsTr("No se han encontrado letras."), "sin tablas": known["sin tablas"], "sin texto": known["sin texto"], "sin imágenes": known["sin imágenes"] }
+        if (one.result === "sin firmar") return qsTr("No se ha podido firmar.")
         if (one.result !== "hecho") return known[one.result] || known["fallo"]
         return [qsTr("Hecho")].concat(one.notes.map((n) => notes[n]).filter((n) => n)).join(". ")
     }
@@ -80,9 +92,24 @@ Popup {
         }
         function onNotTaken(many) { panel.trouble = many === 1 ? qsTr("Uno de los archivos no se puede leer.") : qsTr("%1 de los archivos no se pueden leer.").arg(many) }
     }
+    Connections {
+        target: panel.certified
+        enabled: panel.opened
+        function onUnlocked() { if (panel.opening) { panel.opening = false; panel.start() } }
+        function onChosen() { panel.trouble = "" }
+        function onFailed(why) {
+            panel.opening = false
+            panel.trouble = why === "password" ? qsTr("Esa no es la contraseña del certificado.")
+                          : why === "notCertificate" ? qsTr("Eso no es un certificado. El archivo acaba en .p12 o .pfx.")
+                          : why === "expired" ? qsTr("Ese certificado está caducado, o todavía no vale.")
+                          : why === "notForSigning" ? qsTr("Ese certificado no sirve para firmar.")
+                          : why === "gone" ? qsTr("Ese certificado ya no está en el móvil. Elige otro.")
+                          : qsTr("No se ha podido leer ese archivo.")
+        }
+    }
     onStepChanged: places.restart()
     onOpened: places.restart()
-    onClosed: { Qt.inputMethod.hide(); work.forget() }
+    onClosed: { Qt.inputMethod.hide(); secret.text = ""; if (signing) certified.lock(); work.forget() }
     Timer {
         id: places
         interval: 400
@@ -299,6 +326,62 @@ Popup {
                         onAccepted: { focus = false; Qt.inputMethod.hide() }
                         onActiveFocusChanged: if (activeFocus) what.contentY = Math.max(0, Math.min(y - 80, what.contentHeight - what.height))
                     }
+                    Task {
+                        objectName: "varios-firmar"
+                        text: qsTr("Firmarlos con mi certificado")
+                        on: panel.signing
+                        onClicked: panel.toggle("firmar")
+                    }
+                    Column {
+                        visible: panel.signing
+                        x: 60
+                        width: parent.width - 80
+                        spacing: 10
+                        Label {
+                            visible: panel.haveCertificate
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: panel.haveCertificate ? panel.certified.certificate.name || panel.certified.certificate.file : ""
+                            font.pixelSize: 15; font.bold: true
+                            color: panel.app.inkColor
+                        }
+                        Way {
+                            objectName: "varios-certificado"
+                            visible: !panel.haveCertificate
+                            strong: false
+                            width: parent.width
+                            text: qsTr("Elegir el archivo (.p12 o .pfx)")
+                            onClicked: { panel.trouble = ""; certificateFile.open() }
+                        }
+                        Way {
+                            visible: !panel.haveCertificate && panel.certified !== null && panel.certified.inPhone
+                            strong: false
+                            width: parent.width
+                            text: qsTr("Usar uno instalado en el móvil")
+                            onClicked: { panel.trouble = ""; panel.certified.takeFromPhone() }
+                        }
+                        TextField {
+                            id: secret
+                            objectName: "varios-secreto"
+                            visible: panel.haveCertificate && !panel.certified.ready && panel.certified.certificate.kind === "archivo"
+                            width: parent.width
+                            font.pixelSize: 16
+                            placeholderText: qsTr("Contraseña del certificado")
+                            onTextEdited: panel.trouble = ""
+                            echoMode: TextInput.Password
+                            inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                            onAccepted: { focus = false; Qt.inputMethod.hide() }
+                            onActiveFocusChanged: if (activeFocus) what.contentY = Math.max(0, Math.min(parent.y - 60, what.contentHeight - what.height))
+                        }
+                    }
+                    Task {
+                        objectName: "varios-firma-vista"
+                        visible: panel.signing
+                        leftPadding: 40
+                        text: qsTr("Que se vea la firma, al final de la última página")
+                        on: panel.signatureSeen
+                        onClicked: panel.signatureSeen = !panel.signatureSeen
+                    }
                     Heading { text: qsTr("Pasarlos también a") }
                     Repeater {
                         model: panel.others
@@ -416,7 +499,7 @@ Popup {
                         visible: panel.step < 2
                         width: panel.step === 0 ? parent.half : inside.width
                         strong: !panel.busy
-                        enabled: panel.busy || (panel.chosen.length > 0 && (panel.step === 0 || ((panel.asked.length > 0 || panel.toTurn) && !panel.passwordShort)))
+                        enabled: panel.busy || (panel.chosen.length > 0 && (panel.step === 0 || ((panel.asked.length > 0 || panel.toTurn) && !panel.passwordShort && panel.signatureReady && !panel.opening)))
                         text: panel.busy ? qsTr("Parar") : panel.step === 0 ? (panel.chosen.length ? qsTr("Seguir (%1)").arg(panel.chosen.length) : qsTr("Seguir")) : qsTr("Empezar")
                         onClicked: {
                             if (panel.busy) panel.work.stop()
@@ -427,6 +510,11 @@ Popup {
                 }
             }
         }
+    }
+    FileDialog {
+        id: certificateFile
+        title: qsTr("Elegir un certificado")
+        onAccepted: panel.certified.takeFile(selectedFile.toString())
     }
     FileDialog {
         id: phone

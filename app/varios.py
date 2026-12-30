@@ -19,6 +19,7 @@ from pathlib import Path
 from PySide6.QtCore import Property, QFile, QFileInfo, QIODevice, QObject, QUrl, Signal, Slot
 
 import leer_letras
+import otros
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from app.core import many_files as many
 from app.core import other_formats
@@ -29,6 +30,7 @@ from leer import awake
 
 SETTING = "varios/tareas"
 JOIN = "unir"
+SIGN = "firmar"
 PIECE = 1 << 20
 
 
@@ -80,6 +82,7 @@ class Many(QObject):
                 with target.open("wb") as copy:
                     while piece := bytes(source.read(PIECE).data()):
                         copy.write(piece)
+                target = otros.readable(target, self.reader._photo_by_android)
                 kind = other_formats.kind_of(target)
                 if kind == other_formats.UNKNOWN:
                     raise CombineError("not a document")
@@ -152,18 +155,20 @@ class Many(QObject):
     @Slot("QVariantList", "QVariantList", "QVariantMap", str)
     def start(self, paths, works, choices, joined):
         """``works``: names of ``many_files`` and «unir», in any order.
-        ``choices``: {"password", "continuous"}; ``joined``: how the one with all of them is called."""
+        ``choices``: {"password", "continuous", "visible" (the signature; its certificate is open already)}; ``joined``: how the one with all of them is called."""
         works, choices = [str(one) for one in works], dict(choices)
         if self._count or not paths:
             return
         self.reader.settings.setValue(SETTING, json.dumps({"works": [w for w in works if w != many.PROTECT],
-                                                           "continuous": bool(choices.get("continuous"))}))
+                                                           "continuous": bool(choices.get("continuous")),
+                                                           "visible": bool(choices.get("visible", True))}))
+        signing = self.reader.certified.forMany(bool(choices.get("visible", True))) if SIGN in works else None
         self._job += 1
         self._letters = leer_letras.Letters() if many.READ in works else None
         self._outcomes, self._made = [], []
         self._show(0, len(paths), "", 0, 0)
         awake(self.folder.parent, True)
-        self._apart.submit(self._work, self._job, [Path(str(p)) for p in paths], works, choices, joined, self._letters)
+        self._apart.submit(self._work, self._job, [Path(str(p)) for p in paths], works, choices, joined, self._letters, signing)
 
     def _show(self, index, count, name, page, pages):
         self._index, self._count, self._name, self._page, self._pages = index, count, name, page, pages
@@ -172,14 +177,14 @@ class Many(QObject):
     @staticmethod
     def _options(works, choices, folder):
         steps = []
-        for work in sorted((w for w in works if w != JOIN), key=many.STEP_ORDER.index):
+        for work in sorted((w for w in works if w not in (JOIN, SIGN)), key=many.STEP_ORDER.index):
             marks = PageMarks(texts=((BOTTOM_CENTER, PAGE),)) if work == many.MARKS else None
             steps.append(many.Options(work, marks=marks, continuous=bool(choices.get("continuous")),
                                       kind="jpg", password=str(choices.get("password") or "")))
         return many.Options(many.STEPS, folder=folder, steps=tuple(steps),
-                            keep_pdf=any(one.work not in (*many.EXPORTS, many.TO_PDF) for one in steps))
+                            keep_pdf=any(one.work not in (*many.EXPORTS, many.TO_PDF) for one in steps) or SIGN in works)
 
-    def _work(self, job, paths, works, choices, joined, letters):
+    def _work(self, job, paths, works, choices, joined, letters, signing):
         started = time.perf_counter()
         told, made = [], []
         kept_place, tempfile.tempdir = tempfile.tempdir, str(self.folder / "medias")
@@ -202,10 +207,12 @@ class Many(QObject):
                 told += bad
                 works = [work for work in works if work != JOIN]
                 paths = [] if one is None else [one]
-                if one is not None and not works:
+                if one is not None and not set(works) - {SIGN}:
                     made.append(one.replace(out / one.name))
                     told.insert(0, self._told(joined, many.DONE, files=1))
                     paths = []
+            if works == [SIGN]:  # nothing else to do to them, but a Word or a picture becomes a PDF
+                works = [many.TO_PDF, SIGN]
             options = self._options(works, choices, out)
             with reading:
                 for index, path in enumerate(paths):
@@ -218,6 +225,8 @@ class Many(QObject):
                     told.append(self._told(path.stem, outcome.result, outcome.notes, len(outcome.targets), outcome.failed_at,
                                            many.TO_PDF in works and path.suffix.lower() != ".pdf"))
                     options = many.going_on(options, outcome)
+            if signing is not None:
+                made, told = self._signed(made, told, signing, str(choices.get("password") or "") if many.PROTECT in works else None, going)
         except many.Stopped:
             print("Varios: parado", flush=True)
         except Exception as error:  # said, never a dead screen
@@ -238,6 +247,35 @@ class Many(QObject):
             print(f"Varios: hechos {len(made)} archivos de {len(told)} en {time.perf_counter() - started:.2f} s", flush=True)
             self.finished.emit(bool(made))
         self._in_screen.emit(over)
+
+    @staticmethod
+    def _signed(made, told, signing, password, going):
+        """The PDF that came out, signed, in the place of those that were not."""
+        from app.core import batch_signing
+
+        pdfs = [path for path in made if path.suffix.lower() == ".pdf"]
+
+        def next_one(done, path):
+            going(min(done, len(pdfs) - 1), path.stem)
+            return True
+        how = signing["how"]
+        results = batch_signing.sign_many(pdfs, signing["signer"], how and batch_signing.Placement(), signing["png"], signing["server"],
+                                          lambda: False, next_one, {path: password for path in pdfs} if password else None, signing["close"])
+        by_name = {one["name"]: one for one in told}
+        for result in results:
+            row = by_name.get(result.source.stem)
+            if result.result == batch_signing.SIGNED:
+                result.target.replace(result.source)  # with its own name: it is a copy already
+                if row and row["result"] == many.NOTHING:
+                    row["result"] = many.DONE
+                if row:  # the old one went, but this one is good
+                    row["notes"] = [note for note in row["notes"] if note != many.UNSIGNED] + [SIGN]
+            else:
+                print(f"Varios: sin firmar: {result.result}: {result.details}", flush=True)
+                made = [path for path in made if path != result.source]
+                if row:
+                    row.update(result="sin firmar", files=row["files"] - 1)
+        return made, told
 
     @staticmethod
     def _told(name, result, notes=(), files=0, failed_at="", changed=False):
