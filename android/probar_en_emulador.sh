@@ -745,8 +745,7 @@ press pagina-girar 5
 desc="las páginas elegidas se giran"; check wait_for "Páginas: giradas" 20
 press deshacer-aviso 4
 desc="y «Deshacer» las devuelve"; check wait_for "Páginas ahora: 520" 10
-adb shell input keyevent KEYCODE_BACK; sleep 2  # nothing chosen
-adb shell input keyevent KEYCODE_BACK; sleep 2  # and out of the panel
+adb shell input keyevent KEYCODE_BACK; sleep 2  # out of the panel (Deshacer left nothing chosen: another would leave the app)
 # Leer: aloud, with Android's own voices (the image of the emulator brings
 # Google's), and only the text.
 press aspecto 4
