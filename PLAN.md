@@ -26,32 +26,18 @@
 - Google pedirá desde 2027 identificarse a quien publique apps, también fuera de su tienda (Papiro-PDF, `PLAN.md`, notas de
   R.5): tenerlo en cuenta; todavía no hay que hacer nada.
 
-### Cuando esté completa (encargo de Julen, 29/12/2026)
+### Cuando esté completa (Julen, 30/12/2026; sustituye al encargo del 29)
 
-Papiro no se anuncia hasta entonces. Lo hace la sesión que termine el móvil, con Papiro-PDF también abierto, siguiendo
-`docs/publicacion.md` de Papiro-PDF, apartado «Cuando la versión móvil esté completa» (manda lo que diga allí ese día):
-1. README y descripción de Papiro-PDF: el móvil y su descarga.
-2. AlternativeTo: añadir Android a la ficha. Uptodown: ficha nueva para Android.
-3. Ko-fi y GitHub Sponsors: el texto que dice «Windows, Mac y Linux». El de Ko-fi lo pega Julen; está preparado aquí debajo.
-4. winget: nada, es solo para Windows.
-5. La identificación que pide Google desde 2027: lo decide Julen.
+Este repositorio termina solo la versión de Android:
+1. La app completa y optimizada, y su `.apk` publicado en las Releases de aquí.
+2. Un resumen para llevar al proyecto de Papiro PDF de ordenador: enlace de descarga, versión, Android mínimo, qué hace y qué no
+   frente a la de ordenador, capturas y cómo se instala.
+3. El cierre de sesión.
 
-6. El anuncio: el enlace principal es el de descarga. Ko-fi, como mucho, en una línea al final: «Es gratis; si te sirve, puedes
-   apoyarlo aquí».
+Lo demás (el repositorio de ordenador, Uptodown, AlternativeTo, Ko-fi, Sponsors y el anuncio) se hace allí, no desde aquí.
 
-Lo que necesite sus cuentas, con él y de una en una.
-
-**Apoyar el proyecto (Julen, 30/12/2026).** En la app, un botón discreto «♡ Apoyar» que abre https://ko-fi.com/papiropdf, como
-en el ordenador: está al final de «Tus documentos». Ningún aviso que salte solo ni funciones de pago. No se abren redes
-sociales ni se usan las plantillas de promoción de Ko-fi. Texto para la página de Ko-fi, cuando el móvil esté publicado:
-
-> Papiro PDF es un editor de PDF gratuito y de código abierto para Windows, Mac, Linux y ahora también Android. Sirve para
-> leer, subrayar, rellenar, firmar y ordenar tus PDF. Sin anuncios, sin cuentas y sin marcas de agua, y tus documentos no
-> salen de tu ordenador ni de tu móvil.
->
-> Es gratis y lo seguirá siendo, con todas sus funciones para todo el mundo. Si te sirve, puedes apoyarlo aquí. ¡Gracias!
->
-> Descarga: https://github.com/Lehendakari02/Papiro-PDF
+**Apoyar el proyecto.** En la app, un botón discreto «♡ Apoyar» que abre https://ko-fi.com/papiropdf, como en el ordenador: está al
+final de «Tus documentos». Ningún aviso que salte solo ni funciones de pago.
 
 ## Comparado con la 1.4.0 (29-dic-2026)
 
