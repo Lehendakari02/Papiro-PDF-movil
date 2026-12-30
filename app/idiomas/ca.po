@@ -147,6 +147,7 @@ msgid "Abierto ahora"
 msgstr "Obert ara"
 
 #: app/qml/ComparePanel.qml
+#: app/qml/Documents.qml
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
 msgid "Abrir"
@@ -156,7 +157,6 @@ msgstr "Obrir"
 msgid "Abrir o compartir"
 msgstr "Obrir o compartir"
 
-#: app/qml/Documents.qml
 #: app/qml/Main.qml
 msgid "Abrir un documento"
 msgstr "Obrir un document"
@@ -263,8 +263,8 @@ msgid "Aquí ponía: «%1»"
 msgstr "Aquí deia: «%1»"
 
 #: app/qml/Documents.qml
-msgid "Aquí sale lo que abras. Elige un PDF, un Word, una foto… con «Abrir un documento», o mándalo desde otra app con «Compartir»."
-msgstr "Aquí surt el que obris. Tria un PDF, un Word, una foto… amb «Obre un document», o envia-ho des d'una altra aplicació amb «Comparteix»."
+msgid "Aquí sale lo que abras. Elige un PDF, un Word, una foto… con «Abrir», o mándalo desde otra app con «Compartir»."
+msgstr "Aquí surt el que obris. Tria un PDF, un Word, una foto… amb «Obrir», o envia-ho des d'una altra aplicació amb «Comparteix»."
 
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."

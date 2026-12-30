@@ -147,6 +147,7 @@ msgid "Abierto ahora"
 msgstr "Orain irekita"
 
 #: app/qml/ComparePanel.qml
+#: app/qml/Documents.qml
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
 msgid "Abrir"
@@ -156,7 +157,6 @@ msgstr "Ireki"
 msgid "Abrir o compartir"
 msgstr "Ireki edo partekatu"
 
-#: app/qml/Documents.qml
 #: app/qml/Main.qml
 msgid "Abrir un documento"
 msgstr "Ireki dokumentu bat"
@@ -263,8 +263,8 @@ msgid "Aquí ponía: «%1»"
 msgstr "Hemen zioen: «%1»"
 
 #: app/qml/Documents.qml
-msgid "Aquí sale lo que abras. Elige un PDF, un Word, una foto… con «Abrir un documento», o mándalo desde otra app con «Compartir»."
-msgstr "Hemen agertzen da irekitzen duzuna. Aukeratu PDF bat, Word bat, argazki bat… «Ireki dokumentu bat» sakatuta, edo bidali beste aplikazio batetik «Partekatu» erabiliz."
+msgid "Aquí sale lo que abras. Elige un PDF, un Word, una foto… con «Abrir», o mándalo desde otra app con «Compartir»."
+msgstr "Hemen agertzen da irekitzen duzuna. Aukeratu PDF bat, Word bat, argazki bat… «Ireki» sakatuta, edo bidali beste aplikazio batetik «Partekatu» erabiliz."
 
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."

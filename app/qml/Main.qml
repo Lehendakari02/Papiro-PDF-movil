@@ -724,7 +724,7 @@ ApplicationWindow {
         if (covers.length > 0) { coverQuestion.open(); return }
         stopDrawing()
     }
-    Dialog {
+    AskDialog {
         id: coverQuestion
         objectName: "coverQuestion"
         parent: Overlay.overlay
@@ -3927,9 +3927,11 @@ ApplicationWindow {
                     onClicked: window.askColour(window.zoneColour, (c) => window.markSelection("highlight", c))
                 }
             }
-            Row {
+            // On a narrow phone, in two lines: seven names do not fit in one.
+            Grid {
                 id: selButtons
-                readonly property int buttons: 7
+                readonly property int buttons: width / 7 < 53 ? 4 : 7
+                columns: buttons
                 width: window.selSlot * 6
                 BarButton {
                     objectName: "subrayar"

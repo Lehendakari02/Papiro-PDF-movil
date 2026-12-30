@@ -59,6 +59,7 @@ Popup {
         }
         Label {
             anchors { left: closeButton.right; right: manyButton.left; verticalCenter: closeButton.verticalCenter }
+            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 13
             elide: Text.ElideRight
             text: qsTr("Tus documentos")
             font.pixelSize: 18
@@ -144,7 +145,7 @@ Popup {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 24 }
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
-            text: qsTr("Aquí sale lo que abras. Elige un PDF, un Word, una foto… con «Abrir un documento», o mándalo desde otra app con «Compartir».")
+            text: qsTr("Aquí sale lo que abras. Elige un PDF, un Word, una foto… con «Abrir», o mándalo desde otra app con «Compartir».")
             font.pixelSize: 16
             color: documents.app.mutedColor
         }
@@ -207,7 +208,7 @@ Popup {
                 id: anotherButton
                 objectName: "abrir-otro"
                 width: (ways.room - ways.spacing) * 0.58
-                text: qsTr("Abrir un documento")
+                text: qsTr("Abrir")
                 onClicked: { documents.close(); documents.chooseAnother() }
             }
         }
