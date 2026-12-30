@@ -1036,8 +1036,21 @@ desc="instalada con una clave"; check adb install /tmp/una.apk
 desc="la misma clave se pone encima"; check adb install -r /tmp/una.apk
 desc="otra clave, no"; check refused adb install -r /tmp/otra.apk
 
+# Reading fast: how long the pages take, and how much memory.
+adb shell am start -a android.intent.action.VIEW -d "file://$own/largo.pdf" -t application/pdf \
+  --grant-read-uri-permission -p "$package" > /dev/null
+sleep 8
+for i in 1 2 3 4 5 6 7 8; do adb shell input swipe $((width / 2)) $((height * 3 / 4)) $((width / 2)) $((height / 4)) 120; sleep 0.4; done
+sleep 2
+memory="Memoria leyendo 520 páginas: $(adb shell dumpsys meminfo "$package" | grep -m1 -E "TOTAL( PSS)?:?" | grep -oE '[0-9]+' | head -1) KB"
+
 echo "=== tiempos ==="
-log; grep -E "Traducido:|Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
+log; grep -E "Traducido:|Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo|Memoria" /tmp/registro.txt
+echo "$memory"
+for what in "Dibujada la página" "Trozo de la página"; do  # how long the reader waits
+  grep "$what" /tmp/registro.txt | sed 's/.* en \([0-9.]*\) s.*/\1/' | sort -n | awk -v what="$what" \
+    '{t[NR]=$1} END {if (NR) printf "%s: %d veces, la mitad en menos de %s s, 9 de cada 10 en menos de %s, la que más %s\n", what, NR, t[int((NR+1)/2)], t[int(NR*0.9+0.5)], t[NR]}'
+done
 
 trap - EXIT
 said

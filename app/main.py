@@ -199,6 +199,8 @@ class PageImages(QQuickImageProvider):
         if kind == "tile":
             print(f"Trozo de la página {int(number) + 1}: {image.width()}x{image.height()} "
                   f"en {time.perf_counter() - started:.2f} s", flush=True)
+        else:
+            print(f"Dibujada la página {int(number) + 1}: {image.width()} de ancho en {time.perf_counter() - started:.2f} s", flush=True)
         return image
 
 
@@ -1243,6 +1245,7 @@ class Opener(QObject):
         super().__init__()
         self.engine = None
         self.welcome = False
+        self.closing = []     # screens of PDF left, on their way out
         self.asking = None    # the PDF waiting for its password
         self.failed = None    # (name, why) of one that could not be opened with no screen yet
         self.passwords = {}   # path -> password, only while the app is open
@@ -1424,10 +1427,8 @@ class Opener(QObject):
             last.sync()  # now: Android may close the app by force at any moment
         print(f"Abierto: {path.name}", flush=True)
         if old is not None:
-            old.reader.stop()
-            for window in old.rootObjects():
-                window.close()
-            old.deleteLater()
+            self.closing.append(old)  # its reader, alive till its screen is gone
+            old.close(lambda: self.closing.remove(old))
         return True
 
 
@@ -1492,31 +1493,74 @@ def open_document(path, password=None):
     return document
 
 
+class Pages(QQuickImageProvider):
+    """The pages of the PDF on the screen, whichever it is now: the engine
+    is the same for all of them (see ``Shown``)."""
+
+    now = None
+
+    def __init__(self):
+        super().__init__(QQuickImageProvider.ImageType.Image)
+
+    def requestImage(self, image_id, size, requested_size):
+        return self.now.requestImage(image_id, size, requested_size)
+
+
+class Shown:
+    """The screen of one PDF. All of them come from one engine, that reads the
+    screen's files only once: opening another PDF costs half as much."""
+
+    engine = pages = None
+
+    def __init__(self, reader):
+        cls = Shown
+        if cls.engine is None:
+            cls.engine = QQmlApplicationEngine()
+            cls.pages = Pages()
+            cls.engine.addImageProvider("pdf", cls.pages)
+            step("motor")
+        self.reader = reader  # alive as long as the screen
+        cls.pages.now = reader.images
+        before = len(cls.engine.rootObjects())
+        cls.engine.setInitialProperties({"reader": reader})
+        cls.engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
+        made = cls.engine.rootObjects()[before:]
+        self.window = made[0] if made else None
+        if made:
+            self.back = BackKey(self.window)
+            self.window.installEventFilter(self.back)
+
+    def rootObjects(self):
+        return [self.window] if self.window is not None else []
+
+    def retranslate(self):
+        self.engine.retranslate()
+
+    def close(self, gone):
+        """``gone`` is called when nothing of it is left."""
+        self.reader.stop()
+        self.window.close()
+        self.window.destroyed.connect(gone)
+        self.window.deleteLater()
+
+
 def load(path, opener=None, password=None):
-    """Opens the PDF and the reading screen; returns the QML engine."""
+    """Opens the PDF and the reading screen; returns it (``Shown``)."""
     # Material, Android's own look, also when testing on the computer.
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Material")
     document = open_document(path, password)
     step("abrir el PDF")
-    engine = QQmlApplicationEngine()
-    step("motor")
     lock = threading.RLock()
     images = PageImages(document, lock)
-    engine.addImageProvider("pdf", images)
     reader = Reader(document, path, opener, lock, password if document.is_encrypted or password else None)
     reader.images = images
     dark_system_bars(reader.tone)
     step("lector")
-    engine.setInitialProperties({"reader": reader})
-    engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
+    shown = Shown(reader)
     step("pantalla")
-    reader.engine = engine
+    reader.engine = Shown.engine
     reader.created_screen = time.perf_counter()
-    engine.reader = reader  # keeps it alive as long as the screen
-    for window in engine.rootObjects():
-        engine.back = BackKey(window)
-        window.installEventFilter(engine.back)
-    return engine
+    return shown
 
 
 def main(argv):

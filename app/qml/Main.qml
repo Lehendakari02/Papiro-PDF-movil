@@ -199,34 +199,25 @@ ApplicationWindow {
         var p = item.mapToItem(null, item.width / 2, item.height / 2)
         reader.log("Sitio " + name + " " + Math.round(p.x * dpr) + " " + Math.round(p.y * dpr))
     }
+    // Once the PDF is there and nothing moves, what is used most is made
+    // ready, one thing at a time: its first touch is not a slow one.
+    Timer {
+        property int next: 0
+        readonly property var often: [docMenu, tones, drawTools, toolTray]
+        interval: 700; repeat: true
+        running: next < often.length && !pages.moving && !pinch.active
+        onTriggered: often[next++].made()
+    }
     Timer {
         id: reportBars
         objectName: "reportBars"
         interval: 1500
         onTriggered: {
-            for (var i = 0; i < tools.children.length; i++)
-                window.report(tools.children[i].objectName, tools.children[i])
-            for (i = 0; i < drawTools.children.length; i++)
-                window.report(drawTools.children[i].objectName, drawTools.children[i])
-            for (i = 0; i < coverTools.children.length; i++)
-                window.report(coverTools.children[i].objectName, coverTools.children[i])
-            for (i = 0; i < compareTools.children.length; i++)
-                window.report(compareTools.children[i].objectName, compareTools.children[i])
-            for (i = 0; i < measureTools.children.length; i++)
-                window.report(measureTools.children[i].objectName, measureTools.children[i])
-            for (i = 0; i < designTools.children.length; i++)
-                window.report(designTools.children[i].objectName, designTools.children[i])
-            for (i = 0; i < cornerTools.children.length; i++)
-                window.report(cornerTools.children[i].objectName, cornerTools.children[i])
-            for (i = 0; i < signTools.children.length; i++)
-                window.report(signTools.children[i].objectName, signTools.children[i])
-            for (i = 0; i < editTools.children.length; i++)
-                window.report(editTools.children[i].objectName, editTools.children[i])
-            for (i = 0; i < moveTools.children.length; i++)
-                window.report(moveTools.children[i].objectName, moveTools.children[i])
-            for (i = 0; i < reviewTools.children.length; i++)
-                window.report(reviewTools.children[i].objectName, reviewTools.children[i])
-            ;[voiceTools, scrollTools, textTools].forEach((row) => Array.from(row.children).forEach((one) => window.report(one.objectName, one)))
+            var i
+            ;[tools, drawTools.row, coverTools.row, compareTools.row, measureTools.row, designTools.row, cornerTools.row, signTools.row,
+              editTools.row, moveTools.row, reviewTools.row, voiceTools.row, scrollTools.row, textTools.row].forEach((row) => {
+                if (row) Array.from(row.children).forEach((one) => window.report(one.objectName, one))
+            })
             window.report("firma-esquina", stampCorner)
             var sheet = window.hasForm ? pages.itemAtIndex(pages.currentPage) : null
             for (i = 0; sheet && i < sheet.children.length; i++)
@@ -724,33 +715,36 @@ ApplicationWindow {
         if (covers.length > 0) { coverQuestion.open(); return }
         stopDrawing()
     }
-    AskDialog {
+    Later {
         id: coverQuestion
-        objectName: "coverQuestion"
-        parent: Overlay.overlay
-        modal: true
-        x: (window.width - width) / 2; y: (window.height - height) / 2
-        width: Math.min(window.width - 32, 420)
-        title: qsTr("Aún no se ha tapado")
-        background: Rectangle { color: window.barColor; radius: 16 }
-        contentItem: Label {
-            wrapMode: Text.WordWrap
-            font.pixelSize: 16
-            color: window.inkColor
-            text: qsTr("Las cajas solo están marcadas: lo que hay debajo sigue en el PDF hasta que pulses «Tapar».")
-        }
-        footer: DialogButtonBox {
-            Button {
-                objectName: "tapar-salir"
-                text: qsTr("Salir sin tapar"); flat: true; focusPolicy: Qt.NoFocus
-                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
-                onClicked: window.stopDrawing()
+        AskDialog {
+            id: coverQuestionPanel
+            objectName: "coverQuestion"
+            parent: Overlay.overlay
+            modal: true
+            x: (window.width - width) / 2; y: (window.height - height) / 2
+            width: Math.min(window.width - 32, 420)
+            title: qsTr("Aún no se ha tapado")
+            background: Rectangle { color: window.barColor; radius: 16 }
+            contentItem: Label {
+                wrapMode: Text.WordWrap
+                font.pixelSize: 16
+                color: window.inkColor
+                text: qsTr("Las cajas solo están marcadas: lo que hay debajo sigue en el PDF hasta que pulses «Tapar».")
             }
-            Button {
-                objectName: "tapar-si"
-                text: qsTr("Tapar"); flat: true; focusPolicy: Qt.NoFocus
-                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
-                onClicked: window.reader.covering.cover(window.covers)
+            footer: DialogButtonBox {
+                Button {
+                    objectName: "tapar-salir"
+                    text: qsTr("Salir sin tapar"); flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                    onClicked: window.stopDrawing()
+                }
+                Button {
+                    objectName: "tapar-si"
+                    text: qsTr("Tapar"); flat: true; focusPolicy: Qt.NoFocus
+                    DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                    onClicked: window.reader.covering.cover(window.covers)
+                }
             }
         }
     }
@@ -2241,495 +2235,552 @@ ApplicationWindow {
             }
         }
         // Firmar: what to do with the signature being placed.
-        Row {
+        LaterRow {
             id: signTools
-            x: window.safeLeft + 4
-            width: parent.width - window.safeLeft - window.safeRight - 8
-            height: 64
-            visible: window.signing
-            readonly property real cell: width / 3
-            ToolButton {
-                objectName: "firma-cancelar"
-                width: parent.cell; height: parent.height
-                text: window.placingMark ? qsTr("Listo") : qsTr("Cancelar")
-                font.pixelSize: 15; font.capitalization: Font.MixedCase
-                onClicked: { if (window.placing === "certificado") window.reader.certified.lock(); window.placing = "" }
-            }
-            ToolButton {
-                objectName: "firma-otra"
-                width: parent.cell; height: parent.height
-                text: window.placing === "firma" ? qsTr("Otra firma")
-                      : window.placing === "iniciales" ? qsTr("En todas") : qsTr("Cambiar")
-                font.pixelSize: 15; font.capitalization: Font.MixedCase
-                onClicked: {
-                    if (window.placing === "iniciales") { window.putStamp(true); return }
-                    if (window.placing === "certificado") { window.placing = ""; certificatePanel.panel.again(); return }
-                    var signature = window.placing === "firma"
-                    window.placing = ""
-                    if (signature) window.drawSignature("firma")
-                    else stampMenu.open()
+            on: window.signing
+            Row {
+                id: signToolsRow
+                x: window.safeLeft + 4
+                width: parent.width - window.safeLeft - window.safeRight - 8
+                height: 64
+                visible: window.signing
+                readonly property real cell: width / 3
+                ToolButton {
+                    objectName: "firma-cancelar"
+                    width: parent.cell; height: parent.height
+                    text: window.placingMark ? qsTr("Listo") : qsTr("Cancelar")
+                    font.pixelSize: 15; font.capitalization: Font.MixedCase
+                    onClicked: { if (window.placing === "certificado") window.reader.certified.lock(); window.placing = "" }
                 }
-            }
-            ToolButton {
-                objectName: "firma-poner"
-                width: parent.cell; height: parent.height
-                text: window.placing !== "certificado" ? qsTr("Poner aquí") : window.certifying ? qsTr("Firmando…") : qsTr("Firmar aquí")
-                font.pixelSize: 15; font.bold: true; font.capitalization: Font.MixedCase
-                Material.foreground: Material.accent
-                enabled: stamp.visible && !window.certifying
-                onClicked: window.putStamp(false)
+                ToolButton {
+                    objectName: "firma-otra"
+                    width: parent.cell; height: parent.height
+                    text: window.placing === "firma" ? qsTr("Otra firma")
+                          : window.placing === "iniciales" ? qsTr("En todas") : qsTr("Cambiar")
+                    font.pixelSize: 15; font.capitalization: Font.MixedCase
+                    onClicked: {
+                        if (window.placing === "iniciales") { window.putStamp(true); return }
+                        if (window.placing === "certificado") { window.placing = ""; certificatePanel.panel.again(); return }
+                        var signature = window.placing === "firma"
+                        window.placing = ""
+                        if (signature) window.drawSignature("firma")
+                        else stampMenu.open()
+                    }
+                }
+                ToolButton {
+                    objectName: "firma-poner"
+                    width: parent.cell; height: parent.height
+                    text: window.placing !== "certificado" ? qsTr("Poner aquí") : window.certifying ? qsTr("Firmando…") : qsTr("Firmar aquí")
+                    font.pixelSize: 15; font.bold: true; font.capitalization: Font.MixedCase
+                    Material.foreground: Material.accent
+                    enabled: stamp.visible && !window.certifying
+                    onClicked: window.putStamp(false)
+                }
             }
         }
         // Tapar datos.
-        Row {
+        LaterRow {
             id: coverTools
-            readonly property int buttons: 4
-            x: window.safeLeft
-            width: parent.width - window.safeLeft - window.safeRight
-            height: 64
-            visible: window.covering
-            BarButton {
-                objectName: "tapar-buscar"
-                iconPath: window.icons.search; label: qsTr("Buscar datos")
-                onClicked: coverFind.made().begin()
-            }
-            BarButton {
-                objectName: "tapar-deshacer"
-                iconPath: window.icons.undo; label: qsTr("Deshacer")
-                enabled: window.covers.length > 0 || window.marks.canUndo
-                opacity: enabled ? 1 : 0.4
-                onClicked: if (window.covers.length > 0) window.covers = window.covers.slice(0, -1); else window.marks.undo()
-            }
-            BarButton {
-                objectName: "tapar-ya"
-                iconPath: "M4 7h16v10H4z"; iconFill: "M4 7h16v10H4z"
-                label: window.covers.length > 0 ? qsTr("Tapar (%1)").arg(window.covers.length) : qsTr("Tapar")
-                enabled: window.covers.length > 0 && !window.reader.pageWork.busy
-                opacity: enabled ? 1 : 0.4
-                onClicked: window.reader.covering.cover(window.covers)
-            }
-            BarButton {
-                objectName: "tapar-listo"
-                iconPath: window.icons.done; label: qsTr("Listo")
-                onClicked: window.leaveCovering()
+            on: window.covering
+            Row {
+                id: coverToolsRow
+                readonly property int buttons: 4
+                x: window.safeLeft
+                width: parent.width - window.safeLeft - window.safeRight
+                height: 64
+                visible: window.covering
+                BarButton {
+                    objectName: "tapar-buscar"
+                    iconPath: window.icons.search; label: qsTr("Buscar datos")
+                    onClicked: coverFind.made().begin()
+                }
+                BarButton {
+                    objectName: "tapar-deshacer"
+                    iconPath: window.icons.undo; label: qsTr("Deshacer")
+                    enabled: window.covers.length > 0 || window.marks.canUndo
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: if (window.covers.length > 0) window.covers = window.covers.slice(0, -1); else window.marks.undo()
+                }
+                BarButton {
+                    objectName: "tapar-ya"
+                    iconPath: "M4 7h16v10H4z"; iconFill: "M4 7h16v10H4z"
+                    label: window.covers.length > 0 ? qsTr("Tapar (%1)").arg(window.covers.length) : qsTr("Tapar")
+                    enabled: window.covers.length > 0 && !window.reader.pageWork.busy
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: window.reader.covering.cover(window.covers)
+                }
+                BarButton {
+                    objectName: "tapar-listo"
+                    iconPath: window.icons.done; label: qsTr("Listo")
+                    onClicked: window.leaveCovering()
+                }
             }
         }
         // Comparar: from one change to the next.
-        Row {
+        LaterRow {
             id: compareTools
-            readonly property int buttons: 4
-            x: window.safeLeft
-            width: parent.width - window.safeLeft - window.safeRight
-            height: 64
-            visible: window.comparing && !window.drawing && !window.searching && !window.reviewing && !window.signing && !window.editing
+            on: window.comparing && !window.drawing && !window.searching && !window.reviewing && !window.signing && !window.editing
                      && !window.voicing && !window.scrolling && !textOnly.opened
-            BarButton {
-                objectName: "cambio-antes"
-                iconPath: window.icons.up; label: qsTr("Anterior")
-                enabled: window.changes.length > 1; opacity: enabled ? 1 : 0.4
-                onClicked: window.showChange(window.changeNow - 1)
-            }
-            BarButton {
-                objectName: "cambio-despues"
-                iconPath: window.icons.down; label: qsTr("Siguiente")
-                enabled: window.changes.length > 1; opacity: enabled ? 1 : 0.4
-                onClicked: window.showChange(window.changeNow + 1)
-            }
-            BarButton {
-                objectName: "cambio-lista"
-                iconPath: window.icons.outline; label: qsTr("%1 de %2").arg(window.changeNow + 1).arg(window.changes.length)
-                onClicked: comparePanel.made().list()
-            }
-            BarButton {
-                objectName: "cambio-fin"
-                iconPath: window.icons.close; label: qsTr("Cerrar")
-                onClicked: window.stopComparing()
+            Row {
+                id: compareToolsRow
+                readonly property int buttons: 4
+                x: window.safeLeft
+                width: parent.width - window.safeLeft - window.safeRight
+                height: 64
+                visible: window.comparing && !window.drawing && !window.searching && !window.reviewing && !window.signing && !window.editing
+                         && !window.voicing && !window.scrolling && !textOnly.opened
+                BarButton {
+                    objectName: "cambio-antes"
+                    iconPath: window.icons.up; label: qsTr("Anterior")
+                    enabled: window.changes.length > 1; opacity: enabled ? 1 : 0.4
+                    onClicked: window.showChange(window.changeNow - 1)
+                }
+                BarButton {
+                    objectName: "cambio-despues"
+                    iconPath: window.icons.down; label: qsTr("Siguiente")
+                    enabled: window.changes.length > 1; opacity: enabled ? 1 : 0.4
+                    onClicked: window.showChange(window.changeNow + 1)
+                }
+                BarButton {
+                    objectName: "cambio-lista"
+                    iconPath: window.icons.outline; label: qsTr("%1 de %2").arg(window.changeNow + 1).arg(window.changes.length)
+                    onClicked: comparePanel.made().list()
+                }
+                BarButton {
+                    objectName: "cambio-fin"
+                    iconPath: window.icons.close; label: qsTr("Cerrar")
+                    onClicked: window.stopComparing()
+                }
             }
         }
         // Crear formulario: what to put; with one in the hand, what to do with it.
-        Row {
+        LaterRow {
             id: designTools
-            readonly property bool one: window.heldField !== null
-            readonly property int buttons: 4
-            x: window.safeLeft
-            width: parent.width - window.safeLeft - window.safeRight
-            height: 64
-            visible: window.designing && !searchingGaps.visible
-            BarButton {
-                objectName: "campo-tipo"
-                visible: !designTools.one
-                iconPath: window.fieldIcons[window.fieldKind]; label: window.fieldNames[window.fieldKind]
-                on: true
-                onClicked: fieldTray.open()
-            }
-            BarButton {
-                objectName: "campo-huecos"
-                visible: !designTools.one
-                iconPath: window.icons.search; label: qsTr("Buscar huecos")
-                onClicked: window.reader.designer.search()
-            }
-            BarButton {
-                objectName: "campo-deshacer"
-                visible: !designTools.one
-                iconPath: window.icons.undo; label: qsTr("Deshacer")
-                enabled: window.marks.canUndo
-                opacity: enabled ? 1 : 0.4
-                onClicked: window.marks.undo()
-            }
-            BarButton {
-                objectName: "campo-cambiar"
-                visible: designTools.one
-                iconPath: window.icons.sliders; label: qsTr("Cómo es")
-                enabled: designTools.one && window.heldField.canChange
-                opacity: enabled ? 1 : 0.4
-                onClicked: fieldPanel.made().ask()
-            }
-            BarButton {
-                objectName: "campo-duplicar"
-                visible: designTools.one
-                iconPath: window.icons.copy; label: qsTr("Duplicar")
-                enabled: designTools.one && window.heldField.canChange
-                opacity: enabled ? 1 : 0.4
-                onClicked: window.reader.designer.duplicate()
-            }
-            BarButton {
-                objectName: "campo-quitar"
-                visible: designTools.one
-                iconPath: window.icons.trash; label: qsTr("Quitar")
-                onClicked: window.reader.designer.remove()
-            }
-            BarButton {
-                objectName: "campo-fin"
-                iconPath: window.icons.done; label: qsTr("Listo")
-                onClicked: if (designTools.one) window.reader.designer.letGo(); else window.stopDesigning()
+            on: window.designing && window.reader.designer.toSearch === 0
+            Row {
+                id: designToolsRow
+                readonly property bool one: window.heldField !== null
+                readonly property int buttons: 4
+                x: window.safeLeft
+                width: parent.width - window.safeLeft - window.safeRight
+                height: 64
+                visible: window.designing && window.reader.designer.toSearch === 0
+                BarButton {
+                    objectName: "campo-tipo"
+                    visible: !designToolsRow.one
+                    iconPath: window.fieldIcons[window.fieldKind]; label: window.fieldNames[window.fieldKind]
+                    on: true
+                    onClicked: fieldTray.open()
+                }
+                BarButton {
+                    objectName: "campo-huecos"
+                    visible: !designToolsRow.one
+                    iconPath: window.icons.search; label: qsTr("Buscar huecos")
+                    onClicked: window.reader.designer.search()
+                }
+                BarButton {
+                    objectName: "campo-deshacer"
+                    visible: !designToolsRow.one
+                    iconPath: window.icons.undo; label: qsTr("Deshacer")
+                    enabled: window.marks.canUndo
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: window.marks.undo()
+                }
+                BarButton {
+                    objectName: "campo-cambiar"
+                    visible: designToolsRow.one
+                    iconPath: window.icons.sliders; label: qsTr("Cómo es")
+                    enabled: designToolsRow.one && window.heldField.canChange
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: fieldPanel.made().ask()
+                }
+                BarButton {
+                    objectName: "campo-duplicar"
+                    visible: designToolsRow.one
+                    iconPath: window.icons.copy; label: qsTr("Duplicar")
+                    enabled: designToolsRow.one && window.heldField.canChange
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: window.reader.designer.duplicate()
+                }
+                BarButton {
+                    objectName: "campo-quitar"
+                    visible: designToolsRow.one
+                    iconPath: window.icons.trash; label: qsTr("Quitar")
+                    onClicked: window.reader.designer.remove()
+                }
+                BarButton {
+                    objectName: "campo-fin"
+                    iconPath: window.icons.done; label: qsTr("Listo")
+                    onClicked: if (designToolsRow.one) window.reader.designer.letGo(); else window.stopDesigning()
+                }
             }
         }
-        Row {
+        LaterRow {
             id: searchingGaps
-            x: window.safeLeft
-            width: parent.width - window.safeLeft - window.safeRight
-            height: 64
-            visible: window.designing && window.reader.designer.toSearch > 0
-            Label {
-                width: parent.width - stopGaps.width
-                height: parent.height
-                leftPadding: 16
-                verticalAlignment: Text.AlignVCenter
-                wrapMode: Text.WordWrap
-                text: qsTr("Buscando huecos: página %1 de %2").arg(searchingGaps.visible ? window.reader.designer.searched : 0).arg(searchingGaps.visible ? window.reader.designer.toSearch : 0)
-                font.pixelSize: 15
-                color: window.inkColor
-            }
-            ToolButton {
-                id: stopGaps
-                objectName: "huecos-parar"
-                height: parent.height
-                text: qsTr("Parar"); font.pixelSize: 15; font.capitalization: Font.MixedCase
-                onClicked: window.reader.designer.stop()
+            on: window.designing && window.reader.designer.toSearch > 0
+            Row {
+                id: searchingGapsRow
+                x: window.safeLeft
+                width: parent.width - window.safeLeft - window.safeRight
+                height: 64
+                visible: window.designing && window.reader.designer.toSearch > 0
+                Label {
+                    width: parent.width - stopGaps.width
+                    height: parent.height
+                    leftPadding: 16
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Buscando huecos: página %1 de %2").arg(searchingGapsRow.visible ? window.reader.designer.searched : 0).arg(searchingGapsRow.visible ? window.reader.designer.toSearch : 0)
+                    font.pixelSize: 15
+                    color: window.inkColor
+                }
+                ToolButton {
+                    id: stopGaps
+                    objectName: "huecos-parar"
+                    height: parent.height
+                    text: qsTr("Parar"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+                    onClicked: window.reader.designer.stop()
+                }
             }
         }
         // Editar texto: what to do, and Listo.
-        Row {
+        LaterRow {
             id: editTools
-            readonly property int buttons: 5  // the text takes the room of two
-            x: window.safeLeft
-            width: parent.width - window.safeLeft - window.safeRight
-            height: 64
-            visible: window.editing && !window.moving
-            Label {
-                width: parent.width * 2 / 5
-                height: parent.height
-                leftPadding: 12; rightPadding: 4
-                verticalAlignment: Text.AlignVCenter
-                wrapMode: Text.WordWrap
-                text: qsTr("Toca un párrafo para cambiarlo")
-                font.pixelSize: 14; fontSizeMode: Text.Fit; minimumPixelSize: 11
-                color: window.inkColor
-            }
-            BarButton {
-                objectName: "editar-deshacer"
-                iconPath: window.icons.undo; label: qsTr("Deshacer")
-                enabled: window.marks.canUndo && !window.changingText
-                opacity: enabled ? 1 : 0.4
-                onClicked: window.marks.undo()
-            }
-            BarButton {
-                objectName: "editar-rehacer"
-                iconPath: window.icons.redo; label: qsTr("Rehacer")
-                enabled: window.marks.canRedo && !window.changingText
-                opacity: enabled ? 1 : 0.4
-                onClicked: window.marks.redo()
-            }
-            BarButton {
-                objectName: "editar-listo"
-                iconPath: window.icons.done; label: qsTr("Listo")
-                onClicked: window.stopEditing()
+            on: window.editing && !window.moving
+            Row {
+                id: editToolsRow
+                readonly property int buttons: 5  // the text takes the room of two
+                x: window.safeLeft
+                width: parent.width - window.safeLeft - window.safeRight
+                height: 64
+                visible: window.editing && !window.moving
+                Label {
+                    width: parent.width * 2 / 5
+                    height: parent.height
+                    leftPadding: 12; rightPadding: 4
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Toca un párrafo para cambiarlo")
+                    font.pixelSize: 14; fontSizeMode: Text.Fit; minimumPixelSize: 11
+                    color: window.inkColor
+                }
+                BarButton {
+                    objectName: "editar-deshacer"
+                    iconPath: window.icons.undo; label: qsTr("Deshacer")
+                    enabled: window.marks.canUndo && !window.changingText
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: window.marks.undo()
+                }
+                BarButton {
+                    objectName: "editar-rehacer"
+                    iconPath: window.icons.redo; label: qsTr("Rehacer")
+                    enabled: window.marks.canRedo && !window.changingText
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: window.marks.redo()
+                }
+                BarButton {
+                    objectName: "editar-listo"
+                    iconPath: window.icons.done; label: qsTr("Listo")
+                    onClicked: window.stopEditing()
+                }
             }
         }
         // A paragraph being moved.
-        Row {
+        LaterRow {
             id: moveTools
-            x: window.safeLeft + 4
-            width: parent.width - window.safeLeft - window.safeRight - 8
-            height: 64
-            visible: window.moving !== null
-            ToolButton {
-                objectName: "mover-cancelar"
-                width: parent.width / 2; height: parent.height
-                text: qsTr("Cancelar"); font.pixelSize: 15; font.capitalization: Font.MixedCase
-                onClicked: window.stopMoving()
-            }
-            ToolButton {
-                objectName: "mover-poner"
-                width: parent.width / 2; height: parent.height
-                text: qsTr("Poner aquí"); font.pixelSize: 15; font.bold: true; font.capitalization: Font.MixedCase
-                Material.foreground: Material.accent
-                enabled: !window.changingText
-                onClicked: window.putParagraph()
+            on: window.moving !== null
+            Row {
+                id: moveToolsRow
+                x: window.safeLeft + 4
+                width: parent.width - window.safeLeft - window.safeRight - 8
+                height: 64
+                visible: window.moving !== null
+                ToolButton {
+                    objectName: "mover-cancelar"
+                    width: parent.width / 2; height: parent.height
+                    text: qsTr("Cancelar"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+                    onClicked: window.stopMoving()
+                }
+                ToolButton {
+                    objectName: "mover-poner"
+                    width: parent.width / 2; height: parent.height
+                    text: qsTr("Poner aquí"); font.pixelSize: 15; font.bold: true; font.capitalization: Font.MixedCase
+                    Material.foreground: Material.accent
+                    enabled: !window.changingText
+                    onClicked: window.putParagraph()
+                }
             }
         }
         // Leer en voz alta. A touch on the page: from there.
-        Row {
+        LaterRow {
             id: voiceTools
-            readonly property int buttons: 5
-            readonly property string state: window.voicing ? window.reader.reading.state : ""
-            x: window.safeLeft
-            width: parent.width - window.safeLeft - window.safeRight
-            height: 64
-            visible: window.voicing
-            BarButton {
-                objectName: "voz-antes"
-                iconPath: window.icons.before; label: qsTr("Anterior")
-                onClicked: window.reader.reading.step(-1)
-            }
-            BarButton {
-                objectName: "voz-pausa"
-                enabled: voiceTools.state !== "espera"
-                iconPath: voiceTools.state === "pausa" ? window.icons.play : window.icons.pause
-                label: voiceTools.state === "pausa" ? qsTr("Seguir") : qsTr("Pausa")
-                onClicked: window.reader.reading.playOrPause()
-            }
-            BarButton {
-                objectName: "voz-despues"
-                iconPath: window.icons.after; label: qsTr("Siguiente")
-                onClicked: window.reader.reading.step(1)
-            }
-            BarButton {
-                objectName: "voz-cual"
-                iconPath: window.icons.voice; label: qsTr("Voz")
-                onClicked: voicePanel.open()
-            }
-            BarButton {
-                objectName: "voz-fin"
-                iconPath: window.icons.close; label: qsTr("Cerrar")
-                onClicked: window.reader.reading.stop()
+            on: window.voicing
+            Row {
+                id: voiceToolsRow
+                readonly property int buttons: 5
+                readonly property string state: window.voicing ? window.reader.reading.state : ""
+                x: window.safeLeft
+                width: parent.width - window.safeLeft - window.safeRight
+                height: 64
+                visible: window.voicing
+                BarButton {
+                    objectName: "voz-antes"
+                    iconPath: window.icons.before; label: qsTr("Anterior")
+                    onClicked: window.reader.reading.step(-1)
+                }
+                BarButton {
+                    objectName: "voz-pausa"
+                    enabled: voiceToolsRow.state !== "espera"
+                    iconPath: voiceToolsRow.state === "pausa" ? window.icons.play : window.icons.pause
+                    label: voiceToolsRow.state === "pausa" ? qsTr("Seguir") : qsTr("Pausa")
+                    onClicked: window.reader.reading.playOrPause()
+                }
+                BarButton {
+                    objectName: "voz-despues"
+                    iconPath: window.icons.after; label: qsTr("Siguiente")
+                    onClicked: window.reader.reading.step(1)
+                }
+                BarButton {
+                    objectName: "voz-cual"
+                    iconPath: window.icons.voice; label: qsTr("Voz")
+                    onClicked: voicePanel.open()
+                }
+                BarButton {
+                    objectName: "voz-fin"
+                    iconPath: window.icons.close; label: qsTr("Cerrar")
+                    onClicked: window.reader.reading.stop()
+                }
             }
         }
         // Desplazamiento automático.
-        Row {
+        LaterRow {
             id: scrollTools
-            readonly property int buttons: 4
-            x: window.safeLeft
-            width: parent.width - window.safeLeft - window.safeRight
-            height: 64
-            visible: window.scrolling
-            BarButton {
-                objectName: "despacio"
-                iconPath: window.icons.less; label: qsTr("Más despacio")
-                enabled: window.scrollSpeed > 1; opacity: enabled ? 1 : 0.4
-                onClicked: window.setScrollSpeed(window.scrollSpeed - 1)
-            }
-            BarButton {
-                objectName: "desplaza-pausa"
-                iconPath: window.scrollPaused ? window.icons.play : window.icons.pause
-                label: window.scrollPaused ? qsTr("Seguir") : qsTr("Pausa")
-                onClicked: { window.scrollPaused = !window.scrollPaused; window.reader.reading.keepAwake(!window.scrollPaused) }
-            }
-            BarButton {
-                objectName: "deprisa"
-                iconPath: window.icons.more; label: qsTr("Más deprisa")
-                enabled: window.scrollSpeed < 20; opacity: enabled ? 1 : 0.4
-                onClicked: window.setScrollSpeed(window.scrollSpeed + 1)
-            }
-            BarButton {
-                objectName: "desplaza-fin"
-                iconPath: window.icons.close; label: qsTr("Cerrar")
-                onClicked: window.stopScrolling()
+            on: window.scrolling
+            Row {
+                id: scrollToolsRow
+                readonly property int buttons: 4
+                x: window.safeLeft
+                width: parent.width - window.safeLeft - window.safeRight
+                height: 64
+                visible: window.scrolling
+                BarButton {
+                    objectName: "despacio"
+                    iconPath: window.icons.less; label: qsTr("Más despacio")
+                    enabled: window.scrollSpeed > 1; opacity: enabled ? 1 : 0.4
+                    onClicked: window.setScrollSpeed(window.scrollSpeed - 1)
+                }
+                BarButton {
+                    objectName: "desplaza-pausa"
+                    iconPath: window.scrollPaused ? window.icons.play : window.icons.pause
+                    label: window.scrollPaused ? qsTr("Seguir") : qsTr("Pausa")
+                    onClicked: { window.scrollPaused = !window.scrollPaused; window.reader.reading.keepAwake(!window.scrollPaused) }
+                }
+                BarButton {
+                    objectName: "deprisa"
+                    iconPath: window.icons.more; label: qsTr("Más deprisa")
+                    enabled: window.scrollSpeed < 20; opacity: enabled ? 1 : 0.4
+                    onClicked: window.setScrollSpeed(window.scrollSpeed + 1)
+                }
+                BarButton {
+                    objectName: "desplaza-fin"
+                    iconPath: window.icons.close; label: qsTr("Cerrar")
+                    onClicked: window.stopScrolling()
+                }
             }
         }
         // Solo el texto.
-        Row {
+        LaterRow {
             id: textTools
-            readonly property int buttons: 5
-            x: window.safeLeft
-            width: parent.width - window.safeLeft - window.safeRight
-            height: 64
-            visible: textOnly.opened && !window.voicing && !window.scrolling
-            BarButton {
-                objectName: "letra-menos"
-                iconPath: "M3 18l5-12l5 12 M5 14h6 M16 12h6"; label: qsTr("Más pequeña")
-                onClicked: textOnly.panel.bigger(-2)
-            }
-            BarButton {
-                objectName: "letra-mas"
-                iconPath: "M3 18l5-12l5 12 M5 14h6 M16 12h6 M19 9v6"; label: qsTr("Más grande")
-                onClicked: textOnly.panel.bigger(2)
-            }
-            BarButton {
-                objectName: "letra-cual"
-                iconPath: "M5 19h5 M14 19h5 M7.5 19l4.500-14l4.500 14 M9 14.500h6"; label: qsTr("Letra")
-                on: textOnly.opened && textOnly.panel.serif
-                onClicked: { var p = textOnly.panel; p.serif = !p.serif; window.reader.reading.keep("solo-texto/con-remates", p.serif) }
-            }
-            BarButton {
-                objectName: "texto-voz"
-                iconPath: window.icons.voice; label: qsTr("Leer")
-                onClicked: window.startVoice()
-            }
-            BarButton {
-                objectName: "texto-fin"
-                iconPath: window.icons.close; label: qsTr("Cerrar")
-                onClicked: textOnly.close()
+            on: textOnly.opened && !window.voicing && !window.scrolling
+            Row {
+                id: textToolsRow
+                readonly property int buttons: 5
+                x: window.safeLeft
+                width: parent.width - window.safeLeft - window.safeRight
+                height: 64
+                visible: textOnly.opened && !window.voicing && !window.scrolling
+                BarButton {
+                    objectName: "letra-menos"
+                    iconPath: "M3 18l5-12l5 12 M5 14h6 M16 12h6"; label: qsTr("Más pequeña")
+                    onClicked: textOnly.panel.bigger(-2)
+                }
+                BarButton {
+                    objectName: "letra-mas"
+                    iconPath: "M3 18l5-12l5 12 M5 14h6 M16 12h6 M19 9v6"; label: qsTr("Más grande")
+                    onClicked: textOnly.panel.bigger(2)
+                }
+                BarButton {
+                    objectName: "letra-cual"
+                    iconPath: "M5 19h5 M14 19h5 M7.5 19l4.500-14l4.500 14 M9 14.500h6"; label: qsTr("Letra")
+                    on: textOnly.opened && textOnly.panel.serif
+                    onClicked: { var p = textOnly.panel; p.serif = !p.serif; window.reader.reading.keep("solo-texto/con-remates", p.serif) }
+                }
+                BarButton {
+                    objectName: "texto-voz"
+                    iconPath: window.icons.voice; label: qsTr("Leer")
+                    onClicked: window.startVoice()
+                }
+                BarButton {
+                    objectName: "texto-fin"
+                    iconPath: window.icons.close; label: qsTr("Cerrar")
+                    onClicked: textOnly.close()
+                }
             }
         }
         // Modo repaso: cover everything again, or back to reading.
-        Row {
+        LaterRow {
             id: reviewTools
-            x: window.safeLeft
-            width: parent.width - window.safeLeft - window.safeRight
-            height: 64
-            visible: window.reviewing && !window.searching && !window.drawing
-            Label {
-                width: parent.width - coverAll.width - reviewDone.width
-                height: parent.height
-                leftPadding: 16
-                verticalAlignment: Text.AlignVCenter
-                wrapMode: Text.WordWrap
-                text: qsTr("Toca lo tapado para verlo")
-                font.pixelSize: 15
-                color: window.inkColor
-            }
-            ToolButton {
-                id: coverAll
-                objectName: "tapar-todo"
-                height: parent.height
-                text: qsTr("Tapar todo"); font.pixelSize: 15; font.capitalization: Font.MixedCase
-                onClicked: window.uncovered = ({})
-            }
-            ToolButton {
-                id: reviewDone
-                objectName: "fin-repaso"
-                height: parent.height
-                text: qsTr("Listo"); font.pixelSize: 15; font.capitalization: Font.MixedCase
-                Material.foreground: Material.accent
-                onClicked: window.stopReview()
+            on: window.reviewing && !window.searching && !window.drawing
+            Row {
+                id: reviewToolsRow
+                x: window.safeLeft
+                width: parent.width - window.safeLeft - window.safeRight
+                height: 64
+                visible: window.reviewing && !window.searching && !window.drawing
+                Label {
+                    width: parent.width - coverAll.width - reviewDone.width
+                    height: parent.height
+                    leftPadding: 16
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Toca lo tapado para verlo")
+                    font.pixelSize: 15
+                    color: window.inkColor
+                }
+                ToolButton {
+                    id: coverAll
+                    objectName: "tapar-todo"
+                    height: parent.height
+                    text: qsTr("Tapar todo"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+                    onClicked: window.uncovered = ({})
+                }
+                ToolButton {
+                    id: reviewDone
+                    objectName: "fin-repaso"
+                    height: parent.height
+                    text: qsTr("Listo"); font.pixelSize: 15; font.capitalization: Font.MixedCase
+                    Material.foreground: Material.accent
+                    onClicked: window.stopReview()
+                }
             }
         }
         // Anotar: the pen's colour and thickness, the eraser, Deshacer,
         // Rehacer and Listo (back to reading).
-        Row {
+        LaterRow {
             id: drawTools
-            readonly property int buttons: 6
-            x: window.safeLeft
-            width: parent.width - window.safeLeft - window.safeRight
-            height: 64
-            visible: window.drawing && !window.covering && !window.designing && !window.measuring && !window.searching && window.corners.length === 0
-            BarButton {
-                objectName: "herramienta"
-                iconPath: window.toolIcons[window.tool] || ""; label: window.toolNames[window.tool] || ""
-                on: !window.erasing
-                onClicked: toolTray.open()
-            }
-            BarButton {
-                id: colourButton
-                objectName: "lapiz-color"
-                label: qsTr("Trazo")
-                readonly property color shown: window.tool === "zone" ? window.zoneColour : window.penColour
-                enabled: window.tool !== "text"  // its letter is chosen while it is written
-                opacity: enabled ? 1 : 0.4
-                onClicked: penColours.open()
-                Rectangle {
-                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }
-                    width: 24; height: 24; radius: 12
-                    color: colourButton.shown
-                    border.width: 1; border.color: window.mutedColor
+            on: window.drawing && !window.covering && !window.designing && !window.measuring && !window.searching && window.corners.length === 0
+            Row {
+                id: drawToolsRow
+                readonly property int buttons: 6
+                x: window.safeLeft
+                width: parent.width - window.safeLeft - window.safeRight
+                height: 64
+                visible: window.drawing && !window.covering && !window.designing && !window.measuring && !window.searching && window.corners.length === 0
+                BarButton {
+                    objectName: "herramienta"
+                    iconPath: window.toolIcons[window.tool] || ""; label: window.toolNames[window.tool] || ""
+                    on: !window.erasing
+                    onClicked: toolTray.open()
                 }
-                // How thick it is, on its own colour.
-                Rectangle {
-                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 20 - height / 2 }
-                    width: 14; height: [1.5, 3, 5, 9][window.penWidth]; radius: height / 2
-                    visible: window.tool !== "zone"
-                    color: window.clearOn(window.penColour)
+                BarButton {
+                    id: colourButton
+                    objectName: "lapiz-color"
+                    label: qsTr("Trazo")
+                    readonly property color shown: window.tool === "zone" ? window.zoneColour : window.penColour
+                    enabled: window.tool !== "text"  // its letter is chosen while it is written
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: penColours.open()
+                    Rectangle {
+                        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }
+                        width: 24; height: 24; radius: 12
+                        color: colourButton.shown
+                        border.width: 1; border.color: window.mutedColor
+                    }
+                    // How thick it is, on its own colour.
+                    Rectangle {
+                        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 20 - height / 2 }
+                        width: 14; height: [1.5, 3, 5, 9][window.penWidth]; radius: height / 2
+                        visible: window.tool !== "zone"
+                        color: window.clearOn(window.penColour)
+                    }
                 }
-            }
-            BarButton {
-                objectName: "goma"
-                iconPath: window.icons.eraser; label: qsTr("Borrar")
-                on: window.erasing
-                onClicked: {
-                    window.erasing = !window.erasing
-                    window.reader.log(window.erasing ? "Goma: sí" : "Goma: no")
+                BarButton {
+                    objectName: "goma"
+                    iconPath: window.icons.eraser; label: qsTr("Borrar")
+                    on: window.erasing
+                    onClicked: {
+                        window.erasing = !window.erasing
+                        window.reader.log(window.erasing ? "Goma: sí" : "Goma: no")
+                    }
                 }
-            }
-            BarButton {
-                objectName: "deshacer"
-                iconPath: window.icons.undo; label: qsTr("Deshacer")
-                enabled: window.marks.canUndo
-                opacity: enabled ? 1 : 0.4
-                onClicked: window.marks.undo()
-            }
-            BarButton {
-                objectName: "rehacer"
-                iconPath: window.icons.redo; label: qsTr("Rehacer")
-                enabled: window.marks.canRedo
-                opacity: enabled ? 1 : 0.4
-                onClicked: window.marks.redo()
-            }
-            BarButton {
-                objectName: "listo"
-                iconPath: window.icons.done; label: qsTr("Listo")
-                onClicked: window.stopDrawing()
+                BarButton {
+                    objectName: "deshacer"
+                    iconPath: window.icons.undo; label: qsTr("Deshacer")
+                    enabled: window.marks.canUndo
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: window.marks.undo()
+                }
+                BarButton {
+                    objectName: "rehacer"
+                    iconPath: window.icons.redo; label: qsTr("Rehacer")
+                    enabled: window.marks.canRedo
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: window.marks.redo()
+                }
+                BarButton {
+                    objectName: "listo"
+                    iconPath: window.icons.done; label: qsTr("Listo")
+                    onClicked: window.stopDrawing()
+                }
             }
         }
         // Medir: what to measure, the scale and what there is.
-        Row {
+        LaterRow {
             id: measureTools
-            readonly property int buttons: 6
-            x: window.safeLeft
-            width: parent.width - window.safeLeft - window.safeRight
-            height: 64
-            visible: window.measuring && !window.searching && window.corners.length === 0
-            BarButton { objectName: "medir-distance"; iconPath: window.icons.ruler; label: window.toolNames.distance; on: window.tool === "distance"; onClicked: window.takeMeasure("distance") }
-            BarButton { objectName: "medir-perimeter"; iconPath: window.toolIcons.polyline; label: window.toolNames.perimeter; on: window.tool === "perimeter"; onClicked: window.takeMeasure("perimeter") }
-            BarButton { objectName: "medir-area"; iconPath: window.toolIcons.polygon; label: window.toolNames.area; on: window.tool === "area"; onClicked: window.takeMeasure("area") }
-            BarButton { objectName: "medir-escala"; iconPath: window.icons.scale; label: window.scaleNow || qsTr("Escala"); onClicked: scalePanel.made().ask(pages.currentPage) }
-            BarButton { objectName: "medir-lista"; iconPath: window.icons.outline; label: qsTr("Lista"); onClicked: measuresPanel.made().ask("") }
-            BarButton { objectName: "medir-listo"; iconPath: window.icons.done; label: qsTr("Listo"); onClicked: window.stopDrawing() }
+            on: window.measuring && !window.searching && window.corners.length === 0
+            Row {
+                id: measureToolsRow
+                readonly property int buttons: 6
+                x: window.safeLeft
+                width: parent.width - window.safeLeft - window.safeRight
+                height: 64
+                visible: window.measuring && !window.searching && window.corners.length === 0
+                BarButton { objectName: "medir-distance"; iconPath: window.icons.ruler; label: window.toolNames.distance; on: window.tool === "distance"; onClicked: window.takeMeasure("distance") }
+                BarButton { objectName: "medir-perimeter"; iconPath: window.toolIcons.polyline; label: window.toolNames.perimeter; on: window.tool === "perimeter"; onClicked: window.takeMeasure("perimeter") }
+                BarButton { objectName: "medir-area"; iconPath: window.toolIcons.polygon; label: window.toolNames.area; on: window.tool === "area"; onClicked: window.takeMeasure("area") }
+                BarButton { objectName: "medir-escala"; iconPath: window.icons.scale; label: window.scaleNow || qsTr("Escala"); onClicked: scalePanel.made().ask(pages.currentPage) }
+                BarButton { objectName: "medir-lista"; iconPath: window.icons.outline; label: qsTr("Lista"); onClicked: measuresPanel.made().ask("") }
+                BarButton { objectName: "medir-listo"; iconPath: window.icons.done; label: qsTr("Listo"); onClicked: window.stopDrawing() }
+            }
         }
         // Putting a shape corner by corner.
-        Row {
+        LaterRow {
             id: cornerTools
-            readonly property int buttons: 3
-            x: window.safeLeft
-            width: parent.width - window.safeLeft - window.safeRight
-            height: 64
-            visible: window.drawing && window.corners.length > 0
-            BarButton {
-                objectName: "esquina-quitar"
-                iconPath: window.icons.undo; label: qsTr("Quitar última")
-                onClicked: inkLayer.takeCornerAway()
-            }
-            BarButton {
-                objectName: "esquinas-cancelar"
-                iconPath: window.icons.close; label: qsTr("Cancelar")
-                onClicked: window.dropCorners()
-            }
-            BarButton {
-                objectName: "esquinas-terminar"
-                iconPath: window.icons.done; label: qsTr("Terminar")
-                enabled: window.corners.length >= (window.tool === "polygon" || window.tool === "area" ? 3 : 2)
-                opacity: enabled ? 1 : 0.4
-                onClicked: window.finishCorners()
+            on: window.drawing && window.corners.length > 0
+            Row {
+                id: cornerToolsRow
+                readonly property int buttons: 3
+                x: window.safeLeft
+                width: parent.width - window.safeLeft - window.safeRight
+                height: 64
+                visible: window.drawing && window.corners.length > 0
+                BarButton {
+                    objectName: "esquina-quitar"
+                    iconPath: window.icons.undo; label: qsTr("Quitar última")
+                    onClicked: inkLayer.takeCornerAway()
+                }
+                BarButton {
+                    objectName: "esquinas-cancelar"
+                    iconPath: window.icons.close; label: qsTr("Cancelar")
+                    onClicked: window.dropCorners()
+                }
+                BarButton {
+                    objectName: "esquinas-terminar"
+                    iconPath: window.icons.done; label: qsTr("Terminar")
+                    enabled: window.corners.length >= (window.tool === "polygon" || window.tool === "area" ? 3 : 2)
+                    opacity: enabled ? 1 : 0.4
+                    onClicked: window.finishCorners()
+                }
             }
         }
         Item {
@@ -3541,129 +3592,132 @@ ApplicationWindow {
     }
 
     // ---- Aspecto: white, sepia or night paper. Only the screen changes. ----
-    Popup {
+    Later {
         id: tones
-        objectName: "tones"
-        // Touching outside only closes it (it must not hide the bars), and the
-        // page stays undimmed, to judge the paper.
-        modal: true
-        dim: false
-        x: (window.width - window.sheetWidth) / 2
-        y: window.height - height
-        width: window.sheetWidth
-        padding: 20
-        bottomPadding: 20 + window.gestureBar
-        background: Rectangle { color: window.barColor; radius: 16 }
-        onOpened: reportTones.restart()
-        Timer {
-            id: reportTones
-            interval: 300
-            onTriggered: {
-                for (var i = 0; i < swatches.count; i++)
-                    window.report("papel-" + swatches.itemAt(i).modelData.tone, swatches.itemAt(i).children[0])
-                window.report("idioma", languageRow)
-                window.report("version", versionRow)
-                Array.from(waysToRead.children).forEach((one) => window.report(one.objectName, one))
+        Popup {
+            id: tonesPanel
+            objectName: "tones"
+            // Touching outside only closes it (it must not hide the bars), and the
+            // page stays undimmed, to judge the paper.
+            modal: true
+            dim: false
+            x: (window.width - window.sheetWidth) / 2
+            y: window.height - height
+            width: window.sheetWidth
+            padding: 20
+            bottomPadding: 20 + window.gestureBar
+            background: Rectangle { color: window.barColor; radius: 16 }
+            onOpened: reportTones.restart()
+            Timer {
+                id: reportTones
+                interval: 300
+                onTriggered: {
+                    for (var i = 0; i < swatches.count; i++)
+                        window.report("papel-" + swatches.itemAt(i).modelData.tone, swatches.itemAt(i).children[0])
+                    window.report("idioma", languageRow)
+                    window.report("version", versionRow)
+                    Array.from(waysToRead.children).forEach((one) => window.report(one.objectName, one))
+                }
             }
-        }
-        Column {
-            width: parent.width
-            spacing: 16
-            Label {
-                text: qsTr("Aspecto de la página")
-                visible: window.height > 420
-                font.pixelSize: 18; font.bold: true
-            }
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 28
-                Repeater {
-                    id: swatches
-                    model: [
-                        { tone: "claro", name: qsTr("Claro"), paper: "white", ink: "#1f1f1f" },
-                        { tone: "sepia", name: qsTr("Sepia"), paper: "#f6ecd4", ink: "#3b3022" },
-                        { tone: "noche", name: qsTr("Noche"), paper: "#1e2025", ink: "#d9dbe0" }
-                    ]
-                    delegate: Column {
-                        required property var modelData
-                        spacing: 6
-                        Rectangle {
-                            objectName: "papel-" + modelData.tone
-                            width: 64; height: 64; radius: 32
-                            color: modelData.paper
-                            border.width: window.tone === modelData.tone ? 3 : 1
-                            border.color: window.tone === modelData.tone ? window.accentColor : "#9a9a9a"
-                            Label {
-                                anchors.centerIn: parent
-                                text: "Aa"
-                                font.pixelSize: 22
-                                color: modelData.ink
+            Column {
+                width: parent.width
+                spacing: 16
+                Label {
+                    text: qsTr("Aspecto de la página")
+                    visible: window.height > 420
+                    font.pixelSize: 18; font.bold: true
+                }
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 28
+                    Repeater {
+                        id: swatches
+                        model: [
+                            { tone: "claro", name: qsTr("Claro"), paper: "white", ink: "#1f1f1f" },
+                            { tone: "sepia", name: qsTr("Sepia"), paper: "#f6ecd4", ink: "#3b3022" },
+                            { tone: "noche", name: qsTr("Noche"), paper: "#1e2025", ink: "#d9dbe0" }
+                        ]
+                        delegate: Column {
+                            required property var modelData
+                            spacing: 6
+                            Rectangle {
+                                objectName: "papel-" + modelData.tone
+                                width: 64; height: 64; radius: 32
+                                color: modelData.paper
+                                border.width: window.tone === modelData.tone ? 3 : 1
+                                border.color: window.tone === modelData.tone ? window.accentColor : "#9a9a9a"
+                                Label {
+                                    anchors.centerIn: parent
+                                    text: "Aa"
+                                    font.pixelSize: 22
+                                    color: modelData.ink
+                                }
+                                TapHandler { onTapped: window.reader.setTone(modelData.tone) }
                             }
-                            TapHandler { onTapped: window.reader.setTone(modelData.tone) }
+                            Label {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: modelData.name
+                                font.bold: window.tone === modelData.tone
+                            }
                         }
+                    }
+                }
+                Grid {
+                    id: waysToRead
+                    width: parent.width
+                    columns: window.height > 420 ? 1 : 2  // on its side, height is what lacks
+                    component Way: ItemDelegate {
+                        id: way
+                        property string iconPath
+                        width: parent.width / waysToRead.columns; height: 52
+                        leftPadding: 56
+                        Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; path: way.iconPath }
+                    }
+                    Way {
+                        objectName: "leer-voz"
+                        iconPath: window.icons.voice; text: qsTr("Leer en voz alta")
+                        onClicked: { tonesPanel.close(); window.startVoice() }
+                    }
+                    Way {
+                        objectName: "solo-texto"
+                        iconPath: window.icons.lines; text: qsTr("Ver solo el texto")
+                        onClicked: { tonesPanel.close(); window.startTextOnly() }
+                    }
+                    Way {
+                        objectName: "desplazar"
+                        iconPath: "M12 4v15 M6.500 13.500l5.500 5.500l5.500-5.500"; text: qsTr("Desplazamiento automático")
+                        onClicked: { tonesPanel.close(); window.startScrolling() }
+                    }
+                }
+                Grid {
+                    width: parent.width
+                    columns: waysToRead.columns
+                    rowSpacing: 16
+                    ItemDelegate {
+                        id: languageRow
+                        objectName: "idioma"
+                        width: parent.width / waysToRead.columns
+                        height: 52
+                        text: qsTr("Idioma")
+                        onClicked: { tonesPanel.close(); languageMenu.open() }
                         Label {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: modelData.name
-                            font.bold: window.tone === modelData.tone
+                            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                            text: languageMenu.nameOf(window.reader.language)
+                            color: window.mutedColor
                         }
                     }
-                }
-            }
-            Grid {
-                id: waysToRead
-                width: parent.width
-                columns: window.height > 420 ? 1 : 2  // on its side, height is what lacks
-                component Way: ItemDelegate {
-                    id: way
-                    property string iconPath
-                    width: parent.width / waysToRead.columns; height: 52
-                    leftPadding: 56
-                    Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; path: way.iconPath }
-                }
-                Way {
-                    objectName: "leer-voz"
-                    iconPath: window.icons.voice; text: qsTr("Leer en voz alta")
-                    onClicked: { tones.close(); window.startVoice() }
-                }
-                Way {
-                    objectName: "solo-texto"
-                    iconPath: window.icons.lines; text: qsTr("Ver solo el texto")
-                    onClicked: { tones.close(); window.startTextOnly() }
-                }
-                Way {
-                    objectName: "desplazar"
-                    iconPath: "M12 4v15 M6.500 13.500l5.500 5.500l5.500-5.500"; text: qsTr("Desplazamiento automático")
-                    onClicked: { tones.close(); window.startScrolling() }
-                }
-            }
-            Grid {
-                width: parent.width
-                columns: waysToRead.columns
-                rowSpacing: 16
-                ItemDelegate {
-                    id: languageRow
-                    objectName: "idioma"
-                    width: parent.width / waysToRead.columns
-                    height: 52
-                    text: qsTr("Idioma")
-                    onClicked: { tones.close(); languageMenu.open() }
-                    Label {
-                        anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                        text: languageMenu.nameOf(window.reader.language)
-                        color: window.mutedColor
-                    }
-                }
-                ItemDelegate {
-                    id: versionRow
-                    objectName: "version"
-                    width: parent.width / waysToRead.columns
-                    height: 52
-                    text: qsTr("Versión de Papiro")
-                    onClicked: { tones.close(); newsPanel.open() }
-                    Label {
-                        anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                        text: window.reader.appVersion
-                        color: window.mutedColor
+                    ItemDelegate {
+                        id: versionRow
+                        objectName: "version"
+                        width: parent.width / waysToRead.columns
+                        height: 52
+                        text: qsTr("Versión de Papiro")
+                        onClicked: { tonesPanel.close(); newsPanel.open() }
+                        Label {
+                            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                            text: window.reader.appVersion
+                            color: window.mutedColor
+                        }
                     }
                 }
             }
@@ -3671,46 +3725,49 @@ ApplicationWindow {
     }
 
     // ---- The language of the app. ----
-    Popup {
+    Later {
         id: languageMenu
-        objectName: "languageMenu"
-        modal: true
-        width: Math.min(window.width - 48, 360)
-        x: (window.width - width) / 2
-        y: Math.max(window.statusBar, (window.height - height) / 2)
-        padding: 0; topPadding: 8; bottomPadding: 8
-        background: Rectangle { color: window.barColor; radius: 16 }
         function nameOf(code) {
             var all = window.reader.languages
             for (var i = 0; i < all.length; i++)
                 if (all[i][0] === code) return all[i][1] !== "" ? all[i][1] : qsTr("El del móvil")
             return ""
         }
-        onOpened: reportLanguages.restart()
-        Timer {
-            id: reportLanguages
-            interval: 300
-            onTriggered: {
-                for (var i = 0; i < languageList.count; i++)
-                    if (languageList.itemAtIndex(i))
-                        window.report(languageList.itemAtIndex(i).objectName, languageList.itemAtIndex(i))
+        Popup {
+            id: languageMenuPanel
+            objectName: "languageMenu"
+            modal: true
+            width: Math.min(window.width - 48, 360)
+            x: (window.width - width) / 2
+            y: Math.max(window.statusBar, (window.height - height) / 2)
+            padding: 0; topPadding: 8; bottomPadding: 8
+            background: Rectangle { color: window.barColor; radius: 16 }
+            onOpened: reportLanguages.restart()
+            Timer {
+                id: reportLanguages
+                interval: 300
+                onTriggered: {
+                    for (var i = 0; i < languageList.count; i++)
+                        if (languageList.itemAtIndex(i))
+                            window.report(languageList.itemAtIndex(i).objectName, languageList.itemAtIndex(i))
+                }
             }
-        }
-        ListView {
-            id: languageList
-            width: parent.width
-            implicitHeight: Math.min(contentHeight, window.height - window.statusBar - window.gestureBar - 32)
-            clip: true
-            model: window.reader.languages
-            delegate: RadioDelegate {
-                required property var modelData
-                objectName: "idioma-" + modelData[0]
-                width: languageList.width
-                height: 52
-                text: modelData[1] !== "" ? modelData[1] : qsTr("El del móvil")
-                font.pixelSize: 16
-                checked: window.reader.language === modelData[0]
-                onClicked: { languageMenu.close(); window.reader.setLanguage(modelData[0]) }
+            ListView {
+                id: languageList
+                width: parent.width
+                implicitHeight: Math.min(contentHeight, window.height - window.statusBar - window.gestureBar - 32)
+                clip: true
+                model: window.reader.languages
+                delegate: RadioDelegate {
+                    required property var modelData
+                    objectName: "idioma-" + modelData[0]
+                    width: languageList.width
+                    height: 52
+                    text: modelData[1] !== "" ? modelData[1] : qsTr("El del móvil")
+                    font.pixelSize: 16
+                    checked: window.reader.language === modelData[0]
+                    onClicked: { languageMenuPanel.close(); window.reader.setLanguage(modelData[0]) }
+                }
             }
         }
     }
@@ -4238,55 +4295,61 @@ ApplicationWindow {
     }
 
     // How what is held is drawn.
-    LookPanel {
+    Later {
         id: pieceLook
-        objectName: "pieceLook"
-        app: window
-        names: "aspecto"
-        // What changes is seen while it changes: above the panel.
-        onAboutToShow: {
-            var it = window.picked, a = window.sceneOf(it.page, 0, it.box[1]), b = window.sceneOf(it.page, 0, it.box[3])
-            atRight = (it.box[0] + it.box[2]) / 2 < 0.5
-            var under = a && b ? Math.min(b.y + 24 - (y - 8), a.y - window.topCover - 24) : 0
-            if (under > 0) pages.contentY = window.clampY(pages.contentY + under)
+        LookPanel {
+            id: pieceLookPanel
+            objectName: "pieceLook"
+            app: window
+            names: "aspecto"
+            // What changes is seen while it changes: above the panel.
+            onAboutToShow: {
+                var it = window.picked, a = window.sceneOf(it.page, 0, it.box[1]), b = window.sceneOf(it.page, 0, it.box[3])
+                atRight = (it.box[0] + it.box[2]) / 2 < 0.5
+                var under = a && b ? Math.min(b.y + 24 - (y - 8), a.y - window.topCover - 24) : 0
+                if (under > 0) pages.contentY = window.clampY(pages.contentY + under)
+            }
+            colours: window.picked ? window.picked.colors : []
+            colour: window.picked ? window.picked.color : ""
+            look: window.picked ? window.picked.look : ({})
+            onColoured: (value) => window.recolorPicked(value)
+            onChosen: (name, value) => window.restylePicked(name, value)
         }
-        colours: window.picked ? window.picked.colors : []
-        colour: window.picked ? window.picked.color : ""
-        look: window.picked ? window.picked.look : ({})
-        onColoured: (value) => window.recolorPicked(value)
-        onChosen: (name, value) => window.restylePicked(name, value)
     }
     Later { id: colourPanel; ColourPanel { app: window } }
-    ToolTray { id: toolTray; app: window }
+    Later { id: toolTray; ToolTray { app: window } }
 
     // The colour and the thickness of what is in hand, over the bottom bar.
-    LookPanel {
+    Later {
         id: penColours
-        objectName: "penColours"
-        app: window
-        colours: window.tool === "zone" ? window.marks.colors : window.marks.penColors
-        colour: window.tool === "zone" ? window.zoneColour : window.penColour
-        look: {
-            if (window.tool === "zone" || window.tool === "text") return ({})
-            if (window.tool === "callout") return ({ width: window.penPoints[window.penWidth] })
-            var it = { width: window.penPoints[window.penWidth], opacity: window.penOpacity }
-            if (window.tool !== "pen") it.dashed = window.penDashed
-            if (["box", "oval", "triangle", "rhombus", "polygon", "cloud"].indexOf(window.tool) >= 0) it.fill = window.penFilled
-            return it
-        }
-        onColoured: (value) => {
-            if (window.tool === "zone") window.zoneColour = value
-            else window.penColour = value
-            window.erasing = false
-            window.reader.log("Color del lápiz: " + value)
-        }
-        onChosen: (name, value) => {
-            if (name === "width") window.penWidth = window.penPoints.indexOf(value)
-            else if (name === "opacity") window.penOpacity = value
-            else if (name === "dashed") window.penDashed = value
-            else window.penFilled = value
-            window.erasing = false
-            window.reader.log("Trazo: " + name + " " + value)
+        LookPanel {
+            id: penColoursPanel
+            objectName: "penColours"
+            app: window
+            colours: window.tool === "zone" ? window.marks.colors : window.marks.penColors
+            colour: window.tool === "zone" ? window.zoneColour : window.penColour
+            look: {
+                if (window.tool === "zone" || window.tool === "text") return ({})
+                if (window.tool === "callout") return ({ width: window.penPoints[window.penWidth] })
+                var it = { width: window.penPoints[window.penWidth], opacity: window.penOpacity }
+                if (window.tool !== "pen") it.dashed = window.penDashed
+                if (["box", "oval", "triangle", "rhombus", "polygon", "cloud"].indexOf(window.tool) >= 0) it.fill = window.penFilled
+                return it
+            }
+            onColoured: (value) => {
+                if (window.tool === "zone") window.zoneColour = value
+                else window.penColour = value
+                window.erasing = false
+                window.reader.log("Color del lápiz: " + value)
+            }
+            onChosen: (name, value) => {
+                if (name === "width") window.penWidth = window.penPoints.indexOf(value)
+                else if (name === "opacity") window.penOpacity = value
+                else if (name === "dashed") window.penDashed = value
+                else window.penFilled = value
+                window.erasing = false
+                window.reader.log("Trazo: " + name + " " + value)
+            }
         }
     }
 
@@ -4470,347 +4533,353 @@ ApplicationWindow {
         }
     }
     // Sellos e iniciales: what to put on the page.
-    Popup {
+    Later {
         id: stampMenu
-        objectName: "stampMenu"
-        modal: true
-        x: (window.width - window.sheetWidth) / 2
-        y: window.height - height
-        width: window.sheetWidth
-        padding: 8
-        bottomPadding: 8 + window.gestureBar
-        background: Rectangle { color: window.barColor; radius: 16 }
-        property bool initials: false
-        onAboutToShow: initials = window.reader.forms.picture("iniciales") !== ""
-        onOpened: reportStamps.restart()
-        function choose(kind) { close(); window.startPlacing(kind) }
-        Timer {
-            id: reportStamps
-            interval: 300
-            onTriggered: {
-                for (var i = 0; i < stampRow.count; i++) window.report("sello-" + stampRow.itemAt(i).modelData, stampRow.itemAt(i))
-                window.report("sello-today", stampToday)
-                window.report("sello-iniciales", stampInitials)
-            }
-        }
-        Column {
-            width: parent.width
-            Label {
-                width: parent.width
-                padding: 12
-                text: qsTr("Sellos e iniciales")
-                font.pixelSize: 18; font.bold: true
-                color: window.inkColor
-            }
-            Row {
-                width: parent.width
-                Repeater {
-                    id: stampRow
-                    model: ["check", "cross", "dot"]
-                    delegate: ItemDelegate {
-                        required property string modelData
-                        objectName: "sello-" + modelData
-                        width: parent.width / 3
-                        height: 64
-                        contentItem: Item {
-                            MarkIcon { anchors.centerIn: parent; width: 28; height: 28; kind: modelData; colour: window.inkColor }
-                        }
-                        onClicked: stampMenu.choose(modelData)
-                        Accessible.name: ({ check: qsTr("Marca de visto"), cross: qsTr("Aspa"), dot: qsTr("Punto") })[modelData]
-                    }
+        Popup {
+            id: stampMenuPanel
+            objectName: "stampMenu"
+            modal: true
+            x: (window.width - window.sheetWidth) / 2
+            y: window.height - height
+            width: window.sheetWidth
+            padding: 8
+            bottomPadding: 8 + window.gestureBar
+            background: Rectangle { color: window.barColor; radius: 16 }
+            property bool initials: false
+            onAboutToShow: initials = window.reader.forms.picture("iniciales") !== ""
+            onOpened: reportStamps.restart()
+            function choose(kind) { close(); window.startPlacing(kind) }
+            Timer {
+                id: reportStamps
+                interval: 300
+                onTriggered: {
+                    for (var i = 0; i < stampRow.count; i++) window.report("sello-" + stampRow.itemAt(i).modelData, stampRow.itemAt(i))
+                    window.report("sello-today", stampToday)
+                    window.report("sello-iniciales", stampInitials)
                 }
             }
-            ItemDelegate {
-                id: stampToday
-                objectName: "sello-today"
-                width: parent.width
-                text: qsTr("Fecha de hoy: %1").arg(window.reader.forms.today)
-                onClicked: stampMenu.choose("today")
-            }
-            ItemDelegate {
-                id: stampInitials
-                objectName: "sello-iniciales"
-                width: parent.width
-                text: qsTr("Mis iniciales")
-                onClicked: stampMenu.choose("iniciales")
-            }
-            ItemDelegate {
-                objectName: "sello-otras-iniciales"
-                width: parent.width
-                visible: stampMenu.initials
-                text: qsTr("Dibujar otras iniciales")
-                onClicked: { stampMenu.close(); window.drawSignature("iniciales") }
-            }
-        }
-    }
-    Popup {
-        id: docMenu
-        objectName: "docMenu"
-        readonly property int columns: width > 560 ? 3 : 2
-        // Two by two, in groups: all of it is seen at once, without scrolling.
-        component MenuEntry: ItemDelegate {
-            id: entry
-            width: (docMenu.width - 2 * docMenu.padding) / docMenu.columns
-            height: 48
-            leftPadding: 12; rightPadding: 6; topPadding: 0; bottomPadding: 0
-            contentItem: Label {
-                text: entry.text
-                font.pixelSize: 15; font.weight: Font.Medium
-                wrapMode: Text.WordWrap
-                lineHeight: 0.9
-                verticalAlignment: Text.AlignVCenter
-                color: window.inkColor
-            }
-        }
-        component MenuTitle: Label {
-            leftPadding: 12; topPadding: 8
-            font.pixelSize: 13; font.bold: true
-            color: window.mutedColor
-        }
-        modal: true
-        x: (window.width - window.sheetWidth) / 2
-        y: window.height - height
-        width: window.sheetWidth
-        padding: 8
-        bottomPadding: 8 + window.gestureBar
-        background: Rectangle { color: window.barColor; radius: 16 }
-        onAboutToShow: { docRoll.contentY = 0; window.asideList = window.reader.setAside() }
-        onClosed: window.reader.log("Menú del documento cerrado")
-        onOpened: reportDocMenu.restart()
-        Timer {
-            id: reportDocMenu
-            interval: 300
-            onTriggered: {
-                Array.from(docItems.children).forEach((one) => {
-                    if (one instanceof Grid) Array.from(one.children).forEach((entry) => window.report(entry.objectName, entry))
-                    else window.report(one.objectName, one)
-                })
-            }
-        }
-        // On a phone on its side the menu is taller than the screen: it scrolls.
-        height: Math.min(implicitHeight, window.height - window.statusBar - 16)
-        Flickable {
-            id: docRoll
-            anchors.fill: parent
-            implicitHeight: docItems.height
-            contentHeight: docItems.height
-            onMovementEnded: reportDocMenu.restart()
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
             Column {
-                id: docItems
                 width: parent.width
                 Label {
                     width: parent.width
                     padding: 12
-                    text: window.reader.name
+                    text: qsTr("Sellos e iniciales")
                     font.pixelSize: 18; font.bold: true
-                    elide: Text.ElideRight
                     color: window.inkColor
                 }
+                Row {
+                    width: parent.width
+                    Repeater {
+                        id: stampRow
+                        model: ["check", "cross", "dot"]
+                        delegate: ItemDelegate {
+                            required property string modelData
+                            objectName: "sello-" + modelData
+                            width: parent.width / 3
+                            height: 64
+                            contentItem: Item {
+                                MarkIcon { anchors.centerIn: parent; width: 28; height: 28; kind: modelData; colour: window.inkColor }
+                            }
+                            onClicked: stampMenuPanel.choose(modelData)
+                            Accessible.name: ({ check: qsTr("Marca de visto"), cross: qsTr("Aspa"), dot: qsTr("Punto") })[modelData]
+                        }
+                    }
+                }
                 ItemDelegate {
-                    objectName: "menu-guardar"
+                    id: stampToday
+                    objectName: "sello-today"
                     width: parent.width
-                    visible: window.marks.changed
-                    text: qsTr("Guardar")
-                    onClicked: { docMenu.close(); window.reader.save() }
+                    text: qsTr("Fecha de hoy: %1").arg(window.reader.forms.today)
+                    onClicked: stampMenuPanel.choose("today")
                 }
-                MenuTitle { text: qsTr("Firmar y rellenar") }
-                Grid {
+                ItemDelegate {
+                    id: stampInitials
+                    objectName: "sello-iniciales"
                     width: parent.width
-                    columns: docMenu.columns
-                    MenuEntry {
-                        objectName: "menu-firmar"
-                        text: qsTr("Firmar")
-                        onClicked: { docMenu.close(); window.startPlacing("firma") }
-                    }
-                    MenuEntry {
-                        objectName: "menu-sellos"
-                        text: qsTr("Sellos e iniciales")
-                        onClicked: { docMenu.close(); stampMenu.open() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-certificado"
-                        text: qsTr("Firmar con certificado")
-                        onClicked: { docMenu.close(); certificatePanel.made().ask() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-firmas"
-                        visible: window.reader.signed
-                        text: qsTr("Comprobar firmas")
-                        onClicked: { docMenu.close(); signaturesPanel.made().ask() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-datos"
-                        text: qsTr("Mis datos")
-                        onClicked: { docMenu.close(); myData.open() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-formulario"
-                        visible: window.hasForm
-                        text: qsTr("Datos del formulario…")
-                        onClicked: { docMenu.close(); window.formData() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-crear"
-                        text: qsTr("Crear formulario")
-                        onClicked: { docMenu.close(); window.startDesigning() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-serie"
-                        text: qsTr("Rellenar en serie…")
-                        onClicked: { docMenu.close(); seriesPanel.made().ask() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-rellenar"
-                        visible: window.hasForm
-                        text: qsTr("Rellenar con mis datos")
-                        onClicked: { docMenu.close(); window.fillWithData() }
-                    }
+                    text: qsTr("Mis iniciales")
+                    onClicked: stampMenuPanel.choose("iniciales")
                 }
-                MenuTitle { text: qsTr("Cambiar") }
-                Grid {
+                ItemDelegate {
+                    objectName: "sello-otras-iniciales"
                     width: parent.width
-                    columns: docMenu.columns
-                    MenuEntry {
-                        objectName: "menu-editar"
-                        text: qsTr("Editar texto")
-                        onClicked: { docMenu.close(); window.startEditing() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-reemplazar"
-                        text: qsTr("Buscar y reemplazar")
-                        onClicked: { docMenu.close(); window.startReplacing() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-tapar"
-                        text: qsTr("Tapar datos")
-                        onClicked: { docMenu.close(); window.startCovering() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-reconocer"
-                        text: qsTr("Reconocer texto")
-                        onClicked: { docMenu.close(); window.recognize() }
-                    }
+                    visible: stampMenuPanel.initials
+                    text: qsTr("Dibujar otras iniciales")
+                    onClicked: { stampMenuPanel.close(); window.drawSignature("iniciales") }
                 }
-                MenuTitle { text: qsTr("Copias") }
-                Grid {
-                    width: parent.width
-                    columns: docMenu.columns
-                    MenuEntry {
-                        objectName: "menu-compartir"
-                        text: qsTr("Compartir…")
-                        onClicked: {
-                            docMenu.close()
-                            if (!window.reader.share()) notice.show(qsTr("No se ha podido compartir"), false)
-                        }
-                    }
-                    MenuEntry {
-                        objectName: "menu-enviar"
-                        text: qsTr("Preparar para enviar…")
-                        onClicked: { docMenu.close(); sendPanel.made().ask() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-imprimir"
-                        text: qsTr("Imprimir…")
-                        onClicked: { docMenu.close(); printPanel.made().ask(pages.currentPage) }
-                    }
-                    MenuEntry {
-                        objectName: "menu-convertir"
-                        text: qsTr("Convertir a Word, foto…")
-                        onClicked: { docMenu.close(); convertPanel.made().ask(pages.currentPage) }
-                    }
-                    MenuEntry {
-                        objectName: "menu-copia"
-                        text: qsTr("Guardar una copia…")
-                        onClicked: { docMenu.close(); copyPicker.open() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-versiones"
-                        text: qsTr("Versiones anteriores")
-                        onClicked: {
-                            docMenu.close()
-                            window.versionList = window.reader.versions()
-                            versionsDialog.open()
-                        }
-                    }
-                }
-                MenuTitle { text: qsTr("Documento") }
-                Grid {
-                    width: parent.width
-                    columns: docMenu.columns
-                    MenuEntry {
-                        objectName: "menu-traducir"
-                        text: qsTr("Traducir")
-                        onClicked: { docMenu.close(); translatePanel.made().ask() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-comparar"
-                        text: qsTr("Comparar con otro…")
-                        onClicked: { docMenu.close(); comparePanel.made().ask() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-adjuntos"
-                        text: qsTr("Archivos adjuntos")
-                        onClicked: { docMenu.close(); filesPanel.made().ask() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-medir"
-                        text: qsTr("Medir en un plano")
-                        onClicked: { docMenu.close(); window.startMeasuring() }
-                    }
-                    MenuEntry {
-                        objectName: "menu-palabras"
-                        text: qsTr("Contar palabras")
-                        onClicked: { docMenu.close(); window.readerMade = true; countPanel.made().ask(window.sel) }
-                    }
-                    MenuEntry {
-                        objectName: "menu-capas"
-                        visible: window.reader.hasLayers
-                        text: qsTr("Capas")
-                        onClicked: { docMenu.close(); window.readerMade = true; layersPanel.open() }
-                    }
-                }
-                SwitchDelegate {
-                    id: autoSaveSwitch
-                    objectName: "menu-guardar-solo"
-                    width: parent.width
-                    leftPadding: 12
-                    text: qsTr("Guardar solo mientras trabajo")
-                    checked: window.reader.autoSave
-                    contentItem: Label {  // two lines rather than cut
-                        rightPadding: autoSaveSwitch.indicator.width + autoSaveSwitch.spacing
-                        text: autoSaveSwitch.text
-                        font: autoSaveSwitch.font
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        color: autoSaveSwitch.enabled ? window.inkColor : window.mutedColor
-                    }
-                    enabled: !window.reader.signed
-                    onToggled: {
-                        window.reader.autoSave = checked
-                        if (checked) window.saveByItself()
-                    }
-                    Accessible.description: help.text
-                }
-                Label {
-                    id: help
-                    width: parent.width
-                    leftPadding: 12; rightPadding: 16; bottomPadding: 8
+            }
+        }
+    }
+    Later {
+        id: docMenu
+        Popup {
+            id: docMenuPanel
+            objectName: "docMenu"
+            readonly property int columns: width > 560 ? 3 : 2
+            // Two by two, in groups: all of it is seen at once, without scrolling.
+            component MenuEntry: ItemDelegate {
+                id: entry
+                width: (docMenuPanel.width - 2 * docMenuPanel.padding) / docMenuPanel.columns
+                height: 48
+                leftPadding: 12; rightPadding: 6; topPadding: 0; bottomPadding: 0
+                contentItem: Label {
+                    text: entry.text
+                    font.pixelSize: 15; font.weight: Font.Medium
                     wrapMode: Text.WordWrap
-                    font.pixelSize: 13
-                    opacity: 0.7
+                    lineHeight: 0.9
+                    verticalAlignment: Text.AlignVCenter
                     color: window.inkColor
-                    text: window.reader.signed
-                          ? qsTr("Este PDF está firmado: solo se guarda cuando tú lo pides.")
-                          : qsTr("Guarda el PDF tras un rato sin cambios y al salir de la app. Siempre puedes volver a una versión anterior.")
                 }
-                ItemDelegate {
-                    objectName: "menu-apartados"
+            }
+            component MenuTitle: Label {
+                leftPadding: 12; topPadding: 8
+                font.pixelSize: 13; font.bold: true
+                color: window.mutedColor
+            }
+            modal: true
+            x: (window.width - window.sheetWidth) / 2
+            y: window.height - height
+            width: window.sheetWidth
+            padding: 8
+            bottomPadding: 8 + window.gestureBar
+            background: Rectangle { color: window.barColor; radius: 16 }
+            onAboutToShow: { docRoll.contentY = 0; window.asideList = window.reader.setAside() }
+            onClosed: window.reader.log("Menú del documento cerrado")
+            onOpened: reportDocMenu.restart()
+            Timer {
+                id: reportDocMenu
+                interval: 300
+                onTriggered: {
+                    Array.from(docItems.children).forEach((one) => {
+                        if (one instanceof Grid) Array.from(one.children).forEach((entry) => window.report(entry.objectName, entry))
+                        else window.report(one.objectName, one)
+                    })
+                }
+            }
+            // On a phone on its side the menu is taller than the screen: it scrolls.
+            height: Math.min(implicitHeight, window.height - window.statusBar - 16)
+            Flickable {
+                id: docRoll
+                anchors.fill: parent
+                implicitHeight: docItems.height
+                contentHeight: docItems.height
+                onMovementEnded: reportDocMenu.restart()
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: docItems
                     width: parent.width
-                    visible: window.asideList.length > 0
-                    text: qsTr("Cambios que no guardaste (%1)").arg(window.asideList.length)
-                    onClicked: { docMenu.close(); asideDialog.open() }
+                    Label {
+                        width: parent.width
+                        padding: 12
+                        text: window.reader.name
+                        font.pixelSize: 18; font.bold: true
+                        elide: Text.ElideRight
+                        color: window.inkColor
+                    }
+                    ItemDelegate {
+                        objectName: "menu-guardar"
+                        width: parent.width
+                        visible: window.marks.changed
+                        text: qsTr("Guardar")
+                        onClicked: { docMenuPanel.close(); window.reader.save() }
+                    }
+                    MenuTitle { text: qsTr("Firmar y rellenar") }
+                    Grid {
+                        width: parent.width
+                        columns: docMenuPanel.columns
+                        MenuEntry {
+                            objectName: "menu-firmar"
+                            text: qsTr("Firmar")
+                            onClicked: { docMenuPanel.close(); window.startPlacing("firma") }
+                        }
+                        MenuEntry {
+                            objectName: "menu-sellos"
+                            text: qsTr("Sellos e iniciales")
+                            onClicked: { docMenuPanel.close(); stampMenu.open() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-certificado"
+                            text: qsTr("Firmar con certificado")
+                            onClicked: { docMenuPanel.close(); certificatePanel.made().ask() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-firmas"
+                            visible: window.reader.signed
+                            text: qsTr("Comprobar firmas")
+                            onClicked: { docMenuPanel.close(); signaturesPanel.made().ask() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-datos"
+                            text: qsTr("Mis datos")
+                            onClicked: { docMenuPanel.close(); myData.open() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-formulario"
+                            visible: window.hasForm
+                            text: qsTr("Datos del formulario…")
+                            onClicked: { docMenuPanel.close(); window.formData() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-crear"
+                            text: qsTr("Crear formulario")
+                            onClicked: { docMenuPanel.close(); window.startDesigning() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-serie"
+                            text: qsTr("Rellenar en serie…")
+                            onClicked: { docMenuPanel.close(); seriesPanel.made().ask() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-rellenar"
+                            visible: window.hasForm
+                            text: qsTr("Rellenar con mis datos")
+                            onClicked: { docMenuPanel.close(); window.fillWithData() }
+                        }
+                    }
+                    MenuTitle { text: qsTr("Cambiar") }
+                    Grid {
+                        width: parent.width
+                        columns: docMenuPanel.columns
+                        MenuEntry {
+                            objectName: "menu-editar"
+                            text: qsTr("Editar texto")
+                            onClicked: { docMenuPanel.close(); window.startEditing() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-reemplazar"
+                            text: qsTr("Buscar y reemplazar")
+                            onClicked: { docMenuPanel.close(); window.startReplacing() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-tapar"
+                            text: qsTr("Tapar datos")
+                            onClicked: { docMenuPanel.close(); window.startCovering() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-reconocer"
+                            text: qsTr("Reconocer texto")
+                            onClicked: { docMenuPanel.close(); window.recognize() }
+                        }
+                    }
+                    MenuTitle { text: qsTr("Copias") }
+                    Grid {
+                        width: parent.width
+                        columns: docMenuPanel.columns
+                        MenuEntry {
+                            objectName: "menu-compartir"
+                            text: qsTr("Compartir…")
+                            onClicked: {
+                                docMenuPanel.close()
+                                if (!window.reader.share()) notice.show(qsTr("No se ha podido compartir"), false)
+                            }
+                        }
+                        MenuEntry {
+                            objectName: "menu-enviar"
+                            text: qsTr("Preparar para enviar…")
+                            onClicked: { docMenuPanel.close(); sendPanel.made().ask() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-imprimir"
+                            text: qsTr("Imprimir…")
+                            onClicked: { docMenuPanel.close(); printPanel.made().ask(pages.currentPage) }
+                        }
+                        MenuEntry {
+                            objectName: "menu-convertir"
+                            text: qsTr("Convertir a Word, foto…")
+                            onClicked: { docMenuPanel.close(); convertPanel.made().ask(pages.currentPage) }
+                        }
+                        MenuEntry {
+                            objectName: "menu-copia"
+                            text: qsTr("Guardar una copia…")
+                            onClicked: { docMenuPanel.close(); copyPicker.open() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-versiones"
+                            text: qsTr("Versiones anteriores")
+                            onClicked: {
+                                docMenuPanel.close()
+                                window.versionList = window.reader.versions()
+                                versionsDialog.open()
+                            }
+                        }
+                    }
+                    MenuTitle { text: qsTr("Documento") }
+                    Grid {
+                        width: parent.width
+                        columns: docMenuPanel.columns
+                        MenuEntry {
+                            objectName: "menu-traducir"
+                            text: qsTr("Traducir")
+                            onClicked: { docMenuPanel.close(); translatePanel.made().ask() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-comparar"
+                            text: qsTr("Comparar con otro…")
+                            onClicked: { docMenuPanel.close(); comparePanel.made().ask() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-adjuntos"
+                            text: qsTr("Archivos adjuntos")
+                            onClicked: { docMenuPanel.close(); filesPanel.made().ask() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-medir"
+                            text: qsTr("Medir en un plano")
+                            onClicked: { docMenuPanel.close(); window.startMeasuring() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-palabras"
+                            text: qsTr("Contar palabras")
+                            onClicked: { docMenuPanel.close(); window.readerMade = true; countPanel.made().ask(window.sel) }
+                        }
+                        MenuEntry {
+                            objectName: "menu-capas"
+                            visible: window.reader.hasLayers
+                            text: qsTr("Capas")
+                            onClicked: { docMenuPanel.close(); window.readerMade = true; layersPanel.open() }
+                        }
+                    }
+                    SwitchDelegate {
+                        id: autoSaveSwitch
+                        objectName: "menu-guardar-solo"
+                        width: parent.width
+                        leftPadding: 12
+                        text: qsTr("Guardar solo mientras trabajo")
+                        checked: window.reader.autoSave
+                        contentItem: Label {  // two lines rather than cut
+                            rightPadding: autoSaveSwitch.indicator.width + autoSaveSwitch.spacing
+                            text: autoSaveSwitch.text
+                            font: autoSaveSwitch.font
+                            wrapMode: Text.WordWrap
+                            verticalAlignment: Text.AlignVCenter
+                            color: autoSaveSwitch.enabled ? window.inkColor : window.mutedColor
+                        }
+                        enabled: !window.reader.signed
+                        onToggled: {
+                            window.reader.autoSave = checked
+                            if (checked) window.saveByItself()
+                        }
+                        Accessible.description: help.text
+                    }
+                    Label {
+                        id: help
+                        width: parent.width
+                        leftPadding: 12; rightPadding: 16; bottomPadding: 8
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 13
+                        opacity: 0.7
+                        color: window.inkColor
+                        text: window.reader.signed
+                              ? qsTr("Este PDF está firmado: solo se guarda cuando tú lo pides.")
+                              : qsTr("Guarda el PDF tras un rato sin cambios y al salir de la app. Siempre puedes volver a una versión anterior.")
+                    }
+                    ItemDelegate {
+                        objectName: "menu-apartados"
+                        width: parent.width
+                        visible: window.asideList.length > 0
+                        text: qsTr("Cambios que no guardaste (%1)").arg(window.asideList.length)
+                        onClicked: { docMenuPanel.close(); asideDialog.open() }
+                    }
                 }
             }
         }

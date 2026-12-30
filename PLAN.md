@@ -94,6 +94,11 @@ Con `papiro/tests/ejemplos/`, en un Android modesto (de varios años). Hasta ten
 | Pasar a una página escaneada | 0,4 s | sin medir |
 | Desplazarse y ampliar | sin tirones | sin medir |
 
+Hecho en el repaso de velocidad (30-dic-2026, medido en el ordenador; el emulador lo repite en cada PR, «tiempos»):
+- Abrir otro PDF con la app abierta: la pantalla tarda 0,034 s en vez de 0,106. Todos los PDF comparten el motor de la pantalla (`Shown`).
+- Lo que se crea al abrir: 1.050 piezas en vez de 2.846. Menús y barras se crean la primera vez que hacen falta (`Later`, `LaterRow`), y los
+  más usados, cuando la app ya está quieta.
+
 ## Resultados de M.0 (9-dic-2026, emulador x86_64 de GitHub, Android 15)
 
 - PyMuPDF 2.1 compila para Android (rueda de 24 MB) y funciona dentro de la app: abre, dibuja y desplaza el BOE.
