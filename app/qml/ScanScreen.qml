@@ -422,7 +422,7 @@ Popup {
             }
         }
     }
-    component Question: Dialog {
+    component Question: AskDialog {
         parent: Overlay.overlay
         modal: true
         x: (scanning.app.width - width) / 2

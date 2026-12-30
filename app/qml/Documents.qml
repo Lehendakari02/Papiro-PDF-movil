@@ -213,7 +213,7 @@ Popup {
     }
 
     readonly property alias question: question
-    Dialog {
+    AskDialog {
         id: question
         objectName: "forgetQuestion"
         parent: Overlay.overlay

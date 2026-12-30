@@ -74,3 +74,4 @@ Una línea por PR.
   Encuentra la hoja, la endereza y la limpia. Papiro no pide permiso de cámara: usa la aplicación de cámara del móvil.
 - PR 23 (29-dic-2026): «Reconocer texto» en páginas escaneadas, dentro del móvil: castellano, inglés, catalán, euskera y gallego. Se ofrece
   al abrir un escaneado; mientras trabaja se puede seguir leyendo, y si Android cierra la app, sigue por donde iba.
+  De paso, la app de Android ya sabe leer fotos JPEG, WebP y GIF por sí misma: la herramienta que la empaqueta dejaba esas piezas donde Qt no las busca.

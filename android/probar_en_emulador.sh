@@ -745,6 +745,8 @@ press pagina-girar 5
 desc="las páginas elegidas se giran"; check wait_for "Páginas: giradas" 20
 press deshacer-aviso 4
 desc="y «Deshacer» las devuelve"; check wait_for "Páginas ahora: 520" 10
+adb shell input keyevent KEYCODE_BACK; sleep 2  # nothing chosen
+adb shell input keyevent KEYCODE_BACK; sleep 2  # and out of the panel
 # Leer: aloud, with Android's own voices (the image of the emulator brings
 # Google's), and only the text.
 press aspecto 4
@@ -808,6 +810,8 @@ on_screen "done_button" "Done" "OK"
 desc="la foto de la cámara vuelve a Papiro"; check wait_for "Cámara: si, con foto" 20
 desc="y sale como hoja"; check wait_for "Hoja vista en" 40
 sleep 3; shot escaneada
+seen_all() { log; ! grep "Error decoding" /tmp/registro.txt; }
+desc="y las fotos se ven"; check seen_all
 press escanear-crear 3
 press escanear-nombre-si 5
 desc="y se crea el PDF"; check wait_for "Abierto: Escaneado" 40

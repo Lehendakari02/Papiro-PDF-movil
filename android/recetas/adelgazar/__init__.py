@@ -35,8 +35,10 @@ QTQUICK_DROP = {
 QTQML_DROP = {"StateMachine", "XmlListModel"}
 # Controls styles: Material (Android's) and Basic (what the others build on).
 STYLES_DROP = {"Fusion", "Imagine", "Universal", "FluentWinUI3", "iOS", "macOS", "Windows"}
-# Qt plugins kept inside the bundle (the platform plugin is in the libraries).
-PLUGINS_KEEP = {"imageformats", "iconengines"}
+# Qt plugins. On Android Qt looks for them only among the app's libraries,
+# and the deploy tool leaves those that read pictures in the Python bundle:
+# without this, no photo (JPEG) could be seen. The rest go.
+PICTURES = ("qjpeg", "qwebp", "qgif")
 # Only for building against Qt.
 PYSIDE_DROP = ("include", "typesystems", "glue", "scripts", "doc", "examples",
                "Qt/lib", "Qt/modules", "Qt/metatypes", "Qt/mkspecs", "Qt/libexec", "Qt/sbom")
@@ -57,7 +59,7 @@ def needed(library):
 
 
 class ThinRecipe(PythonRecipe):
-    version = "2"
+    version = "3"
     depends = ["PySide6", "pymupdf"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
@@ -113,9 +115,11 @@ class ThinRecipe(PythonRecipe):
         for qmldir in list(qml.rglob("qmldir")):
             if "\nprefer :/" in qmldir.read_text(encoding="utf-8"):
                 self.drop_inside(qmldir.parent, drop)
-        for folder in (pyside / "Qt" / "plugins").glob("*"):
-            if folder.name not in PLUGINS_KEEP:
-                drop(folder)
+        for name in PICTURES:
+            plugin = f"libplugins_imageformats_{name}_{arch.arch}.so"
+            shutil.copy2(pyside / "Qt" / "plugins" / "imageformats" / plugin, libs / plugin)
+            subprocess.run(shlex.split(arch.get_env()["STRIP"]) + [str(libs / plugin)], check=False)
+        drop(pyside / "Qt" / "plugins")
         for file in (pyside / "Qt" / "translations").glob("*.qm"):
             if not any(f"_{lang}." in file.name or f"_{lang}_" in file.name for lang in LANGUAGES):
                 drop(file)

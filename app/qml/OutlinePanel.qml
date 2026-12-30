@@ -329,7 +329,7 @@ Drawer {
     }
 
     readonly property alias rename: rename
-    Dialog {
+    AskDialog {
         id: rename
         objectName: "renameBookmark"
         property string name

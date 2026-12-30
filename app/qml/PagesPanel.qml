@@ -497,7 +497,7 @@ Popup {
         onAccepted: panel.work.addFiles(sheet.at, selectedFiles.map((one) => one.toString()), true)
     }
 
-    component NumberDialog: Dialog {
+    component NumberDialog: AskDialog {
         id: numberDialog
         property alias field: numberField
         property string hint

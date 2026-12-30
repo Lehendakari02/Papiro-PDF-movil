@@ -2808,7 +2808,7 @@ ApplicationWindow {
     // ---- Página: which page to go to. Near the top, clear of the keyboard. ----
     Later {
         id: goTo
-        Dialog {
+        AskDialog {
             id: goToPanel
             objectName: "goTo"
             modal: true
@@ -3622,7 +3622,7 @@ ApplicationWindow {
     // clear of the keyboard. ----
     Later {
         id: noteEditor
-        Dialog {
+        AskDialog {
             id: noteEditorPanel
             objectName: "noteEditor"
             property var place: null  // a new note: {page, fx, fy}
@@ -3877,7 +3877,7 @@ ApplicationWindow {
         padding: 8
         bottomPadding: 8 + window.gestureBar
         background: Rectangle { color: window.barColor; radius: 16 }
-        onAboutToShow: window.asideList = window.reader.setAside()
+        onAboutToShow: { docRoll.contentY = 0; window.asideList = window.reader.setAside() }
         onClosed: window.reader.log("Menú del documento cerrado")
         onOpened: reportDocMenu.restart()
         Timer {
@@ -3891,6 +3891,7 @@ ApplicationWindow {
         // On a phone on its side the menu is taller than the screen: it scrolls.
         height: Math.min(implicitHeight, window.height - window.statusBar - 16)
         Flickable {
+            id: docRoll
             anchors.fill: parent
             implicitHeight: docItems.height
             contentHeight: docItems.height
@@ -4054,7 +4055,7 @@ ApplicationWindow {
     // work. Going back to one keeps how it is now as one more version.
     Later {
         id: versionsDialog
-        Dialog {
+        AskDialog {
             id: versionsDialogPanel
             objectName: "versionsDialog"
             property int chosen: -1
@@ -4138,7 +4139,7 @@ ApplicationWindow {
     // Changes set aside with "No guardar": kept some days, as on the computer.
     Later {
         id: asideDialog
-        Dialog {
+        AskDialog {
             id: asideDialogPanel
             objectName: "asideDialog"
             modal: true
@@ -4198,7 +4199,7 @@ ApplicationWindow {
     // ---- Back with changes not saved: save them in the PDF or not. ----
     Later {
         id: saveQuestion
-        Dialog {
+        AskDialog {
             id: saveQuestionPanel
             objectName: "saveQuestion"
             property bool leaving: false  // saving to leave: out of the app once saved
@@ -4256,7 +4257,7 @@ ApplicationWindow {
     // ---- A link to the web: where it goes, before leaving the app. ----
     Later {
         id: linkQuestion
-        Dialog {
+        AskDialog {
             id: linkQuestionPanel
             objectName: "linkQuestion"
             property string url
@@ -4319,7 +4320,7 @@ ApplicationWindow {
     }
     Later {
         id: passwordDialog
-        Dialog {
+        AskDialog {
             id: passwordDialogPanel
             objectName: "passwordDialog"
             property string name
