@@ -24,7 +24,8 @@ jobs:
       - name: Probar los gestos
         run: |
           sudo apt-get install -y -qq libegl1 libxkbcommon0 > /dev/null
-          pip install -q PySide6==6.12.0 PyMuPDF==2.1
+          # openpyxl, the one of papiro/: tables for «Rellenar en serie».
+          pip install -q PySide6==6.12.0 PyMuPDF==2.1 "$(grep -o 'openpyxl==[0-9.]*' papiro/pyproject.toml | head -1)"
           # In a normal phone, a small one, on its side and on a tablet: nothing out of place.
           bash pruebas/todas.sh capturas
       - uses: actions/upload-artifact@v4
