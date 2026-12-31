@@ -3987,7 +3987,8 @@ ApplicationWindow {
             border.width: 2; border.color: window.accentColor
             radius: 6
         }
-        Image { anchors.fill: parent; source: stamp.source; cache: false; smooth: true; mipmap: true }
+        // (Without mipmap: on Android the smaller copies came out empty, and it was seen grey or washed out.)
+        Image { anchors.fill: parent; source: stamp.source; cache: false; smooth: true }
         MarkIcon { anchors.fill: parent; visible: window.placingMark; kind: window.placing }
         Label {
             anchors.fill: parent
