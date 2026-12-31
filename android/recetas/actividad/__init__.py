@@ -14,7 +14,8 @@ the copy of the bootstrap that goes into the app, before it is packed:
   files/papiro-abrir.txt, which the Python side watches (see main.py). Both
   when the app starts with it and when it was already open (onNewIntent;
   the activity is "singleTask", so a second app never starts).
-- Python can send the app to the background (files/papiro-salir.txt).
+- Python, and nobody else, sends the app to the background
+  (files/papiro-salir.txt): Qt did it at times with a Back already used.
 - Python can share a PDF (files/papiro-compartir.txt names it, in
   files/compartir): Android's "Compartir" list opens, and the app picked
   reads the copy through a small provider of our own (PapiroShare, added to
@@ -119,10 +120,25 @@ RECEIVE = r'''
         Log.i(TAG, "Papiro: recibido " + target);
     }
 
-    // Papiro: Python asks to leave (once "¿Guardar los cambios?" is answered)
-    // by writing files/papiro-salir.txt: the app goes to the background, as
-    // Back does. Qt only does it for a Back that nobody took, and that Back
-    // was taken to ask the question.
+    // Papiro: Python asks to leave (a Back with nothing to close, or once
+    // "¿Guardar los cambios?" is answered) by writing files/papiro-salir.txt:
+    // the app goes to the background.
+    //
+    // Only then. Qt calls moveTaskToBack for a Back that nobody took, but now
+    // and then it believes so of one that was: if its other thread is quick
+    // enough to see to the key before this one asks, the answer is lost
+    // (QWindowSystemInterface::flushWindowSystemEvents with an empty queue
+    // says "not taken"). Back closed a panel and the app went away with it.
+    @Override
+    public boolean moveTaskToBack(boolean nonRoot) {
+        Log.i(TAG, "Papiro: Qt daba por no atendido un Atrás");
+        return false;
+    }
+
+    private void papiroToBack() {
+        super.moveTaskToBack(true);
+    }
+
     private android.os.FileObserver papiroLeaveWatch;
 
     private void papiroWatchLeave() {
@@ -168,7 +184,7 @@ RECEIVE = r'''
                 if (!"papiro-salir.txt".equals(path)) return;
                 new File(folder, path).delete();
                 runOnUiThread(new Runnable() {
-                    public void run() { moveTaskToBack(true); }
+                    public void run() { papiroToBack(); }
                 });
             }
         };

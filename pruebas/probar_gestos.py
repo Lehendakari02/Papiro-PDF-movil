@@ -718,6 +718,12 @@ def main_test(folder):
           "tal como estaba guardado")
     check(len(Journal(main.JOURNAL).discarded()) >= 1, "y lo no guardado queda aparte unos días")
     check(not window.property("backCloses"), "sin cambios, atrás sale de la app")
+    leaving, taken = LOG.count("Salir de la app"), []
+    for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+        event = QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier)
+        QGuiApplication.sendEvent(window, event)
+        taken.append(event.isAccepted())
+    check(all(taken) and LOG.count("Salir de la app") == leaving + 1, "y lo hace la app: Qt no decide")
     # The question answered "Guardar": saved, and out of the app.
     globals()["window"] = window
     reader.marks.addNote(0, 0.3, 0.3, "Tercera nota")
@@ -729,7 +735,7 @@ def main_test(folder):
     touch([(0, "press", centre)])
     touch([(0, "release", centre)])
     check(wait(5, lambda: not window.property("unsaved")), "«Guardar» de la pregunta guarda")
-    check(wait(3, lambda: LOG.count("Salir de la app") == 2), "y sale de la app")
+    check(wait(3, lambda: LOG.count("Salir de la app") == leaving + 2), "y sale de la app")
 
     # A note being written comes back too.
     reader.marks.noteDraft(0, 0.7, 0.2, "", "Nota a medio escribir")

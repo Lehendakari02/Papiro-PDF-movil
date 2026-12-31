@@ -960,7 +960,19 @@ sleep 4; shot escaneado
 # authorities of this phone); until one is published, the answer is "none".
 press aspecto 3
 press version 2
-desc="pregunta a GitHub por una versión nueva"; check wait_for "Versión: \(al-dia\|hay\)" 30
+answered() {  # the emulator's network is at times not there: it is put on again, and asked again
+  wait_for "Versión: \(al-dia\|hay\)" 20 && return 0
+  local n
+  for n in 1 2; do
+    echo "Sin respuesta de GitHub. Desde la máquina: $(curl -sIo /dev/null -w '%{http_code}' --max-time 10 https://github.com)"
+    echo "Desde el teléfono:"; adb shell "ping -c 1 -W 5 github.com; nc -w 5 -z github.com 443 && echo llega; ip route; getprop | grep -i dns" 2>&1 | head -12
+    adb shell "svc wifi disable; svc data disable; sleep 2; svc wifi enable; svc data enable"; sleep 15
+    press version-mirar 1
+    wait_for "Versión: \(al-dia\|hay\)" 20 && return 0
+  done
+  return 1
+}
+desc="pregunta a GitHub por una versión nueva"; check answered
 shot version
 adb shell input keyevent KEYCODE_BACK; sleep 2
 # Putting it on, with keys made here: the same one goes over it, another does not.

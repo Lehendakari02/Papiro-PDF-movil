@@ -764,12 +764,7 @@ class Reader(QObject):
 
     @Slot()
     def leave(self):
-        """Out of the app, as Back does when nothing is open: the Java side
-        watches for this file (android/recetas/actividad)."""
-        print("Salir de la app", flush=True)
-        if os.environ.get("ANDROID_PRIVATE"):
-            with contextlib.suppress(OSError):
-                LEAVE.write_text("1", encoding="utf-8")
+        to_the_background()
 
     @Property(int, constant=True)
     def key(self):
@@ -1300,33 +1295,43 @@ def sample():
     return next(p for p in (HERE / "boe.pdf", HERE.parent / "pruebas" / "boe.pdf") if p.exists())
 
 
-class BackKey(QObject):
-    """Android's back button (or gesture) while the screen has something to close.
+def to_the_background():
+    """Out of the app: the Java side watches for this file (android/recetas/actividad)."""
+    print("Salir de la app", flush=True)
+    if os.environ.get("ANDROID_PRIVATE"):
+        with contextlib.suppress(OSError):
+            LEAVE.write_text("1", encoding="utf-8")
 
-    It arrives as the Back key, press and release. Qt sends the app to the
-    background when neither is taken, and the item that should take them is not
+
+class BackKey(QObject):
+    """Android's back button (or gesture).
+
+    It arrives as the Back key, press and release, and both are always taken
+    here, before anything else sees them: the item that should take them is not
     always the focused one (hiding the keyboard with Back can leave no focus at
-    all). So both are taken here, before anything else sees them, whenever the
-    screen says ``backCloses``; the release then calls ``goBack()``.
+    all), and Qt at times sends the app to the background with a key that was
+    taken (see the recipe). The release closes what the screen says there is to
+    close (``backCloses``, ``goBack()``); with nothing, the app is left.
     """
 
     def __init__(self, window):
         super().__init__(window)
         self.window = window
-        self.taken = False
+        self.pressed = self.closes = False
 
     def eventFilter(self, watched, event):
         kind = event.type()
         if kind not in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease) or event.key() != Qt.Key.Key_Back:
             return False
         if kind == QEvent.Type.KeyPress:
-            self.taken = bool(self.window.property("backCloses"))
-            print("Atrás: " + ("para la pantalla" if self.taken else "para Android"), flush=True)
-        elif self.taken:
-            self.taken = False
-            QMetaObject.invokeMethod(self.window, "goBack")
-        else:
-            return False
+            self.pressed, self.closes = True, bool(self.window.property("backCloses"))
+            print("Atrás: " + ("para la pantalla" if self.closes else "para Android"), flush=True)
+        elif self.pressed:
+            self.pressed = False
+            if self.closes:
+                QMetaObject.invokeMethod(self.window, "goBack")
+            else:
+                to_the_background()
         event.accept()
         return True
 

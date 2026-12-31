@@ -95,4 +95,5 @@ Una línea por PR.
   del PDF, con sello de tiempo o cerrando el documento. «Comprobar firmas»: de quién es cada una, cuándo y si vale. Arreglado: el motor pintaba
   una etiqueta naranja «SIGN» sobre los huecos por firmar.
 - PR 26 (29-dic-2026): la app avisa de que hay versión nueva en GitHub, la descarga, la comprueba y se la pasa a Android para instalarla
-  encima. Se puede apagar. Y todo listo para firmar los `.apk` al publicar, a falta de la clave de Julen.
+  encima. Se puede apagar. Y todo listo para firmar los `.apk` al publicar, a falta de la clave de Julen. Arreglado: alguna
+  vez «Atrás» cerraba un panel y además mandaba la app al fondo (Qt daba por no atendida la tecla); ahora solo sale cuando lo dice la app.
