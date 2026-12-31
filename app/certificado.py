@@ -24,7 +24,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pymupdf
-from PySide6.QtCore import Property, QObject, QUrl, Signal, Slot
+from PySide6.QtCore import Property, QFileInfo, QObject, QUrl, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
 from app.core import my_signature
@@ -244,7 +244,7 @@ class Certified(QObject):
         if data is None:
             self.failed.emit("file")
             return False
-        name = Path(QUrl(url).fileName() or "").name
+        name = Path(QFileInfo(url).fileName() or QUrl(url).fileName() or "").name  # (Qt asks Android what it is called)
         # A .p12 is a DER sequence; anything else, said before asking for a password.
         if not data.startswith(b"\x30") or len(data) > MOST:
             self.failed.emit("notCertificate")

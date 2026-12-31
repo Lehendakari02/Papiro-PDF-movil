@@ -163,6 +163,18 @@ RECEIVE = r'''
         return false;
     }
 
+    // Where one writes, Qt has a view of Android's nobody sees. With a keyboard
+    // of keys Android marks the one in use with a grey box, which stayed there.
+    private void papiroNoGrey() {
+        if (android.os.Build.VERSION.SDK_INT < 26) return;
+        getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener(
+                new android.view.ViewTreeObserver.OnGlobalFocusChangeListener() {
+            public void onGlobalFocusChanged(android.view.View before, android.view.View now) {
+                if (now != null) now.setDefaultFocusHighlightEnabled(false);
+            }
+        });
+    }
+
     private void papiroToBack() {
         super.moveTaskToBack(true);
     }
@@ -780,7 +792,7 @@ class ActivityRecipe(PythonRecipe):
         text, found = DOUBLE_BACK.subn(lambda match: RECEIVE, text)  # as it is: a plain string would turn its \\n into new lines
         if found != 1:
             raise RuntimeError(f"PythonActivity.java changed: no «Click again» in {activity}")
-        text = replace_once(text, AFTER_CREATE, AFTER_CREATE + "        papiroReceive(getIntent());\n        papiroWatchLeave();\n",
+        text = replace_once(text, AFTER_CREATE, AFTER_CREATE + "        papiroReceive(getIntent());\n        papiroWatchLeave();\n        papiroNoGrey();\n",
                             "super.onCreate")
         text = replace_once(text, NEW_INTENT,
                             NEW_INTENT + "        setIntent(intent);\n        papiroReceive(intent);\n",
