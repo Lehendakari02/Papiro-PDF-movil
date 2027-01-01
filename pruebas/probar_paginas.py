@@ -315,6 +315,9 @@ with pymupdf.open(work) as saved:
 # ---- A new PDF, empty. ----
 s.tap("abrir", 1.0)
 s.shot("p11-documentos")
+files = s.item("documentList")
+files.setProperty("contentY", max(files.property("contentY"), files.property("contentHeight") + 8 - files.height()))
+wait(0.4)
 with patch("main.QDesktopServices") as outside:
     s.tap("apoyar", 0.5)
 check(outside.openUrl.call_args[0][0].toString() == "https://ko-fi.com/papiropdf", "«Apoyar», al final de la lista, abre Ko-fi")

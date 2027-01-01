@@ -96,6 +96,11 @@ max_y=$(adb shell getevent -pl "$device" | awk '/ABS_MT_POSITION_Y/ {for (i=1;i<
 echo "Pantalla ${width}x${height}; tacto en $device (0-$max_x, 0-$max_y)"
 adb shell getevent -pl "$device"
 here=$(dirname "$0")
+renew_net() {  # the emulator's network is at times not there: what each side says, and it is put on again
+  echo "Sin respuesta de GitHub. Desde la máquina: $(curl -sIo /dev/null -w '%{http_code}' --max-time 10 https://github.com)"
+  echo "Desde el teléfono:"; adb shell "ping -c 1 -W 5 github.com; nc -w 5 -z github.com 443 && echo llega; ip route; getprop | grep -i dns" 2>&1 | head -12
+  adb shell "svc wifi disable; svc data disable; sleep 2; svc wifi enable; svc data enable"; sleep 15
+}
 times() { log; grep -c "$1" /tmp/registro.txt; }
 pinch() {  # pinch CX CY FROM TO: two fingers, horizontally, from FROM to TO px apart
   local cmd="" f
@@ -633,10 +638,18 @@ desc="y queda en la app"; check wait_for "Varios: 1 en Tus documentos" 15
 # Traducir, for real: the language comes from Papiro's page (80 MB, once).
 press documento 3
 press menu-traducir 5
-desc="«Traducir» dice qué hay que descargar"; check wait_for "Traducir: falta" 20
+desc="en español y de un texto en español, «Traducir» lo dice"; check wait_for "Traducir: igual" 20
+press traducir-a 2
+press idioma-en 3
+desc="al inglés: dice qué hay que descargar"; check wait_for "Traducir: falta" 20
 shot traducir
 press traducir-descargar 5
-desc="el idioma se descarga"; check wait_for "Idioma descargado" 120
+downloaded() {
+  wait_for "Idioma descargado" 90 && return 0
+  renew_net; press traducir-descargar 3
+  wait_for "Idioma descargado" 90
+}
+desc="el idioma se descarga"; check downloaded
 desc="y se traduce en el móvil"; check wait_for "Traducido: " 90
 sleep 2; shot traducido
 adb shell input keyevent KEYCODE_BACK; sleep 2
@@ -994,13 +1007,11 @@ sleep 4; shot escaneado
 # authorities of this phone); until one is published, the answer is "none".
 press aspecto 3
 press version 2
-answered() {  # the emulator's network is at times not there: it is put on again, and asked again
+answered() {
   wait_for "Versión: \(al-dia\|hay\)" 20 && return 0
   local n
   for n in 1 2; do
-    echo "Sin respuesta de GitHub. Desde la máquina: $(curl -sIo /dev/null -w '%{http_code}' --max-time 10 https://github.com)"
-    echo "Desde el teléfono:"; adb shell "ping -c 1 -W 5 github.com; nc -w 5 -z github.com 443 && echo llega; ip route; getprop | grep -i dns" 2>&1 | head -12
-    adb shell "svc wifi disable; svc data disable; sleep 2; svc wifi enable; svc data enable"; sleep 15
+    renew_net
     press version-mirar 1
     wait_for "Versión: \(al-dia\|hay\)" 20 && return 0
   done

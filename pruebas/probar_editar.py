@@ -126,7 +126,7 @@ with pymupdf.open(ROOT / "pruebas" / "boe.pdf") as boe, pymupdf.open() as scan:
 s.open(DATA / "foto-editar.pdf")
 start()
 wait(5, lambda: s.reader.edits.known(0))
-s.tap_at(s.scene(0, 0.5, 0.45), 0.5)
+s.tap_at(s.bring(0, 0.5, 0.45), 0.5)
 check(wait(60, lambda: s.popup("textEditor")), "un toque en una página escaneada lee su texto y abre el párrafo")
 wait(0.8)
 s.shot("e11-escaneado")

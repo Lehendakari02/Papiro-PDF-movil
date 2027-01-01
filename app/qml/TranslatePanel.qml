@@ -50,6 +50,10 @@ Popup {
         interval: 400
         onTriggered: {
             for (const each of [getIt, toButton, nextPage, copyIt]) if (each.visible) panel.app.report(each.objectName, each)
+            for (let i = 0; choices.visible && i < choices.count; i++) {
+                const row = choices.itemAtIndex(i)
+                if (row) panel.app.report(row.objectName, row)
+            }
         }
     }
     Connections { target: panel.work; function onChanged() { if (panel.opened && !panel.working) places.restart() } }
@@ -225,6 +229,7 @@ Popup {
             id: choices
             objectName: "traducir-lista"
             visible: panel.choosing === "source" || panel.choosing === "target"
+            onVisibleChanged: if (visible) places.restart()
             anchors.fill: reading
             clip: true
             boundsBehavior: Flickable.StopAtBounds
