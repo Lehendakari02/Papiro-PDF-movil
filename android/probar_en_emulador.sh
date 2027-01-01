@@ -535,21 +535,13 @@ desc="«Abrir» con el selector de Android abre el PDF elegido"; check wait_for 
 sleep 4
 shot abierto-desde-la-app
 # PROVISIONAL
-adb push "$here/../pruebas/certificado-antiguo.p12" /sdcard/Download/certificado.p12 > /dev/null
-adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1
-ends=$(($(date +%s) + 1500)); n=0
+ends=$(($(date +%s) + 1320)); n=0
 while [ "$(date +%s)" -lt $ends ]; do
-  n=$((n + 1)); seen=$(times "Sitio certificado-contrasena"); opened=$(times "Abierto: contrato")
-  press abrir 2; press abrir-otro 3; choose_file contrato.pdf
-  ok=no; for i in $(seq 1 15); do [ "$(times "Abierto: contrato")" -gt "$opened" ] && { ok=si; break; }; sleep 1; done
-  [ $ok = no ] && { echo "VUELTA $n abrir no"; shot "colgada-$n"; stacks; break; }
-  sleep 1; press documento 2; press menu-certificado 2; press certificado-archivo 3
-  choose_file certificado.p12
-  ok=no; for i in $(seq 1 15); do [ "$(times "Sitio certificado-contrasena")" -gt "$seen" ] && { ok=si; break; }; sleep 1; done
-  echo "VUELTA $n $ok"
-  [ $ok = no ] && { shot "colgada-$n"; stacks; break; }
-  press certificado-contrasena 2; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
+  n=$((n + 1)); adb shell "input keyevent KEYCODE_HOME; sleep 0.7; monkey -p $package -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 1.3"
 done
+log; echo "VUELTAS $n, sin contestar $(times "no contesta, vez 1,"), segunda vez $(times "no contesta, vez 2,"), tercera $(times "no contesta, vez 3,")"
+shot vueltas
+press documento 3; shot tras-las-vueltas
 exit 1
 
 # Firmar con certificado: the test one, in a file closed the old way (it needs

@@ -38,6 +38,8 @@ the copy of the bootstrap that goes into the app, before it is packed:
   screen opens and asks.
 - Python can keep the screen on while the page goes by itself or is read
   aloud (files/papiro-despierta.txt).
+- Coming back to the app never leaves it blank: Qt sometimes misses the
+  surface Android gives it (files/papiro-vivo.txt says that all is well).
 - Results of other screens reach Qt: the activity kept them for its own
   listeners only, so Android's file chooser ("Abrir") came back with nothing.
 
@@ -175,6 +177,67 @@ RECEIVE = r'''
         });
     }
 
+    // Coming back to the app, Qt asks Android for a new surface to draw on and
+    // waits. If Android gives it before Qt has written down that it asked
+    // (QAndroidPlatformWindow::setSurface, m_androidSurfaceCreated), Qt lets it
+    // go by and waits for ever: a blank app, one time in some sixty. So each
+    // time the screen of Papiro says it is there (files/papiro-vivo.txt, see
+    // main.py); if it does not, it is given the surface again, and if that is
+    // not enough, a new one.
+    private volatile boolean papiroAnswered;
+    private boolean papiroEver;      // it has answered since the app started
+    private final android.os.Handler papiroClock = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        papiroClock.removeCallbacksAndMessages(null);
+        papiroLook(1, papiroEver ? 1000 : 20000);
+    }
+
+    @Override
+    protected void onPause() {
+        papiroClock.removeCallbacksAndMessages(null);
+        // Not in onResume, which python-for-android also calls by itself; and with
+        // two apps on the screen Qt is not told of the pause, so it says nothing.
+        if (!isInMultiWindowMode()) papiroAnswered = false;
+        super.onPause();
+    }
+
+    private void papiroLook(final int time, long wait) {
+        papiroClock.postDelayed(new Runnable() {
+            public void run() {
+                if (papiroAnswered) { papiroEver = true; return; }
+                int given = papiroSurfaces(getWindow().getDecorView(), time % 2 == 0);
+                Log.w(TAG, "Papiro: la pantalla no contesta, vez " + time + ", superficies " + given);
+                if (time < 8) papiroLook(time + 1, 1000);
+            }
+        }, wait);
+    }
+
+    private int papiroSurfaces(android.view.View view, boolean anew) {
+        int given = 0;
+        if (view instanceof android.view.SurfaceView && view instanceof android.view.SurfaceHolder.Callback) {
+            final android.view.SurfaceView seen = (android.view.SurfaceView) view;
+            final android.view.SurfaceHolder holder = seen.getHolder();
+            if (anew) {
+                seen.setVisibility(android.view.View.INVISIBLE);
+                seen.postDelayed(new Runnable() {  // not in papiroClock: a pause would leave it hidden
+                    public void run() { seen.setVisibility(android.view.View.VISIBLE); }
+                }, 50);
+                given = 1;
+            } else if (holder.getSurface().isValid()) {
+                ((android.view.SurfaceHolder.Callback) view).surfaceChanged(
+                        holder, android.graphics.PixelFormat.RGBA_8888, view.getWidth(), view.getHeight());
+                given = 1;
+            }
+        } else if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) given += papiroSurfaces(group.getChildAt(i), anew);
+        }
+        return given;
+    }
+
     private void papiroToBack() {
         super.moveTaskToBack(true);
     }
@@ -219,6 +282,10 @@ RECEIVE = r'''
                 }
                 if ("papiro-despierta.txt".equals(path)) {
                     papiroAwake(papiroRead(new File(folder, path)).startsWith("1"));
+                    return;
+                }
+                if ("papiro-vivo.txt".equals(path)) {
+                    papiroAnswered = true;
                     return;
                 }
                 if (!"papiro-salir.txt".equals(path)) return;

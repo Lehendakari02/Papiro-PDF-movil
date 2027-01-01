@@ -89,6 +89,7 @@ DATA = Path(os.environ.get("PAPIRO_DATOS") or os.environ.get("ANDROID_PRIVATE")
             or Path.home() / ".papiro-movil")
 SEVERAL = DATA / "papiro-varios.txt"  # the same, of several sent at once
 INBOX = DATA / "papiro-abrir.txt"   # written by the Java side: path of a PDF received
+ALIVE = DATA / "papiro-vivo.txt"    # written here, see still_here
 LEAVE = DATA / "papiro-salir.txt"   # written here: the Java side sends the app to the background
 DOCUMENTS = DATA / "documentos"     # copies of the PDF received or chosen
 JOURNAL = DATA / "diario"           # every change, the moment it is made (app.core.journal)
@@ -1563,8 +1564,17 @@ def load(path, opener=None, password=None):
     return shown
 
 
+def still_here(state):
+    """The screen is alive again after coming back: the Java side waits to know (android/recetas/actividad)."""
+    if state == Qt.ApplicationState.ApplicationActive:
+        QTimer.singleShot(0, lambda: ALIVE.write_text("1", encoding="utf-8"))
+
+
 def main(argv):
     app = QGuiApplication(argv)
+    if os.environ.get("ANDROID_PRIVATE"):
+        app.applicationStateChanged.connect(still_here)
+        still_here(Qt.ApplicationState.ApplicationActive)  # the first time nothing changes
     step("Qt")
     # What was set aside with "No guardar" is kept some days, not for ever.
     Journal(JOURNAL).forget_old()
