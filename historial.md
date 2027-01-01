@@ -110,3 +110,5 @@ Una línea por PR.
   (tipo de letra y separación entre letras). Botón discreto «Apoyar» a Ko-fi. Con el móvil tumbado, «Poner» y el panel de «Lectura» caben enteros.
 - PR 27 (30-dic-2026): se cambia el texto de una página escaneada (se reconoce sola al tocarla), «Solo el texto» deja elegir palabras para resaltar, subrayar, copiar o traducir, y enseña
   lo ya marcado; e «Imprimir» saca una página en póster.
+- PR 27 (1-ene-2027): arreglado que la app se quedara en blanco, de vez en cuando, al volver a ella (Qt deja escapar la superficie que le da Android): si su
+  pantalla no contesta, se le da otra vez. Los idiomas de «Traducir» se descargan en Android (faltaban sus autoridades de confianza).

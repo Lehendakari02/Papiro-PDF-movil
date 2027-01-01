@@ -87,14 +87,15 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
 
 Con `papiro/tests/ejemplos/`, en un Android modesto (de varios años). Hasta tener uno, se mide en el emulador de GitHub en cada PR.
 
-| Qué | Meta en un móvil modesto | Emulador (25-dic) |
+| Qué | Meta en un móvil modesto | Emulador (1-ene) |
 |---|---|---|
-| Abrir la app, con el último PDF en su página | 2 s | 4 s |
-| Abrirla por primera vez tras instalarla | 6 s | 7,7 s |
-| Abrir un PDF de 520 páginas con la app abierta | 1 s | 0,8-0,9 s |
-| Pasar a una página aún no dibujada | 0,2 s | sin medir |
+| Abrir la app, con el último PDF en su página | 2 s | 3,3 s |
+| Abrirla por primera vez tras instalarla | 6 s | 7,7-9,8 s |
+| Abrir un PDF de 520 páginas con la app abierta | 1 s | 0,66 s |
+| Pasar a una página aún no dibujada | 0,2 s | la mitad, menos de 0,01 s; 9 de cada 10, menos de 0,07; la peor, 0,19-0,48 |
 | Pasar a una página escaneada | 0,4 s | sin medir |
-| Desplazarse y ampliar | sin tirones | sin medir |
+| Desplazarse y ampliar | sin tirones | trozo ampliado: la mitad, 0,05 s; el peor, 0,36 |
+| Memoria leyendo 520 páginas | menos de 300 MB | 221 MB |
 
 Hecho en el repaso de velocidad (30-dic-2026, medido en el ordenador; el emulador lo repite en cada PR, «tiempos»):
 - Abrir otro PDF con la app abierta: la pantalla tarda 0,034 s en vez de 0,106. Todos los PDF comparten el motor de la pantalla (`Shown`).
