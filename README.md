@@ -15,7 +15,7 @@ Lo que se guarda es PDF normal: se abre igual en el ordenador y en cualquier otr
 
 ## Instalarla
 
-Hace falta Android 9 o más nuevo (64 bits).
+Hace falta Android 10 o más nuevo (64 bits).
 
 1. En el móvil, entra en [la última versión](https://github.com/Lehendakari02/Papiro-PDF-movil/releases/latest) y descarga el archivo
    que acaba en `arm64.apk`.
@@ -187,7 +187,7 @@ Todas las funciones, hechas; falta publicar la 1.0.0 (ver `PLAN.md` y `pendiente
      pellizco con dos dedos (escribiendo los toques en bruto directamente en la pantalla táctil del emulador con
      `android/toques.py`, porque `adb input` solo manda un dedo), mover, el doble toque, ocultar las barras y la barra de
      abajo (la app escribe en su registro dónde está cada botón, «Sitio NOMBRE X Y», y la prueba lo toca ahí), y saca capturas
-     (`android/probar_en_emulador.sh`). Entero en Android 15, y en Android 9, el más antiguo, lo básico: abrir, leer, buscar y volver a la app. Las capturas van en base64 en el
+     (`android/probar_en_emulador.sh`). Entero en Android 15, y en Android 10, el más antiguo, lo básico: abrir, leer, buscar y volver a la app. Las capturas van en base64 en el
      registro del trabajo, entre `=== screenshot NOMBRE ===` y `=== end NOMBRE ===`.
 
 ## Fallos conocidos (síntoma → causa → arreglo)

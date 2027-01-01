@@ -112,4 +112,4 @@ Una línea por PR.
   lo ya marcado; e «Imprimir» saca una página en póster.
 - PR 27 (1-ene-2027): arreglado que la app se quedara en blanco, de vez en cuando, al volver a ella (Qt deja escapar la superficie que le da Android): si su
   pantalla no contesta, se le da otra vez. Los idiomas de «Traducir» se descargan en Android (faltaban sus autoridades de confianza).
-- PR 28 (2-ene-2027): se prueba también en Android 9, el más antiguo que admite. El README empieza por qué hace la app y cómo se instala.
+- PR 28 (2-ene-2027): se prueba también en el Android más antiguo que admite, que pasa a ser el 10: en el 9 las piezas de Qt para Python no cargan y la app se cerraba al abrirla. El README empieza por qué hace la app y cómo se instala.

@@ -372,10 +372,10 @@ jobs:
       fail-fast: false
       matrix:
         # All of it on a recent Android; on the oldest one the app can be put
-        # on (what Qt asks for), that it opens, reads and comes back.
+        # on (android/preparar_pyside.py), that it opens, reads and comes back.
         include:
           - {arch: x86_64, android: 15, api: 35}
-          - {arch: x86_64, android: 9, api: 28, corta: si}
+          - {arch: x86_64, android: 10, api: 29, corta: si}
     steps:
       - uses: actions/checkout@v4
         with:
