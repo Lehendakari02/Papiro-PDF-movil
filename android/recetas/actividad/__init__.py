@@ -14,7 +14,8 @@ the copy of the bootstrap that goes into the app, before it is packed:
   files/papiro-abrir.txt, which the Python side watches (see main.py). Both
   when the app starts with it and when it was already open (onNewIntent;
   the activity is "singleTask", so a second app never starts).
-- Python can send the app to the background (files/papiro-salir.txt).
+- Python, and nobody else, sends the app to the background
+  (files/papiro-salir.txt): Qt did it at times with a Back already used.
 - Python can share a PDF (files/papiro-compartir.txt names it, in
   files/compartir): Android's "Compartir" list opens, and the app picked
   reads the copy through a small provider of our own (PapiroShare, added to
@@ -30,6 +31,11 @@ the copy of the bootstrap that goes into the app, before it is packed:
 - Python can print a PDF (files/papiro-imprimir.txt: its path, how many
   sheets it has and what to say if the phone cannot): Android's own printing
   screen opens with it.
+- Python can sign with a certificate installed in the phone, whose key never
+  leaves Android (files/papiro-certificado.txt).
+- Python can put a new version of the app on (files/papiro-instalar.txt names
+  the .apk, in files/actualizacion, already checked): Android's own installing
+  screen opens and asks.
 - Python can keep the screen on while the page goes by itself or is read
   aloud (files/papiro-despierta.txt).
 - Results of other screens reach Qt: the activity kept them for its own
@@ -114,10 +120,25 @@ RECEIVE = r'''
         Log.i(TAG, "Papiro: recibido " + target);
     }
 
-    // Papiro: Python asks to leave (once "¿Guardar los cambios?" is answered)
-    // by writing files/papiro-salir.txt: the app goes to the background, as
-    // Back does. Qt only does it for a Back that nobody took, and that Back
-    // was taken to ask the question.
+    // Papiro: Python asks to leave (a Back with nothing to close, or once
+    // "¿Guardar los cambios?" is answered) by writing files/papiro-salir.txt:
+    // the app goes to the background.
+    //
+    // Only then. Qt calls moveTaskToBack for a Back that nobody took, but now
+    // and then it believes so of one that was: if its other thread is quick
+    // enough to see to the key before this one asks, the answer is lost
+    // (QWindowSystemInterface::flushWindowSystemEvents with an empty queue
+    // says "not taken"). Back closed a panel and the app went away with it.
+    @Override
+    public boolean moveTaskToBack(boolean nonRoot) {
+        Log.i(TAG, "Papiro: Qt daba por no atendido un Atrás");
+        return false;
+    }
+
+    private void papiroToBack() {
+        super.moveTaskToBack(true);
+    }
+
     private android.os.FileObserver papiroLeaveWatch;
 
     private void papiroWatchLeave() {
@@ -131,6 +152,14 @@ RECEIVE = r'''
                 }
                 if ("papiro-imprimir.txt".equals(path)) {
                     papiroPrint(new File(folder, path));
+                    return;
+                }
+                if ("papiro-instalar.txt".equals(path)) {
+                    papiroInstall(new File(folder, path));
+                    return;
+                }
+                if ("papiro-certificado.txt".equals(path)) {
+                    papiroCertificate(new File(folder, path));
                     return;
                 }
                 if ("papiro-foto.txt".equals(path)) {
@@ -155,11 +184,34 @@ RECEIVE = r'''
                 if (!"papiro-salir.txt".equals(path)) return;
                 new File(folder, path).delete();
                 runOnUiThread(new Runnable() {
-                    public void run() { moveTaskToBack(true); }
+                    public void run() { papiroToBack(); }
                 });
             }
         };
         papiroLeaveWatch.startWatching();
+    }
+
+    // Papiro: a new version of the app, to Android's installing screen. It is
+    // only put over this one if both are signed with the same key.
+    private void papiroInstall(File note) {
+        final String name = papiroRead(note).trim();
+        note.delete();
+        if (name.isEmpty()) return;  // the same order seen twice
+        android.net.Uri uri = new android.net.Uri.Builder().scheme("content")
+                .authority(getPackageName() + ".compartir").appendPath("actualizacion").appendPath(name).build();
+        final Intent install = new Intent(Intent.ACTION_VIEW);
+        install.setDataAndType(uri, "application/vnd.android.package-archive");
+        install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Log.i(TAG, "Papiro: instalar " + name);
+        runOnUiThread(new Runnable() {
+            public void run() {
+                try {
+                    startActivity(install);
+                } catch (Exception e) {
+                    Log.w(TAG, "Papiro: Android no deja instalar", e);
+                }
+            }
+        });
     }
 
     // Papiro: a PDF made by Python, as it is, to Android's printing screen.
@@ -219,6 +271,76 @@ RECEIVE = r'''
                 }).start();
             }
         };
+    }
+
+    // Papiro: signing with a certificate installed in the phone. An order is
+    // its number, what to do and, a line each: "elegir" (Android's own list),
+    // "leer" ALIAS, or "firmar" ALIAS ALGORITHM DATA (base64). The answer, in
+    // files/papiro-certificado-hecho.txt: the number, "si" or "no", and the
+    // alias with its certificates, or the signature. The key never leaves
+    // Android, which asks for the PIN if it wants one.
+    private String papiroKeyLast = "";
+
+    private void papiroCertificate(File note) {
+        final String[] order = papiroRead(note).split("\n");
+        synchronized (this) {
+            if (order.length < 2 || order[0].equals(papiroKeyLast)) return;  // the same order seen twice
+            papiroKeyLast = order[0];
+        }
+        note.delete();
+        if ("elegir".equals(order[1])) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        android.security.KeyChain.choosePrivateKeyAlias(PythonActivity.this,
+                            new android.security.KeyChainAliasCallback() {
+                                public void alias(String alias) { papiroKeyDo(new String[] {order[0], "leer", alias}); }
+                            }, new String[] {"RSA", "EC"}, null, null, -1, null);
+                    } catch (Exception e) {
+                        Log.w(TAG, "Papiro: sin certificados", e);
+                        papiroKeyTold(order[0], null);
+                    }
+                }
+            });
+            return;
+        }
+        new Thread(new Runnable() { public void run() { papiroKeyDo(order); } }).start();
+    }
+
+    // (Never on the screen's thread: Android does not let it.)
+    private void papiroKeyDo(String[] order) {
+        StringBuilder told = new StringBuilder();
+        try {
+            if (order.length < 3 || order[2] == null) { papiroKeyTold(order[0], null); return; }
+            if ("leer".equals(order[1])) {
+                java.security.cert.X509Certificate[] chain = android.security.KeyChain.getCertificateChain(this, order[2]);
+                if (chain == null || chain.length == 0) { papiroKeyTold(order[0], null); return; }
+                told.append(order[2]);
+                for (java.security.cert.X509Certificate one : chain)
+                    told.append("\n").append(android.util.Base64.encodeToString(one.getEncoded(), android.util.Base64.NO_WRAP));
+            } else {
+                java.security.Signature signature = java.security.Signature.getInstance(order[3].trim());
+                signature.initSign(android.security.KeyChain.getPrivateKey(this, order[2]));
+                signature.update(android.util.Base64.decode(order[4].trim(), android.util.Base64.DEFAULT));
+                told.append(android.util.Base64.encodeToString(signature.sign(), android.util.Base64.NO_WRAP));
+            }
+            papiroKeyTold(order[0], told.toString());
+        } catch (Exception e) {
+            Log.w(TAG, "Papiro: el certificado del móvil no contesta", e);
+            papiroKeyTold(order[0], null);
+        }
+    }
+
+    private synchronized void papiroKeyTold(String number, String what) {
+        File partial = new File(getFilesDir(), "papiro-certificado-hecho.txt.parcial");
+        try (java.io.FileWriter writer = new java.io.FileWriter(partial)) {
+            writer.write(number + (what == null ? "\nno" : "\nsi\n" + what));
+        } catch (Exception e) {
+            Log.w(TAG, "Papiro: certificado sin apuntar", e);
+            return;
+        }
+        partial.renameTo(new File(getFilesDir(), "papiro-certificado-hecho.txt"));
+        Log.i(TAG, "Papiro: certificado del móvil " + (what == null ? "no" : "sí"));
     }
 
     // Papiro: a photo Qt cannot read (HEIC, mostly), files/foto.entrada, as a
@@ -506,7 +628,8 @@ RECEIVE = r'''
 '''
 
 
-# The provider: other apps read files/compartir/NAME, and the camera app
+# The provider: other apps read files/compartir/NAME, Android's installer
+# reads files/actualizacion/NAME, and the camera app
 # writes files/camara/NAME (made empty beforehand), nothing else, only
 # while Android lends them that address (the "Compartir" they were sent).
 PROVIDER = r'''package org.kivy.android;
@@ -524,15 +647,20 @@ import java.io.FileNotFoundException;
 public class PapiroShare extends ContentProvider {
     public boolean onCreate() { return true; }
 
-    private static boolean camera(Uri uri) {
-        return uri.getPathSegments().size() == 2 && "camara".equals(uri.getPathSegments().get(0));
+    private static boolean camera(Uri uri) { return "camara".equals(folder(uri)); }
+
+    private static String folder(Uri uri) {
+        java.util.List<String> parts = uri.getPathSegments();
+        if (parts.size() == 1) return "compartir";
+        if (parts.size() == 2 && ("camara".equals(parts.get(0)) || "actualizacion".equals(parts.get(0)))) return parts.get(0);
+        return null;
     }
 
     private File file(Uri uri) throws FileNotFoundException {
         String name = uri.getLastPathSegment();
-        File folder = new File(getContext().getFilesDir(), camera(uri) ? "camara" : "compartir");
-        if (name == null || name.startsWith(".") || name.contains("/") || uri.getPathSegments().size() != (camera(uri) ? 2 : 1))
+        if (folder(uri) == null || name == null || name.startsWith(".") || name.contains("/"))
             throw new FileNotFoundException(String.valueOf(uri));
+        File folder = new File(getContext().getFilesDir(), folder(uri));
         File file = new File(folder, name);
         if (!file.isFile()) throw new FileNotFoundException(String.valueOf(uri));
         return file;
@@ -601,7 +729,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "10"
+    version = "12"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False

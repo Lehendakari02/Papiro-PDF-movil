@@ -2,6 +2,10 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ca\nX-Source-Language: es\n"
 
+#: app/qml/CertificatePanel.qml
+msgid "%1 (pág. %2)"
+msgstr "%1 (pàg. %2)"
+
 #: app/qml/ComparePanel.qml
 #: app/qml/Main.qml
 msgid "%1 cambios"
@@ -143,6 +147,10 @@ msgstr "Obrir un PDF"
 msgid "Aceptar"
 msgstr "D'acord"
 
+#: app/qml/NewsPanel.qml
+msgid "Actualizar (%1 MB)"
+msgstr "Actualitza (%1 MB)"
+
 #: app/qml/FilesPanel.qml
 msgid "Adjuntado. Guarda para que quede en el PDF."
 msgstr "Adjuntat. Desa perquè quedi al PDF."
@@ -150,6 +158,14 @@ msgstr "Adjuntat. Desa perquè quedi al PDF."
 #: app/qml/FilesPanel.qml
 msgid "Adjuntar un archivo"
 msgstr "Adjuntar un fitxer"
+
+#: app/qml/NewsPanel.qml
+msgid "Ahora Android te pide permiso para instalarla. La primera vez tienes que activar «Permitir de esta fuente»."
+msgstr "Ara Android et demana permís per instal·lar-la. La primera vegada has d'activar «Permet des d'aquesta font»."
+
+#: app/qml/NewsPanel.qml
+msgid "Ahora no"
+msgstr "Ara no"
 
 #: app/qml/SendPanel.qml
 msgid "Ahora ocupa %1. Se hace una copia: tu PDF no cambia."
@@ -171,6 +187,14 @@ msgstr "Alineació"
 #: app/qml/TextEditor.qml
 msgid "Alinear y separar líneas"
 msgstr "Alinear i separar línies"
+
+#: app/qml/SignaturesPanel.qml
+msgid "Android no conoce a la autoridad que dio el certificado. Puedes comprobarla en VALIDe, la web del Gobierno."
+msgstr "Android no coneix l’autoritat que va donar el certificat. Pots comprovar-la a VALIDe, el web del Govern d’Espanya."
+
+#: app/qml/CertificatePanel.qml
+msgid "Android no ha firmado con ese certificado."
+msgstr "Android no ha signat amb aquest certificat."
 
 #: app/qml/OutlinePanel.qml
 msgid "Anotación"
@@ -275,6 +299,10 @@ msgstr "Aspecte de la pàgina"
 msgid "Automático"
 msgstr "Automàtic"
 
+#: app/qml/NewsPanel.qml
+msgid "Avisar cuando haya una versión nueva"
+msgstr "Avisa'm quan hi hagi una versió nova"
+
 #: app/qml/ComparePanel.qml
 msgid "Añadido"
 msgstr "Afegit"
@@ -368,6 +396,10 @@ msgstr "Cada pàgina, una imatge"
 msgid "Cambiado"
 msgstr "Canviat"
 
+#: app/qml/SignaturesPanel.qml
+msgid "Cambiado después de firmar"
+msgstr "Canviat després de signar"
+
 #: app/qml/Main.qml
 msgid "Cambiado. Alguna letra no está en la fuente del documento y va en %1."
 msgstr "Canviat. Alguna lletra no és a la font del document i va en %1."
@@ -409,6 +441,7 @@ msgstr "Canvis que no vas desar (%1)"
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
+#: app/qml/NewsPanel.qml
 #: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
 #: app/qml/ScanScreen.qml
@@ -441,6 +474,10 @@ msgstr "Centre"
 #: app/qml/Main.qml
 msgid "Cerrar"
 msgstr "Tancar"
+
+#: app/qml/SignaturesPanel.qml
+msgid "Certificado de %1."
+msgstr "Certificat de %1."
 
 #: app/qml/MyData.qml
 msgid "CIF / NIF"
@@ -503,6 +540,10 @@ msgstr "Compartir el resum"
 msgid "Compartir…"
 msgstr "Compartir…"
 
+#: app/qml/Main.qml
+msgid "Comprobar firmas"
+msgstr "Comprovar signatures"
+
 #: app/qml/FieldPanel.qml
 msgid "Con borde"
 msgstr "Amb vora"
@@ -510,6 +551,10 @@ msgstr "Amb vora"
 #: app/qml/Main.qml
 msgid "Con codo"
 msgstr "Amb colze"
+
+#: app/qml/CertificatePanel.qml
+msgid "Con mi firma dibujada al lado"
+msgstr "Amb la meva signatura dibuixada al costat"
 
 #: app/qml/ConvertPanel.qml
 #: app/qml/PrintPanel.qml
@@ -523,6 +568,14 @@ msgstr "Amb emplenament"
 #: app/qml/TextEditor.qml
 msgid "Con remates"
 msgstr "Amb serifa"
+
+#: app/qml/CertificatePanel.qml
+msgid "Con sello de tiempo (usa internet; el PDF no sale del móvil)"
+msgstr "Amb segell de temps (fa servir internet; el PDF no surt del mòbil)"
+
+#: app/qml/CertificatePanel.qml
+msgid "Con un certificado digital, como el de la FNMT, la firma tiene validez legal. El certificado se queda en este móvil."
+msgstr "Amb un certificat digital, com el de la FNMT, la signatura té validesa legal. El certificat es queda en aquest mòbil."
 
 #: app/qml/PrintPanel.qml
 msgid "Con un marco en cada página"
@@ -554,6 +607,10 @@ msgstr "contorn %1"
 #: app/qml/SendPanel.qml
 msgid "Contraseña"
 msgstr "Contrasenya"
+
+#: app/qml/CertificatePanel.qml
+msgid "Contraseña del certificado"
+msgstr "Contrasenya del certificat"
 
 #: app/qml/SendPanel.qml
 msgid "Contraseña, de 4 letras o más"
@@ -675,6 +732,10 @@ msgstr "Dades desades"
 msgid "Datos puestos"
 msgstr "Dades posades"
 
+#: app/qml/CertificatePanel.qml
+msgid "De %1. Vale hasta el %2."
+msgstr "De %1. Val fins al %2."
+
 #: app/qml/PagesPanel.qml
 msgid "De la 1 a la %1. Con 0, al principio. También puedes dejar el dedo sobre una y llevarla."
 msgstr "De l’1 a la %1. Amb 0, al principi. També pots deixar el dit sobre una i portar-la."
@@ -699,6 +760,10 @@ msgstr "Deixa de triar"
 msgid "Derecha"
 msgstr "Dreta"
 
+#: app/qml/NewsPanel.qml
+msgid "Descargando… %1 %"
+msgstr "Descarregant… %1 %"
+
 #: app/qml/ScanScreen.qml
 msgid "Descartar"
 msgstr "Descartar"
@@ -716,6 +781,18 @@ msgstr "Desplaçament automàtic"
 #: app/qml/Main.qml
 msgid "Desplegable"
 msgstr "Desplegable"
+
+#: app/qml/SignaturesPanel.qml
+msgid "Después se han añadido notas o marcas, y está permitido."
+msgstr "Després s’hi han afegit notes o marques, i està permès."
+
+#: app/qml/SignaturesPanel.qml
+msgid "Después se han rellenado campos o añadido firmas, y está permitido."
+msgstr "Després s’han emplenat camps o afegit signatures, i està permès."
+
+#: app/qml/SignaturesPanel.qml
+msgid "Después solo se han añadido otras firmas."
+msgstr "Després només s’hi han afegit altres signatures."
 
 #: app/qml/PagesPanel.qml
 msgid "Detrás de la página %1"
@@ -798,9 +875,17 @@ msgstr "Duplicat"
 msgid "Duplicar"
 msgstr "Duplicar"
 
+#: app/qml/CertificatePanel.qml
+msgid "Dónde"
+msgstr "On"
+
 #: app/qml/Main.qml
 msgid "Editar texto"
 msgstr "Editar el text"
+
+#: app/qml/CertificatePanel.qml
+msgid "El autor de este PDF no deja firmarlo."
+msgstr "L’autor d’aquest PDF no deixa signar-lo."
 
 #: app/qml/ComparePanel.qml
 msgid "El de antes"
@@ -825,6 +910,10 @@ msgstr "L’altre és…"
 #: app/qml/ComparePanel.qml
 msgid "El otro PDF es un escaneado sin texto: ábrelo y pasa antes «Reconocer texto»."
 msgstr "L’altre PDF és un escaneig sense text: obre’l i passa abans «Reconèixer el text»."
+
+#: app/qml/SignaturesPanel.qml
+msgid "El PDF no ha cambiado desde entonces."
+msgstr "El PDF no ha canviat des d’aleshores."
 
 #: app/qml/LayersPanel.qml
 msgid "El PDF se abrirá con estas capas"
@@ -855,9 +944,17 @@ msgstr "Triar (%1)"
 msgid "Elegir archivo"
 msgstr "Triar fitxer"
 
+#: app/qml/CertificatePanel.qml
+msgid "Elegir el archivo (.p12 o .pfx)"
+msgstr "Tria el fitxer (.p12 o .pfx)"
+
 #: app/qml/ComparePanel.qml
 msgid "Elegir el otro PDF"
 msgstr "Triar l’altre PDF"
+
+#: app/qml/CertificatePanel.qml
+msgid "Elegir el sitio"
+msgstr "Tria el lloc"
 
 #: app/qml/PrintPanel.qml
 msgid "Elegir impresora"
@@ -866,6 +963,10 @@ msgstr "Triar impressora"
 #: app/qml/SeriesPanel.qml
 msgid "Elegir la tabla"
 msgstr "Triar la taula"
+
+#: app/qml/CertificatePanel.qml
+msgid "Elegir un certificado"
+msgstr "Tria un certificat"
 
 #: app/qml/PagesPanel.qml
 msgid "Elegir un PDF"
@@ -908,6 +1009,10 @@ msgstr "A cada cara de paper"
 #: app/qml/Main.qml
 msgid "En la otra versión: «%1»"
 msgstr "A l’altra versió: «%1»"
+
+#: app/qml/CertificatePanel.qml
+msgid "En otro sitio"
+msgstr "En un altre lloc"
 
 #: app/qml/Main.qml
 msgid "En todas"
@@ -953,6 +1058,10 @@ msgstr "Aquesta no és la contrasenya. Torna-ho a provar amb «%1»."
 #: app/qml/Main.qml
 msgid "Esa imagen no se puede leer"
 msgstr "Aquesta imatge no es pot llegir"
+
+#: app/qml/CertificatePanel.qml
+msgid "Esa no es la contraseña del certificado."
+msgstr "Aquesta no és la contrasenya del certificat."
 
 #: app/qml/ComparePanel.qml
 msgid "Esa no es la contraseña."
@@ -1049,6 +1158,18 @@ msgstr "Aquest fitxer no es pot llegir. Val una taula d’Excel o CSV, o un FDF.
 msgid "Ese archivo no tiene datos."
 msgstr "Aquest fitxer no té dades."
 
+#: app/qml/CertificatePanel.qml
+msgid "Ese certificado está caducado, o todavía no vale."
+msgstr "Aquest certificat ha caducat, o encara no val."
+
+#: app/qml/CertificatePanel.qml
+msgid "Ese certificado no sirve para firmar."
+msgstr "Aquest certificat no serveix per signar."
+
+#: app/qml/CertificatePanel.qml
+msgid "Ese certificado ya no está en el móvil. Elige otro."
+msgstr "Aquest certificat ja no és al mòbil. Tria’n un altre."
+
 #: app/qml/ComparePanel.qml
 msgid "Ese PDF pide contraseña."
 msgstr "Aquest PDF demana contrasenya."
@@ -1064,6 +1185,10 @@ msgstr "Aquest text està inclinat: no es pot canviar."
 #: app/qml/Main.qml
 msgid "Ese texto ya no está ahí. Toca el párrafo otra vez."
 msgstr "Aquest text ja no hi és. Torna a tocar el paràgraf."
+
+#: app/qml/CertificatePanel.qml
+msgid "Eso no es un certificado. El archivo acaba en .p12 o .pfx."
+msgstr "Això no és un certificat. El fitxer acaba en .p12 o .pfx."
 
 #: app/qml/ConvertPanel.qml
 #: app/qml/PrintPanel.qml
@@ -1183,17 +1308,47 @@ msgstr "Signatura"
 msgid "Firma con el dedo"
 msgstr "Signa amb el dit"
 
+#: app/qml/SignaturesPanel.qml
+msgid "Firma sin nombre"
+msgstr "Signatura sense nom"
+
 #: app/qml/Main.qml
 msgid "Firmado"
 msgstr "Signat"
 
+#: app/qml/SignaturesPanel.qml
+msgid "Firmado el %1, con sello de tiempo."
+msgstr "Signat el %1, amb segell de temps."
+
+#: app/qml/SignaturesPanel.qml
+msgid "Firmado el %1, según el reloj de quien firmó."
+msgstr "Signat el %1, segons el rellotge de qui va signar."
+
+#: app/qml/Main.qml
+msgid "Firmando…"
+msgstr "S'està signant…"
+
+#: app/qml/CertificatePanel.qml
 #: app/qml/Main.qml
 msgid "Firmar"
 msgstr "Signar"
 
 #: app/qml/Main.qml
+msgid "Firmar aquí"
+msgstr "Signar aquí"
+
+#: app/qml/CertificatePanel.qml
+#: app/qml/Main.qml
+msgid "Firmar con certificado"
+msgstr "Signar amb certificat"
+
+#: app/qml/Main.qml
 msgid "Firmar y rellenar"
 msgstr "Signar i emplenar"
+
+#: app/qml/SignaturesPanel.qml
+msgid "Firmas de este PDF"
+msgstr "Signatures d’aquest PDF"
 
 #: app/qml/Main.qml
 msgid "Flecha"
@@ -1320,6 +1475,14 @@ msgstr "Hi ha pàgines que són imatges: fes servir abans «Reconèixer el text�
 #: app/qml/FieldPanel.qml
 msgid "Hay que rellenarlo"
 msgstr "S’ha d’emplenar"
+
+#: app/qml/Main.qml
+msgid "Hay una versión nueva de Papiro (%1)"
+msgstr "Hi ha una versió nova de Papiro (%1)"
+
+#: app/qml/NewsPanel.qml
+msgid "Hay una versión nueva: %1"
+msgstr "Hi ha una versió nova: %1"
 
 #: app/qml/ScanScreen.qml
 msgid "Haz una foto a cada hoja, mejor sobre algo oscuro. Papiro la endereza y la limpia, sin que salga de tu móvil."
@@ -1690,6 +1853,10 @@ msgstr "Mirant el document…"
 msgid "Mirando qué páginas son imágenes…"
 msgstr "Mirant quines pàgines són imatges…"
 
+#: app/qml/NewsPanel.qml
+msgid "Mirando si hay una versión nueva…"
+msgstr "Mirant si hi ha una versió nova…"
+
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
 msgid "Mis datos"
@@ -1813,6 +1980,10 @@ msgstr "No hi ha veu en aquest idioma (%1). Llegeix la més semblant."
 msgid "No imprimir"
 msgstr "No imprimir"
 
+#: app/qml/CertificatePanel.qml
+msgid "No permitir cambios ni más firmas después"
+msgstr "No permetre canvis ni més signatures després"
+
 #: app/qml/Main.qml
 msgid "No queda sitio en el móvil para «%1»"
 msgstr "No queda espai al mòbil per a «%1»"
@@ -1824,6 +1995,10 @@ msgstr "No emplenar"
 #: app/qml/Main.qml
 msgid "No se encuentra «%1»"
 msgstr "No es troba «%1»"
+
+#: app/qml/CertificatePanel.qml
+msgid "No se guarda: se pide cada vez que firmas."
+msgstr "No es desa: es demana cada vegada que signes."
 
 #: app/qml/ConvertPanel.qml
 msgid "No se ha encontrado ninguna tabla."
@@ -1859,6 +2034,10 @@ msgstr "No s'ha pogut canviar el text"
 msgid "No se ha podido compartir"
 msgstr "No s'ha pogut compartir"
 
+#: app/qml/SignaturesPanel.qml
+msgid "No se ha podido comprobar"
+msgstr "No s’ha pogut comprovar"
+
 #: app/qml/ConvertPanel.qml
 msgid "No se ha podido convertir."
 msgstr "No s’ha pogut convertir."
@@ -1866,6 +2045,14 @@ msgstr "No s’ha pogut convertir."
 #: app/qml/ScanScreen.qml
 msgid "No se ha podido crear el PDF"
 msgstr "No s'ha pogut crear el PDF"
+
+#: app/qml/NewsPanel.qml
+msgid "No se ha podido descargar. Comprueba la conexión a internet y el espacio libre."
+msgstr "No s'ha pogut descarregar. Comprova la connexió a internet i l'espai lliure."
+
+#: app/qml/CertificatePanel.qml
+msgid "No se ha podido firmar."
+msgstr "No s’ha pogut signar."
 
 #: app/qml/ConvertPanel.qml
 #: app/qml/FilesPanel.qml
@@ -1905,6 +2092,18 @@ msgstr "No s'ha pogut imprimir."
 #: app/qml/ScanScreen.qml
 msgid "No se ha podido leer esa foto"
 msgstr "No s’ha pogut llegir aquesta foto"
+
+#: app/qml/CertificatePanel.qml
+msgid "No se ha podido leer ese archivo."
+msgstr "No s’ha pogut llegir aquest fitxer."
+
+#: app/qml/NewsPanel.qml
+msgid "No se ha podido mirar. Comprueba la conexión a internet."
+msgstr "No s'ha pogut mirar. Comprova la connexió a internet."
+
+#: app/qml/CertificatePanel.qml
+msgid "No se ha podido pedir el sello de tiempo. Mira si hay internet, o firma sin él."
+msgstr "No s’ha pogut demanar el segell de temps. Mira si hi ha internet, o signa sense."
 
 #: app/qml/Main.qml
 msgid "No se ha podido poner"
@@ -1950,6 +2149,10 @@ msgstr "No s'han pogut desar les dades"
 msgid "No se han podido hacer las copias."
 msgstr "No s’han pogut fer les còpies."
 
+#: app/qml/SignaturesPanel.qml
+msgid "No se han podido leer las firmas."
+msgstr "No s’han pogut llegir les signatures."
+
 #: app/qml/FormPanel.qml
 msgid "No se han podido poner los datos."
 msgstr "No s’han pogut posar les dades."
@@ -1961,6 +2164,14 @@ msgstr "No es pot canviar en emplenar"
 #: app/qml/PagesPanel.qml
 msgid "No se pueden borrar todas las páginas"
 msgstr "No es poden esborrar totes les pàgines"
+
+#: app/qml/SignaturesPanel.qml
+msgid "No tiene firmas con certificado. Una firma dibujada no se puede comprobar."
+msgstr "No té signatures amb certificat. Una signatura dibuixada no es pot comprovar."
+
+#: app/qml/SignaturesPanel.qml
+msgid "No vale: el PDF no es el que se firmó"
+msgstr "No val: el PDF no és el que es va signar"
 
 #: app/qml/Main.qml
 msgid "Noche"
@@ -2322,6 +2533,10 @@ msgstr "Pàgines sense text, que no es compten: %1"
 msgid "Párrafo copiado"
 msgstr "Paràgraf copiat"
 
+#: app/qml/CertificatePanel.qml
+msgid "Que la firma se vea en la página"
+msgstr "Que la signatura es vegi a la pàgina"
+
 #: app/qml/SeriesPanel.qml
 msgid "Que no se puedan cambiar"
 msgstr "Que no es puguin canviar"
@@ -2361,6 +2576,10 @@ msgstr "Treure"
 #: app/qml/SendPanel.qml
 msgid "Quitar datos ocultos: autor, fechas, versiones de antes…"
 msgstr "Treure dades ocultes: autor, dates, versions d’abans…"
+
+#: app/qml/CertificatePanel.qml
+msgid "Quitar de la app el que hay"
+msgstr "Treu de l’app el que hi ha"
 
 #: app/qml/OutlinePanel.qml
 msgid "Quitar el marcador"
@@ -2405,6 +2624,10 @@ msgstr "Què s’hi ha de posar"
 #: app/qml/FieldPanel.qml
 msgid "Qué se guarda al marcarla"
 msgstr "Què es desa en marcar-la"
+
+#: app/qml/NewsPanel.qml
+msgid "Qué trae"
+msgstr "Què porta"
 
 #: app/qml/MyData.qml
 msgid "Razón social"
@@ -2537,6 +2760,10 @@ msgstr "Sortir sense tapar"
 msgid "Se borra la copia de «%1» que guarda Papiro, con lo que hayas marcado en ella. No se puede deshacer. El archivo original de tu móvil no se toca."
 msgstr "S'esborra la còpia de «%1» que desa Papiro, amb el que hi hagis marcat. No es pot desfer. El fitxer original del teu mòbil no es toca."
 
+#: app/qml/CertificatePanel.qml
+msgid "Se firma una copia; este PDF queda como está."
+msgstr "Se signa una còpia; aquest PDF queda com està."
+
 #: app/qml/SignaturePad.qml
 msgid "Se guarda solo en este móvil. Es una firma dibujada, no un certificado digital."
 msgstr "Es desa només en aquest mòbil. És una signatura dibuixada, no un certificat digital."
@@ -2618,6 +2845,10 @@ msgstr "Següent"
 #: app/qml/Main.qml
 msgid "Sin cambiar: %1 (página %2). %3"
 msgstr "Sense canviar: %1 (pàgina %2). %3"
+
+#: app/qml/SignaturesPanel.qml
+msgid "Sin cambios, pero no se sabe de quién es"
+msgstr "Sense canvis, però no se sap de qui és"
 
 #: app/qml/SeriesPanel.qml
 msgid "Sin columna"
@@ -2802,6 +3033,14 @@ msgstr "Té %1 taules, cadascuna al seu full."
 msgid "Tiene 1 tabla."
 msgstr "Té 1 taula."
 
+#: app/qml/NewsPanel.qml
+msgid "Tienes la %1. Se pone encima y no se pierde nada: ni tus PDF ni lo que has marcado."
+msgstr "Tens la %1. La nova es posa a sobre i no es perd res: ni els teus PDF ni el que has marcat."
+
+#: app/qml/NewsPanel.qml
+msgid "Tienes la última versión."
+msgstr "Tens l'última versió."
+
 #: app/qml/Main.qml
 msgid "Tildes y mayúsculas"
 msgstr "Accents i majúscules"
@@ -2913,9 +3152,17 @@ msgstr "Un PDF/A no pot portar contrasenya ni adjunts."
 msgid "Una casilla para cada letra (DNI, código postal…)"
 msgstr "Una casella per a cada lletra (DNI, codi postal…)"
 
+#: app/qml/CertificatePanel.qml
+msgid "Una firma de este PDF no permite ningún cambio más, tampoco otra firma."
+msgstr "Una signatura d’aquest PDF no permet cap canvi més, tampoc una altra signatura."
+
 #: app/qml/Main.qml
 msgid "Una página de la 1 a la %1, o un sitio: «art. 14», «capítulo II», «3.2»."
 msgstr "Una pàgina de l'1 a la %1, o un lloc: «art. 14», «capítol II», «3.2»."
+
+#: app/qml/NewsPanel.qml
+msgid "Una vez al día se pregunta a GitHub cuál es la última versión. No se envía nada tuyo."
+msgstr "Un cop al dia es pregunta a GitHub quina és l'última versió. No s'envia res teu."
 
 #: app/qml/MeasuresPanel.qml
 msgid "Unidad"
@@ -2929,12 +3176,21 @@ msgstr "Fes servir"
 msgid "Usar esta escala"
 msgstr "Fer servir aquesta escala"
 
+#: app/qml/CertificatePanel.qml
+msgid "Usar otro certificado"
+msgstr "Fes servir un altre certificat"
+
+#: app/qml/CertificatePanel.qml
+msgid "Usar uno instalado en el móvil"
+msgstr "Fes servir un d’instal·lat al mòbil"
+
 #: app/qml/FormPanel.qml
 msgid "Vaciar el formulario"
 msgstr "Buidar el formulari"
 
 #: app/qml/ComparePanel.qml
 #: app/qml/FormPanel.qml
+#: app/qml/SignaturesPanel.qml
 msgid "Vale"
 msgstr "D’acord"
 
@@ -2950,6 +3206,7 @@ msgstr "Velocitat"
 msgid "Velocidad: %1"
 msgstr "Velocitat: %1"
 
+#: app/qml/Main.qml
 #: app/qml/MeasuresPanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Ver"
@@ -2975,6 +3232,10 @@ msgstr "Veure un document d'exemple"
 msgid "Versiones anteriores"
 msgstr "Versions anteriors"
 
+#: app/qml/Main.qml
+msgid "Versión de Papiro"
+msgstr "Versió de Papiro"
+
 #: app/qml/FilesPanel.qml
 msgid "Vienen dentro de este PDF. Abre solo los de quien te fíes."
 msgstr "Venen dins d’aquest PDF. Obre només els de qui et refiïs."
@@ -2987,6 +3248,14 @@ msgstr "Tornar"
 #: app/qml/Main.qml
 msgid "Volver a esta"
 msgstr "Tornar a aquesta"
+
+#: app/qml/NewsPanel.qml
+msgid "Volver a intentarlo"
+msgstr "Torna-ho a provar"
+
+#: app/qml/NewsPanel.qml
+msgid "Volver a mirar"
+msgstr "Torna a mirar"
 
 #: app/qml/Documents.qml
 #: app/qml/MyData.qml

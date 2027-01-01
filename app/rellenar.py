@@ -23,7 +23,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen
 
 from app.core import my_signature, notes, stamps
 from app.core.commands import new_name
-from app.core.forms import CHECK, COMBO, LIST, RADIO, TEXT, FillField, FillFields, page_fields
+from app.core.forms import CHECK, COMBO, LIST, RADIO, TEXT, FillField, FillFields, page_fields, sign_places
 from app.core.my_data import (COMPANY, COMPANY_ID, IBAN, ID, PERSON, REP_ID, MyData, Profiles, choice_for,
                               iban_looks_wrong, id_looks_wrong, keys_of)
 from app.core.my_signature import INITIALS, SIGNATURE
@@ -78,6 +78,15 @@ class Forms(QObject):
                  "rect": self.marks._fractions(page, (f.rect,))[0], "choices": list(f.choices),
                  "multiline": f.multiline, "longest": f.max_length, "editable": f.editable,
                  "secret": f.password, "on": f.on, "checked": f.checked, "mine": self._mine(f)} for i, f in enumerate(found)]
+
+    @Slot(int, result="QVariantList")
+    def signPlaces(self, page):
+        """Those of a page ready for a signature with a certificate: [{"name", "rect"}]."""
+        with self.lock:
+            if not self.document.is_form_pdf or not 0 <= page < self.document.page_count:
+                return []
+            found = sign_places(self.document, page)
+            return [{"name": name, "rect": self.marks._fractions(page, (box,))[0]} for name, box in found]
 
     @Slot(int, int, int, result="QVariant")
     def beside(self, page, index, step):

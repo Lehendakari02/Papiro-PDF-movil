@@ -118,7 +118,7 @@ ApplicationWindow {
             [scanScreen, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
             [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
-             tones, voicePanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, filesPanel, printPanel, scalePanel, measuresPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
+             tones, voicePanel, newsPanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, filesPanel, printPanel, certificatePanel, signaturesPanel, scalePanel, measuresPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
         for (var i = 0; i < panels.length; i++) if (panels[i].opened) return panels[i]
@@ -146,7 +146,8 @@ ApplicationWindow {
         else if (designing) stopDesigning()
         else if (drawing) stopDrawing()
         else if (reviewing) stopReview()
-        else if (signing) placing = ""
+        else if (certifying) return  // it ends by itself, in a moment
+        else if (signing) { if (placing === "certificado") reader.certified.lock(); placing = "" }
         else if (moving) stopMoving()
         else if (editing) stopEditing()
         else if (voicing) reader.reading.stop()
@@ -813,6 +814,15 @@ ApplicationWindow {
         return found
     }
     Later { id: printPanel; PrintPanel { app: window } }
+    Later {
+        id: certificatePanel
+        CertificatePanel {
+            app: window
+            onPlace: window.startPlacing("certificado")
+            onDone: (path) => window.openKept(path)
+        }
+    }
+    Later { id: signaturesPanel; SignaturesPanel { app: window } }
     Later { id: comparePanel; ComparePanel { app: window } }
     Later { id: filesPanel; FilesPanel { app: window; onTold: (text) => notice.show(text, false) } }
     // ---- Medir en un plano: distances, perimeters and areas at its scale (app/medir.py). ----
@@ -1219,7 +1229,7 @@ ApplicationWindow {
                 model: {
                     if (!window.hasForm || window.designing) return []
                     window.revisions[pageItem.index]
-                    return window.reader.forms.fields(pageItem.index)
+                    return window.reader.forms.fields(pageItem.index).concat(window.reader.forms.signPlaces(pageItem.index))
                 }
                 delegate: Rectangle {
                     required property var modelData
@@ -2238,7 +2248,7 @@ ApplicationWindow {
                 width: parent.cell; height: parent.height
                 text: window.placingMark ? qsTr("Listo") : qsTr("Cancelar")
                 font.pixelSize: 15; font.capitalization: Font.MixedCase
-                onClicked: window.placing = ""
+                onClicked: { if (window.placing === "certificado") window.reader.certified.lock(); window.placing = "" }
             }
             ToolButton {
                 objectName: "firma-otra"
@@ -2248,6 +2258,7 @@ ApplicationWindow {
                 font.pixelSize: 15; font.capitalization: Font.MixedCase
                 onClicked: {
                     if (window.placing === "iniciales") { window.putStamp(true); return }
+                    if (window.placing === "certificado") { window.placing = ""; certificatePanel.panel.again(); return }
                     var signature = window.placing === "firma"
                     window.placing = ""
                     if (signature) window.drawSignature("firma")
@@ -2257,9 +2268,10 @@ ApplicationWindow {
             ToolButton {
                 objectName: "firma-poner"
                 width: parent.cell; height: parent.height
-                text: qsTr("Poner aquí"); font.pixelSize: 15; font.bold: true; font.capitalization: Font.MixedCase
+                text: window.placing !== "certificado" ? qsTr("Poner aquí") : window.certifying ? qsTr("Firmando…") : qsTr("Firmar aquí")
+                font.pixelSize: 15; font.bold: true; font.capitalization: Font.MixedCase
                 Material.foreground: Material.accent
-                enabled: stamp.visible
+                enabled: stamp.visible && !window.certifying
                 onClicked: window.putStamp(false)
             }
         }
@@ -2940,7 +2952,18 @@ ApplicationWindow {
             var dy = Math.max(r[1] - place.fy, place.fy - r[3], 0) * item.height
             if (Math.max(dx, dy) < away) { best = fields[i]; away = Math.max(dx, dy) }
         }
-        if (best === null) return false
+        if (best === null) {
+            // A place to sign («Firma del trabajador»): with a certificate, or drawn.
+            var spots = reader.forms.signPlaces(place.page)
+            for (var j = 0; j < spots.length; j++) {
+                var s = spots[j].rect
+                if (place.fx >= s[0] && place.fx <= s[2] && place.fy >= s[1] && place.fy <= s[3]) {
+                    certificatePanel.made().ask(spots[j].name)
+                    return true
+                }
+            }
+            return false
+        }
         if (best.kind === "check" || best.kind === "radio") reader.forms.toggle(best.page, best.index)
         else { showField(best); fieldEditor.made().ask(best) }
         return true
@@ -2958,8 +2981,9 @@ ApplicationWindow {
 
     // ---- Signing and stamps: the signature or the initials, drawn once,
     // ✓, ✗, ● and today's date; dragged (or touched) where they go. ----
-    property string placing: ""      // "firma", "iniciales", "check", "cross", "dot", "today"; "": nothing
+    property string placing: ""      // "firma", "iniciales", "check", "cross", "dot", "today", "certificado"; "": nothing
     readonly property bool signing: placing !== ""
+    readonly property bool certifying: placing === "certificado" && reader !== null && reader.certified.busy !== ""
     readonly property bool placingMark: placing === "check" || placing === "cross" || placing === "dot"
     function drawSignature(kind) { signaturePad.made().kind = kind; signaturePad.open() }
     function startPlacing(kind) {
@@ -2969,17 +2993,19 @@ ApplicationWindow {
         picked = null
         reviewing = false
         barsShown = true
-        stamp.source = drawn ? reader.forms.picture(kind) : ""
-        stamp.ratio = reader.forms.ratio(kind)
+        var certified = kind === "certificado"
+        stamp.source = certified ? reader.certified.look() : drawn ? reader.forms.picture(kind) : ""
+        stamp.ratio = certified ? reader.certified.ratio : reader.forms.ratio(kind)
         // As big as on the computer, but whole and big enough for the finger, whatever the zoom.
-        var usual = reader.forms.firstWidth(pages.currentPage, kind) * pages.width * zoom
-        stamp.least = { firma: 60, iniciales: 36, today: 40 }[kind] || 10
+        var usual = (certified ? reader.certified.firstWidth(pages.currentPage) : reader.forms.firstWidth(pages.currentPage, kind)) * pages.width * zoom
+        stamp.least = { firma: 60, iniciales: 36, today: 40, certificado: 80 }[kind] || 10
         stamp.width = kind === "firma" ? Math.min(220, window.width * 0.5)
+                    : certified ? Math.min(window.width * 0.8, Math.max(150, usual))
                     : Math.min(window.width * 0.6, Math.max({ iniciales: 72, today: 84 }[kind] || 20, usual))
         stamp.resting = false
         placing = kind
         stamp.goTo(Qt.point(window.width / 2, window.height / 2))
-        reader.log(kind === "firma" ? "Firmar: colocar" : "Sello: " + kind)
+        reader.log(kind === "firma" ? "Firmar: colocar" : certified ? "Certificado: colocar" : "Sello: " + kind)
         reportBars.restart()
     }
     function putStamp(everywhere) {
@@ -2988,6 +3014,11 @@ ApplicationWindow {
         if (!item) { notice.show(qsTr("Colócalo sobre una página"), false); return }
         var local = item.mapFromItem(null, stamp.x, stamp.y), kind = placing
         var what = kind === "firma" ? qsTr("Firma") : kind === "iniciales" ? qsTr("Iniciales") : ""
+        if (kind === "certificado") {
+            // (Signing takes a moment: the box stays where it is till the copy opens.)
+            reader.certified.signAt(corner.page, local.x / item.width, local.y / item.height, stamp.width / item.width)
+            return
+        }
         var mark = placingMark
         // One mark is seldom alone: the next touch says where another goes.
         if (mark) stamp.resting = true
@@ -3283,6 +3314,15 @@ ApplicationWindow {
     }
     Later { id: textOnly; parent: textHolder; TextOnly { app: window } }
     Later { id: voicePanel; VoicePanel { app: window } }
+    Later { id: newsPanel; NewsPanel { app: window } }
+    // A new version: looked for once the reading is under way, never at the start.
+    Timer { interval: 8000; running: true; onTriggered: window.reader.lookForNews() }
+    Connections {
+        target: window.reader
+        function onNewVersion(version) {
+            notice.offer(qsTr("Hay una versión nueva de Papiro (%1)").arg(version), qsTr("Ver"), () => newsPanel.open())
+        }
+    }
     Later { id: countPanel; CountPanel { app: window } }
     Later { id: layersPanel; LayersPanel { app: window } }
     Later { id: recognizePanel; RecognizePanel { app: window } }
@@ -3516,6 +3556,7 @@ ApplicationWindow {
                 for (var i = 0; i < swatches.count; i++)
                     window.report("papel-" + swatches.itemAt(i).modelData.tone, swatches.itemAt(i).children[0])
                 window.report("idioma", languageRow)
+                window.report("version", versionRow)
                 Array.from(waysToRead.children).forEach((one) => window.report(one.objectName, one))
             }
         }
@@ -3589,17 +3630,35 @@ ApplicationWindow {
                     onClicked: { tones.close(); window.startScrolling() }
                 }
             }
-            ItemDelegate {
-                id: languageRow
-                objectName: "idioma"
+            Grid {
                 width: parent.width
-                height: 52
-                text: qsTr("Idioma")
-                onClicked: { tones.close(); languageMenu.open() }
-                Label {
-                    anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                    text: languageMenu.nameOf(window.reader.language)
-                    color: window.mutedColor
+                columns: waysToRead.columns
+                rowSpacing: 16
+                ItemDelegate {
+                    id: languageRow
+                    objectName: "idioma"
+                    width: parent.width / waysToRead.columns
+                    height: 52
+                    text: qsTr("Idioma")
+                    onClicked: { tones.close(); languageMenu.open() }
+                    Label {
+                        anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                        text: languageMenu.nameOf(window.reader.language)
+                        color: window.mutedColor
+                    }
+                }
+                ItemDelegate {
+                    id: versionRow
+                    objectName: "version"
+                    width: parent.width / waysToRead.columns
+                    height: 52
+                    text: qsTr("Versión de Papiro")
+                    onClicked: { tones.close(); newsPanel.open() }
+                    Label {
+                        anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                        text: window.reader.appVersion
+                        color: window.mutedColor
+                    }
                 }
             }
         }
@@ -3928,7 +3987,8 @@ ApplicationWindow {
             border.width: 2; border.color: window.accentColor
             radius: 6
         }
-        Image { anchors.fill: parent; source: stamp.source; cache: false; smooth: true; mipmap: true }
+        // (Without mipmap: on Android the smaller copies came out empty, and it was seen grey or washed out.)
+        Image { anchors.fill: parent; source: stamp.source; cache: false; smooth: true }
         MarkIcon { anchors.fill: parent; visible: window.placingMark; kind: window.placing }
         Label {
             anchors.fill: parent
@@ -4555,6 +4615,17 @@ ApplicationWindow {
                         objectName: "menu-sellos"
                         text: qsTr("Sellos e iniciales")
                         onClicked: { docMenu.close(); stampMenu.open() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-certificado"
+                        text: qsTr("Firmar con certificado")
+                        onClicked: { docMenu.close(); certificatePanel.made().ask() }
+                    }
+                    MenuEntry {
+                        objectName: "menu-firmas"
+                        visible: window.reader.signed
+                        text: qsTr("Comprobar firmas")
+                        onClicked: { docMenu.close(); signaturesPanel.made().ask() }
                     }
                     MenuEntry {
                         objectName: "menu-datos"

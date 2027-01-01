@@ -50,6 +50,19 @@ wait_for() {  # wait_for TEXT SECONDS: until the app writes TEXT in its log
   done
   return 1
 }
+said() {  # what the app and Android say, at the end or wherever this stops
+  echo "=== registro ==="
+  kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
+  log
+  grep -E "Trozo|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
+  echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
+  grep -v "extracting" /tmp/registro.txt \
+    | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \
+    | grep -vE "AppsFilter|WindowManager" | tail -250
+  echo "--- Fallos guardados por Android ---"
+  adb logcat -d -b crash | tail -80
+}
+trap 'echo "La prueba se ha quedado a medias"; said' EXIT
 fails=0
 check() { if "$@"; then echo "OK   $desc"; else echo "FALLA $desc"; fails=$((fails + 1)); fi; }
 
@@ -57,6 +70,11 @@ no_backup() { ! adb shell dumpsys package "$package" | grep -E "^ *(pkgF|f)lags=
 adb shell dumpsys package "$package" | grep -E "^ *(pkgF|f)lags="
 desc="Android no copia lo de la app a la nube"; check no_backup
 desc="se abre y enseña la primera página"; check wait_for "Primera página" 90
+if ! grep -q "Primera página" /tmp/registro.txt; then  # nothing to try: only why
+  shot sin-abrir
+  grep -E "$package|ActivityTaskManager|am_|lowmemory|DEBUG  |FATAL" /tmp/registro.txt | cut -c1-300 | tail -150
+  exit 1
+fi
 echo "Abierta en unos $(echo "$(date +%s.%N) - $start" | bc) s (desde que se pulsa el icono)"
 # Let the first pages finish drawing before touching (a slow emulator).
 sleep 8
@@ -482,16 +500,54 @@ find_text() {  # find_text TEXT: centre of what shows TEXT on the screen, or not
     | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' \
     | awk '{print int(($1 + $3) / 2), int(($2 + $4) / 2)}'
 }
-where=$(find_text contrato.pdf)
-if [ -z "$where" ]; then  # not among the recent ones: go to Downloads
-  menu=$(find_text Downloads); [ -n "$menu" ] && adb shell input tap $menu && sleep 3
-  where=$(find_text contrato.pdf)
-fi
-echo "contrato.pdf en el selector: ${where:-no está}"
-[ -n "$where" ] && adb shell input tap $where
+described() {  # described TEXT: the same, by what it is called for those who do not see it
+  adb shell cat /sdcard/pantalla.xml | tr '>' '\n' | grep -F "content-desc=\"$1\"" | head -1 \
+    | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' \
+    | awk '{print int(($1 + $3) / 2), int(($2 + $4) / 2)}'
+}
+choose_file() {  # choose_file NAME: in Android's chooser; not among the recent ones, from its menu to Downloads
+  local where menu
+  where=$(find_text "$1")
+  if [ -z "$where" ]; then
+    menu=$(described "Show roots"); [ -n "$menu" ] && adb shell input tap $menu && sleep 3
+    menu=$(find_text Downloads); [ -n "$menu" ] && adb shell input tap $menu && sleep 3
+    where=$(find_text "$1")
+  fi
+  echo "$1 en el selector: ${where:-no está}"
+  [ -n "$where" ] && adb shell input tap $where
+}
+choose_file contrato.pdf
 desc="«Abrir» con el selector de Android abre el PDF elegido"; check wait_for "Abrir: contrato.pdf" 20
 sleep 4
 shot abierto-desde-la-app
+
+# Firmar con certificado: the test one, in a file closed the old way (it needs
+# the «legacy» part of OpenSSL), and its signature checked.
+adb push "$here/../pruebas/certificado-antiguo.p12" /sdcard/Download/certificado.p12 > /dev/null
+adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1
+press documento 3
+press menu-certificado 4
+shot certificado
+press certificado-archivo 5
+choose_file certificado.p12
+desc="se elige el certificado"; check wait_for "Certificado: archivo elegido" 20
+sleep 3
+press certificado-contrasena 3
+write prueba
+shot certificado-contrasena
+adb shell input keyevent 66
+desc="se abre con su contraseña"; check wait_for "Certificado: abierto" 60
+desc="y se coloca en la página"; check wait_for "Certificado: colocar" 15
+sleep 3; shot certificado-colocar
+press firma-poner 2
+desc="se firma dentro de Android"; check wait_for "Firmado con certificado en" 60
+desc="y la copia firmada se abre"; check wait_for "Abierto: contrato-firmado" 30
+sleep 4; shot certificado-firmado
+press documento 3
+press menu-firmas 4
+desc="la firma se comprueba"; check wait_for "Firmas comprobadas: 1" 60
+sleep 2; shot certificado-comprobar
+adb shell input keyevent KEYCODE_BACK; sleep 2
 
 # A PDF with a password: it is asked for.
 adb push "$here/../pruebas/secreto.pdf" /data/local/tmp/secreto.pdf > /dev/null
@@ -900,18 +956,56 @@ press escanear-crear 3
 press escanear-nombre-si 5
 desc="y se crea el PDF"; check wait_for "Abierto: Escaneado" 40
 sleep 4; shot escaneado
+# A new version: GitHub is asked for real (over a safe connection, with the
+# authorities of this phone); until one is published, the answer is "none".
+press aspecto 3
+press version 2
+answered() {  # the emulator's network is at times not there: it is put on again, and asked again
+  wait_for "Versión: \(al-dia\|hay\)" 20 && return 0
+  local n
+  for n in 1 2; do
+    echo "Sin respuesta de GitHub. Desde la máquina: $(curl -sIo /dev/null -w '%{http_code}' --max-time 10 https://github.com)"
+    echo "Desde el teléfono:"; adb shell "ping -c 1 -W 5 github.com; nc -w 5 -z github.com 443 && echo llega; ip route; getprop | grep -i dns" 2>&1 | head -12
+    adb shell "svc wifi disable; svc data disable; sleep 2; svc wifi enable; svc data enable"; sleep 15
+    press version-mirar 1
+    wait_for "Versión: \(al-dia\|hay\)" 20 && return 0
+  done
+  return 1
+}
+desc="pregunta a GitHub por una versión nueva"; check answered
+shot version
+adb shell input keyevent KEYCODE_BACK; sleep 2
+# Putting it on, with keys made here: the same one goes over it, another does not.
+key() {  # key NAME: a made-up key of its own
+  openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=Clave de prueba $1" -keyout "/tmp/$1.key" -out "/tmp/$1.crt" 2> /dev/null
+  openssl pkcs12 -export -inkey "/tmp/$1.key" -in "/tmp/$1.crt" -name papiro -passout pass:de-prueba -out "/tmp/$1.p12"
+  openssl x509 -in "/tmp/$1.crt" -noout -fingerprint -sha256 | cut -d= -f2 > "/tmp/$1.huella"
+}
+signed() { PAPIRO_CLAVE="/tmp/$1.p12" PAPIRO_PALABRA=de-prueba bash "$here/firmar_apk.sh" "$apk" "/tmp/$1.apk" "/tmp/${2:-$1}.huella"; }
+refused() { ! "$@"; }
+key una; key otra
+desc="el .apk se firma con una clave"; check signed una
+desc="con otra clave que no es la suya, no se firma"; check refused signed una otra
+signed otra
+signed una
+# Handed over by the app itself: Android's installing screen opens.
+adb push /tmp/una.apk /data/local/tmp/una.apk > /dev/null
+adb shell "run-as $package sh -c 'mkdir -p files/actualizacion && cp /data/local/tmp/una.apk files/actualizacion/Papiro-PDF-9.9.9-x86_64.apk && echo Papiro-PDF-9.9.9-x86_64.apk > files/papiro-instalar.txt'"
+desc="la app le pasa la versión nueva a Android"; check wait_for "Papiro: instalar Papiro-PDF-9.9.9" 10
+sleep 5; shot instalar
+adb shell dumpsys activity activities | grep -m3 -iE "ResumedActivity|packageinstaller"
+installer() { adb shell dumpsys activity activities | grep -iE "ResumedActivity" | grep -qiE "packageinstaller|settings"; }
+desc="y Android pregunta si se instala"; check installer
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb uninstall "$package" > /dev/null
+desc="instalada con una clave"; check adb install /tmp/una.apk
+desc="la misma clave se pone encima"; check adb install -r /tmp/una.apk
+desc="otra clave, no"; check refused adb install -r /tmp/otra.apk
+
 echo "=== tiempos ==="
 log; grep -E "Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
 
-echo "=== registro ==="
-kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
-log
-grep -E "Trozo|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista" /tmp/registro.txt
-echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
-grep -v "extracting" /tmp/registro.txt \
-  | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \
-  | grep -vE "AppsFilter|WindowManager" | tail -250
-echo "--- Fallos guardados por Android ---"
-adb logcat -d -b crash | tail -80
+trap - EXIT
+said
 echo "$fails comprobaciones fallan"
 [ "$fails" = 0 ]

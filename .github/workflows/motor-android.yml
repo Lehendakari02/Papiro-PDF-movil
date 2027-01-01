@@ -8,6 +8,9 @@ on:
     branches: [main]
     paths-ignore: ["**.md"]
   workflow_dispatch:
+  # A version is published: its .apk are made, signed and added to it (job «publicar»).
+  release:
+    types: [published]
 
 jobs:
   gestos:
@@ -25,7 +28,7 @@ jobs:
         run: |
           sudo apt-get install -y -qq libegl1 libxkbcommon0 > /dev/null
           # openpyxl, the one of papiro/: tables for «Rellenar en serie».
-          pip install -q PySide6==6.12.0 PyMuPDF==2.1 "$(grep -o 'openpyxl==[0-9.]*' papiro/pyproject.toml | head -1)"
+          pip install -q PySide6==6.12.0 PyMuPDF==2.1 pyHanko==0.38.1 "$(grep -o 'openpyxl==[0-9.]*' papiro/pyproject.toml | head -1)"
           # In a normal phone, a small one, on its side and on a tablet: nothing out of place.
           bash pruebas/todas.sh capturas
       - uses: actions/upload-artifact@v4
@@ -152,9 +155,44 @@ jobs:
           path: piezas/
           if-no-files-found: ignore
 
+  firma:
+    # cryptography and cffi for signing with a certificate (android/firma/compilar.sh).
+    name: Piezas de la firma (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, arm64_v8a]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Piezas ya compiladas (si no ha cambiado cómo se hacen)
+        id: hecho
+        uses: actions/cache@v4
+        with:
+          path: firma
+          key: firma-android-${{ matrix.arch }}-${{ hashFiles('android/firma/**') }}
+      - uses: actions/setup-python@v5
+        if: steps.hecho.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-java@v4
+        if: steps.hecho.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Compilar
+        if: steps.hecho.outputs.cache-hit != 'true'
+        run: |
+          pip install -q cibuildwheel==4.3.5
+          bash android/firma/compilar.sh ${{ matrix.arch }} firma
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firma-android-${{ matrix.arch }}
+          path: firma/
+
   apk:
     name: App de prueba, .apk (${{ matrix.arch }})
-    needs: pymupdf
+    needs: [pymupdf, firma]
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -179,6 +217,10 @@ jobs:
         with:
           name: pymupdf-android-${{ matrix.arch }}
           path: piezas
+      - uses: actions/download-artifact@v4
+        with:
+          name: firma-android-${{ matrix.arch }}
+          path: firma
       - name: NDK r28c y SDK que pide PySide6
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
@@ -230,6 +272,8 @@ jobs:
           key: gradle-${{ matrix.arch }}-${{ hashFiles('android/preparar_pyside.py') }}
           restore-keys: gradle-${{ matrix.arch }}-
       - name: Crear el .apk
+        env:
+          PAPIRO_MODO: ${{ github.event_name == 'release' && 'release' || '' }}
         run: |
           cp pruebas/boe.pdf app/
           # The desktop program's PDF logic (searching, outline...), used as it
@@ -240,7 +284,12 @@ jobs:
           # Excel tables («Datos del formulario», «Rellenar en serie»): Python alone,
           # the version of the desktop program.
           pip install --quiet --no-compile --target app/papiro "$(grep -o 'openpyxl==[0-9.]*' papiro/pyproject.toml | head -1)"
-          rm -rf app/papiro/*.dist-info
+          # Signing with a certificate: pyHanko, also Python alone. What it uses
+          # and is not here (aiohttp, tzlocal…), app/certificado.py does without.
+          # tzdata: Python finds no time zones on Android, and pyHanko wants one.
+          pip install --quiet --no-compile --no-deps --target app/papiro \
+            "$(grep -oi 'pyhanko==[0-9.]*' papiro/pyproject.toml | head -1)" pyhanko-certvalidator==0.33.2 asn1crypto==1.5.1 uritools==7.0.3 tzdata==2026.6
+          rm -rf app/papiro/*.dist-info app/papiro/bin
           python -c "import sys; sys.path.insert(0, 'app/papiro'); import openpyxl; assert 'papiro' in openpyxl.__file__"
           # What Tesseract knows of each language, to read scanned pages.
           mkdir -p app/papiro/app/recursos/tessdata
@@ -252,6 +301,7 @@ jobs:
             "$libexec/qmlcachegen" --only-bytecode -o "${screen}c" "$screen"
           done
           rm -f app/qml/*.aotstats
+          export PAPIRO_FIRMA_WHEELS="$PWD/firma"
           export PAPIRO_PYMUPDF_WHEEL=$(ls "$PWD"/piezas/*.whl | head -1)
           cd app
           pyside6-android-deploy -f --verbose --name PapiroPDF \
@@ -274,7 +324,7 @@ jobs:
     name: App de prueba en el emulador (${{ matrix.arch }})
     needs: apk
     # The phone build (arm64) failing must not hide the emulator test.
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && github.event_name != 'release' }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -307,3 +357,46 @@ jobs:
           # the CPU draws it right.
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash android/probar_en_emulador.sh salida
+
+  publicar:
+    # Papiro-PDF-1.0.0-arm64.apk, signed with Papiro's key, in the version just
+    # published. The key: Bitwarden and two secrets of this repository.
+    name: Firmar y publicar los .apk
+    needs: [gestos, apk]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: papiro-movil-*-apk
+          path: salida
+      - name: Firmar
+        env:
+          CLAVE: ${{ secrets.PAPIRO_ANDROID_CLAVE }}
+          PAPIRO_PALABRA: ${{ secrets.PAPIRO_ANDROID_PALABRA }}
+          PAPIRO_CLAVE: ${{ runner.temp }}/clave.p12
+          ETIQUETA: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(python3 -c "import sys; sys.path.insert(0, 'app'); from version import VERSION; print(VERSION)")
+          if [ "$ETIQUETA" != "v$version" ]; then
+            echo "::error::La versión publicada es $ETIQUETA y app/version.py dice $version"; exit 1
+          fi
+          if [ -z "$CLAVE" ] || [ -z "$PAPIRO_PALABRA" ] || [ ! -s android/huella-clave.txt ]; then
+            echo "::error::Falta la clave de Papiro en los secretos, o su huella en android/huella-clave.txt"; exit 1
+          fi
+          trap 'rm -f "$PAPIRO_CLAVE"' EXIT
+          base64 -d <<< "$CLAVE" > "$PAPIRO_CLAVE"
+          mkdir listos
+          for pair in arm64_v8a:arm64 x86_64:x86_64; do
+            in=$(ls salida/papiro-movil-"${pair%%:*}"-apk/*.apk)
+            bash android/firmar_apk.sh "$in" "listos/Papiro-PDF-$version-${pair##*:}.apk" android/huella-clave.txt
+          done
+          (cd listos && sha256sum ./*.apk | sed 's# \./# #' > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - name: Añadirlos a la versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIQUETA: ${{ github.event.release.tag_name }}
+        run: gh release upload "$ETIQUETA" listos/* --repo "$GITHUB_REPOSITORY"

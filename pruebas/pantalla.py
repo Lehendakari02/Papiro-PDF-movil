@@ -199,15 +199,15 @@ class Screen:
         wait(0.3)
 
     def back(self):
-        """Android's Back; returns whether the app took it (else it goes to the background)."""
-        taken = []
+        """Android's Back; returns whether it closed something (else the app goes to the background)."""
+        taken, left = [], LOG.count("Salir de la app")
         for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
             event = QKeyEvent(kind, Qt.Key.Key_Back, Qt.KeyboardModifier.NoModifier)
             event.setAccepted(False)
             QGuiApplication.sendEvent(self.window, event)
             taken.append(event.isAccepted())
         wait(0.6)
-        return all(taken)
+        return all(taken) and LOG.count("Salir de la app") == left
 
     # Places of a page.
     def scene(self, number, fx, fy):

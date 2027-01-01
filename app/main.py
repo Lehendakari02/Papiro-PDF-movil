@@ -47,7 +47,35 @@ import idioma
 from app.core import i18n
 from anotar import Annotations
 from rellenar import Forms
+from version import VERSION
 from documentos import ARRIVING, forget_document, kept_documents, place_received, save_in_place
+
+
+
+class WholeLines:
+    """What is printed, a whole line at a time: on Android, what two threads said at once was lost."""
+
+    def __init__(self, out):
+        self._out, self._lock, self._mine = out, threading.Lock(), threading.local()
+
+    def write(self, text):
+        said = getattr(self._mine, "said", "") + text
+        whole, line_end, self._mine.said = said.rpartition("\n")
+        if line_end:
+            with self._lock:
+                self._out.write(whole + line_end)
+        return len(text)
+
+    def flush(self):
+        with self._lock:
+            self._out.flush()
+
+    def __getattr__(self, name):
+        return getattr(self._out, name)
+
+
+if os.environ.get("ANDROID_PRIVATE"):
+    sys.stdout = WholeLines(sys.stdout)
 
 HERE = Path(__file__).resolve().parent
 STARTED = time.perf_counter()  # the imports done
@@ -149,7 +177,13 @@ class PageImages(QQuickImageProvider):
             r = page.rect
             clip = pymupdf.Rect(r.x0 + x0 * r.width, r.y0 + y0 * r.height,
                                 r.x0 + x1 * r.width, r.y0 + y1 * r.height)
-        pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip, alpha=False)
+        # (Without the orange «SIGN» flags the engine puts over the places to sign.)
+        plain = contextlib.nullcontext()
+        if self.document.is_form_pdf:
+            from app.core.forms import without_sign_flags
+            plain = without_sign_flags(self.document, page)
+        with plain:
+            pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip, alpha=False)
         image = QImage(pixmap.samples_mv, pixmap.width, pixmap.height,
                        pixmap.stride, QImage.Format.Format_RGB888).copy()
         self._link_lines(int(number), page, image, zoom, clip)
@@ -180,6 +214,8 @@ class PageImages(QQuickImageProvider):
 class Reader(QObject):
     """What the QML side needs to know about the open document."""
 
+    _news = None  # see news
+
     changed = Signal()
     toneChanged = Signal()
     languageChanged = Signal()
@@ -201,12 +237,15 @@ class Reader(QObject):
     openFailed = Signal(str, str)
     # Another PDF asks for its password: its name, and whether one was tried.
     passwordNeeded = Signal(str, bool)
+    _newsLoaded = Signal()
+    newVersion = Signal(str)  # there is a new version of the app
 
     first = True  # the first PDF shown since the app started
     opened = 0    # PDFs opened so far: each one's images have their own addresses
 
     def __init__(self, document, path, opener=None, lock=None, password=None):
         super().__init__()
+        self._newsLoaded.connect(self._look_for_news)
         self.password = password  # kept while it is open, to search and save
         self.lock = lock or threading.RLock()
         self._marks = Annotations(document, self.lock, Journal(JOURNAL).of(path))
@@ -228,6 +267,7 @@ class Reader(QObject):
         self._attached = None
         self._measuring = None
         self._printing = None
+        self._certified = None
         self._saving = False
         self._signed = None
         self._kept_version = False  # a copy of the file as it was is kept once per session
@@ -369,6 +409,35 @@ class Reader(QObject):
             import imprimir
             self._printing = imprimir.Printing(self, DATA / "imprimir", DATA / "papiro-imprimir.txt")
         return self._printing
+
+    @Property(QObject, constant=True)
+    def certified(self):
+        """Signing with a certificate, and checking signatures (app/certificado.py)."""
+        if self._certified is None:
+            import certificado
+            self._certified = certificado.Certified(self, DATA, DOCUMENTS)
+        return self._certified
+
+    @Property(QObject, constant=True)
+    def news(self):
+        """A new version of the app (app/novedad.py). One for every PDF opened."""
+        if Reader._news is None:
+            import novedad
+            Reader._news = novedad.News(settings(), DATA)
+            Reader._news.clean()
+        return Reader._news
+
+    def _look_for_news(self):
+        self.news.found.connect(self.newVersion)
+        self.news.look(False)
+
+    @Slot()
+    def lookForNews(self):
+        """Its pieces (secure connections) take a while to load on a slow phone: apart."""
+        def load():
+            import novedad  # noqa: F401
+            self._newsLoaded.emit()
+        threading.Thread(target=load, daemon=True).start()
 
     @Property(QObject, constant=True)
     def sending(self):
@@ -695,12 +764,7 @@ class Reader(QObject):
 
     @Slot()
     def leave(self):
-        """Out of the app, as Back does when nothing is open: the Java side
-        watches for this file (android/recetas/actividad)."""
-        print("Salir de la app", flush=True)
-        if os.environ.get("ANDROID_PRIVATE"):
-            with contextlib.suppress(OSError):
-                LEAVE.write_text("1", encoding="utf-8")
+        to_the_background()
 
     @Property(int, constant=True)
     def key(self):
@@ -888,6 +952,10 @@ class Reader(QObject):
         """Nothing read yet: the screen offers to open a PDF."""
         return self._welcome
 
+    @Property(str, constant=True)
+    def appVersion(self):
+        return VERSION
+
     # ---- The language (app/idioma.py). ----
     @Property("QVariantList", constant=True)
     def languages(self):
@@ -962,6 +1030,8 @@ class Reader(QObject):
             self._converting.close()
         if self._comparing is not None:
             self._comparing.close()
+        if self._certified is not None:
+            self._certified.close()
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()
@@ -1225,33 +1295,43 @@ def sample():
     return next(p for p in (HERE / "boe.pdf", HERE.parent / "pruebas" / "boe.pdf") if p.exists())
 
 
-class BackKey(QObject):
-    """Android's back button (or gesture) while the screen has something to close.
+def to_the_background():
+    """Out of the app: the Java side watches for this file (android/recetas/actividad)."""
+    print("Salir de la app", flush=True)
+    if os.environ.get("ANDROID_PRIVATE"):
+        with contextlib.suppress(OSError):
+            LEAVE.write_text("1", encoding="utf-8")
 
-    It arrives as the Back key, press and release. Qt sends the app to the
-    background when neither is taken, and the item that should take them is not
+
+class BackKey(QObject):
+    """Android's back button (or gesture).
+
+    It arrives as the Back key, press and release, and both are always taken
+    here, before anything else sees them: the item that should take them is not
     always the focused one (hiding the keyboard with Back can leave no focus at
-    all). So both are taken here, before anything else sees them, whenever the
-    screen says ``backCloses``; the release then calls ``goBack()``.
+    all), and Qt at times sends the app to the background with a key that was
+    taken (see the recipe). The release closes what the screen says there is to
+    close (``backCloses``, ``goBack()``); with nothing, the app is left.
     """
 
     def __init__(self, window):
         super().__init__(window)
         self.window = window
-        self.taken = False
+        self.pressed = self.closes = False
 
     def eventFilter(self, watched, event):
         kind = event.type()
         if kind not in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease) or event.key() != Qt.Key.Key_Back:
             return False
         if kind == QEvent.Type.KeyPress:
-            self.taken = bool(self.window.property("backCloses"))
-            print("Atrás: " + ("para la pantalla" if self.taken else "para Android"), flush=True)
-        elif self.taken:
-            self.taken = False
-            QMetaObject.invokeMethod(self.window, "goBack")
-        else:
-            return False
+            self.pressed, self.closes = True, bool(self.window.property("backCloses"))
+            print("Atrás: " + ("para la pantalla" if self.closes else "para Android"), flush=True)
+        elif self.pressed:
+            self.pressed = False
+            if self.closes:
+                QMetaObject.invokeMethod(self.window, "goBack")
+            else:
+                to_the_background()
         event.accept()
         return True
 
