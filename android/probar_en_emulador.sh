@@ -537,15 +537,18 @@ shot abierto-desde-la-app
 # PROVISIONAL
 adb push "$here/../pruebas/certificado-antiguo.p12" /sdcard/Download/certificado.p12 > /dev/null
 adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1
-for n in $(seq 1 30); do
-  press documento 3; press menu-certificado 3; press certificado-archivo 4
-  seen=$(times "Sitio certificado-contrasena")
+ends=$(($(date +%s) + 1500)); n=0
+while [ "$(date +%s)" -lt $ends ]; do
+  n=$((n + 1)); seen=$(times "Sitio certificado-contrasena"); opened=$(times "Abierto: contrato")
+  press abrir 2; press abrir-otro 3; choose_file contrato.pdf
+  ok=no; for i in $(seq 1 15); do [ "$(times "Abierto: contrato")" -gt "$opened" ] && { ok=si; break; }; sleep 1; done
+  [ $ok = no ] && { echo "VUELTA $n abrir no"; shot "colgada-$n"; stacks; break; }
+  sleep 1; press documento 2; press menu-certificado 2; press certificado-archivo 3
   choose_file certificado.p12
-  ok=no; for i in $(seq 1 12); do [ "$(times "Sitio certificado-contrasena")" -gt "$seen" ] && { ok=si; break; }; sleep 1; done
+  ok=no; for i in $(seq 1 15); do [ "$(times "Sitio certificado-contrasena")" -gt "$seen" ] && { ok=si; break; }; sleep 1; done
   echo "VUELTA $n $ok"
   [ $ok = no ] && { shot "colgada-$n"; stacks; break; }
-  adb shell am force-stop "$package"; sleep 1
-  adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null; sleep 7
+  press certificado-contrasena 2; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
 done
 exit 1
 
