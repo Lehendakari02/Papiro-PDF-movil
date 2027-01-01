@@ -363,7 +363,7 @@ jobs:
 
   emulador:
     # Its own machine: building the .apk leaves too little disk for the emulator.
-    name: App de prueba en el emulador (${{ matrix.arch }})
+    name: App de prueba en el emulador (Android ${{ matrix.android }})
     needs: apk
     # The phone build (arm64) failing must not hide the emulator test.
     if: ${{ !cancelled() && github.event_name != 'release' }}
@@ -371,7 +371,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [x86_64]
+        # All of it on a recent Android; on the oldest one the app can be put
+        # on (what Qt asks for), that it opens, reads and comes back.
+        include:
+          - {arch: x86_64, android: 15, api: 35}
+          - {arch: x86_64, android: 9, api: 28, corta: si}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -389,8 +393,10 @@ jobs:
         # Some 15 minutes when all goes well; every check that fails waits.
         timeout-minutes: 40
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          PAPIRO_CORTA: ${{ matrix.corta }}
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           profile: pixel_6

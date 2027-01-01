@@ -1,10 +1,32 @@
-# Papiro PDF para móvil
+# Papiro PDF para Android
 
-La app de Android (y, más adelante, iPhone) de [Papiro PDF](https://github.com/Lehendakari02/Papiro-PDF): leer,
-estudiar, rellenar y firmar PDF sin cuentas, sin nube y sin anuncios. Software libre (AGPL-3.0).
+Lector y editor de PDF gratuito, hecho para usarse con el dedo. La app de móvil de
+[Papiro PDF](https://github.com/Lehendakari02/Papiro-PDF), el programa de Windows, Mac y Linux. Sin anuncios, sin cuentas y sin
+nube: los PDF no salen del móvil. Software libre (AGPL-3.0).
 
-Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder nada, hechos (ver
-`PLAN.md`).
+## Qué hace
+
+- **Leer y estudiar**: subrayar, notas, dibujar, buscar sin tildes, índice, marcadores, modo repaso, de noche, en voz alta.
+- **Rellenar y firmar**: formularios, «Mis datos», firma con el dedo y con certificado digital.
+- **Editar**: cambiar el texto, mover, girar y borrar páginas, tapar datos, numerar, márgenes.
+- **Escanear y reconocer texto** con la cámara, traducir, comparar, medir, pasar a Word, Excel o imágenes, y varios archivos a la vez.
+
+Lo que se guarda es PDF normal: se abre igual en el ordenador y en cualquier otro lector.
+
+## Instalarla
+
+Hace falta Android 9 o más nuevo (64 bits).
+
+1. En el móvil, entra en [la última versión](https://github.com/Lehendakari02/Papiro-PDF-movil/releases/latest) y descarga el archivo
+   que acaba en `arm64.apk`.
+2. Ábrelo. La primera vez, Android pregunta si dejas que el navegador instale aplicaciones: acepta y vuelve atrás.
+3. Si Google Play Protect avisa de que no conoce la app, es porque no está en su tienda: «Más detalles» → «Instalar de todos modos».
+
+Cuando salga otra versión, la propia app avisa y se instala encima, sin perder nada.
+
+## Estado
+
+Todas las funciones, hechas; falta publicar la 1.0.0 (ver `PLAN.md` y `pendientes.md`).
 
 ## Cómo funciona
 
@@ -165,7 +187,7 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
      pellizco con dos dedos (escribiendo los toques en bruto directamente en la pantalla táctil del emulador con
      `android/toques.py`, porque `adb input` solo manda un dedo), mover, el doble toque, ocultar las barras y la barra de
      abajo (la app escribe en su registro dónde está cada botón, «Sitio NOMBRE X Y», y la prueba lo toca ahí), y saca capturas
-     (`android/probar_en_emulador.sh`). Las capturas van en base64 en el
+     (`android/probar_en_emulador.sh`). Entero en Android 15, y en Android 9, el más antiguo, lo básico: abrir, leer, buscar y volver a la app. Las capturas van en base64 en el
      registro del trabajo, entre `=== screenshot NOMBRE ===` y `=== end NOMBRE ===`.
 
 ## Fallos conocidos (síntoma → causa → arreglo)

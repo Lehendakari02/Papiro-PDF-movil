@@ -287,6 +287,26 @@ adb shell input keyevent 66
 desc="«art.14» lleva al artículo 14"; check wait_for "Ir a «article 14»: página" 20
 sleep 3
 shot articulo-14
+
+# On the oldest Android (PAPIRO_CORTA) it is enough to see that the app opens,
+# reads, searches and comes back from the background: the rest is the same code.
+if [ -n "${PAPIRO_CORTA:-}" ]; then
+  press anotar 3; shot anotar
+  adb shell input keyevent 4; sleep 2
+  for _ in 1 2 3; do
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 4
+  done
+  press indice 3
+  opened_again() { [ "$(times "Índice: [1-9]")" -ge 2 ]; }
+  desc="al volver a la app, contesta"; check opened_again
+  shot vuelta
+  desc="y sigue abierta"; check still_open
+  trap - EXIT; said
+  echo "$fails comprobaciones fallan"
+  exit $((fails > 0))
+fi
+
 press indice 3
 press tab-marcadores 2
 press poner-marcador 3

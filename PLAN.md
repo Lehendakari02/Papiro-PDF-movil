@@ -76,6 +76,7 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
     cambia (PR 27). No hace falta la app de Office. Varios compartidos de golpe van a «Varios a la vez».
 13. **Repaso entero de optimización para móviles**, lo último antes de publicar (Julen, 29/12/2026): arranque, memoria, batería,
     tamaño del `.apk` y fluidez, con medidas de antes y después. El del ordenador se hizo para PC y no basta.
+    ✅ (PR 27 y 28): las cifras, abajo. En reposo, con un PDF abierto, la app gasta un 0,25 % de un procesador (medido en el ordenador).
 
 **Cambia o se propone otra cosa:**
 - Dos documentos a la vez: en un móvil no caben; se propone pasar de uno a otro con un toque, y lado a lado en tabletas.
