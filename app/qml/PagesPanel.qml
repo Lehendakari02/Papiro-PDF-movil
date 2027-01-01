@@ -42,7 +42,8 @@ Popup {
     function stopChoosing() { choosing = false; chosen = ({}); count = 0; reportThumbs.restart() }
     // Android's Back: what is being chosen first.
     function goBack() {
-        if (sheet.opened) sheet.close()
+        if (cutting.item && cutting.item.opened) cutting.item.close()
+        else if (sheet.opened) sheet.close()
         else if (moveTo.opened) moveTo.close()
         else if (dress.opened) dress.close()
         else if (choosing) stopChoosing()
@@ -65,27 +66,32 @@ Popup {
         reportThumbs.restart()
     }
     Connections {
+        id: working
         target: panel.work
+        property bool lockedTried: false
         function onDone(what, first, count) {
             var said = ({ giradas: qsTr("Giradas"), movidas: qsTr("Movidas"), duplicadas: qsTr("Duplicadas"),
                           borradas: qsTr("Páginas borradas"), hoja: qsTr("Hoja añadida"), puestas: qsTr("Páginas añadidas"),
                           invertidas: qsTr("Orden invertido"), blancas: qsTr("Quitadas las que estaban en blanco"),
                           partidas: qsTr("Partidas en dos"), recortadas: qsTr("Recortadas"), enteras: qsTr("Sin recorte"),
-                          margen: qsTr("Margen añadido"), numeradas: qsTr("Páginas numeradas"), marcadas: qsTr("Marca de agua puesta"),
+                          margen: qsTr("Margen añadido"), tamano: qsTr("Tamaño cambiado"), textos: qsTr("Texto puesto"), numeradas: qsTr("Páginas numeradas"), marcadas: qsTr("Marca de agua puesta"),
                           limpias: qsTr("Quitado") })[what]
             // What was moved, copied or put stays chosen, to go on with it.
             var pages = []
             for (var i = 0; i < count; i++) pages.push(first + i)
             if (["movidas", "duplicadas", "puestas", "hoja"].indexOf(what) >= 0 && (panel.choosing || what !== "hoja")) panel.choose(pages)
-            else if (what !== "giradas" && what !== "recortadas" && what !== "enteras" && what !== "margen") panel.stopChoosing()
+            else if (what !== "giradas" && what !== "recortadas" && what !== "enteras" && what !== "margen" && what !== "tamano") panel.stopChoosing()
             if (what === "puestas") panel.app.scanPlaced()
             if (what !== "giradas") grid.positionViewAtIndex(Math.min(first, panel.app.pageCount - 1), GridView.Contain)
             panel.app.tell(said, true)
             reportThumbs.restart()
         }
         function onFailed(why) {
-            panel.app.tell(why === "password" ? qsTr("Ese PDF tiene contraseña")
-                           : why === "unreadable" ? qsTr("Ese archivo no se puede leer")
+            if (why === "password") {
+                panel.app.askPassword(working.lockedTried, (word) => { working.lockedTried = true; panel.work.addLocked(word) })
+                return
+            }
+            panel.app.tell(why === "unreadable" ? qsTr("Ese archivo no se puede leer")
                            : why === "all" ? qsTr("No se pueden borrar todas las páginas")
                            : why === "nothing" ? qsTr("No hay nada que cambiar")
                            : qsTr("No se ha podido hacer. El PDF sigue como estaba."))
@@ -439,9 +445,17 @@ Popup {
                         ["margen", qsTr("Margen al lado, para apuntes"), () => panel.work.addMargin(pages, 0, 5, 0)],
                         ["margen-abajo", qsTr("Margen debajo, para apuntes"), () => panel.work.addMargin(pages, 0, 0, 5)],
                         ["recortar", qsTr("Recortar los bordes blancos"), () => panel.work.crop(pages, false)],
+                        ["recortar-mano", qsTr("Recortar a mano"), () => cutting.made().begin(pages)],
+                        ["tamano", qsTr("Cambiar el tamaño del papel"), () => sheet.offer("size")],
                         ["entera", qsTr("Quitar el recorte"), () => panel.work.crop(pages, true)],
                         ["partir", qsTr("Partir en dos (libro abierto)"), () => panel.work.splitInTwo(pages)],
                         ["izquierda", qsTr("Girar a la izquierda"), () => panel.work.turn(pages, 270)]]
+            } else if (kind === "size") {
+                about = qsTr("Lo que hay en la página crece o encoge con ella")
+                rows = [["a4", "A4", () => panel.work.resize(pages, "A4")], ["a5", qsTr("A5, la mitad"), () => panel.work.resize(pages, "A5")],
+                        ["a3", qsTr("A3, el doble"), () => panel.work.resize(pages, "A3")],
+                        ["carta", qsTr("Carta"), () => panel.work.resize(pages, "Carta")]]
+                if (pages.length > 1) rows = rows.concat([["primera", qsTr("Como la primera de ellas"), () => panel.work.resize(pages, "first")]])
             } else {
                 about = qsTr("Todo el documento")
                 rows = [["dividir", qsTr("Dividir en varios PDF"), () => divideBy.open()],
@@ -487,7 +501,7 @@ Popup {
         id: otherPdf
         title: qsTr("Elegir un PDF")
         nameFilters: [qsTr("Documentos PDF (*.pdf)")]
-        onAccepted: panel.work.addFiles(sheet.at, [selectedFile.toString()], false)
+        onAccepted: { working.lockedTried = false; panel.work.addFiles(sheet.at, [selectedFile.toString()], false) }
     }
     FileDialog {
         id: pictures
@@ -563,5 +577,6 @@ Popup {
         least: 1; most: Math.max(1, panel.app.pageCount - 1)
         onGiven: (number) => panel.work.divide(number)
     }
+    Later { id: cutting; CropDialog { app: panel.app; work: panel.work } }
     DressDialog { id: dress; app: panel.app; work: panel.work }
 }

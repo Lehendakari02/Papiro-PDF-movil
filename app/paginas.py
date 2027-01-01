@@ -21,8 +21,10 @@ from app.core import blank_pages, combine, page_marks, page_orders
 from app.core.commands import CommandError, new_name
 from app.core.crop import CropPages, crop_boxes
 from app.core.margins import AddMargin, cm
+from app.core.page_size import resize_pages
+from app.core.properties import PAPER
 from app.core.saving import SaveError, write_copy
-from app.core.sheets import new_sheet
+from app.core.sheets import new_document, new_sheet
 from app.core.split_pages import SplitPages, two_on_it
 
 
@@ -42,6 +44,7 @@ class PageWork(QObject):
         self.folder = Path(folder)    # where the new PDF go
         self.scratch = Path(scratch)  # for what is chosen, while it is read
         self._busy = False
+        self._locked = None  # what was being put when its password was missing
         self._apart = ThreadPoolExecutor(1, thread_name_prefix="paginas")
         self._over.connect(self._finished)
         self._written.connect(self._files_made)
@@ -135,7 +138,16 @@ class PageWork(QObject):
     @Slot(int, "QVariantList", bool, result=bool)
     def addFiles(self, at, urls, pictures):
         """The pages of other PDF, or pictures (each one, a page)."""
-        urls = [str(url) for url in urls]
+        return self._add(at, [str(url) for url in urls], pictures, None)
+
+    @Slot(str, result=bool)
+    def addLocked(self, password):
+        """The PDF that asked for its password, with it."""
+        return self._locked is not None and self._add(*self._locked, password)
+
+    def _add(self, at, urls, pictures, password):
+        if not self._busy:
+            self._locked = (at, urls, pictures)
 
         def make(doc):
             import imagenes
@@ -151,7 +163,7 @@ class PageWork(QObject):
                     kind = "pdf" if not pictures else "jpg" if data.startswith(b"\xff\xd8") else "png"
                     files.append(self.scratch / f"poner-{number}.{kind}")
                     files[-1].write_bytes(data)
-                return page_orders.insert_pages(at, files)
+                return page_orders.insert_pages(at, [(file, password) for file in files])
             finally:
                 for file in files:
                     file.unlink(missing_ok=True)
@@ -204,24 +216,72 @@ class PageWork(QObject):
     def dress(self, how):
         """Page numbers and a watermark on every page, instead of the ones
         there were: {"place", "style", "from" (the first page with a number),
-        "text", "color", "strength", "diagonal"}. With neither, they go."""
+        "text", "color", "strength", "diagonal"}, and what is written at the
+        top ("header") and at the bottom ("footer"). With nothing, they go."""
         style, text = str(how.get("style") or ""), str(how.get("text") or "").strip()
+        lines = []
+        for side, key in (("top", "header"), ("bottom", "footer")):
+            words = str(how.get(key) or "").strip()
+            # In the middle, unless the number is there: then, at the left.
+            taken = style and how["place"] == f"{side}-center"
+            lines.append((f"{side}-left" if taken else f"{side}-center", words))
+        lines = [line for line in lines if line[1]]
 
         def make(doc):
             count = doc.page_count
-            if not style and not text:
+            if not style and not text and not lines:
                 return page_marks.remove_all(count) if page_marks.has_marks(doc) else None
             mark = page_marks.Watermark(text, to_color(how["color"]), float(how["strength"]),
                                         bool(how["diagonal"])) if text else None
             return page_marks.PageMarks(
-                texts=page_marks.place_texts([(how["place"], style)]) if style else (), watermark=mark,
+                texts=page_marks.place_texts([*lines, *([(how["place"], style)] if style else [])]), watermark=mark,
                 last=count - 1, count=count)
-        return self._send(make, "numeradas" if style else "marcadas" if text else "limpias", 0, 0)
+        return self._send(make, "numeradas" if style else "marcadas" if text else "textos" if lines else "limpias", 0, 0)
 
     @Slot(result=bool)
     def dressed(self):
         with self.marks.lock:
             return page_marks.has_marks(self.marks.document)
+
+    @Slot("QVariantList", float, float, float, float, result=bool)
+    def cropTo(self, pages, left, top, right, bottom):
+        """Cut by hand: what is left out on each side, in parts of the page
+        (0 to 1) as it is seen. The same on every page chosen."""
+        def make(doc):
+            crops = []
+            for page in sorted(int(p) for p in pages):
+                rect = doc[page].rect
+                crops += crop_boxes(doc, [page], ("room", left * rect.width, top * rect.height,
+                                                  right * rect.width, bottom * rect.height))
+            return CropPages(tuple(crops)) if crops else None
+        return self._send(make, "recortadas", int(min(pages)), len(pages))
+
+    @Slot("QVariantList", str, result=bool)
+    def resize(self, pages, paper):
+        """To one paper size («A4»…, or "first": as the first of them), what is
+        on them too. Those lying down stay lying down."""
+        pages = sorted(int(p) for p in pages)
+
+        def make(doc):
+            rect = doc[pages[0]].rect
+            order = resize_pages(pages, PAPER.get(paper) or (rect.width, rect.height)).prepared(doc)
+            return order if order.befores else None
+        return self._send(make, "tamano", pages[0], len(pages))
+
+    # ---- New files. ----
+    @Slot(str, str, result=str)
+    def createBlank(self, kind, name):
+        """A new PDF with one empty sheet (A4), to write on it: its path."""
+        from documentos import _free_name
+        try:
+            self.folder.mkdir(parents=True, exist_ok=True)
+            target = _free_name(self.folder, combine.safe_name(name) + ".pdf")
+            new_document(target, kind)
+        except (OSError, CommandError, RuntimeError) as failure:
+            print(f"No se pudo: {failure!r}", flush=True)
+            return ""
+        print(f"PDF en blanco: {target.name}", flush=True)
+        return str(target)
 
     # ---- New files with some of the pages. ----
     def _make_files(self, parts, names):

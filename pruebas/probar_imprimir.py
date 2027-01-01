@@ -110,4 +110,21 @@ check(printing.options()["perSheet"] == 0, "recuerda cómo se imprimió la últi
 s.tap("imprimir-caben-1", 0.3)
 s.tap("imprimir-pares", 0.3)
 check("3" in says(), f"solo las pares ({says()})")
+
+# ---- A poster. ----
+s.tap("imprimir-algunas", 0.6)
+s.window.findChild(QObject, "imprimir-paginas").setProperty("text", "3")
+s.window.findChild(QObject, "imprimir-paginas").setProperty("focus", False)
+wait(0.3)
+s.tap("imprimir-poster", 0.4)
+check(s.seen("imprimir-hojas-3"), "el póster deja elegir cuántas hojas")
+check("4" in says(), f"2 × 2: cuatro caras ({says()})")
+s.shot("p9-poster")
+s.tap("imprimir-ya", 0.5)
+path, count = sent()
+with pymupdf.open(path) as out:
+    check(count == out.page_count == 4 and "3: 1-1" in out[0].get_text() and "3: 2-2" in out[3].get_text(), "cada hoja dice cuál es")
+    out[0].get_pixmap(dpi=60).save(s.folder / "p10-hoja.png") if hasattr(s, "folder") else None
+    spans = [x for b in out[0].get_text("dict")["blocks"] for l in b.get("lines", ()) for x in l["spans"] if "HOJA" in x["text"]]
+    check(spans and spans[0]["size"] > 60, "y la letra sale mucho más grande")
 finish()

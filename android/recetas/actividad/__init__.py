@@ -38,6 +38,8 @@ the copy of the bootstrap that goes into the app, before it is packed:
   screen opens and asks.
 - Python can keep the screen on while the page goes by itself or is read
   aloud (files/papiro-despierta.txt).
+- Coming back to the app never leaves it blank: Qt sometimes misses the
+  surface Android gives it (files/papiro-vivo.txt says that all is well).
 - Results of other screens reach Qt: the activity kept them for its own
   listeners only, so Android's file chooser ("Abrir") came back with nothing.
 
@@ -69,14 +71,35 @@ RECEIVE = r'''
         if (Intent.ACTION_VIEW.equals(intent.getAction())) uri = intent.getData();
         else if (Intent.ACTION_SEND.equals(intent.getAction()))
             uri = (android.net.Uri) intent.getParcelableExtra(Intent.EXTRA_STREAM);
-        if (uri == null) return;
-        final android.net.Uri source = uri;
-        new Thread(new Runnable() {
-            public void run() { papiroCopy(source); }
-        }).start();
+        final java.util.ArrayList<android.net.Uri> several = Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())
+            ? intent.<android.net.Uri>getParcelableArrayListExtra(Intent.EXTRA_STREAM) : null;
+        if (several != null && several.size() == 1) uri = several.get(0);
+        final File arriving = new File(new File(getFilesDir(), "documentos"), ".llegando");
+        if (uri != null) {
+            final android.net.Uri source = uri;
+            new Thread(new Runnable() {
+                public void run() {
+                    File target = papiroCopy(source, arriving);
+                    if (target != null) papiroTell("papiro-abrir.txt", target.getAbsolutePath() + "\n" + source + "\n");
+                }
+            }).start();
+        } else if (several != null && several.size() > 1) {
+            // Each in a folder of its own: two photos can have the same name.
+            new Thread(new Runnable() {
+                public void run() {
+                    File folder = new File(arriving, "varios-" + System.currentTimeMillis());
+                    StringBuilder paths = new StringBuilder();
+                    for (int i = 0; i < several.size(); i++) {
+                        File target = several.get(i) == null ? null : papiroCopy(several.get(i), new File(folder, "" + i));
+                        if (target != null) paths.append(target.getAbsolutePath()).append("\n");
+                    }
+                    if (paths.length() > 0) papiroTell("papiro-varios.txt", paths.toString());
+                }
+            }).start();
+        }
     }
 
-    private void papiroCopy(android.net.Uri uri) {
+    private File papiroCopy(android.net.Uri uri, File folder) {
         String name = null;
         try (android.database.Cursor cursor = getContentResolver().query(uri,
                 new String[] {android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
@@ -87,10 +110,14 @@ RECEIVE = r'''
         if (name == null || name.isEmpty()) name = uri.getLastPathSegment();
         if (name == null || name.isEmpty()) name = "documento.pdf";
         name = name.replaceAll("[/\\\\:*?\"<>|]", "_");
-        if (!name.toLowerCase().endsWith(".pdf")) name += ".pdf";
+        if (name.lastIndexOf('.') < name.length() - 6 || name.lastIndexOf('.') < 1) {
+            // No ending: the one of the kind Android says it is.
+            String ending = android.webkit.MimeTypeMap.getSingleton()
+                .getExtensionFromMimeType(getContentResolver().getType(uri));
+            name += "." + (ending == null ? "pdf" : ending);
+        }
         // Received apart: Python gives it its place, never over a copy with
         // things saved in it (app/documentos.py).
-        File folder = new File(new File(getFilesDir(), "documentos"), ".llegando");
         folder.mkdirs();
         File target = new File(folder, name);
         File partial = new File(folder, name + ".parcial");
@@ -102,22 +129,25 @@ RECEIVE = r'''
         } catch (Exception e) {
             Log.e(TAG, "Papiro: no se pudo copiar " + uri, e);
             partial.delete();
-            return;
+            return null;
         }
         if (!partial.renameTo(target)) {
             Log.e(TAG, "Papiro: no se pudo guardar " + target);
-            return;
+            return null;
         }
-        File note = new File(getFilesDir(), "papiro-abrir.txt");
-        File notePartial = new File(getFilesDir(), "papiro-abrir.txt.parcial");
-        try (java.io.FileWriter writer = new java.io.FileWriter(notePartial)) {
-            writer.write(target.getAbsolutePath() + "\n" + uri + "\n");
-        } catch (Exception e) {
-            Log.e(TAG, "Papiro: no se pudo avisar de " + target, e);
-            return;
-        }
-        notePartial.renameTo(note);
         Log.i(TAG, "Papiro: recibido " + target);
+        return target;
+    }
+
+    private void papiroTell(String name, String what) {
+        File partial = new File(getFilesDir(), name + ".parcial");
+        try (java.io.FileWriter writer = new java.io.FileWriter(partial)) {
+            writer.write(what);
+        } catch (Exception e) {
+            Log.e(TAG, "Papiro: no se pudo avisar de " + what, e);
+            return;
+        }
+        partial.renameTo(new File(getFilesDir(), name));
     }
 
     // Papiro: Python asks to leave (a Back with nothing to close, or once
@@ -133,6 +163,88 @@ RECEIVE = r'''
     public boolean moveTaskToBack(boolean nonRoot) {
         Log.i(TAG, "Papiro: Qt daba por no atendido un Atrás");
         return false;
+    }
+
+    // Where one writes, Qt has a view of Android's nobody sees. With a keyboard
+    // of keys Android marks the one in use with a grey box, which stayed there.
+    private void papiroNoGrey() {
+        if (android.os.Build.VERSION.SDK_INT < 26) return;
+        getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener(
+                new android.view.ViewTreeObserver.OnGlobalFocusChangeListener() {
+            public void onGlobalFocusChanged(android.view.View before, android.view.View now) {
+                if (now != null) now.setDefaultFocusHighlightEnabled(false);
+            }
+        });
+    }
+
+    // Coming back to the app, Qt asks Android for a new surface to draw on and
+    // waits. If Android gives it before Qt has written down that it asked
+    // (QAndroidPlatformWindow::setSurface, m_androidSurfaceCreated), Qt lets it
+    // go by and waits for ever: a blank app, one time in some sixty. So each
+    // time the screen of Papiro says it is there (files/papiro-vivo.txt, see
+    // main.py); if it does not, it is given the surface again, and if that is
+    // not enough, a new one.
+    private volatile boolean papiroAnswered;
+    private boolean papiroEver;      // it has answered since the app started
+    private final android.os.Handler papiroClock = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        papiroClock.removeCallbacksAndMessages(null);
+        papiroLook(1, papiroEver ? 1000 : 20000);
+    }
+
+    @Override
+    protected void onPause() {
+        papiroClock.removeCallbacksAndMessages(null);
+        // Not in onResume, which python-for-android also calls by itself; and with
+        // two apps on the screen Qt is not told of the pause, so it says nothing.
+        if (!isInMultiWindowMode()) papiroAnswered = false;
+        super.onPause();
+    }
+
+    private void papiroLook(final int time, long wait) {
+        papiroClock.postDelayed(new Runnable() {
+            public void run() {
+                if (papiroAnswered) {
+                    papiroEver = true;
+                    if (time > 1) Log.w(TAG, "Papiro: la pantalla ya contesta, vez " + time);
+                    return;
+                }
+                StringBuilder seen = new StringBuilder();
+                papiroSurfaces(getWindow().getDecorView(), time % 3 == 0, seen);
+                Log.w(TAG, "Papiro: la pantalla no contesta, vez " + time + ", superficies:" + seen);
+                if (time < 8) papiroLook(time + 1, 1000);
+            }
+        }, wait);
+    }
+
+    private void papiroSurfaces(android.view.View view, boolean anew, StringBuilder told) {
+        if (view instanceof android.view.SurfaceView && view instanceof android.view.SurfaceHolder.Callback) {
+            final android.view.SurfaceView seen = (android.view.SurfaceView) view;
+            final android.view.SurfaceHolder holder = seen.getHolder();
+            boolean valid = holder.getSurface().isValid();
+            told.append(" SurfaceView ").append(valid);
+            if (anew) {
+                seen.setVisibility(android.view.View.INVISIBLE);
+                seen.postDelayed(new Runnable() {  // not in papiroClock: a pause would leave it hidden
+                    public void run() { seen.setVisibility(android.view.View.VISIBLE); }
+                }, 50);
+            } else if (valid) {
+                ((android.view.SurfaceHolder.Callback) view).surfaceChanged(
+                        holder, android.graphics.PixelFormat.RGBA_8888, view.getWidth(), view.getHeight());
+            }
+        } else if (view instanceof android.view.TextureView) {
+            android.view.TextureView seen = (android.view.TextureView) view;
+            told.append(" TextureView ").append(seen.isAvailable());
+            if (seen.isAvailable() && seen.getSurfaceTextureListener() != null)
+                seen.getSurfaceTextureListener().onSurfaceTextureAvailable(
+                        seen.getSurfaceTexture(), view.getWidth(), view.getHeight());
+        } else if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) papiroSurfaces(group.getChildAt(i), anew, told);
+        }
     }
 
     private void papiroToBack() {
@@ -179,6 +291,10 @@ RECEIVE = r'''
                 }
                 if ("papiro-despierta.txt".equals(path)) {
                     papiroAwake(papiroRead(new File(folder, path)).startsWith("1"));
+                    return;
+                }
+                if ("papiro-vivo.txt".equals(path)) {
+                    papiroAnswered = true;
                     return;
                 }
                 if (!"papiro-salir.txt".equals(path)) return;
@@ -605,22 +721,33 @@ RECEIVE = r'''
 
     // Papiro: "Compartir" with the copy Python left in files/compartir.
     private void papiroShare(File note) {
-        String name;
+        String[] names;  // one a line
         try {
-            name = new String(java.nio.file.Files.readAllBytes(note.toPath()), "UTF-8").trim();
+            names = new String(java.nio.file.Files.readAllBytes(note.toPath()), "UTF-8").trim().split("\\n");
         } catch (Exception e) {
             Log.e(TAG, "Papiro: no se pudo leer " + note, e);
             return;
         }
         note.delete();
-        android.net.Uri uri = new android.net.Uri.Builder().scheme("content")
-                .authority(getPackageName() + ".compartir").appendPath(name).build();
-        final Intent send = new Intent(Intent.ACTION_SEND);
-        send.setType(PapiroShare.kind(name));
-        send.putExtra(Intent.EXTRA_STREAM, uri);
-        send.setClipData(android.content.ClipData.newRawUri(name, uri));
+        java.util.ArrayList<android.net.Uri> uris = new java.util.ArrayList<android.net.Uri>();
+        android.content.ClipData lent = null;
+        String kind = null;
+        for (String name : names) {
+            android.net.Uri uri = new android.net.Uri.Builder().scheme("content")
+                    .authority(getPackageName() + ".compartir").appendPath(name).build();
+            uris.add(uri);
+            if (lent == null) lent = android.content.ClipData.newRawUri(name, uri);
+            else lent.addItem(new android.content.ClipData.Item(uri));
+            String its = PapiroShare.kind(name);
+            kind = kind == null || kind.equals(its) ? its : "*/*";
+        }
+        final Intent send = new Intent(uris.size() == 1 ? Intent.ACTION_SEND : Intent.ACTION_SEND_MULTIPLE);
+        send.setType(kind);
+        if (uris.size() == 1) send.putExtra(Intent.EXTRA_STREAM, uris.get(0));
+        else send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+        send.setClipData(lent);
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        Log.i(TAG, "Papiro: compartir " + uri);
+        Log.i(TAG, "Papiro: compartir " + (uris.size() == 1 ? uris.get(0) : uris.size() + " archivos"));
         runOnUiThread(new Runnable() {
             public void run() { startActivity(Intent.createChooser(send, null)); }
         });
@@ -729,7 +856,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "12"
+    version = "15"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
@@ -741,7 +868,7 @@ class ActivityRecipe(PythonRecipe):
         text, found = DOUBLE_BACK.subn(lambda match: RECEIVE, text)  # as it is: a plain string would turn its \\n into new lines
         if found != 1:
             raise RuntimeError(f"PythonActivity.java changed: no «Click again» in {activity}")
-        text = replace_once(text, AFTER_CREATE, AFTER_CREATE + "        papiroReceive(getIntent());\n        papiroWatchLeave();\n",
+        text = replace_once(text, AFTER_CREATE, AFTER_CREATE + "        papiroReceive(getIntent());\n        papiroWatchLeave();\n        papiroNoGrey();\n",
                             "super.onCreate")
         text = replace_once(text, NEW_INTENT,
                             NEW_INTENT + "        setIntent(intent);\n        papiroReceive(intent);\n",

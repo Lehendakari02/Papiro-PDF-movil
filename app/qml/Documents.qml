@@ -9,6 +9,9 @@ Popup {
     required property var app       // the main window: its reader, colours and sizes
     signal chooseAnother()
     signal scanPaper()
+    signal startBlank(string kind)
+    readonly property alias blank: blank
+    signal manyAtOnce()
     objectName: "documents"
     modal: true
     x: 0; y: 0
@@ -28,6 +31,8 @@ Popup {
             documents.app.report("cerrar-documentos", closeButton)
             documents.app.report("abrir-otro", anotherButton)
             documents.app.report("escanear", scanButton)
+            documents.app.report("nuevo", blankButton)
+            documents.app.report("varios", manyButton)
             documents.app.report("ver-ejemplo", sampleButton)
             for (var i = 0; i < Math.min(list.count, 4); i++) {
                 var row = list.itemAtIndex(i)
@@ -56,10 +61,24 @@ Popup {
             Accessible.name: qsTr("Volver al documento")
         }
         Label {
-            anchors { left: closeButton.right; verticalCenter: closeButton.verticalCenter }
+            anchors { left: closeButton.right; right: manyButton.left; verticalCenter: closeButton.verticalCenter }
+            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 13
+            elide: Text.ElideRight
             text: qsTr("Tus documentos")
             font.pixelSize: 18
             color: documents.app.inkColor
+        }
+        Button {
+            id: manyButton
+            objectName: "varios"
+            anchors { right: parent.right; rightMargin: 8 + documents.app.safeRight; verticalCenter: closeButton.verticalCenter }
+            height: 52
+            flat: true
+            focusPolicy: Qt.NoFocus
+            font.pixelSize: 16; font.capitalization: Font.MixedCase
+            Material.foreground: documents.app.accentColor
+            text: qsTr("Varios a la vez")
+            onClicked: { documents.close(); documents.manyAtOnce() }
         }
     }
     ListView {
@@ -72,6 +91,22 @@ Popup {
         topMargin: 8; bottomMargin: 8
         model: documents.found
         onMovementEnded: places.restart()
+        // As in the corner of the desktop program: small, and it never asks by itself.
+        footer: Item {
+            width: list.width; height: 64
+            visible: !documents.greeting
+            Button {
+                objectName: "apoyar"
+                anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                height: 48
+                flat: true; focusPolicy: Qt.NoFocus
+                font.pixelSize: 14; font.capitalization: Font.MixedCase
+                Material.foreground: documents.app.mutedColor
+                text: "♡ " + qsTr("Apoyar")
+                onClicked: documents.app.reader.openLink("https://ko-fi.com/papiropdf")
+                Accessible.name: qsTr("Apoyar el proyecto, en Ko-fi")
+            }
+        }
         delegate: ItemDelegate {
             id: row
             required property var modelData
@@ -129,7 +164,7 @@ Popup {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 24 }
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
-            text: qsTr("Aquí salen los PDF que abras. Elige uno con «Abrir un PDF», o mándalo desde otra app con «Compartir».")
+            text: qsTr("Aquí sale lo que abras. Elige un PDF, un Word, una foto… con «Abrir», o mándalo desde otra app con «Compartir».")
             font.pixelSize: 16
             color: documents.app.mutedColor
         }
@@ -178,22 +213,59 @@ Popup {
             id: ways
             y: 8
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 12
-            readonly property real room: Math.min(parent.width - 32, 460)
+            spacing: 8
+            readonly property real room: Math.min(parent.width - 32, 460) - blankButton.width - 2 * spacing
+            Way {
+                id: blankButton
+                objectName: "nuevo"
+                strong: false
+                width: 56
+                contentItem: Item { LineIcon { anchors.centerIn: parent; path: "M12 5v14 M5 12h14"; colour: documents.app.accentColor } }
+                onClicked: blank.open()
+                Accessible.name: qsTr("PDF en blanco")
+            }
             Way {
                 id: scanButton
                 objectName: "escanear"
                 strong: false
-                width: (ways.room - ways.spacing) * 0.42
+                width: ways.room * 0.45
                 text: qsTr("Escanear")
                 onClicked: { documents.stopGreeting(); documents.scanPaper() }
             }
             Way {
                 id: anotherButton
                 objectName: "abrir-otro"
-                width: (ways.room - ways.spacing) * 0.58
-                text: qsTr("Abrir un PDF")
+                width: ways.room * 0.55
+                text: qsTr("Abrir")
                 onClicked: { documents.close(); documents.chooseAnother() }
+            }
+        }
+    }
+    // A new PDF, to write on it.
+    Popup {
+        id: blank
+        objectName: "blankSheet"
+        parent: Overlay.overlay
+        modal: true
+        x: (documents.app.width - width) / 2
+        y: documents.app.height - height
+        width: documents.app.sheetWidth
+        padding: 8
+        bottomPadding: 8 + documents.app.gestureBar
+        background: Rectangle { color: documents.app.barColor; radius: 16 }
+        contentItem: Column {
+            Label { padding: 12; text: qsTr("PDF nuevo, para escribir en él"); font.pixelSize: 15; color: documents.app.mutedColor }
+            Repeater {
+                model: [["blank", qsTr("Hoja en blanco")], ["ruled", qsTr("Hoja de rayas")], ["squared", qsTr("Hoja de cuadros")]]
+                delegate: ItemDelegate {
+                    required property var modelData
+                    objectName: "nuevo-" + modelData[0]
+                    width: parent.width
+                    height: 52
+                    text: modelData[1]
+                    font.pixelSize: 16
+                    onClicked: { blank.close(); documents.stopGreeting(); documents.startBlank(modelData[0]) }
+                }
             }
         }
     }

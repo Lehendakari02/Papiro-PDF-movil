@@ -34,8 +34,15 @@ def fingerprint(path):
     return digest.hexdigest()
 
 
-def place_received(arrived, folder):
+def already_here(arrived, folder):
+    """The copy made of this same file another time, or None."""
+    known = _read_origins(Path(folder)).get(fingerprint(arrived))
+    return Path(folder) / known if known and (Path(folder) / known).exists() else None
+
+
+def place_received(arrived, folder, key=None):
     """Give a file just received its place in ``folder`` and return it.
+    ``key``: the fingerprint of the file it was made from (a Word, a photo).
 
     If the same file was received before and its copy is still there, that
     copy is the one opened (with whatever was saved in it) and the file just
@@ -46,7 +53,7 @@ def place_received(arrived, folder):
         return arrived
     folder.mkdir(parents=True, exist_ok=True)
     origins = _read_origins(folder)
-    key = fingerprint(arrived)
+    key = key or fingerprint(arrived)
     known = origins.get(key)
     if known and (folder / known).exists():
         arrived.unlink(missing_ok=True)

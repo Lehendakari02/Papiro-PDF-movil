@@ -3,7 +3,8 @@
     QT_QPA_PLATFORM=offscreen python pruebas/probar_editar.py [CARPETA]
 """
 
-from pantalla import ROOT, check, finish
+import pymupdf
+from pantalla import DATA, ROOT, check, finish, wait
 from parrafos import area, s, select, settled, start, text, the, touch, use
 
 # ---- Writing. ----
@@ -89,4 +90,52 @@ s.shot("e8-lista")
 s.tap("texto-listo", 0.2)
 settled()
 check(the("Llega a Papiro").marker == "•", "se le pone un punto de lista")
+s.reader.marks.undo()
+settled()
+
+# ---- Another letter, and more room between them. ----
+long = the("Llega a Papiro")
+touch(long)
+s.tap("letra-tipo", 0.8)
+check(s.whole("tipo-letra-0") and s.whole("letras-0") and s.whole("letras-4"), "tipos de letra y separación, a la vista")
+names = s.reader.edits.fonts()
+select(0, 5)
+s.tap("letras-4", 0.3)
+which = 1 + next(i for i, name in enumerate(names) if name in ("Liberation Serif", "DejaVu Serif"))
+s.reader.edits.give("font", names[which - 1], 0, 5)
+wait(0.3)
+s.shot("e9-letra")
+s.tap("texto-listo", 0.2)
+settled()
+with s.reader.lock:
+    spans = [span for block in s.reader.marks.document[0].get_text("dict")["blocks"]
+             for line in block.get("lines", ()) for span in line["spans"] if "erif" in span["font"]]
+check(spans and "".join(x["text"] for x in spans).strip() == "Págin", f"otro tipo de letra, solo en lo elegido ({[x['text'] for x in spans]})")
+again = the("Llega a Papiro")
+touch(again)
+check(s.reader.edits.look(1, 1)["apart"] > 0.05 or again.apart > 0 or any(x["bbox"][2] - x["bbox"][0] > 30 for x in spans), "y sus letras, separadas")
+s.tap("texto-cancelar", 0.5)
+s.shot("e10-letra-puesta")
+s.tap("editar-listo", 0.5)
+
+# ---- A scanned page: its text is read, and it is changed in the picture. ----
+with pymupdf.open(ROOT / "pruebas" / "boe.pdf") as boe, pymupdf.open() as scan:
+    page = scan.new_page(width=595, height=842)
+    page.insert_image(page.rect, stream=boe[4].get_pixmap(dpi=150, colorspace=pymupdf.csGRAY).tobytes("jpg", jpg_quality=80))
+    scan.save(DATA / "foto-editar.pdf")
+s.open(DATA / "foto-editar.pdf")
+start()
+wait(5, lambda: s.reader.edits.known(0))
+s.tap_at(s.bring(0, 0.5, 0.45), 0.5)
+check(wait(60, lambda: s.popup("textEditor")), "un toque en una página escaneada lee su texto y abre el párrafo")
+wait(0.8)
+s.shot("e11-escaneado")
+before = area().property("text")
+print(before[:80])
+s.write("Zorionak ")
+s.tap("texto-listo", 0.2)
+settled()
+check("Zorionak" in text(), "y lo escrito queda en la página")
+wait(1.5)
+s.shot("e12-escaneado-cambiado")
 finish()

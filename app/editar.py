@@ -16,7 +16,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
-from PySide6.QtGui import QColor, QFont, QTextCharFormat, QTextCursor, QTextFormat
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QTextCharFormat, QTextCursor, QTextFormat
 
 import papiro_core  # noqa: F401
 from app.core import text_edit
@@ -36,9 +36,9 @@ SHOWN = 18  # pixels of a letter of the paragraph's own size in the box
 # Where the letters being written keep the look given here; what they do not
 # say is as the document has it.
 _USER = QTextFormat.Property.UserProperty.value
-BOLD, ITALIC, COLOR, SCALE, LINE, STRIKE, RAISE = (_USER + n for n in range(11, 18))
+BOLD, ITALIC, COLOR, SCALE, LINE, STRIKE, RAISE, LETTER, APART = (_USER + n for n in range(11, 20))
 LOOKS = {"bold": BOLD, "italic": ITALIC, "color": COLOR, "scale": SCALE, "underline": LINE,
-         "strike": STRIKE, "raised": RAISE}
+         "strike": STRIKE, "raised": RAISE, "font": LETTER, "apart": APART}
 ABOVE = {RAISED: QTextCharFormat.VerticalAlignment.AlignSuperScript,
          LOWERED: QTextCharFormat.VerticalAlignment.AlignSubScript}
 
@@ -307,6 +307,7 @@ class Edits(QObject):
             return {}
         if self._box is not None:
             return {"bold": one.bold, "italic": one.italic, "underline": False, "strike": False, "raised": LEVEL,
+                    "font": "", "apart": 0.0,
                     "color": _name(one.color), "size": round(one.size, 1)}
         look = self._over_letters(start + 1 if end > start else start, start + 1 if end > start else start).charFormat()
 
@@ -318,6 +319,7 @@ class Edits(QObject):
         return {"bold": look.fontWeight() >= QFont.Weight.DemiBold if has(QTextFormat.Property.FontWeight) else one.bold,
                 "italic": look.fontItalic() if has(QTextFormat.Property.FontItalic) else one.italic,
                 "underline": look.fontUnderline(), "strike": look.fontStrikeOut(), "raised": raised,
+                "font": look.property(LETTER) or "", "apart": look.property(APART) if look.hasProperty(APART) else one.apart,
                 "color": ink, "size": round(one.size * (look.property(SCALE) or 1.0), 1)}
 
     @Slot(str, "QVariant", int, int)
@@ -351,10 +353,27 @@ class Edits(QObject):
         elif what == "size":
             what, value = "scale", float(value) / self._one.size
             look.setProperty(QTextFormat.Property.FontPixelSize, max(8, round(SHOWN * min(value, 3.0))))
+        elif what == "font":  # "": the one it had
+            look.setFontFamilies([value or self._area.property("font").family()])
+        elif what == "apart":  # (in sizes of the letter)
+            value = float(value)
+            look.setFontLetterSpacingType(QFont.SpacingType.AbsoluteSpacing)
+            look.setFontLetterSpacing(value * SHOWN)
         look.setProperty(LOOKS[what], value)
         if end <= start:
             start, end = 0, self._writing.characterCount()
         self._over_letters(start, end).mergeCharFormat(look)
+
+    @Slot(result="QStringList")
+    def fonts(self):
+        """The phone's fonts that a document may use, by their names."""
+        started = time.perf_counter()
+        with self.marks.lock:
+            can = set(text_edit.font_families())
+        names = [name for name in QFontDatabase.families(QFontDatabase.WritingSystem.Latin)
+                 if not name.startswith(("@", ".")) and text_edit._family(name)[0] in can]
+        print(f"Tipos de letra: {len(names)} en {time.perf_counter() - started:.2f} s", flush=True)
+        return names
 
     @Slot(int, int, int, result=float)
     def nextSize(self, step, start, end):
@@ -377,6 +396,10 @@ class Edits(QObject):
                     given["color"] = _tuple(given["color"])
                 if abs(given.get("scale", 1.0) - 1) < 0.01:
                     given.pop("scale", None)
+                if not given.get("font", "-"):
+                    del given["font"]
+                if "apart" in given and abs(given["apart"] - self._one.apart) < 0.001:
+                    del given["apart"]
                 if given:
                     found.append(Format(piece.position(), piece.position() + piece.length(), **given))
                 pieces += 1

@@ -19,7 +19,9 @@ import time
 BEGAN = time.perf_counter()  # before the imports: they count too
 
 import contextlib  # noqa: E402
+import errno
 import os
+import shutil
 import sys
 import threading
 from pathlib import Path
@@ -33,6 +35,8 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickImageProvider
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from app.core import other_formats
+from app.core.combine import free_name
 from app.core.doc_links import NAME_KEY, _annots, _shown_rect, _string
 from app.core.journal import Journal
 from app.core.outline import read_outline
@@ -44,11 +48,12 @@ from app.core.annotation_list import document_entries
 from app.core.summary import summary_of, write_pdf
 from app.core.search import SearchOptions, read_page_text, search_document
 import idioma
+import otros
 from app.core import i18n
 from anotar import Annotations
 from rellenar import Forms
 from version import VERSION
-from documentos import ARRIVING, forget_document, kept_documents, place_received, save_in_place
+from documentos import ARRIVING, already_here, fingerprint, forget_document, kept_documents, place_received, save_in_place
 
 
 
@@ -82,7 +87,9 @@ STARTED = time.perf_counter()  # the imports done
 # The app's own folder: on the phone, its private files (ANDROID_PRIVATE).
 DATA = Path(os.environ.get("PAPIRO_DATOS") or os.environ.get("ANDROID_PRIVATE")
             or Path.home() / ".papiro-movil")
+SEVERAL = DATA / "papiro-varios.txt"  # the same, of several sent at once
 INBOX = DATA / "papiro-abrir.txt"   # written by the Java side: path of a PDF received
+ALIVE = DATA / "papiro-vivo.txt"    # written here, see still_here
 LEAVE = DATA / "papiro-salir.txt"   # written here: the Java side sends the app to the background
 DOCUMENTS = DATA / "documentos"     # copies of the PDF received or chosen
 JOURNAL = DATA / "diario"           # every change, the moment it is made (app.core.journal)
@@ -193,6 +200,8 @@ class PageImages(QQuickImageProvider):
         if kind == "tile":
             print(f"Trozo de la página {int(number) + 1}: {image.width()}x{image.height()} "
                   f"en {time.perf_counter() - started:.2f} s", flush=True)
+        else:
+            print(f"Dibujada la página {int(number) + 1}: {image.width()} de ancho en {time.perf_counter() - started:.2f} s", flush=True)
         return image
 
 
@@ -234,6 +243,8 @@ class Reader(QObject):
     imagePut = Signal(int, str)
     _imageRead = Signal(object, int, float, float, str, float, float)
     # Another PDF could not be opened: its name, and why (Opener.why).
+    severalArrived = Signal("QVariantList")
+    turning = Signal(str)  # a Word, a photo… being made a PDF
     openFailed = Signal(str, str)
     # Another PDF asks for its password: its name, and whether one was tried.
     passwordNeeded = Signal(str, bool)
@@ -264,6 +275,8 @@ class Reader(QObject):
         self._designer = None
         self._converting = None
         self._comparing = None
+        self._translating = None
+        self._many = None
         self._attached = None
         self._measuring = None
         self._printing = None
@@ -385,6 +398,22 @@ class Reader(QObject):
             import comparar
             self._comparing = comparar.Comparing(self, DATA / "comparar")
         return self._comparing
+
+    @Property(QObject, constant=True)
+    def many(self):
+        """The same done to many files (app/varios.py)."""
+        if self._many is None:
+            import varios
+            self._many = varios.Many(self, DATA / "varios", DOCUMENTS)
+        return self._many
+
+    @Property(QObject, constant=True)
+    def translating(self):
+        """The page in another language (app/traducir.py)."""
+        if self._translating is None:
+            import traducir
+            self._translating = traducir.Translating(self, DATA / "traduccion")
+        return self._translating
 
     @Property(QObject, constant=True)
     def attached(self):
@@ -741,6 +770,26 @@ class Reader(QObject):
             return target
         return self._lend(document_name(name), make)
 
+    def lendMany(self, paths):
+        """Files already made, all at once (several PDF, a Word…)."""
+        try:
+            SHARED.mkdir(parents=True, exist_ok=True)
+            for old in SHARED.iterdir():
+                old.unlink(missing_ok=True)
+            names = []
+            for path in paths:
+                target = free_name(SHARED / path.name)
+                shutil.copyfile(path, target)
+                names.append(target.name)
+            partial = SHARE.with_name(SHARE.name + ".parcial")
+            partial.write_text("\n".join(names) + "\n", encoding="utf-8")
+            partial.replace(SHARE)
+        except OSError as error:
+            print(f"No se pudo compartir: {error}", flush=True)
+            return False
+        print(f"Compartir: {len(names)} archivos", flush=True)
+        return True
+
     def _lend(self, name, make):
         """Leaves a PDF where the Java side lends it to the app picked."""
         try:
@@ -856,6 +905,11 @@ class Reader(QObject):
         address = QUrl(url)
         if address.isLocalFile():
             path = Path(address.toLocalFile())
+            arrived = DOCUMENTS / ARRIVING / path.name
+            if otros.kind_of(path) != other_formats.PDF:
+                arrived.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, arrived)
+                path = arrived
         else:
             source = QFile(url)
             if not source.open(QIODevice.OpenModeFlag.ReadOnly):
@@ -867,20 +921,21 @@ class Reader(QObject):
             # Qt asks Android for the file's name (a content:// address may say
             # only a number).
             shown = QFileInfo(url).fileName()
-            arrived = DOCUMENTS / ARRIVING / document_name(shown if shown and "/" not in shown else url)
+            name = shown if shown and "/" not in shown else url
+            path = DOCUMENTS / ARRIVING / document_name(name)
+            if not unquote(name).lower().endswith(".pdf") and Path(path.stem).suffix:
+                path = path.with_name(path.stem)  # its own ending: «Carta.docx»
             try:
-                arrived.parent.mkdir(parents=True, exist_ok=True)
-                arrived.write_bytes(data)
-                # Its own copy, never one with things saved in it (documentos.py).
-                path = place_received(arrived, DOCUMENTS)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
             except OSError as error:  # no room left on the phone
                 print(f"No se puede guardar lo elegido: {error}", flush=True)
-                self.openFailed.emit(arrived.name, "space")
+                self.openFailed.emit(path.name, "space")
                 return
         print(f"Abrir: {path.name}", flush=True)
         if self.opener:
             # After this call returns: the screen that called it goes away.
-            QTimer.singleShot(0, lambda: self.opener.open(path))
+            QTimer.singleShot(0, lambda: self.opener.receive(path))
 
     @Slot(str)
     def unlock(self, password):
@@ -1030,6 +1085,10 @@ class Reader(QObject):
             self._converting.close()
         if self._comparing is not None:
             self._comparing.close()
+        if self._translating is not None:
+            self._translating.close()
+        if self._many is not None:
+            self._many.close()
         if self._certified is not None:
             self._certified.close()
 
@@ -1181,15 +1240,23 @@ def dark_system_bars(tone):
 class Opener(QObject):
     """Shows one PDF at a time; opening another replaces the screen."""
 
+    _made = Signal(int, str, object, str)
+
     def __init__(self):
         super().__init__()
         self.engine = None
         self.welcome = False
+        self.closing = []     # screens of PDF left, on their way out
         self.asking = None    # the PDF waiting for its password
         self.failed = None    # (name, why) of one that could not be opened with no screen yet
         self.passwords = {}   # path -> password, only while the app is open
+        self.turning, self.turned = "", 0  # what is being made a PDF, and how many so far
+        self.say_turning = QTimer(self, interval=4000)  # said again while it lasts
+        self.say_turning.timeout.connect(self._say_turning)
+        self._made.connect(self._open_made)
         self.inbox = QTimer(self, interval=700)
         self.inbox.timeout.connect(self.check_inbox)
+        self.inbox.timeout.connect(self.check_several)
         self.inbox.start()
 
     def first(self):
@@ -1231,6 +1298,15 @@ class Opener(QObject):
             return False
         return self.open(path, password)
 
+    def check_several(self):
+        """Several files sent at once from another app: «Varios a la vez»."""
+        if self.engine is None or not SEVERAL.exists():
+            return
+        paths = SEVERAL.read_text(encoding="utf-8").splitlines()
+        SEVERAL.unlink(missing_ok=True)
+        print(f"Recibidos de otra app: {len(paths)}", flush=True)
+        self.engine.reader.severalArrived.emit([QUrl.fromLocalFile(path).toString() for path in paths])
+
     def check_inbox(self):
         if not INBOX.exists():
             return False
@@ -1240,13 +1316,82 @@ class Opener(QObject):
             return False
         finally:
             INBOX.unlink(missing_ok=True)
+        print(f"Recibido de otra app: {path.name}", flush=True)
+        return self.receive(path)
+
+    def receive(self, path):
+        """Opens a file just copied into the app: its own copy, never one with
+        things saved in it (documentos.py). What is not a PDF (Word, a photo…)
+        is made one apart, and opens when it is ready."""
         try:
-            path = place_received(path, DOCUMENTS)
+            kind = otros.kind_of(path)
+            if kind == other_formats.PDF:
+                if path.suffix.lower() != ".pdf":
+                    path = path.rename(path.with_name(path.name + ".pdf"))
+                known = already_here(path, DOCUMENTS) or path.parent.name != ARRIVING
+                path = place_received(path, DOCUMENTS)
+                opened = self.open(path)
+                if not (opened or known) and self.asking is None:  # damaged: not among the documents
+                    forget_document(path, DOCUMENTS, VERSIONS, JOURNAL)
+                return opened
+            if kind is None:
+                self._tell(path.name, "other")
+                path.unlink()
+                return False
+            known = already_here(path, DOCUMENTS)
+            if known is not None:
+                path.unlink()
+                return self.open(known)
         except OSError as error:
             print(f"No se puede guardar lo recibido: {error}", flush=True)
+            self._tell(path.name, "missing" if isinstance(error, FileNotFoundError) else "space")
             return False
-        print(f"Recibido de otra app: {path.name}", flush=True)
-        return self.open(path)
+        self.turning = path.name
+        self.turned += 1
+        QTimer.singleShot(0, self._say_turning)
+        self.say_turning.start()
+        threading.Thread(target=self._turn, args=(path, kind, self.turned), daemon=True).start()
+        return False
+
+    def _turn(self, path, kind, number):
+        started, original, made, why = time.perf_counter(), path.name, None, ""
+        work = path.parent / f"pdf-{number}"  # Papiro may be asked for another meanwhile
+        try:
+            key = fingerprint(path)
+            path = otros.readable(path, Reader._photo_by_android)
+            work.mkdir(exist_ok=True)
+            pdf = work / other_formats.suggested_pdf_name(original)
+            pages = other_formats.convert(path, pdf, kind)
+            ready = path.parent / pdf.name
+            pdf.replace(ready)
+            made = place_received(ready, DOCUMENTS, key)
+            print(f"Pasado a PDF: {original}, {pages} hojas en {time.perf_counter() - started:.2f} s", flush=True)
+        except Exception as error:  # said, never a dead screen
+            print(f"No se puede pasar a PDF {original}: {error!r}", flush=True)
+            why = "space" if isinstance(error, OSError) and error.errno == errno.ENOSPC else "convert"
+        finally:
+            path.unlink(missing_ok=True)
+            shutil.rmtree(work, ignore_errors=True)
+        self._made.emit(number, original, made, why)
+
+    def _open_made(self, number, original, made, why):
+        if number != self.turned:  # another was asked for after it
+            return
+        self.say_turning.stop()
+        if made is None:
+            self._tell(original, why)
+        else:
+            self.open(made)
+
+    def _say_turning(self):
+        if self.engine is not None and self.say_turning.isActive():
+            self.engine.reader.turning.emit(self.turning)
+
+    def _tell(self, name, why):
+        if self.engine is not None:
+            self.engine.reader.openFailed.emit(name, why)
+        else:
+            self.failed = (name, why)
 
     def open(self, path, password=None, remember=True):
         path = Path(path)
@@ -1283,10 +1428,8 @@ class Opener(QObject):
             last.sync()  # now: Android may close the app by force at any moment
         print(f"Abierto: {path.name}", flush=True)
         if old is not None:
-            old.reader.stop()
-            for window in old.rootObjects():
-                window.close()
-            old.deleteLater()
+            self.closing.append(old)  # its reader, alive till its screen is gone
+            old.close(lambda: self.closing.remove(old))
         return True
 
 
@@ -1351,35 +1494,87 @@ def open_document(path, password=None):
     return document
 
 
+class Pages(QQuickImageProvider):
+    """The pages of the PDF on the screen, whichever it is now: the engine
+    is the same for all of them (see ``Shown``)."""
+
+    now = None
+
+    def __init__(self):
+        super().__init__(QQuickImageProvider.ImageType.Image)
+
+    def requestImage(self, image_id, size, requested_size):
+        return self.now.requestImage(image_id, size, requested_size)
+
+
+class Shown:
+    """The screen of one PDF. All of them come from one engine, that reads the
+    screen's files only once: opening another PDF costs half as much."""
+
+    engine = pages = None
+
+    def __init__(self, reader):
+        cls = Shown
+        if cls.engine is None:
+            cls.engine = QQmlApplicationEngine()
+            cls.pages = Pages()
+            cls.engine.addImageProvider("pdf", cls.pages)
+            step("motor")
+        self.reader = reader  # alive as long as the screen
+        cls.pages.now = reader.images
+        before = len(cls.engine.rootObjects())
+        cls.engine.setInitialProperties({"reader": reader})
+        cls.engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
+        made = cls.engine.rootObjects()[before:]
+        self.window = made[0] if made else None
+        if made:
+            self.back = BackKey(self.window)
+            self.window.installEventFilter(self.back)
+
+    def rootObjects(self):
+        return [self.window] if self.window is not None else []
+
+    def retranslate(self):
+        self.engine.retranslate()
+
+    def close(self, gone):
+        """``gone`` is called when nothing of it is left."""
+        self.reader.stop()
+        self.window.close()
+        self.window.destroyed.connect(gone)
+        self.window.deleteLater()
+
+
 def load(path, opener=None, password=None):
-    """Opens the PDF and the reading screen; returns the QML engine."""
+    """Opens the PDF and the reading screen; returns it (``Shown``)."""
     # Material, Android's own look, also when testing on the computer.
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Material")
     document = open_document(path, password)
     step("abrir el PDF")
-    engine = QQmlApplicationEngine()
-    step("motor")
     lock = threading.RLock()
     images = PageImages(document, lock)
-    engine.addImageProvider("pdf", images)
     reader = Reader(document, path, opener, lock, password if document.is_encrypted or password else None)
     reader.images = images
     dark_system_bars(reader.tone)
     step("lector")
-    engine.setInitialProperties({"reader": reader})
-    engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
+    shown = Shown(reader)
     step("pantalla")
-    reader.engine = engine
+    reader.engine = Shown.engine
     reader.created_screen = time.perf_counter()
-    engine.reader = reader  # keeps it alive as long as the screen
-    for window in engine.rootObjects():
-        engine.back = BackKey(window)
-        window.installEventFilter(engine.back)
-    return engine
+    return shown
+
+
+def still_here(state):
+    """The screen is alive again after coming back: the Java side waits to know (android/recetas/actividad)."""
+    if state == Qt.ApplicationState.ApplicationActive:
+        QTimer.singleShot(0, lambda: ALIVE.write_text("1", encoding="utf-8"))
 
 
 def main(argv):
     app = QGuiApplication(argv)
+    if os.environ.get("ANDROID_PRIVATE"):
+        app.applicationStateChanged.connect(still_here)
+        still_here(Qt.ApplicationState.ApplicationActive)  # the first time nothing changes
     step("Qt")
     # What was set aside with "No guardar" is kept some days, not for ever.
     Journal(JOURNAL).forget_old()

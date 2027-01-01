@@ -80,13 +80,16 @@ check(wait(8, lambda: not s.state("unsaved")), "se guarda")
 with pymupdf.open(work) as doc:
     check("a medias" in doc[0].get_text(), "y está en el PDF")
 
-# ---- What cannot be changed says why. ----
+# ---- Where there is no text yet, it is read; and out of there, nothing opens by itself. ----
 use("escaneado.pdf")
 start()
 s.tap_at(s.bring(0, 0.5, 0.4), 0.9)
-check("escaneada" in "\n".join(LOG[-5:]), "una página escaneada lo explica")
+check(s.reader.recognition.total == 1 or s.popup("textEditor"), "una página escaneada se pone a leer su texto")
 s.tap("editar-listo", 0.5)
 check(not s.state("editing"), "«Listo» termina")
+wait(60, lambda: s.reader.recognition.total == 0)
+wait(1.5)
+check(not s.popup("textEditor"), "y no se abre nada después")
 
 # ---- A signed one: it warns, and the change is kept. ----
 work = use("firmado.pdf")

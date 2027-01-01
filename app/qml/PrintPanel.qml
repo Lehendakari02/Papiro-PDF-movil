@@ -13,16 +13,18 @@ Popup {
     property bool notes: true
     property bool frame: false
     property int which: 0           // all, the one being read, some, the odd ones, the even ones
-    property int perSheet: 1        // 0: a booklet
+    property int perSheet: 1        // 0: a booklet; -1: a poster
+    property int across: 2          // the poster: so many sheets across, and down
     property string trouble: ""
     readonly property var wanted: ({ pages: ["", String(page + 1), range.text, "", ""][which], subset: ["", "", "", "impares", "pares"][which],
-                                     notes: notes, frame: frame, perSheet: perSheet, trouble: qsTr("Este móvil no puede imprimir.") })
+                                     notes: notes, frame: frame, perSheet: perSheet, across: across, trouble: qsTr("Este móvil no puede imprimir.") })
     readonly property int sides: visible ? work.sheetsFor(wanted) : 0
     function ask(at) {
         page = at
         var last = work.options()
         notes = last.notes !== false; frame = last.frame === true
         perSheet = last.perSheet !== undefined ? last.perSheet : 1
+        across = last.across || 2
         which = 0; range.text = ""; trouble = ""
         body.contentY = 0
         open()
@@ -162,11 +164,26 @@ Popup {
                         }
                     }
                     Chip { id: two; objectName: "imprimir-folleto"; text: qsTr("Folleto"); chosen: panel.perSheet === 0; onClicked: panel.perSheet = 0 }
+                    Chip { objectName: "imprimir-poster"; text: qsTr("Póster"); chosen: panel.perSheet === -1; onClicked: panel.perSheet = -1 }
                 }
                 Told { visible: panel.perSheet === 0; text: qsTr("Imprímelo por las dos caras, girando por el lado corto; se dobla por la mitad y se grapa.") }
+                Told { visible: panel.perSheet === -1; text: qsTr("Cada página, muy grande, en varias hojas para recortar y pegar.") }
+                Chips {
+                    visible: panel.perSheet === -1
+                    Repeater {
+                        model: [2, 3, 4]
+                        Chip {
+                            required property int modelData
+                            objectName: "imprimir-hojas-" + modelData
+                            text: qsTr("%1 × %1 hojas").arg(modelData)
+                            chosen: panel.across === modelData
+                            onClicked: panel.across = modelData
+                        }
+                    }
+                }
                 Choice {
                     objectName: "imprimir-marco"
-                    visible: panel.perSheet !== 1
+                    visible: panel.perSheet !== 1 && panel.perSheet !== -1
                     text: qsTr("Con un marco en cada página")
                     checked: panel.frame
                     onToggled: panel.frame = checked

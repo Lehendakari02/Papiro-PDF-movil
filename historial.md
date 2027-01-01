@@ -97,3 +97,18 @@ Una línea por PR.
 - PR 26 (29-dic-2026): la app avisa de que hay versión nueva en GitHub, la descarga, la comprueba y se la pasa a Android para instalarla
   encima. Se puede apagar. Y todo listo para firmar los `.apk` al publicar, a falta de la clave de Julen. Arreglado: alguna
   vez «Atrás» cerraba un panel y además mandaba la app al fondo (Qt daba por no atendida la tecla); ahora solo sale cuando lo dice la app.
+  encima. Se puede apagar. Y todo listo para firmar los `.apk` al publicar, a falta de la clave de Julen.
+- PR 27 (29-dic-2026): «Traducir» una página o lo seleccionado dentro del móvil, con el motor y los idiomas del ordenador. Los paquetes de
+  Python de CTranslate2 y SentencePiece no existen para Android: van juntos en una biblioteca nuestra, llamada con `ctypes`.
+- PR 27 (30-dic-2026): «Varios a la vez» en «Tus documentos»: unir, numerar, comprimir, reconocer, contraseña, firmar, pasar a Word… muchos archivos de
+  una vez, sobre copias. Compartir manda ya varios archivos juntos.
+- PR 27 (30-dic-2026): se abren también Word, Excel, PowerPoint, libros y fotos, que se pasan a PDF. Varios compartidos de golpe van a «Varios a la vez». Un PDF dañado ya no se queda en la lista, y
+  uno recibido sin «.pdf» en el nombre se abre igual.
+- PR 27 (30-dic-2026): repaso de velocidad, primera parte: abrir otro PDF, tres veces más rápido en el ordenador, y la app arranca creando un
+  tercio de lo de antes. La prueba del emulador mide también lo que tarda cada página y la memoria.
+- PR 27 (30-dic-2026): restos de «Páginas» (tamaño del papel, recortar a mano, textos arriba y abajo, añadir un PDF con contraseña, PDF en blanco) y de «Editar texto»
+  (tipo de letra y separación entre letras). Botón discreto «Apoyar» a Ko-fi. Con el móvil tumbado, «Poner» y el panel de «Lectura» caben enteros.
+- PR 27 (30-dic-2026): se cambia el texto de una página escaneada (se reconoce sola al tocarla), «Solo el texto» deja elegir palabras para resaltar, subrayar, copiar o traducir, y enseña
+  lo ya marcado; e «Imprimir» saca una página en póster.
+- PR 27 (1-ene-2027): arreglado que la app se quedara en blanco, de vez en cuando, al volver a ella (Qt deja escapar la superficie que le da Android): si su
+  pantalla no contesta, se le da otra vez. Los idiomas de «Traducir» se descargan en Android (faltaban sus autoridades de confianza).

@@ -54,7 +54,7 @@ said() {  # what the app and Android say, at the end or wherever this stops
   echo "=== registro ==="
   kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
   log
-  grep -E "Trozo|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
+  grep -E "Trozo|Pasado a PDF|No se puede pasar|Varios:|Traduc|Idioma descargado|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
   echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
   grep -v "extracting" /tmp/registro.txt \
     | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \
@@ -96,6 +96,20 @@ max_y=$(adb shell getevent -pl "$device" | awk '/ABS_MT_POSITION_Y/ {for (i=1;i<
 echo "Pantalla ${width}x${height}; tacto en $device (0-$max_x, 0-$max_y)"
 adb shell getevent -pl "$device"
 here=$(dirname "$0")
+stacks() {  # what each thread of the app is doing, when it does not answer (once)
+  [ -e /tmp/pilas.txt ] && return
+  local id; id=$(adb shell pidof "$package" | tr -d '\r'); [ -z "$id" ] && { echo "La app no está"; return; }
+  echo "=== pilas ==="
+  adb shell "su 0 debuggerd -b $id" > /tmp/pilas.txt 2>&1
+  awk '/^"/ {name=$0; n=0; print ""; print name; next} /#[0-9]+ pc/ && n++ < 28 {sub(/pc [0-9a-f]+ +/, ""); print substr($0, 1, 190)}' /tmp/pilas.txt | head -700
+  adb shell "su 0 kill -3 $id; sleep 4; su 0 sh -c 'ls -t /data/anr/* | head -1 | xargs cat'" 2>&1 | grep -A30 '^"main"\|^"qtMainLoop\|^"Qt' | head -120
+  echo "=== fin de las pilas ==="
+}
+renew_net() {  # the emulator's network is at times not there: what each side says, and it is put on again
+  echo "Sin respuesta de GitHub. Desde la máquina: $(curl -sIo /dev/null -w '%{http_code}' --max-time 10 https://github.com)"
+  echo "Desde el teléfono:"; adb shell "ping -c 1 -W 5 github.com; nc -w 5 -z github.com 443 && echo llega; ip route; getprop | grep -i dns" 2>&1 | head -12
+  adb shell "svc wifi disable; svc data disable; sleep 2; svc wifi enable; svc data enable"; sleep 15
+}
 times() { log; grep -c "$1" /tmp/registro.txt; }
 pinch() {  # pinch CX CY FROM TO: two fingers, horizontally, from FROM to TO px apart
   local cmd="" f
@@ -150,7 +164,7 @@ place() { log; grep -o "Sitio $1 [0-9]* [0-9]*" /tmp/registro.txt | tail -1 | aw
 press() {  # press NAME [SECONDS]: touch a button once its place is known
   local xy=""
   for i in $(seq 1 10); do xy=$(place "$1"); [ -n "$xy" ] && break; sleep 1; done
-  if [ -z "$xy" ]; then echo "No sé dónde está «$1»"; return 1; fi
+  if [ -z "$xy" ]; then echo "No sé dónde está «$1»"; stacks; return 1; fi
   # shellcheck disable=SC2086
   taps $xy 1
   sleep "${2:-2}"
@@ -563,6 +577,15 @@ press abrir-contrasena 4
 desc="y con ella se abre"; check wait_for "Abierto: secreto.pdf" 20
 sleep 3
 shot con-contrasena
+# A Word from another app, made a PDF by itself.
+adb push "$here/../papiro/tests/ejemplos/office/apuntes.doc" /data/local/tmp/apuntes.doc > /dev/null
+adb shell chmod 644 /data/local/tmp/apuntes.doc
+adb shell run-as "$package" cp /data/local/tmp/apuntes.doc files/entrada/apuntes.doc
+adb shell am start -a android.intent.action.VIEW -d "file://$own/apuntes.doc" -t application/msword \
+  --grant-read-uri-permission -p "$package" > /dev/null
+desc="un Word se pasa a PDF"; check wait_for "Pasado a PDF: apuntes.doc" 60
+desc="y se abre"; check wait_for "Abierto: apuntes.pdf" 20
+sleep 3; shot word
 
 # A form: a text, a box to tick, and the signature drawn and put on it.
 adb push "$here/../papiro/tests/ejemplos/formulario.pdf" /data/local/tmp/formulario.pdf > /dev/null
@@ -605,6 +628,39 @@ press documento 3
 press menu-comparar 5
 desc="«Comparar con otro»"; check wait_for "Sitio comparar-elegir" 15
 shot comparar
+adb shell input keyevent KEYCODE_BACK; sleep 2
+# Varios a la vez: the first two of the app, in one, numbered.
+press abrir 4
+press varios 4
+press varios-archivo-0 1
+press varios-archivo-1 1
+shot varios
+press varios-seguir 3
+press varios-unir 1
+press varios-numerar 1
+shot varios-que
+press varios-seguir 3
+desc="varios archivos, en uno"; check wait_for "Varios: hechos 1 archivos" 60
+shot varios-hecho
+press varios-dejar 3
+desc="y queda en la app"; check wait_for "Varios: 1 en Tus documentos" 15
+# Traducir, for real: the language comes from Papiro's page (80 MB, once).
+press documento 3
+press menu-traducir 5
+desc="en español y de un texto en español, «Traducir» lo dice"; check wait_for "Traducir: igual" 20
+press traducir-a 2
+press idioma-en 3
+desc="al inglés: dice qué hay que descargar"; check wait_for "Traducir: falta" 20
+shot traducir
+press traducir-descargar 5
+downloaded() {
+  wait_for "Idioma descargado" 90 && return 0
+  renew_net; press traducir-descargar 3
+  wait_for "Idioma descargado" 90
+}
+desc="el idioma se descarga"; check downloaded
+desc="y se traduce en el móvil"; check wait_for "Traducido: " 90
+sleep 2; shot traducido
 adb shell input keyevent KEYCODE_BACK; sleep 2
 press documento 3
 press menu-imprimir 5
@@ -960,13 +1016,11 @@ sleep 4; shot escaneado
 # authorities of this phone); until one is published, the answer is "none".
 press aspecto 3
 press version 2
-answered() {  # the emulator's network is at times not there: it is put on again, and asked again
+answered() {
   wait_for "Versión: \(al-dia\|hay\)" 20 && return 0
   local n
   for n in 1 2; do
-    echo "Sin respuesta de GitHub. Desde la máquina: $(curl -sIo /dev/null -w '%{http_code}' --max-time 10 https://github.com)"
-    echo "Desde el teléfono:"; adb shell "ping -c 1 -W 5 github.com; nc -w 5 -z github.com 443 && echo llega; ip route; getprop | grep -i dns" 2>&1 | head -12
-    adb shell "svc wifi disable; svc data disable; sleep 2; svc wifi enable; svc data enable"; sleep 15
+    renew_net
     press version-mirar 1
     wait_for "Versión: \(al-dia\|hay\)" 20 && return 0
   done
@@ -1002,8 +1056,21 @@ desc="instalada con una clave"; check adb install /tmp/una.apk
 desc="la misma clave se pone encima"; check adb install -r /tmp/una.apk
 desc="otra clave, no"; check refused adb install -r /tmp/otra.apk
 
+# Reading fast: how long the pages take, and how much memory.
+adb shell am start -a android.intent.action.VIEW -d "file://$own/largo.pdf" -t application/pdf \
+  --grant-read-uri-permission -p "$package" > /dev/null
+sleep 8
+for i in 1 2 3 4 5 6 7 8; do adb shell input swipe $((width / 2)) $((height * 3 / 4)) $((width / 2)) $((height / 4)) 120; sleep 0.4; done
+sleep 2
+memory="Memoria leyendo 520 páginas: $(adb shell dumpsys meminfo "$package" | grep -m1 -E "TOTAL( PSS)?:?" | grep -oE '[0-9]+' | head -1) KB"
+
 echo "=== tiempos ==="
-log; grep -E "Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo" /tmp/registro.txt
+log; grep -E "Traducido:|Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo|Memoria" /tmp/registro.txt
+echo "$memory"
+for what in "Dibujada la página" "Trozo de la página"; do  # how long the reader waits
+  grep "$what" /tmp/registro.txt | sed 's/.* en \([0-9.]*\) s.*/\1/' | sort -n | awk -v what="$what" \
+    '{t[NR]=$1} END {if (NR) printf "%s: %d veces, la mitad en menos de %s s, 9 de cada 10 en menos de %s, la que más %s\n", what, NR, t[int((NR+1)/2)], t[int(NR*0.9+0.5)], t[NR]}'
+done
 
 trap - EXIT
 said

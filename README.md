@@ -47,6 +47,16 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
     ● (se ponen varios seguidos, tocando dónde), la fecha de hoy y las iniciales, en una página o en todas.
     **Mis datos** (`MyData.qml`, con `my_data.py` del ordenador; `mis-datos.json`, solo en la app): «Rellenar con mis
     datos» pone los que pida el formulario, y al tocar un hueco se ofrece el suyo.
+  - **Abrir lo que no es un PDF** (`app/otros.py` y `Opener.receive` en `app/main.py`, con `other_formats.py` del ordenador): Word, Excel,
+    PowerPoint, libros, texto y fotos (HEIC, por Android) se pasan a PDF en un hilo aparte y salen en «Tus documentos». Qué es lo dice
+    el contenido, no el nombre. El mismo archivo abierto otra vez da el mismo PDF, con lo guardado en él.
+  - **Varios a la vez** (`app/varios.py` y `ManyPanel.qml`, con `many_files.py` y `combine.py` del ordenador), en «Tus documentos»:
+    se eligen por orden, de la app o del móvil (también Word, Excel o fotos), se marca qué hacer y se hace todo seguido sobre copias.
+    Lo que sale se deja en Papiro, se comparte (varios archivos de una vez) o se guarda; al cerrar no queda nada más.
+  - **Traducir** (`app/traducir.py` y `TranslatePanel.qml`, con `translation.py` del ordenador): la página o lo seleccionado, en una
+    hoja sobre el PDF. Los idiomas (unos 80 MB cada uno) se descargan de la página de Papiro-PDF cuando se piden y se quitan
+    desde ahí mismo; el texto no sale del móvil. El motor son CTranslate2 y SentencePiece, los del ordenador, en una biblioteca
+    nuestra (`android/traducir/`; 3 MB). Al cerrar la hoja, un minuto después, suelta la memoria.
   - **Editar texto** (`app/editar.py` y `TextEditor.qml`, con `paragraphs.py` del ordenador), en el menú del documento: cada
     párrafo sale con un marco; tocarlo abre un editor arriba, libre del teclado, con su letra, tamaño, color, líneas y listas
     (a lo elegido o, sin elegir nada, a todo el párrafo). Dejar el dedo puesto lo coge para moverlo. Donde no hay texto deja
@@ -65,7 +75,8 @@ Estado: M.0 hecho; M.1 sin la firma propia del `.apk`; leer, anotar y no perder 
   - **Páginas** (`app/paginas.py`, con `page_orders.py` y sus vecinos del ordenador, y `PagesPanel.qml`): «Página» enseña todas;
     un toque va a una y dejar el dedo la coge para llevarla a otro sitio (cerca del borde, las páginas pasan solas). «Elegir»
     marca varias para girarlas, moverlas, duplicarlas, borrarlas, recortarlas o sacarlas a un PDF nuevo. «Numerar»
-    (`DressDialog.qml`) pone números y marca de agua. Los cambios se hacen aparte; `pagesChanged` dice a la pantalla dónde está
+    (`DressDialog.qml`) pone números, un texto arriba o abajo y marca de agua. «Más» recorta a mano (`CropDialog.qml`) y cambia el
+    tamaño del papel. El «+» de «Tus documentos» hace un PDF en blanco, de rayas o de cuadros. Los cambios se hacen aparte; `pagesChanged` dice a la pantalla dónde está
     ahora cada página, y se sigue leyendo en la misma.
   - **Escanear** (`app/escanear.py`, `ScanScreen.qml`, con `photo_scan.py` del ordenador): la foto la hace la aplicación de cámara del
     móvil, a la que la parte Java presta un archivo. Lo que se está escaneando se guarda en `escaneando/` según llega, porque Android

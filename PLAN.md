@@ -26,17 +26,18 @@
 - Google pedirá desde 2027 identificarse a quien publique apps, también fuera de su tienda (Papiro-PDF, `PLAN.md`, notas de
   R.5): tenerlo en cuenta; todavía no hay que hacer nada.
 
-### Cuando esté completa (encargo de Julen, 29/12/2026)
+### Cuando esté completa (Julen, 30/12/2026; sustituye al encargo del 29)
 
-Papiro no se anuncia hasta entonces. Lo hace la sesión que termine el móvil, con Papiro-PDF también abierto, siguiendo
-`docs/publicacion.md` de Papiro-PDF, apartado «Cuando la versión móvil esté completa» (manda lo que diga allí ese día):
-1. README y descripción de Papiro-PDF: el móvil y su descarga.
-2. AlternativeTo: añadir Android a la ficha. Uptodown: ficha nueva para Android.
-3. Ko-fi y GitHub Sponsors: el texto que dice «Windows, Mac y Linux».
-4. winget: nada, es solo para Windows.
-5. La identificación que pide Google desde 2027: lo decide Julen.
+Este repositorio termina solo la versión de Android:
+1. La app completa y optimizada, y su `.apk` publicado en las Releases de aquí.
+2. Un resumen para llevar al proyecto de Papiro PDF de ordenador: enlace de descarga, versión, Android mínimo, qué hace y qué no
+   frente a la de ordenador, capturas y cómo se instala.
+3. El cierre de sesión.
 
-Lo que necesite sus cuentas, con él y de una en una.
+Lo demás (el repositorio de ordenador, Uptodown, AlternativeTo, Ko-fi, Sponsors y el anuncio) se hace allí, no desde aquí.
+
+**Apoyar el proyecto.** En la app, un botón discreto «♡ Apoyar» que abre https://ko-fi.com/papiropdf, como en el ordenador: está al
+final de «Tus documentos». Ningún aviso que salte solo ni funciones de pago.
 
 ## Comparado con la 1.4.0 (29-dic-2026)
 
@@ -47,48 +48,59 @@ dibujar, marcadores, lista de lo anotado, modo repaso, ir a un artículo, resume
 perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una copia y compartir.
 
 **Falta, por este orden:**
-1. **Editar texto**: ✅ párrafos, y buscar y reemplazar (PR 20). Falta: elegir el tipo de letra y la separación entre
-   letras y, después, editar páginas escaneadas (necesita el reconocimiento de texto).
+1. **Editar texto**: ✅ párrafos, y buscar y reemplazar (PR 20). Tipo de letra (las del móvil) y separación entre letras
+   ✅ (PR 27). También el texto de una
+   página escaneada: se reconoce al tocarla y se cambia en la propia imagen ✅ (PR 27).
 2. **Anotar**: ✅ formas, textos, globos, resaltar una zona, y coger lo puesto para moverlo, estirarlo, duplicarlo y cambiar
    su aspecto; subrayado ondulado, comentarios y respuestas, imágenes y enlaces (PR 21).
 3. **Páginas**: ✅ girar, mover (con el dedo o por número), borrar, duplicar, insertar hojas, imágenes u otro PDF, extraer,
-   dividir, recortar los bordes, márgenes, números y marca de agua, partir en dos (PR 22). Falta: PDF en blanco, recortar a
-   mano, cambiar el tamaño, encabezados, e insertar un PDF con contraseña.
+   dividir, recortar los bordes, márgenes, números y marca de agua, partir en dos (PR 22); PDF en blanco para apuntes,
+   recortar a mano, cambiar el tamaño, encabezados y pies, e insertar un PDF con contraseña ✅ (PR 27).
 4. **Leer**: ✅ en voz alta (voces de Android, que no sacan el texto del móvil), solo el texto, desplazamiento automático,
    contar palabras, capas, volver tras un enlace (PR 23). Falta: seguir leyendo con la pantalla apagada (hace falta un
-   servicio de Android con su aviso) y marcar desde «Solo el texto». Girar la vista no se hace: el móvil ya se tumba,
+   servicio de Android con su aviso). Marcar desde «Solo el texto» ✅ (PR 27). Girar la vista no se hace: el móvil ya se tumba,
    y «Páginas» → «Girar» endereza las torcidas.
 5. **Cámara a PDF**: ✅ con la cámara del móvil o con sus fotos, bordes que se encuentran solos y se corrigen con el dedo, y aspecto (PR 23).
-   **Reconocer texto** ✅ en los cinco idiomas, dentro del móvil y sin parar la pantalla (PR 23). Falta: editar el texto de un escaneado.
+   **Reconocer texto** ✅ en los cinco idiomas, dentro del móvil y sin parar la pantalla (PR 23).
 6. **Tapar datos** ✅ con el dedo, y buscar y tapar por tipo de dato (PR 24). **Preparar para enviar** ✅ en una sola ventana:
    comprimir, tamaño máximo, contraseña, proteger y PDF/A (PR 24).
 7. **Formularios**: ✅ vaciar, sacar y traer sus datos, y rellenar en serie (PR 24), y crear formularios (PR 24).
-8. **Convertir**: ✅ imagen, texto, Word, PowerPoint, Excel, sacar imágenes (PR 25), comparar y adjuntos (PR 25), medir (PR 25) e imprimir (PR 25). Falta: imprimir una página en varias hojas (póster).
+8. **Convertir**: ✅ imagen, texto, Word, PowerPoint, Excel, sacar imágenes (PR 25), comparar y adjuntos (PR 25), medir (PR 25) e imprimir (PR 25). Una página en varias hojas (póster) ✅ (PR 27).
 9. **Firma con certificado** ✅ con un archivo .p12 o con uno instalado en el móvil, vista o sin ver, en los huecos que traiga el PDF, con
-   sello de tiempo si se quiere, y **comprobar firmas** (PR 26). Falta: firmar varios de una vez y el DNIe por NFC.
-10. **Repaso entero de optimización para móviles**, lo último antes de publicar (Julen, 29/12/2026): arranque, memoria, batería,
+   sello de tiempo si se quiere, y **comprobar firmas** (PR 26). Falta: el DNIe por NFC.
+10. **Traducir** ✅ una página o lo seleccionado, dentro del móvil, con el mismo motor y los mismos idiomas que el ordenador; cada idioma
+    se descarga una vez, cuando se pide (PR 27). Falta: medirlo en un móvil modesto.
+11. **Varios archivos a la vez** ✅ del móvil o de la app: unir, reconocer, numerar seguido, quitar hojas en blanco y datos ocultos, comprimir,
+    PDF/A, contraseña, y pasar a PDF, Word, PowerPoint, Excel, texto o imágenes, todo seguido (PR 27). También firmarlos todos con el certificado.
+12. **Abrir Word, Excel, PowerPoint, libros y fotos** ✅ desde la app o con «Abrir con» y «Compartir»: se hace un PDF aparte y el original no
+    cambia (PR 27). No hace falta la app de Office. Varios compartidos de golpe van a «Varios a la vez».
+13. **Repaso entero de optimización para móviles**, lo último antes de publicar (Julen, 29/12/2026): arranque, memoria, batería,
     tamaño del `.apk` y fluidez, con medidas de antes y después. El del ordenador se hizo para PC y no basta.
 
 **Cambia o se propone otra cosa:**
 - Dos documentos a la vez: en un móvil no caben; se propone pasar de uno a otro con un toque, y lado a lado en tabletas.
-- Muchos archivos a la vez y listas de tareas: al final, enteros (Julen, 29/12/2026: nada de versión recortada).
-- Traducir: dentro de Papiro, como en el ordenador (hay que compilar CTranslate2 para Android). Los modelos pesan: medirlo en
-  un móvil modesto y, si va mal, enseñárselo a Julen con las cifras.
-- Escáner: es la cámara. Abrir Word y Excel sin la app de Office, después de ver cuánto pesa.
+- Traducir: dentro de Papiro, como en el ordenador. Si en un móvil modesto va mal, enseñárselo a Julen con las cifras.
+- Escáner: es la cámara.
 - Tinta, lápiz y atajos de teclado: el lápiz, ya; los atajos, solo con teclado conectado.
 
 ## Cifras de rapidez que hay que cumplir
 
 Con `papiro/tests/ejemplos/`, en un Android modesto (de varios años). Hasta tener uno, se mide en el emulador de GitHub en cada PR.
 
-| Qué | Meta en un móvil modesto | Emulador (25-dic) |
+| Qué | Meta en un móvil modesto | Emulador (1-ene) |
 |---|---|---|
-| Abrir la app, con el último PDF en su página | 2 s | 4 s |
-| Abrirla por primera vez tras instalarla | 6 s | 7,7 s |
-| Abrir un PDF de 520 páginas con la app abierta | 1 s | 0,8-0,9 s |
-| Pasar a una página aún no dibujada | 0,2 s | sin medir |
+| Abrir la app, con el último PDF en su página | 2 s | 3,3 s |
+| Abrirla por primera vez tras instalarla | 6 s | 7,7-9,8 s |
+| Abrir un PDF de 520 páginas con la app abierta | 1 s | 0,66 s |
+| Pasar a una página aún no dibujada | 0,2 s | la mitad, menos de 0,01 s; 9 de cada 10, menos de 0,07; la peor, 0,19-0,48 |
 | Pasar a una página escaneada | 0,4 s | sin medir |
-| Desplazarse y ampliar | sin tirones | sin medir |
+| Desplazarse y ampliar | sin tirones | trozo ampliado: la mitad, 0,05 s; el peor, 0,36 |
+| Memoria leyendo 520 páginas | menos de 300 MB | 221 MB |
+
+Hecho en el repaso de velocidad (30-dic-2026, medido en el ordenador; el emulador lo repite en cada PR, «tiempos»):
+- Abrir otro PDF con la app abierta: la pantalla tarda 0,034 s en vez de 0,106. Todos los PDF comparten el motor de la pantalla (`Shown`).
+- Lo que se crea al abrir: 1.050 piezas en vez de 2.846. Menús y barras se crean la primera vez que hacen falta (`Later`, `LaterRow`), y los
+  más usados, cuando la app ya está quieta.
 
 ## Resultados de M.0 (9-dic-2026, emulador x86_64 de GitHub, Android 15)
 

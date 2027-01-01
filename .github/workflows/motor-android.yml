@@ -190,9 +190,46 @@ jobs:
           name: firma-android-${{ matrix.arch }}
           path: firma/
 
+  traducir:
+    # CTranslate2 and SentencePiece in one library (android/traducir/compilar.sh).
+    name: Motor de traducir (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, arm64_v8a, pc]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true  # papiro/: what the trial on the computer uses
+      - name: Motor ya compilado (si no ha cambiado cómo se hace)
+        id: hecho
+        uses: actions/cache@v4
+        with:
+          path: traducir
+          key: traducir-${{ matrix.arch }}-${{ hashFiles('android/traducir/**') }}
+      - name: Compilar
+        if: steps.hecho.outputs.cache-hit != 'true'
+        run: bash android/traducir/compilar.sh ${{ matrix.arch }} traducir
+      - uses: actions/setup-python@v5
+        if: matrix.arch == 'pc'
+        with:
+          python-version: "3.13"
+      - name: Traducir de verdad, en el ordenador
+        if: matrix.arch == 'pc'
+        run: |
+          sudo apt-get install -y -qq libegl1 libxkbcommon0 > /dev/null
+          pip install -q PySide6==6.12.0 PyMuPDF==2.1
+          python android/traducir/probar.py traducir/libpapiro_traducir.so
+      - uses: actions/upload-artifact@v4
+        if: matrix.arch != 'pc'
+        with:
+          name: traducir-android-${{ matrix.arch }}
+          path: traducir/
+
   apk:
     name: App de prueba, .apk (${{ matrix.arch }})
-    needs: [pymupdf, firma]
+    needs: [pymupdf, firma, traducir]
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -221,6 +258,10 @@ jobs:
         with:
           name: firma-android-${{ matrix.arch }}
           path: firma
+      - uses: actions/download-artifact@v4
+        with:
+          name: traducir-android-${{ matrix.arch }}
+          path: traducir
       - name: NDK r28c y SDK que pide PySide6
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
@@ -302,6 +343,7 @@ jobs:
           done
           rm -f app/qml/*.aotstats
           export PAPIRO_FIRMA_WHEELS="$PWD/firma"
+          export PAPIRO_TRADUCIR_LIB="$PWD/traducir"
           export PAPIRO_PYMUPDF_WHEEL=$(ls "$PWD"/piezas/*.whl | head -1)
           cd app
           pyside6-android-deploy -f --verbose --name PapiroPDF \
