@@ -535,11 +535,18 @@ desc="«Abrir» con el selector de Android abre el PDF elegido"; check wait_for 
 sleep 4
 shot abierto-desde-la-app
 # PROVISIONAL
-ends=$(($(date +%s) + 1320)); n=0
+ends=$(($(date +%s) + 1320)); n=0; stuck=0
 while [ "$(date +%s)" -lt $ends ]; do
-  n=$((n + 1)); adb shell "input keyevent KEYCODE_HOME; sleep 0.7; monkey -p $package -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 1.3"
+  n=$((n + 1)); adb shell "input keyevent KEYCODE_HOME; sleep 0.7; monkey -p $package -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 1.6"
+  log
+  if grep "Papiro: la pantalla" /tmp/registro.txt | tail -1 | grep -q "no contesta"; then
+    for i in 1 2 3 4 5 6 7 8 9; do
+      sleep 1; log; grep "Papiro: la pantalla" /tmp/registro.txt | tail -1 | grep -q "ya contesta" && break
+      [ "$i" = 9 ] && { stuck=$((stuck + 1)); echo "SIN RECUPERAR en la vuelta $n"; [ $stuck = 1 ] && stacks; shot "sin-recuperar-$stuck"; }
+    done
+  fi
 done
-log; echo "VUELTAS $n, sin contestar $(times "no contesta, vez 1,"), segunda vez $(times "no contesta, vez 2,"), tercera $(times "no contesta, vez 3,")"
+log; echo "VUELTAS $n, sin contestar $(times "no contesta, vez 1,"), segunda $(times "no contesta, vez 2,"), tercera $(times "no contesta, vez 3,"), cuarta $(times "no contesta, vez 4,"), sin recuperar $stuck"
 shot vueltas
 press documento 3; shot tras-las-vueltas
 exit 1

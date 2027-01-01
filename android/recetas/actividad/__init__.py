@@ -207,35 +207,44 @@ RECEIVE = r'''
     private void papiroLook(final int time, long wait) {
         papiroClock.postDelayed(new Runnable() {
             public void run() {
-                if (papiroAnswered) { papiroEver = true; return; }
-                int given = papiroSurfaces(getWindow().getDecorView(), time % 2 == 0);
-                Log.w(TAG, "Papiro: la pantalla no contesta, vez " + time + ", superficies " + given);
+                if (papiroAnswered) {
+                    papiroEver = true;
+                    if (time > 1) Log.w(TAG, "Papiro: la pantalla ya contesta, vez " + time);
+                    return;
+                }
+                StringBuilder seen = new StringBuilder();
+                papiroSurfaces(getWindow().getDecorView(), time % 3 == 0, seen);
+                Log.w(TAG, "Papiro: la pantalla no contesta, vez " + time + ", superficies:" + seen);
                 if (time < 8) papiroLook(time + 1, 1000);
             }
         }, wait);
     }
 
-    private int papiroSurfaces(android.view.View view, boolean anew) {
-        int given = 0;
+    private void papiroSurfaces(android.view.View view, boolean anew, StringBuilder told) {
         if (view instanceof android.view.SurfaceView && view instanceof android.view.SurfaceHolder.Callback) {
             final android.view.SurfaceView seen = (android.view.SurfaceView) view;
             final android.view.SurfaceHolder holder = seen.getHolder();
+            boolean valid = holder.getSurface().isValid();
+            told.append(" SurfaceView ").append(valid);
             if (anew) {
                 seen.setVisibility(android.view.View.INVISIBLE);
                 seen.postDelayed(new Runnable() {  // not in papiroClock: a pause would leave it hidden
                     public void run() { seen.setVisibility(android.view.View.VISIBLE); }
                 }, 50);
-                given = 1;
-            } else if (holder.getSurface().isValid()) {
+            } else if (valid) {
                 ((android.view.SurfaceHolder.Callback) view).surfaceChanged(
                         holder, android.graphics.PixelFormat.RGBA_8888, view.getWidth(), view.getHeight());
-                given = 1;
             }
+        } else if (view instanceof android.view.TextureView) {
+            android.view.TextureView seen = (android.view.TextureView) view;
+            told.append(" TextureView ").append(seen.isAvailable());
+            if (seen.isAvailable() && seen.getSurfaceTextureListener() != null)
+                seen.getSurfaceTextureListener().onSurfaceTextureAvailable(
+                        seen.getSurfaceTexture(), view.getWidth(), view.getHeight());
         } else if (view instanceof android.view.ViewGroup) {
             android.view.ViewGroup group = (android.view.ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) given += papiroSurfaces(group.getChildAt(i), anew);
+            for (int i = 0; i < group.getChildCount(); i++) papiroSurfaces(group.getChildAt(i), anew, told);
         }
-        return given;
     }
 
     private void papiroToBack() {
