@@ -96,6 +96,15 @@ max_y=$(adb shell getevent -pl "$device" | awk '/ABS_MT_POSITION_Y/ {for (i=1;i<
 echo "Pantalla ${width}x${height}; tacto en $device (0-$max_x, 0-$max_y)"
 adb shell getevent -pl "$device"
 here=$(dirname "$0")
+stacks() {  # what each thread of the app is doing, when it does not answer (once)
+  [ -e /tmp/pilas.txt ] && return
+  local id; id=$(adb shell pidof "$package" | tr -d '\r'); [ -z "$id" ] && { echo "La app no está"; return; }
+  echo "=== pilas ==="
+  adb shell "su 0 debuggerd -b $id" > /tmp/pilas.txt 2>&1
+  awk '/^"/ {name=$0; n=0; print ""; print name; next} /#[0-9]+ pc/ && n++ < 28 {sub(/pc [0-9a-f]+ +/, ""); print substr($0, 1, 190)}' /tmp/pilas.txt | head -700
+  adb shell "su 0 kill -3 $id; sleep 4; su 0 sh -c 'ls -t /data/anr/* | head -1 | xargs cat'" 2>&1 | grep -A30 '^"main"\|^"qtMainLoop\|^"Qt' | head -120
+  echo "=== fin de las pilas ==="
+}
 renew_net() {  # the emulator's network is at times not there: what each side says, and it is put on again
   echo "Sin respuesta de GitHub. Desde la máquina: $(curl -sIo /dev/null -w '%{http_code}' --max-time 10 https://github.com)"
   echo "Desde el teléfono:"; adb shell "ping -c 1 -W 5 github.com; nc -w 5 -z github.com 443 && echo llega; ip route; getprop | grep -i dns" 2>&1 | head -12
@@ -155,7 +164,7 @@ place() { log; grep -o "Sitio $1 [0-9]* [0-9]*" /tmp/registro.txt | tail -1 | aw
 press() {  # press NAME [SECONDS]: touch a button once its place is known
   local xy=""
   for i in $(seq 1 10); do xy=$(place "$1"); [ -n "$xy" ] && break; sleep 1; done
-  if [ -z "$xy" ]; then echo "No sé dónde está «$1»"; return 1; fi
+  if [ -z "$xy" ]; then echo "No sé dónde está «$1»"; stacks; return 1; fi
   # shellcheck disable=SC2086
   taps $xy 1
   sleep "${2:-2}"
@@ -525,6 +534,20 @@ choose_file contrato.pdf
 desc="«Abrir» con el selector de Android abre el PDF elegido"; check wait_for "Abrir: contrato.pdf" 20
 sleep 4
 shot abierto-desde-la-app
+# PROVISIONAL
+adb push "$here/../pruebas/certificado-antiguo.p12" /sdcard/Download/certificado.p12 > /dev/null
+adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1
+for n in $(seq 1 30); do
+  press documento 3; press menu-certificado 3; press certificado-archivo 4
+  seen=$(times "Sitio certificado-contrasena")
+  choose_file certificado.p12
+  ok=no; for i in $(seq 1 12); do [ "$(times "Sitio certificado-contrasena")" -gt "$seen" ] && { ok=si; break; }; sleep 1; done
+  echo "VUELTA $n $ok"
+  [ $ok = no ] && { shot "colgada-$n"; stacks; break; }
+  adb shell am force-stop "$package"; sleep 1
+  adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null; sleep 7
+done
+exit 1
 
 # Firmar con certificado: the test one, in a file closed the old way (it needs
 # the «legacy» part of OpenSSL), and its signature checked.

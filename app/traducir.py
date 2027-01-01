@@ -48,6 +48,13 @@ def _library():
     return lib
 
 
+def download(folder, model, progress, cancelled):
+    """From Papiro's page, trusting whom the phone trusts: Python knows no authorities on Android."""
+    import novedad
+
+    translation.download(folder, model, progress, cancelled, novedad.Connection())
+
+
 class Engine:
     """One model in memory: ``translation.Engine``, with our library."""
 
@@ -102,7 +109,7 @@ class Translating(QObject):
         self.reader = reader
         self.folder = Path(folder)
         self.translator = translation.Translator(self.folder, Engine)
-        self.download = translation.download  # (the tests give another)
+        self.download = download  # (the tests give another)
         self._state, self._percent, self._missing = "", 0, []
         self._asked = None          # (page, None) or (None, words selected)
         self._found = ""            # the language the text is in
