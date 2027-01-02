@@ -104,7 +104,7 @@ Con `papiro/tests/ejemplos/`, en un Android modesto (de varios años). Hasta ten
 | Pasar a una página aún no dibujada | 0,2 s | la mitad, menos de 0,01 s; 9 de cada 10, menos de 0,07; la peor, 0,19-0,48 |
 | Pasar a una página escaneada | 0,4 s | sin medir |
 | Desplazarse y ampliar | sin tirones | trozo ampliado: la mitad, 0,05 s; el peor, 0,36 |
-| Memoria leyendo 520 páginas | menos de 300 MB | 221 MB |
+| Memoria leyendo 520 páginas | menos de 300 MB | 246 MB (los 221 de antes eran con otro PDF más corto) |
 
 Hecho en el repaso de velocidad (30-dic-2026, medido en el ordenador; el emulador lo repite en cada PR, «tiempos»):
 - Abrir otro PDF con la app abierta: la pantalla tarda 0,034 s en vez de 0,106. Todos los PDF comparten el motor de la pantalla (`Shown`).
