@@ -107,7 +107,7 @@ Popup {
         // As in the corner of the desktop program: small, and it never asks by itself.
         footer: Item {
             width: list.width; height: 64
-            visible: !documents.greeting
+            visible: !documents.greeting && list.count > 0
             Button {
                 objectName: "apoyar"
                 anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }

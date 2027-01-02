@@ -73,7 +73,7 @@ Popup {
     closePolicy: Popup.NoAutoClose
     x: (app.width - width) / 2
     y: app.statusBar + 6
-    width: Math.min(app.width - 12, 640)
+    width: Math.min(app.width - 12, 720)
     padding: 6
     background: Rectangle {
         color: editor.app.barColor; radius: 14

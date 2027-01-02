@@ -1200,6 +1200,8 @@ ApplicationWindow {
 
         delegate: Rectangle {
             id: pageItem
+            Accessible.role: Accessible.Graphic
+            Accessible.name: qsTr("Página %1").arg(index + 1)
             required property int index
             // Not asked to Python here: while Python draws a page, a call from
             // the screen would wait for it, and the fingers would feel stuck.
@@ -4681,7 +4683,9 @@ ApplicationWindow {
             }
             ScrollView {
                 width: parent.width
-                height: Math.min(200, Math.max(96, noteText.implicitHeight))
+                // Implicit: the dialog makes itself as tall as this says, not as its height.
+                implicitHeight: Math.min(200, Math.max(96, noteText.implicitHeight))
+                height: implicitHeight
                 TextArea {
                     id: noteText
                     objectName: "noteText"
@@ -5523,10 +5527,11 @@ ApplicationWindow {
         padding: 4
         leftPadding: 16
         background: Rectangle { color: window.night ? "#e3e4e8" : "#323232"; radius: 8 }
-        Timer { id: noticeTimer; interval: 6000 }  // time to read it and reach Deshacer
+        Timer { id: noticeTimer; interval: Math.max(6000, 75 * notice.message.length) }  // time to read it and reach Deshacer
         Timer { id: reportNotice; interval: 300; onTriggered: window.report("deshacer-aviso", noticeUndo) }
         Label {
-            anchors { left: parent.left; right: noticeUndo.left; verticalCenter: parent.verticalCenter }
+            id: noticeText
+            anchors { left: parent.left; right: notice.undoable ? noticeUndo.left : parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             text: notice.message
             wrapMode: Text.WordWrap
             color: window.night ? "#1f1f1f" : "#f2f2f2"
@@ -5547,6 +5552,6 @@ ApplicationWindow {
                 else window.marks.undo()
             }
         }
-        implicitHeight: Math.max(window.touch, noticeUndo.implicitHeight) + 8
+        implicitHeight: Math.max(window.touch, noticeUndo.implicitHeight, noticeText.implicitHeight + 12) + 8
     }
 }
