@@ -43,7 +43,9 @@ changes = {
     # signature. And to open Android's installing screen with that version.
     '        permissions = ", ".join(permissions)\n':
         '        permissions = ", ".join(sorted({*permissions, "android.permission.INTERNET",\n'
-        '                                        "android.permission.REQUEST_INSTALL_PACKAGES"}))\n'
+        '                                        "android.permission.REQUEST_INSTALL_PACKAGES"}\n'
+        # Qt asks for it by custom; Papiro reads and keeps files through Android's own screens.
+        '                                       - {"android.permission.WRITE_EXTERNAL_STORAGE"}))\n'
         f'        self.set_value("app", "version", "{VERSION}", raise_warning=False)\n'
         '        self.set_value("app", "android.release_artifact", "apk", raise_warning=False)\n'
         f'        self.set_value("app", "android.numeric_version", "{code()}", raise_warning=False)\n',
