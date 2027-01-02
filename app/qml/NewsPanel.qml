@@ -131,5 +131,17 @@ Popup {
             color: panel.app.mutedColor
             text: qsTr("Una vez al día se pregunta a GitHub cuál es la última versión. No se envía nada tuyo.")
         }
+        Button {
+            objectName: "copiar-informe"
+            anchors.left: parent.left
+            leftPadding: 0
+            flat: true
+            height: 48
+            text: qsTr("Copiar informe de error")
+            font.pixelSize: 15; font.capitalization: Font.MixedCase
+            focusPolicy: Qt.NoFocus
+            Material.foreground: panel.app.accentColor
+            onClicked: { panel.close(); panel.app.copyReport() }
+        }
     }
 }

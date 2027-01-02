@@ -12,13 +12,13 @@ the note that says it is ready.
 import contextlib
 import json
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pymupdf
 from PySide6.QtCore import Property, QLocale, QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core.printing import (BOOKLET, Layout, PageRangeError, Poster, Subset, choose_pages, parse_pages, plan_poster,
                                poster_lines, sheets)
 from app.core.saving import write_copy
@@ -103,7 +103,7 @@ class Printing(QObject):
         self.reader = reader
         self.folder, self.note = Path(folder), Path(note)
         self._busy, self._asked = False, 0
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="imprimir")
+        self._apart = Apart("imprimir")
         self._in_screen.connect(lambda work: work())
 
     @Property(bool, notify=workChanged)

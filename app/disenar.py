@@ -7,13 +7,14 @@ the finger takes, where it leaves it, and the search page by page apart from
 the screen.
 """
 
+import contextlib
 import time
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core import form_design as design
 from app.core import form_detect
 from app.core.commands import Together
@@ -42,7 +43,7 @@ class Designer(QObject):
         self._grab = None           # what the finger is doing
         self._done = self._total = 0
         self._asked = 0
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="huecos")
+        self._apart = Apart("huecos")
         self.marks.pageChanged.connect(self._forget)
         self.marks.pagesChanged.connect(lambda _places: self._forget(None))
         self._in_screen.connect(lambda work: work())
@@ -360,7 +361,7 @@ class Designer(QObject):
         for page in range(count):
             if asked != self._asked:
                 return
-            with self.marks.lock:  # let go between pages
+            with self.marks.lock, contextlib.suppress(Exception):  # let go between pages; a damaged one: the others go on
                 if page < self.marks.document.page_count:
                     gaps += [(page, gap) for gap in form_detect.find_gaps(self.marks.document, page)]
             self._in_screen.emit(lambda done=page + 1: asked == self._asked and self._progress(done, count))

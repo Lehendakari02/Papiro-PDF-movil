@@ -12,12 +12,12 @@ import contextlib
 import shutil
 import time
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PySide6.QtCore import Property, QFileInfo, QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core import form_data, series
 from app.core.combine import CombineError, Source
 from app.core.saving import SaveError, write_copy
@@ -49,7 +49,7 @@ class Tables(QObject):
         self._done, self._total = 0, 0
         self._result = ""
         self._stop = False
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="tablas")
+        self._apart = Apart("tablas")
         self._in_screen.connect(lambda work: work())
 
     # ---- Data of the form. ----

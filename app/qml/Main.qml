@@ -66,6 +66,7 @@ ApplicationWindow {
     property bool barsShown: true
     readonly property int touch: 48   // smallest thing a finger must hit, in dp
     readonly property real dpr: Screen.devicePixelRatio
+    readonly property int longestDrawn: 6000  // points high, of a whole page: twice what most need, and what any phone can show at once
     // Space taken by the system bars (status bar, gesture bar, notch).
     readonly property real safeTop: safe.SafeArea.margins.top
     readonly property real safeBottom: safe.SafeArea.margins.bottom
@@ -255,6 +256,8 @@ ApplicationWindow {
             notice.show(reader.recovered === 1 ? qsTr("Se ha recuperado 1 cambio sin guardar")
                                                : qsTr("Se han recuperado %1 cambios sin guardar").arg(reader.recovered),
                         false)
+        if (reader.lostChanges > 0)
+            notice.show(qsTr("Algún cambio sin guardar no se ha podido poner. Sigue en «Cambios apartados», en el menú del documento."), false)
     }
     // Back where this document was left (once the pages are laid out). Until
     // then no page is drawn: the first ones would be, only to leave them.
@@ -403,6 +406,7 @@ ApplicationWindow {
     property var revisions: ({})
     Connections {
         target: window.marks
+        function onNotKept() { notice.show(qsTr("No queda sitio en el móvil. Libera espacio y guarda el PDF: lo último que has hecho solo está en la pantalla."), false) }
         function onPageChanged(page) {
             if (window.marksHidden) window.hideMarks(false)  // something was put: it has to be seen
             var copy = Object.assign({}, window.revisions)
@@ -1203,18 +1207,23 @@ ApplicationWindow {
             width: pages.width * window.zoom
             height: width * ratio
             color: window.paperColor
+            // How wide it is drawn: as the screen. Of a very long one (a web
+            // page, a receipt) less, or it alone would fill the phone's memory;
+            // what is on the screen is then drawn sharp, as when zoomed in.
+            readonly property int drawn: Math.ceil(Math.min(pages.width * window.dpr, window.longestDrawn / ratio))
+            readonly property bool blurred: window.zoom > 1.05 || drawn < pages.width * window.dpr * 0.95
 
             // The whole page, as wide as the screen: always there, drawn once.
             // Zoomed in it looks blurry until the sharp piece arrives.
             Image {
                 // Its own property: sourceSize changes when the image arrives,
                 // and the address must not follow it (a loop).
-                readonly property int pixels: Math.ceil(pages.width * window.dpr)
+                readonly property int pixels: pageItem.drawn
                 anchors.fill: parent
                 asynchronous: true
                 retainWhileLoading: true  // after a mark, the old image until the new one
                 sourceSize.width: pixels
-                source: !window.placed ? "" : "image://pdf/page/" + window.tone + "/" + pageItem.index + "/" + pixels
+                source: !window.placed || pixels < 1 ? "" : "image://pdf/page/" + window.tone + "/" + pageItem.index + "/" + pixels
                     + "/" + (window.revisions[pageItem.index] || 0) + "/" + window.reader.key
                 onStatusChanged: if (status === Image.Ready) window.reader.firstPageShown()
             }
@@ -1226,7 +1235,7 @@ ApplicationWindow {
             function refreshDetail() {
                 var tl = pageItem.mapFromItem(pages, 0, 0)
                 var w = pageItem.width, h = pageItem.height
-                var shown = window.zoom > 1.05
+                var shown = blurred
                     && tl.x < w && tl.y < h && tl.x + pages.width > 0 && tl.y + pages.height > 0
                 if (!shown) {
                     detailA.wanted = ""; detailB.wanted = ""
@@ -1259,7 +1268,7 @@ ApplicationWindow {
                 target: window
                 function onSettledChanged() { pageItem.refreshDetail() }
             }
-            Component.onCompleted: if (window.zoom > 1.05) settleTimer.restart()
+            Component.onCompleted: if (blurred) settleTimer.restart()
 
             // The places of a form to fill in, in blue so they are found; what
             // is touched is handled with the page's other touches (fieldAt).
@@ -3065,6 +3074,11 @@ ApplicationWindow {
         else openKept(path)
     }
     function openKept(path) { reader.openKept(path) }
+    // Nothing is sent: it is pasted where the person wants.
+    function copyReport() {
+        reader.copyReport()
+        notice.show(qsTr("Informe copiado. No se envía solo: pégalo donde quieras avisar. Puede nombrar tu documento."), false)
+    }
     function tell(text, canUndo) { notice.show(text, canUndo === true) }
     // What is being read: its page and the height at the top of the screen.
     function placeNow() {
@@ -5355,11 +5369,16 @@ ApplicationWindow {
             passwordDialog.open()
         }
         function onSeveralArrived(urls) { manyPanel.made().receive(urls) }
+        function onFault() {
+            notice.offer(qsTr("Algo ha fallado. Lo que has marcado no se pierde."), qsTr("Copiar informe"), window.copyReport)
+        }
+        function onBringing(name) { notice.show(qsTr("Trayendo «%1»…").arg(name), false) }
         function onTurning(name) { notice.show(qsTr("Pasando «%1» a PDF…").arg(name), false) }
         function onOpenFailed(name, why) {
             notice.show(why === "other" ? qsTr("Papiro no sabe abrir «%1»").arg(name)
                         : why === "convert" ? qsTr("No se ha podido pasar «%1» a PDF").arg(name)
                         : why === "missing" ? qsTr("No se encuentra «%1»").arg(name)
+                        : why === "unreachable" ? qsTr("No ha llegado «%1». Prueba a descargarlo antes en el móvil.").arg(name)
                         : why === "space" ? qsTr("No queda sitio en el móvil para «%1»").arg(name)
                         : qsTr("«%1» está dañado y no se puede abrir").arg(name), false)
         }

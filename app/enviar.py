@@ -10,12 +10,12 @@ changes.
 import contextlib
 import json
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core import compress, prepare_send, protection
 from app.core.combine import CombineError, Source
 from app.core.saving import SaveError, write_copy
@@ -39,7 +39,7 @@ class Sending(QObject):
         self._found = {}
         self._busy = False
         self._asked = 0
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="enviar")
+        self._apart = Apart("enviar")
         self._seen.connect(self._looked)
         self._over.connect(self._finished)
 
@@ -87,8 +87,8 @@ class Sending(QObject):
             found = {"size": seen.size, "fields": seen.fields, "annotations": seen.annotations,
                      "attachments": seen.attachments, "hidden": len(seen.hidden) + (seen.old_versions > 0),
                      "signed": seen.signed, "dynamic": seen.xfa == "dynamic", "protection": seen.protection}
-        except (CombineError, SaveError, OSError) as error:
-            print(f"No se pudo mirar la copia: {error}", flush=True)
+        except Exception as error:  # a damaged page, say: said, never waiting for ever
+            print(f"No se pudo mirar la copia: {error!r}", flush=True)
         self._seen.emit(asked, found)
 
     def _looked(self, asked, found):

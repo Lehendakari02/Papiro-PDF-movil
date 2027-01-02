@@ -12,13 +12,13 @@ import contextlib
 import os
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 import leer_letras
 from app.core import ocr
 from app.core.ocr_cache import FOLDER_NAME, OcrCache, picture_key
@@ -62,7 +62,7 @@ class Recognition(QObject):
         self._replace = False
         self._letters = None
         self._closed = threading.Event()
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="reconocer", initializer=gently)
+        self._apart = Apart("reconocer", initializer=gently)
         self._seen.connect(self._looked)
         self._step.connect(self._stepped)
         self._read.connect(self._all_read)

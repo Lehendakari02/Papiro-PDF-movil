@@ -9,11 +9,11 @@ a plan can take a while.
 """
 
 import time
-from concurrent.futures import ThreadPoolExecutor
 
 from PySide6.QtCore import QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from anotar import PEN_COLORS, to_color
 from app.core import page_images as images
 from app.core import page_shapes as shapes
@@ -78,7 +78,7 @@ class Things(QObject):
         elif page not in self._asked and 0 <= page < self.marks.document.page_count:
             self._asked.add(page)
             if self._apart is None:
-                self._apart = ThreadPoolExecutor(1, thread_name_prefix="objetos")
+                self._apart = Apart("objetos")
             self._apart.submit(self._read_page, page, self._times.get(page, 0))
 
     def _read_page(self, page, times):

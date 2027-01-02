@@ -13,7 +13,6 @@ import shutil
 import tempfile
 import time
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PySide6.QtCore import Property, QFile, QFileInfo, QIODevice, QObject, QUrl, Signal, Slot
@@ -22,6 +21,7 @@ import leer_letras
 from documentos import ARRIVING
 import otros
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core import many_files as many
 from app.core import other_formats
 from app.core.combine import CombineError, NeedsPassword, Source, _open, free_name, merge, safe_name
@@ -53,7 +53,7 @@ class Many(QObject):
         self._name = ""
         self._job = 0
         self._letters = None
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="varios")
+        self._apart = Apart("varios")
         self._in_screen.connect(lambda what: what())
         self._apart.submit(self._clean)
 
@@ -89,8 +89,8 @@ class Many(QObject):
                     raise CombineError("not a document")
                 found.append({"path": str(target), "name": target.stem if kind == other_formats.PDF else target.name,
                               "size": target.stat().st_size})
-            except (OSError, CombineError) as error:
-                print(f"Varios: «{name}» no sirve: {error}", flush=True)
+            except Exception as error:  # the others go on
+                print(f"Varios: «{name}» no sirve: {error!r}", flush=True)
                 bad += 1
                 if target is not None:
                     target.unlink(missing_ok=True)

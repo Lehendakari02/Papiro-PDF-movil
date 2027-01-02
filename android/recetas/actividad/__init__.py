@@ -80,6 +80,7 @@ RECEIVE = r'''
             new Thread(new Runnable() {
                 public void run() {
                     File target = papiroCopy(source, arriving);
+                    new File(getFilesDir(), "papiro-trae.txt").delete();
                     if (target != null) papiroTell("papiro-abrir.txt", target.getAbsolutePath() + "\n" + source + "\n");
                 }
             }).start();
@@ -93,6 +94,7 @@ RECEIVE = r'''
                         File target = several.get(i) == null ? null : papiroCopy(several.get(i), new File(folder, "" + i));
                         if (target != null) paths.append(target.getAbsolutePath()).append("\n");
                     }
+                    new File(getFilesDir(), "papiro-trae.txt").delete();
                     if (paths.length() > 0) papiroTell("papiro-varios.txt", paths.toString());
                 }
             }).start();
@@ -109,13 +111,22 @@ RECEIVE = r'''
         }
         if (name == null || name.isEmpty()) name = uri.getLastPathSegment();
         if (name == null || name.isEmpty()) name = "documento.pdf";
-        name = name.replaceAll("[/\\\\:*?\"<>|]", "_");
+        name = name.replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]", "_").replaceAll("^[. ]+", "");
+        if (name.isEmpty()) name = "documento.pdf";
         if (name.lastIndexOf('.') < name.length() - 6 || name.lastIndexOf('.') < 1) {
             // No ending: the one of the kind Android says it is.
             String ending = android.webkit.MimeTypeMap.getSingleton()
                 .getExtensionFromMimeType(getContentResolver().getType(uri));
             name += "." + (ending == null ? "pdf" : ending);
         }
+        // A name may take 255 bytes, and the app puts things after it («(2)», «-firmado»).
+        int dot = name.lastIndexOf('.');
+        while (name.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 180 && dot > 1) {
+            int cut = Character.isLowSurrogate(name.charAt(dot - 1)) ? 2 : 1;
+            name = name.substring(0, dot - cut) + name.substring(dot);
+            dot -= cut;
+        }
+        papiroTell("papiro-trae.txt", name);  // from a slow place (Drive) it takes a while: the screen says it
         // Received apart: Python gives it its place, never over a copy with
         // things saved in it (app/documentos.py).
         folder.mkdirs();
@@ -129,6 +140,8 @@ RECEIVE = r'''
         } catch (Exception e) {
             Log.e(TAG, "Papiro: no se pudo copiar " + uri, e);
             partial.delete();
+            boolean full = getFilesDir().getUsableSpace() < (1 << 20);
+            papiroTell("papiro-fallo.txt", (full ? "space" : "unreachable") + "\n" + name);
             return null;
         }
         if (!partial.renameTo(target)) {
@@ -924,7 +937,7 @@ def replace_once(text, old, new, what):
 
 
 class ActivityRecipe(PythonRecipe):
-    version = "15"
+    version = "16"
     depends = ["PySide6"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
@@ -936,7 +949,11 @@ class ActivityRecipe(PythonRecipe):
         text, found = DOUBLE_BACK.subn(lambda match: RECEIVE, text)  # as it is: a plain string would turn its \\n into new lines
         if found != 1:
             raise RuntimeError(f"PythonActivity.java changed: no «Click again» in {activity}")
-        text = replace_once(text, AFTER_CREATE, AFTER_CREATE + "        papiroReceive(getIntent());\n        papiroWatchLeave();\n        papiroNoGrey();\n        papiroWatchKeyboard();\n",
+        text = replace_once(text, AFTER_CREATE, AFTER_CREATE + "        new File(getFilesDir(), \"papiro-trae.txt\").delete();\n"
+                            # (Opened again from the recent ones, or after Android closed it, the
+                            # address of the first time is still there: that PDF was received then.)
+                            "        if (savedInstanceState == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0)\n"
+                            "            papiroReceive(getIntent());\n        papiroWatchLeave();\n        papiroNoGrey();\n        papiroWatchKeyboard();\n",
                             "super.onCreate")
         text = replace_once(text, NEW_INTENT,
                             NEW_INTENT + "        setIntent(intent);\n        papiroReceive(intent);\n",
