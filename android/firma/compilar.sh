@@ -17,7 +17,10 @@ OPENSSL=3.5.10
 LIBFFI=3.5.2
 CFFI=2.1.1
 CRYPTOGRAPHY=51.0.1
-API=24
+# As the app (android/preparar_pyside.py). With less, the threads' variables
+# go through a helper (__emutls_get_address) that Python's library only has
+# when it is made for an Android before 10 as well: cffi did not load.
+API=29
 NDK=${ANDROID_NDK:-$ANDROID_HOME/ndk/27.3.13750724}  # the one Python for Android asks for
 
 case $arch in
@@ -82,7 +85,7 @@ for old, new in (("libraries = ['ffi']", "libraries = []"),
 open(file, "w", encoding="utf-8").write(text)
 P
 
-export CIBW_PLATFORM=android CIBW_ARCHS=$arch CIBW_BUILD="cp314-*" CIBW_BUILD_FRONTEND=build CIBW_BUILD_VERBOSITY=1
+export CIBW_PLATFORM=android CIBW_ARCHS=$arch CIBW_BUILD="cp314-*" CIBW_BUILD_FRONTEND=build CIBW_BUILD_VERBOSITY=1 CIBW_ENVIRONMENT="ANDROID_API_LEVEL=$API"
 echo "== cffi $CFFI"
 cibuildwheel --output-dir "$out" cffi
 echo "== cryptography $CRYPTOGRAPHY"
@@ -98,7 +101,7 @@ open(sys.argv[1], "w", encoding="utf-8").write(text.replace(old, new))
 P
 # And it asks for libpython3.so, which the app does not have: with the name of
 # one pointing to the other, what it notes down is the app's, libpython3.14.so.
-CIBW_ENVIRONMENT="OPENSSL_DIR=$inside OPENSSL_STATIC=1" \
+CIBW_ENVIRONMENT="ANDROID_API_LEVEL=$API OPENSSL_DIR=$inside OPENSSL_STATIC=1" \
 CIBW_BEFORE_BUILD='ln -sf libpython3.14.so "$PYO3_CROSS_LIB_DIR/libpython3.so"' \
   cibuildwheel --output-dir "$out" cryptography
 

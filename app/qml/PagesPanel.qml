@@ -72,6 +72,7 @@ Popup {
         function onDone(what, first, count) {
             var said = ({ giradas: qsTr("Giradas"), movidas: qsTr("Movidas"), duplicadas: qsTr("Duplicadas"),
                           borradas: qsTr("Páginas borradas"), hoja: qsTr("Hoja añadida"), puestas: qsTr("Páginas añadidas"),
+                          cambiadas: qsTr("Páginas sustituidas"), intercaladas: qsTr("Cada dorso, detrás de su cara"),
                           invertidas: qsTr("Orden invertido"), blancas: qsTr("Quitadas las que estaban en blanco"),
                           partidas: qsTr("Partidas en dos"), recortadas: qsTr("Recortadas"), enteras: qsTr("Sin recorte"),
                           margen: qsTr("Margen añadido"), tamano: qsTr("Tamaño cambiado"), textos: qsTr("Texto puesto"), numeradas: qsTr("Páginas numeradas"), marcadas: qsTr("Marca de agua puesta"),
@@ -429,6 +430,14 @@ Popup {
         property string about
         // After the last one chosen or, without any, after the one being read.
         readonly property int at: panel.count > 0 ? panel.list()[panel.count - 1] + 1 : panel.current + 1
+        // Only some that go one after the other: the others take one place.
+        function swap(pages) {
+            if (pages.length === panel.app.pageCount)
+                panel.app.tell(qsTr("No se pueden sustituir todas a la vez: abre el otro PDF"))
+            else if (pages[pages.length - 1] - pages[0] !== pages.length - 1)
+                panel.app.tell(qsTr("Para sustituirlas, elige páginas seguidas"))
+            else { swapPdf.pages = pages; swapPdf.open() }
+        }
         function offer(kind) {
             var pages = panel.list()
             if (kind === "add") {
@@ -442,6 +451,7 @@ Popup {
             } else if (kind === "chosen") {
                 about = qsTr("Páginas %1").arg(panel.spoken(pages))
                 rows = [["sacar", qsTr("Sacarlas a un PDF nuevo"), () => panel.work.extract(pages, qsTr("páginas %1").arg(panel.spoken(pages)))],
+                        ["sustituir", qsTr("Sustituirlas por las de otro PDF"), () => sheet.swap(pages)],
                         ["margen", qsTr("Margen al lado, para apuntes"), () => panel.work.addMargin(pages, 0, 5, 0)],
                         ["margen-abajo", qsTr("Margen debajo, para apuntes"), () => panel.work.addMargin(pages, 0, 0, 5)],
                         ["recortar", qsTr("Recortar los bordes blancos"), () => panel.work.crop(pages, false)],
@@ -456,10 +466,15 @@ Popup {
                         ["a3", qsTr("A3, el doble"), () => panel.work.resize(pages, "A3")],
                         ["carta", qsTr("Carta"), () => panel.work.resize(pages, "Carta")]]
                 if (pages.length > 1) rows = rows.concat([["primera", qsTr("Como la primera de ellas"), () => panel.work.resize(pages, "first")]])
+            } else if (kind === "faces") {
+                about = qsTr("Escaneadas en dos veces: primero todas las caras y después todos los dorsos")
+                rows = [["dorsos-vuelta", qsTr("Dorsos del último al primero (pila dada la vuelta)"), () => panel.work.interleave(true)],
+                        ["dorsos-orden", qsTr("Dorsos del primero al último"), () => panel.work.interleave(false)]]
             } else {
                 about = qsTr("Todo el documento")
                 rows = [["dividir", qsTr("Dividir en varios PDF"), () => divideBy.open()],
                         ["invertir", qsTr("Poner en orden inverso"), () => panel.work.reverse()],
+                        ["intercalar", qsTr("Intercalar caras y dorsos"), () => sheet.offer("faces")],
                         ["blancas", qsTr("Quitar las páginas en blanco"), () => panel.work.removeBlank()]]
             }
             open()
@@ -481,7 +496,7 @@ Popup {
                 width: ListView.view.width
                 padding: 12
                 text: sheet.about
-                elide: Text.ElideRight
+                wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight
                 font.pixelSize: 15
                 color: panel.app.mutedColor
             }
@@ -502,6 +517,13 @@ Popup {
         title: qsTr("Elegir un PDF")
         nameFilters: [qsTr("Documentos PDF (*.pdf)")]
         onAccepted: { working.lockedTried = false; panel.work.addFiles(sheet.at, [selectedFile.toString()], false) }
+    }
+    FileDialog {
+        id: swapPdf
+        property var pages: []
+        title: qsTr("Elegir un PDF")
+        nameFilters: [qsTr("Documentos PDF (*.pdf)")]
+        onAccepted: { working.lockedTried = false; panel.work.swapFor(pages[0], pages[pages.length - 1], selectedFile.toString()) }
     }
     FileDialog {
         id: pictures

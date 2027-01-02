@@ -115,9 +115,9 @@ ApplicationWindow {
     readonly property var panels: {
         var within = (later, name) => later.panel === null ? [] : [later.panel[name]]
         return [colourPanel, passwordDialog, saveQuestion, coverQuestion, asideDialog, versionsDialog, linkQuestion].concat(
-            [scanScreen, manyPanel, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(documents, "blank"), within(outlinePanel, "rename"), [documents],
+            [scanScreen, manyPanel, fieldPanel, fieldTray], within(seriesPanel, "chooser"), within(documents, "question"), within(documents, "blank"), within(stampMenu, "words"), within(stampMenu, "receivedDialog"), within(outlinePanel, "rename"), [documents],
             within(myData, "addMenu"), within(myData, "removeQuestion"),
-            [linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
+            [capturing, factsPanel, cleanPanel, linkEditor, conversation, myData, signaturePad, fieldEditor, noteEditor, textEditor, goTo, thumbs, whoseData, stampMenu, docMenu, languageMenu,
              tones, voicePanel, newsPanel, countPanel, layersPanel, recognizePanel, coverFind, sendPanel, convertPanel, comparePanel, translatePanel, filesPanel, printPanel, certificatePanel, signaturesPanel, scalePanel, measuresPanel, formPanel, seriesPanel, toolTray, penColours, pieceLook, results, outlinePanel])
     }
     readonly property var openPanel: {
@@ -134,6 +134,7 @@ ApplicationWindow {
             else if (openPanel === scanScreen) scanScreen.panel.goBack()
             else if (openPanel === manyPanel) manyPanel.panel.back()  // a step, not everything
             else if (openPanel === thumbs) thumbs.panel.goBack()  // it has its own panels
+            else if (openPanel === documents) documents.panel.goBack()
             else if ((openPanel.panel || openPanel).held === true) return  // at work: it closes when it ends
             else openPanel.close()
             reader.log("Atrás cierra: " + name)
@@ -249,6 +250,7 @@ ApplicationWindow {
         if (reader.welcome) documents.made().greet()
         if (reader.scanHalfway) { scanPaper(-1); reader.scan.goOn() }
         if (reader.startPage > 0 || reader.startPlace.length === 4) restore.start()
+        else Qt.callLater(findAtStart)
         if (reader.recovered > 0)
             notice.show(reader.recovered === 1 ? qsTr("Se ha recuperado 1 cambio sin guardar")
                                                : qsTr("Se han recuperado %1 cambios sin guardar").arg(reader.recovered),
@@ -274,6 +276,7 @@ ApplicationWindow {
                               + (place.length === 4 ? " (zoom " + window.zoom.toFixed(2) + ")" : ""))
             window.placed = true
             left = pages.contentY
+            window.findAtStart()
         }
     }
     Timer {
@@ -382,12 +385,26 @@ ApplicationWindow {
     // ---- Anotar (app/anotar.py): marks on the text, drawing, removing. ----
     readonly property QtObject marks: reader.marks
     property var pointWidths: reader.widths()
+    property bool marksHidden: false  // «Ocultar anotaciones»: the PDF keeps them
+    function hideMarks(hidden) {
+        clearSelection()
+        picked = null
+        marksHidden = hidden
+        reader.hideMarks(hidden)
+        var copy = {}
+        for (var p = 0; p < pageCount; p++) copy[p] = (revisions[p] || 0) + 1
+        for (var old in revisions) if (copy[old] === undefined) copy[old] = revisions[old] + 1
+        revisions = copy
+        settled++
+        if (hidden) notice.offer(qsTr("Anotaciones ocultas. Siguen en el PDF."), qsTr("Mostrar"), () => hideMarks(false))
+    }
     // How many times each page changed: part of its image's address, so it is
     // drawn again (the old image stays until the new one is ready).
     property var revisions: ({})
     Connections {
         target: window.marks
         function onPageChanged(page) {
+            if (window.marksHidden) window.hideMarks(false)  // something was put: it has to be seen
             var copy = Object.assign({}, window.revisions)
             copy[page] = (copy[page] || 0) + 1
             window.revisions = copy
@@ -459,7 +476,8 @@ ApplicationWindow {
     readonly property bool byCorners: ["polyline", "polygon", "perimeter", "area"].indexOf(tool) >= 0
     property var corners: []         // of the shape being put corner by corner, as fractions
     property int cornersPage: -1
-    readonly property QtObject pieces: drawing || picked !== null ? reader.pieces : null
+    readonly property QtObject pieces: picked !== null && picked.thing !== undefined ? reader.things
+                                     : drawing || picked !== null ? reader.pieces : null
     readonly property real barHeight: bottomBar.height
     function takeTool(kind) {
         if (kind === "image") { imagePicker.open(); return }  // chosen, it goes on the page in hand
@@ -513,25 +531,31 @@ ApplicationWindow {
         target: window.reader
         function onImagePut(page, name) {
             if (name === "") { notice.show(qsTr("Esa imagen no se puede leer"), false); return }
+            if (page < 0) { window.holdAgain(); notice.show(qsTr("Imagen cambiada")); return }
             if (window.drawing) window.stopDrawing()
             window.hold(page, name)
             notice.show(qsTr("Imagen puesta"))
         }
     }
-    function turnPicked() { if (picked && reader.pieces.turn()) holdAgain() }
+    function turnPicked() { if (picked && (picked.thing ? reader.things.turn("right") : reader.pieces.turn())) holdAgain() }
     // Something of the page, in the hand: its handles, and what can be done.
     function hold(page, name) { picked = reader.pieces.hold(page, name) }
-    function holdAgain() { if (picked) hold(picked.page, picked.name) }
+    function holdAgain() {
+        if (!picked) return
+        if (picked.thing !== undefined) picked = reader.things.again() || null
+        else hold(picked.page, picked.name)
+    }
     // A touch on what is held already: a note opens, the rest is let go.
     function touchPicked() {
         var it = picked
         picked = null
+        if (it.thing !== undefined) return
         if (it.editable && it.kind === "text_box") writeIn(it)
         else if (it.editable) noteEditor.made().openNote(it)
         else if (it.kind === "note" && it.sayable) conversation.made().ask(it.page, it.name)
     }
     function restylePicked(name, value) {
-        if (picked && reader.pieces.restyle(name, value)) holdAgain()
+        if (picked && pieces.restyle(name, value)) holdAgain()
     }
     function duplicatePicked() {
         if (!picked) return
@@ -683,12 +707,16 @@ ApplicationWindow {
     }
     function recolorPicked(colour) {
         if (!picked) return
-        if (reader.pieces.recolor(colour)) { holdAgain(); notice.show(qsTr("Color cambiado")) }
+        if (pieces.recolor(colour)) { holdAgain(); notice.show(qsTr("Color cambiado")) }
     }
     function removePicked() {
         if (!picked) return
         var p = picked
         picked = null
+        if (p.thing !== undefined) {
+            if (reader.things.remove()) notice.show(qsTr("Quitado"))
+            return
+        }
         if (marks.remove(p.page, p.name)) notice.show(qsTr("Borrado"))
     }
     // ---- Tapar datos: boxes first, taken out all at once with «Tapar» (app/tapar.py). ----
@@ -1032,6 +1060,18 @@ ApplicationWindow {
         searchField.forceActiveFocus()
         Qt.inputMethod.show()
     }
+    // From «Buscar en todos»: the same words, in this document from that page on.
+    function findHere(words, page) {
+        if (page >= 0) showPlace(page)
+        stopEditing()
+        searching = true
+        barsShown = true
+        searchField.text = words
+        lastQuery = ""
+        runSearch(words)
+        if (page >= 0) searchFrom = page
+    }
+    function findAtStart() { if (reader.startSearch !== "") findHere(reader.startSearch, -1) }
     function closeSearch() {
         Qt.inputMethod.hide()
         searchField.text = ""
@@ -1245,7 +1285,7 @@ ApplicationWindow {
             // Editar texto: a frame around each paragraph that can be changed.
             Loader {
                 anchors.fill: parent
-                active: window.editing
+                active: window.editing && !window.arranging
                 sourceComponent: Item {
                     Component.onCompleted: window.edits.ask(pageItem.index)
                     Connections {
@@ -1266,6 +1306,32 @@ ApplicationWindow {
                             radius: 4
                             color: Qt.alpha(window.accentColor, 0.06)
                             border.width: now ? 2 : 1; border.color: now ? window.accentColor : Qt.alpha(window.accentColor, 0.55)
+                        }
+                    }
+                }
+            }
+
+            // Imágenes y líneas: a frame around each picture.
+            Loader {
+                anchors.fill: parent
+                active: window.arranging
+                sourceComponent: Item {
+                    readonly property int revision: window.revisions[pageItem.index] || 0
+                    onRevisionChanged: window.reader.things.ask(pageItem.index)
+                    Component.onCompleted: window.reader.things.ask(pageItem.index)
+                    Repeater {
+                        model: window.pictures[pageItem.index] || []
+                        delegate: Rectangle {
+                            required property var modelData
+                            required property int index
+                            objectName: "dibujo-" + pageItem.index + "-" + index
+                            visible: window.picked === null
+                            x: modelData[0] * pageItem.width; y: modelData[1] * pageItem.height
+                            width: (modelData[2] - modelData[0]) * pageItem.width
+                            height: (modelData[3] - modelData[1]) * pageItem.height
+                            radius: 4
+                            color: Qt.alpha(window.accentColor, 0.06)
+                            border.width: 1.5; border.color: Qt.alpha(window.accentColor, 0.7)
                         }
                     }
                 }
@@ -1519,7 +1585,8 @@ ApplicationWindow {
             // A long press on a word selects it (not while drawing: the finger draws).
             // (In "Editar texto" it takes a paragraph, to move it.)
             onLongPressed: {
-                if (window.editing) { if (!window.moving) window.takeParagraph(point.scenePosition) }
+                if (window.arranging) window.takeThing(point.scenePosition)
+                else if (window.editing) { if (!window.moving) window.takeParagraph(point.scenePosition) }
                 else if (!window.drawing && !window.searching && !window.signing) window.select(point.scenePosition)
             }
             onDoubleTapped: (eventPoint) => {
@@ -1540,6 +1607,8 @@ ApplicationWindow {
                     return
                 }
                 if (window.signing) { stamp.goTo(where); return }
+                if (window.editing && where.y >= bottomBar.y) return  // a button that cannot be used now
+                if (window.arranging) { window.takeThing(where); return }
                 if (window.editing) { if (!window.moving) window.editAt(where); return }
                 if (window.reviewing && window.uncover(where)) return
                 if (window.voicing && window.readFrom(where)) return
@@ -1904,6 +1973,13 @@ ApplicationWindow {
         camera: "M4 8h4l1.500-2.500h5L16 8h4v11H4z M12 10a3.200 3.200 0 1 1 0 6.400a3.200 3.200 0 1 1 0-6.400z",
         turn: "M19 12a7 7 0 1 1-2.500-5.400 M17 3v4h-4",
         swap: "M4 8.5h14 M14.5 5l3.5 3.5l-3.5 3.5 M20 15.5H6 M9.5 12l-3.5 3.5l3.5 3.5",
+        crop: "M7 3v14h14 M3 7h14v14",
+        aim: "M12 21c4-5 6.500-8 6.500-11a6.500 6.500 0 0 0-13 0c0 3 2.500 6 6.500 11z M12 7.700a2.300 2.300 0 1 1 0 4.600a2.300 2.300 0 1 1 0-4.600z",
+        outward: "M20 5H9 M20 19H9 M20 12H4 M8 8l-4 4l4 4",
+        inward: "M20 5H4 M20 19H4 M4 12h12 M12 8l4 4l-4 4",
+        mirror: "M12 4v16 M9 7l-5.500 10H9z M15 7l5.500 10H15z",
+        front: "M4 4h10v10H4z M17 9h3v11H9v-3",
+        behind: "M10 10h10v10H10z M7 15H4V4h11v3",
         grid: "M4.5 4.5h6v6h-6z M13.5 4.5h6v6h-6z M4.5 13.5h6v6h-6z M13.5 13.5h6v6h-6z",
         trash: "M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10.5 11v5.5 M13.5 11v5.5"
     })
@@ -2460,7 +2536,8 @@ ApplicationWindow {
                     leftPadding: 12; rightPadding: 4
                     verticalAlignment: Text.AlignVCenter
                     wrapMode: Text.WordWrap
-                    text: qsTr("Toca un párrafo para cambiarlo")
+                    text: window.arranging ? qsTr("Toca una imagen, una línea o un recuadro")
+                                           : qsTr("Toca un párrafo para cambiarlo")
                     font.pixelSize: 14; fontSizeMode: Text.Fit; minimumPixelSize: 11
                     color: window.inkColor
                 }
@@ -2989,12 +3066,16 @@ ApplicationWindow {
     }
     function openKept(path) { reader.openKept(path) }
     function tell(text, canUndo) { notice.show(text, canUndo === true) }
-    function bookmarkHere() {
+    // What is being read: its page and the height at the top of the screen.
+    function placeNow() {
         holdPlace()
         var page = pages.currentPage
         var item = pages.itemAtIndex(page)
-        var top = item ? (pages.contentY + topCover + 20 - item.y) / item.height : 0
-        var title = marks.addBookmark(page, Math.max(0, top), qsTr("Página %1").arg(page + 1))
+        return { page: page, top: item ? Math.max(0, (pages.contentY + topCover + 20 - item.y) / item.height) : 0 }
+    }
+    function bookmarkHere() {
+        var at = placeNow(), page = at.page
+        var title = marks.addBookmark(page, at.top, qsTr("Página %1").arg(page + 1))
         if (title !== "") notice.show(qsTr("Marcador puesto: %1").arg(title))
     }
     function removeBookmark(name) {
@@ -3057,14 +3138,16 @@ ApplicationWindow {
         reviewing = false
         barsShown = true
         var certified = kind === "certificado"
-        stamp.source = certified ? reader.certified.look() : drawn ? reader.forms.picture(kind) : ""
+        var own = kind === "recibido" || kind.indexOf(":") > 0
+        stamp.source = certified ? reader.certified.look() : drawn ? reader.forms.picture(kind)
+                     : own ? reader.stamps.picture(kind, qsTr("RECIBIDO")) : ""
         stamp.ratio = certified ? reader.certified.ratio : reader.forms.ratio(kind)
         // As big as on the computer, but whole and big enough for the finger, whatever the zoom.
         var usual = (certified ? reader.certified.firstWidth(pages.currentPage) : reader.forms.firstWidth(pages.currentPage, kind)) * pages.width * zoom
-        stamp.least = { firma: 60, iniciales: 36, today: 40, certificado: 80 }[kind] || 10
+        stamp.least = { firma: 60, iniciales: 36, today: 40, certificado: 80 }[kind] || (own ? 48 : 10)
         stamp.width = kind === "firma" ? Math.min(220, window.width * 0.5)
                     : certified ? Math.min(window.width * 0.8, Math.max(150, usual))
-                    : Math.min(window.width * 0.6, Math.max({ iniciales: 72, today: 84 }[kind] || 20, usual))
+                    : Math.min(window.width * 0.6, Math.max({ iniciales: 72, today: 84 }[kind] || (own ? 110 : 20), usual))
         stamp.resting = false
         placing = kind
         stamp.goTo(Qt.point(window.width / 2, window.height / 2))
@@ -3103,6 +3186,51 @@ ApplicationWindow {
     property var wantedText: null    // a touch on a page still being read
     property var moving: null        // the paragraph being moved, as the editor has it
     readonly property bool changingText: edits !== null && edits.busy
+    // Imágenes y líneas: the same bar, but what is taken is what the page
+    // draws: its pictures, the rules and boxes of its tables (app/objetos.py).
+    property bool arranging: false
+    property var pictures: ({})      // page -> the boxes of its pictures, as fractions
+    property var tooMany: ({})       // page -> a map, a plan: its lines are not taken one by one
+    property var wantedThing: null   // a touch on a page still being read
+    function startArranging() {
+        clearSelection()
+        picked = null
+        reviewing = false
+        barsShown = true
+        arranging = true
+        editing = true
+        reader.log("Imágenes y líneas: sí")
+        if (reader.signed)
+            notice.show(qsTr("Este PDF está firmado: si cambias lo que lleva, la firma dejará de valer."), false)
+    }
+    function takeThing(scenePoint) {
+        var place = placeOf(scenePoint)
+        if (!place) { picked = null; return }
+        if (!reader.things.known(place.page)) { wantedThing = place; reader.things.ask(place.page); return }
+        var item = pages.itemAtIndex(place.page)
+        var reach = item ? 14 * pointWidths[place.page] / item.width : 6  // as far as a finger reaches
+        var had = picked !== null
+        picked = reader.things.take(place.page, place.fx, place.fy, reach) || null
+        if (picked === null && !had)
+            notice.show(tooMany[place.page] ? qsTr("Esta página lleva demasiadas líneas para cogerlas una a una.")
+                                            : qsTr("Aquí no hay ninguna imagen ni línea"), false)
+    }
+    Connections {
+        target: window.arranging ? window.reader.things : null
+        function onFound(page, boxes, many) {
+            var some = Object.assign({}, window.pictures), crowded = Object.assign({}, window.tooMany)
+            some[page] = boxes
+            crowded[page] = many
+            window.pictures = some
+            window.tooMany = crowded
+            var w = window.wantedThing
+            if (w && w.page === page) {
+                window.wantedThing = null
+                var p = window.sceneOf(page, w.fx, w.fy)
+                if (p) window.takeThing(p)
+            }
+        }
+    }
     function startEditing() {
         clearSelection()
         picked = null
@@ -3118,8 +3246,10 @@ ApplicationWindow {
         if (!editing) return
         if (moving) stopMoving()
         editing = false
-        wantedText = null
-        reader.log("Editar texto: listo")
+        wantedText = wantedThing = null
+        if (arranging) picked = null
+        reader.log(arranging ? "Imágenes y líneas: listo" : "Editar texto: listo")
+        arranging = false
     }
     Connections {
         target: window.edits
@@ -3397,6 +3527,9 @@ ApplicationWindow {
         }
     }
     Later { id: countPanel; CountPanel { app: window } }
+    Later { id: factsPanel; FactsPanel { app: window } }
+    Later { id: cleanPanel; CleanPanel { app: window } }
+    Later { id: capturing; CropDialog { app: window; capturing: true; objectName: "captureDialog"; onTold: (what) => { if (what !== "") notice.show(what, false) } } }
     Later { id: layersPanel; LayersPanel { app: window } }
     Later { id: recognizePanel; RecognizePanel { app: window } }
     function recognize() {
@@ -3929,9 +4062,16 @@ ApplicationWindow {
         property var box: null   // {top, bottom} of what it is about, in the window
         property real below: 12  // room under it (the handles)
         visible: box !== null
-        x: (window.width - width) / 2
+        // No room above or below (a phone on its side): beside it, when it fits,
+        // so that no corner of it is left under the card.
+        readonly property bool above: box !== null && box.top - height - 12 > topBar.y + topBar.height
+        readonly property int beside: {
+            if (box === null || above || box.right === undefined || box.bottom + below + height + 8 <= window.height - bottomBar.height) return 0
+            return box.right + 40 + width <= window.width ? 1 : box.left - 40 - width >= 0 ? -1 : 0
+        }
+        x: beside > 0 ? box.right + 32 : beside < 0 ? box.left - 32 - width : (window.width - width) / 2
         y: box === null ? 0
-            : box.top - height - 12 > topBar.y + topBar.height ? box.top - height - 12
+            : above ? box.top - height - 12
             : Math.min(box.bottom + below, window.height - bottomBar.height - height - 8)
         padding: 8
         background: Rectangle {
@@ -4191,16 +4331,18 @@ ApplicationWindow {
         box: {
             pages.contentX; pages.contentY; window.zoom; pages.contentHeight
             if (window.picked === null || pages.moving || pinch.active || pieceFrame.held || pieceLook.opened) return null
-            var top = 1, bottom = 0
+            var top = 1, bottom = 0, left = 1, right = 0
             for (var i = 0; i < window.picked.rects.length; i++) {
+                left = Math.min(left, window.picked.rects[i][0])
+                right = Math.max(right, window.picked.rects[i][2])
                 top = Math.min(top, window.picked.rects[i][1])
                 bottom = Math.max(bottom, window.picked.rects[i][3])
             }
-            var a = window.sceneOf(window.picked.page, 0, top)
-            var b = window.sceneOf(window.picked.page, 0, bottom)
+            var a = window.sceneOf(window.picked.page, left, top)
+            var b = window.sceneOf(window.picked.page, right, bottom)
             // Clear of the handles.
             var room = window.picked.movable ? pieceFrame.padY + 14 : 0
-            return a && b ? { top: a.y - room, bottom: b.y + room } : null
+            return a && b ? { top: a.y - room, bottom: b.y + room, left: a.x, right: b.x } : null
         }
         onVisibleChanged: if (visible) reportPicked.restart()
         Timer {
@@ -4209,6 +4351,8 @@ ApplicationWindow {
             onTriggered: {
                 for (var j = 0; j < pickedButtons.children.length; j++)
                     window.report(pickedButtons.children[j].objectName, pickedButtons.children[j])
+                for (j = 0; j < pictureButtons.children.length; j++)
+                    window.report(pictureButtons.children[j].objectName, pictureButtons.children[j])
                 for (var i = 0; i < markColours.count; i++) window.report("cambiar-" + i, markColours.itemAt(i))
             }
         }
@@ -4257,6 +4401,7 @@ ApplicationWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             readonly property int buttons: 1 + (writeButton.visible ? 1 : 0) + (lookButton.visible ? 1 : 0) + (copyPicked.visible ? 1 : 0) + (measureButton.visible ? 1 : 0)
                                            + (sayButton.visible ? 1 : 0) + (turnButton.visible ? 1 : 0)
+                                           + (wholeButton.visible ? 1 : 0) + (cropButton.visible ? 1 : 0)
             width: buttons * Math.min(buttons > 3 ? 80 : 88, (window.width - 32) / buttons)
             BarButton {
                 id: writeButton
@@ -4280,6 +4425,21 @@ ApplicationWindow {
                 onClicked: window.turnPicked()
             }
             BarButton {
+                id: wholeButton
+                objectName: "pieza-entera"
+                visible: window.picked !== null && window.picked.joins === true
+                iconPath: window.icons.grid; label: qsTr("Todo junto")
+                onClicked: window.picked = window.reader.things.joined() || null
+            }
+            BarButton {
+                id: cropButton
+                objectName: "recortar-pieza"
+                visible: window.picked !== null && window.picked.thing === "image"
+                on: visible && window.picked.cropping
+                iconPath: window.icons.crop; label: on ? qsTr("Listo") : qsTr("Recortar")
+                onClicked: window.picked = window.reader.things.crop() || null
+            }
+            BarButton {
                 id: lookButton
                 objectName: "aspecto-pieza"
                 visible: window.picked !== null && Object.keys(window.picked.look).some(
@@ -4297,7 +4457,7 @@ ApplicationWindow {
             BarButton {
                 id: copyPicked
                 objectName: "duplicar"
-                visible: window.picked !== null && window.picked.movable
+                visible: window.picked !== null && window.picked.movable && window.picked.thing === undefined
                 iconPath: window.icons.copy; label: qsTr("Duplicar")
                 onClicked: window.duplicatePicked()
             }
@@ -4308,7 +4468,42 @@ ApplicationWindow {
                 onClicked: window.removePicked()
             }
         }
+        // A picture of the page: what else can be done with it.
+        Row {
+            id: pictureButtons
+            anchors.horizontalCenter: parent.horizontalCenter
+            readonly property int buttons: 4
+            visible: window.picked !== null && window.picked.thing === "image" && !window.picked.cropping
+            width: buttons * Math.min(80, (window.width - 32) / buttons)
+            BarButton {
+                objectName: "pieza-otra"
+                iconPath: window.icons.swap; label: qsTr("Cambiar")
+                onClicked: otherPicker.open()
+            }
+            BarButton {
+                objectName: "pieza-espejo"
+                iconPath: window.icons.mirror; label: qsTr("Espejo")
+                onClicked: if (window.reader.things.turn("mirror")) window.holdAgain()
+            }
+            BarButton {
+                objectName: "pieza-delante"
+                iconPath: window.icons.front; label: qsTr("Delante")
+                onClicked: if (window.reader.things.order(true)) window.holdAgain()
+            }
+            BarButton {
+                objectName: "pieza-detras"
+                iconPath: window.icons.behind; label: qsTr("Detrás")
+                onClicked: if (window.reader.things.order(false)) window.holdAgain()
+            }
         }
+        }
+    }
+
+    FileDialog {
+        id: otherPicker
+        title: qsTr("Elegir una imagen")
+        nameFilters: imagePicker.nameFilters
+        onAccepted: { notice.show(qsTr("Poniendo la imagen…"), false); window.reader.swapImage(selectedFile.toString()) }
     }
 
     // How what is held is drawn.
@@ -4550,89 +4745,14 @@ ApplicationWindow {
         }
     }
     // Sellos e iniciales: what to put on the page.
-    Later {
-        id: stampMenu
-        Popup {
-            id: stampMenuPanel
-            objectName: "stampMenu"
-            modal: true
-            x: (window.width - window.sheetWidth) / 2
-            y: window.height - height
-            width: window.sheetWidth
-            padding: 8
-            bottomPadding: 8 + window.gestureBar
-            background: Rectangle { color: window.barColor; radius: 16 }
-            property bool initials: false
-            onAboutToShow: initials = window.reader.forms.picture("iniciales") !== ""
-            onOpened: reportStamps.restart()
-            function choose(kind) { close(); window.startPlacing(kind) }
-            Timer {
-                id: reportStamps
-                interval: 300
-                onTriggered: {
-                    for (var i = 0; i < stampRow.count; i++) window.report("sello-" + stampRow.itemAt(i).modelData, stampRow.itemAt(i))
-                    window.report("sello-today", stampToday)
-                    window.report("sello-iniciales", stampInitials)
-                }
-            }
-            Column {
-                width: parent.width
-                Label {
-                    width: parent.width
-                    padding: 12
-                    text: qsTr("Sellos e iniciales")
-                    font.pixelSize: 18; font.bold: true
-                    color: window.inkColor
-                }
-                Row {
-                    width: parent.width
-                    Repeater {
-                        id: stampRow
-                        model: ["check", "cross", "dot"]
-                        delegate: ItemDelegate {
-                            required property string modelData
-                            objectName: "sello-" + modelData
-                            width: parent.width / 3
-                            height: 64
-                            contentItem: Item {
-                                MarkIcon { anchors.centerIn: parent; width: 28; height: 28; kind: modelData; colour: window.inkColor }
-                            }
-                            onClicked: stampMenuPanel.choose(modelData)
-                            Accessible.name: ({ check: qsTr("Marca de visto"), cross: qsTr("Aspa"), dot: qsTr("Punto") })[modelData]
-                        }
-                    }
-                }
-                ItemDelegate {
-                    id: stampToday
-                    objectName: "sello-today"
-                    width: parent.width
-                    text: qsTr("Fecha de hoy: %1").arg(window.reader.forms.today)
-                    onClicked: stampMenuPanel.choose("today")
-                }
-                ItemDelegate {
-                    id: stampInitials
-                    objectName: "sello-iniciales"
-                    width: parent.width
-                    text: qsTr("Mis iniciales")
-                    onClicked: stampMenuPanel.choose("iniciales")
-                }
-                ItemDelegate {
-                    objectName: "sello-otras-iniciales"
-                    width: parent.width
-                    visible: stampMenuPanel.initials
-                    text: qsTr("Dibujar otras iniciales")
-                    onClicked: { stampMenuPanel.close(); window.drawSignature("iniciales") }
-                }
-            }
-        }
-    }
+    Later { id: stampMenu; StampMenu { app: window } }
     Later {
         id: docMenu
         Popup {
             id: docMenuPanel
             objectName: "docMenu"
             readonly property int columns: width > 560 ? 3 : 2
-            // Two by two, in groups: all of it is seen at once, without scrolling.
+            // Two by two, in groups: nearly all of it is seen at once.
             component MenuEntry: ItemDelegate {
                 id: entry
                 width: (docMenuPanel.width - 2 * docMenuPanel.padding) / docMenuPanel.columns
@@ -4763,6 +4883,11 @@ ApplicationWindow {
                             onClicked: { docMenuPanel.close(); window.startEditing() }
                         }
                         MenuEntry {
+                            objectName: "menu-imagenes"
+                            text: qsTr("Imágenes y líneas")
+                            onClicked: { docMenuPanel.close(); window.startArranging() }
+                        }
+                        MenuEntry {
                             objectName: "menu-reemplazar"
                             text: qsTr("Buscar y reemplazar")
                             onClicked: { docMenuPanel.close(); window.startReplacing() }
@@ -4811,6 +4936,16 @@ ApplicationWindow {
                             onClicked: { docMenuPanel.close(); copyPicker.open() }
                         }
                         MenuEntry {
+                            objectName: "menu-limpia"
+                            text: qsTr("Copia sin anotaciones…")
+                            onClicked: { docMenuPanel.close(); cleanPanel.made().ask() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-capturar"
+                            text: qsTr("Capturar una zona")
+                            onClicked: { docMenuPanel.close(); capturing.made().begin([pages.currentPage]) }
+                        }
+                        MenuEntry {
                             objectName: "menu-versiones"
                             text: qsTr("Versiones anteriores")
                             onClicked: {
@@ -4843,6 +4978,16 @@ ApplicationWindow {
                             objectName: "menu-medir"
                             text: qsTr("Medir en un plano")
                             onClicked: { docMenuPanel.close(); window.startMeasuring() }
+                        }
+                        MenuEntry {
+                            objectName: "menu-ocultar"
+                            text: window.marksHidden ? qsTr("Mostrar anotaciones") : qsTr("Ocultar anotaciones")
+                            onClicked: { docMenuPanel.close(); window.hideMarks(!window.marksHidden) }
+                        }
+                        MenuEntry {
+                            objectName: "menu-propiedades"
+                            text: qsTr("Propiedades")
+                            onClicked: { docMenuPanel.close(); factsPanel.made().ask() }
                         }
                         MenuEntry {
                             objectName: "menu-palabras"
@@ -4897,6 +5042,23 @@ ApplicationWindow {
                         text: qsTr("Cambios que no guardaste (%1)").arg(window.asideList.length)
                         onClicked: { docMenuPanel.close(); asideDialog.open() }
                     }
+                }
+                // There is more below.
+                Item {
+                    objectName: "menu-sigue"
+                    parent: docRoll  // over what scrolls
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 44
+                    visible: !docRoll.atYEnd && docRoll.contentHeight > docRoll.height + 4
+                    Rectangle {
+                        anchors.fill: parent
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: Qt.rgba(window.barColor.r, window.barColor.g, window.barColor.b, 0) }
+                            GradientStop { position: 0.75; color: window.barColor }
+                        }
+                    }
+                    Icon { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } path: window.icons.down }
+                    Accessible.ignored: true
                 }
             }
         }

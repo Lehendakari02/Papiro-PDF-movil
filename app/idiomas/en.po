@@ -65,6 +65,7 @@ msgstr "%1 pages"
 msgid "%1 páginas son fotos, sin texto: pasa antes «Reconocer texto» para tenerlas escritas."
 msgstr "%1 pages are photos, with no text: run “Recognize text” first to have them written."
 
+#: app/qml/Everywhere.qml
 #: app/qml/Main.qml
 msgid "%1 resultados"
 msgstr "%1 results"
@@ -100,6 +101,10 @@ msgstr "%1: “%3” isn’t a number or a date; “%2” is left as written."
 #: app/qml/SeriesPanel.qml
 msgid "%1: «%3» no es una opción de «%2»; queda vacío."
 msgstr "%1: “%3” isn’t an option of “%2”; it’s left empty."
+
+#: papiro/app/core/batch_signing.py
+msgid "-firmado"
+msgstr "-signed"
 
 #: app/qml/ManyPanel.qml
 msgid "1 archivo"
@@ -202,6 +207,14 @@ msgstr "Not now"
 msgid "Ahora ocupa %1. Se hace una copia: tu PDF no cambia."
 msgstr "It takes %1 now. A copy is made: your PDF doesn’t change."
 
+#: papiro/app/core/translation.py
+msgid "Alemán"
+msgstr "German"
+
+#: papiro/app/core/replace_text.py
+msgid "Alguna letra no está en ninguna fuente del ordenador."
+msgstr "Some letter is not in any font of the computer."
+
 #: app/qml/ManyPanel.qml
 msgid "Alguna página escaneada se ha quedado sin texto."
 msgstr "Some scanned page has been left without text."
@@ -231,6 +244,10 @@ msgstr "Android does not know the authority that issued the certificate. You can
 msgid "Android no ha firmado con ese certificado."
 msgstr "Android did not sign with that certificate."
 
+#: app/qml/Main.qml
+msgid "Anotaciones ocultas. Siguen en el PDF."
+msgstr "Annotations hidden. They are still in the PDF."
+
 #: app/qml/OutlinePanel.qml
 msgid "Anotación"
 msgstr "Annotation"
@@ -243,9 +260,17 @@ msgstr "Annotated"
 msgid "Anotar"
 msgstr "Annotate"
 
+#: app/qml/FactsPanel.qml
+msgid "anotar"
+msgstr "annotate"
+
 #: app/qml/Main.qml
 msgid "Anterior"
 msgstr "Previous"
+
+#: app/qml/OutlinePanel.qml
+msgid "Apartado nuevo, en la página %1"
+msgstr "New section, on page %1"
 
 #: app/qml/MyData.qml
 msgid "Apellidos"
@@ -259,6 +284,10 @@ msgstr "Support"
 msgid "Apoyar el proyecto, en Ko-fi"
 msgstr "Support the project, on Ko-fi"
 
+#: app/qml/StampMenu.qml
+msgid "APROBADO"
+msgstr "APPROVED"
+
 #: app/qml/Main.qml
 msgid "Apuntes"
 msgstr "Notes"
@@ -270,6 +299,10 @@ msgstr "Write it down: without it nobody can open the copy, not even you."
 #: app/qml/Main.qml
 msgid "Aquí la otra tiene: «%1»"
 msgstr "The other one has here: “%1”"
+
+#: app/qml/Main.qml
+msgid "Aquí no hay ninguna imagen ni línea"
+msgstr "There is no picture or line here"
 
 #: app/qml/Main.qml
 msgid "Aquí no hay texto"
@@ -295,6 +328,11 @@ msgstr "What you open appears here. Choose a PDF, a Word file, a photo… with �
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
 msgstr "Everything you mark, draw or write appears here. To start, hold your finger on a word."
 
+#: papiro/app/core/other_formats.py
+msgid "archivo de texto"
+msgstr "text file"
+
+#: app/qml/FactsPanel.qml
 #: app/qml/FilesPanel.qml
 #: app/qml/Main.qml
 msgid "Archivos adjuntos"
@@ -328,7 +366,7 @@ msgstr "Top right"
 msgid "Arrástralo a su sitio. El borde derecho cambia el ancho."
 msgstr "Drag it into place. The right edge changes the width."
 
-#: app/qml/Main.qml
+#: app/qml/StampMenu.qml
 msgid "Aspa"
 msgstr "Cross"
 
@@ -341,6 +379,10 @@ msgstr "Look"
 msgid "Aspecto de la página"
 msgstr "Look of the page"
 
+#: app/qml/FactsPanel.qml
+msgid "Asunto"
+msgstr "Subject"
+
 #: app/qml/ManyPanel.qml
 msgid "Atrás"
 msgstr "Back"
@@ -350,15 +392,24 @@ msgstr "Back"
 msgid "Automático"
 msgstr "Automatic"
 
+#: app/qml/FactsPanel.qml
+msgid "Autor"
+msgstr "Author"
+
 #: app/qml/NewsPanel.qml
 msgid "Avisar cuando haya una versión nueva"
 msgstr "Tell me when there is a new version"
+
+#: app/qml/StampMenu.qml
+msgid "Azul"
+msgstr "Blue"
 
 #: app/qml/ComparePanel.qml
 msgid "Añadido"
 msgstr "Added"
 
 #: app/qml/MyData.qml
+#: app/qml/OutlinePanel.qml
 #: app/qml/PagesPanel.qml
 msgid "Añadir"
 msgstr "Add"
@@ -374,6 +425,10 @@ msgstr "There are none yet."
 #: app/qml/Main.qml
 msgid "Aún no se ha tapado"
 msgstr "Nothing redacted yet"
+
+#: app/qml/OutlinePanel.qml
+msgid "Bajar"
+msgstr "Move down"
 
 #: app/qml/ScanScreen.qml
 msgid "Blanco y negro"
@@ -400,6 +455,10 @@ msgstr "Deleted"
 msgid "Borrar"
 msgstr "Delete"
 
+#: app/qml/Everywhere.qml
+msgid "Borrar lo escrito"
+msgstr "Clear the text"
+
 #: app/qml/Main.qml
 msgid "Botón"
 msgstr "Button"
@@ -409,10 +468,15 @@ msgid "Buscando huecos: página %1 de %2"
 msgstr "Looking for blanks: page %1 of %2"
 
 #: app/qml/CoverFind.qml
+#: app/qml/Everywhere.qml
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 msgid "Buscando…"
 msgstr "Searching…"
+
+#: app/qml/Everywhere.qml
+msgid "Buscando… %1 de %2 documentos"
+msgstr "Searching… %1 of %2 documents"
 
 #: app/qml/Main.qml
 msgid "Buscar"
@@ -427,6 +491,10 @@ msgstr "Find data"
 msgid "Buscar en el documento"
 msgstr "Search in the document"
 
+#: app/qml/Everywhere.qml
+msgid "Buscar en todos"
+msgstr "Search in all of them"
+
 #: app/qml/Main.qml
 msgid "Buscar huecos"
 msgstr "Find blanks"
@@ -434,6 +502,10 @@ msgstr "Find blanks"
 #: app/qml/Main.qml
 msgid "Buscar y reemplazar"
 msgstr "Find and replace"
+
+#: app/qml/PagesPanel.qml
+msgid "Cada dorso, detrás de su cara"
+msgstr "Each back is now behind its front"
 
 #: app/qml/ConvertPanel.qml
 msgid "Cada página, en su propia hoja"
@@ -448,6 +520,7 @@ msgid "Cada página, una imagen"
 msgstr "Each page, an image"
 
 #: app/qml/ComparePanel.qml
+#: app/qml/FactsPanel.qml
 msgid "Cambiado"
 msgstr "Changed"
 
@@ -459,9 +532,14 @@ msgstr "Changed after it was signed"
 msgid "Cambiado. Alguna letra no está en la fuente del documento y va en %1."
 msgstr "Changed. Some letters are not in the document's font and are written in %1."
 
+#: app/qml/FactsPanel.qml
 #: app/qml/Main.qml
 msgid "Cambiar"
 msgstr "Change"
+
+#: app/qml/StampMenu.qml
+msgid "Cambiar cómo es «Recibido»"
+msgstr "Change what “Received” looks like"
 
 #: app/qml/LinkEditor.qml
 msgid "Cambiar el enlace"
@@ -475,6 +553,10 @@ msgstr "Rename"
 msgid "Cambiar el tamaño del papel"
 msgstr "Change the paper size"
 
+#: app/qml/OutlinePanel.qml
+msgid "Cambiar el índice"
+msgstr "Change the contents"
+
 #: app/qml/Main.qml
 msgid "Cambiar por"
 msgstr "Change to"
@@ -483,6 +565,10 @@ msgstr "Change to"
 msgid "Cambiar también las medidas ya puestas"
 msgstr "Also change the measurements already placed"
 
+#: app/qml/FactsPanel.qml
+msgid "cambiarlo"
+msgstr "change it"
+
 #: app/qml/Main.qml
 msgid "Cambios que no guardaste"
 msgstr "Changes you did not save"
@@ -490,6 +576,10 @@ msgstr "Changes you did not save"
 #: app/qml/Main.qml
 msgid "Cambios que no guardaste (%1)"
 msgstr "Changes you did not save (%1)"
+
+#: app/qml/FactsPanel.qml
+msgid "Campos de formulario"
+msgstr "Form fields"
 
 #: app/qml/ColourPanel.qml
 #: app/qml/Conversation.qml
@@ -505,6 +595,7 @@ msgstr "Changes you did not save (%1)"
 #: app/qml/PagesPanel.qml
 #: app/qml/ScanScreen.qml
 #: app/qml/SignaturePad.qml
+#: app/qml/StampMenu.qml
 #: app/qml/TextEditor.qml
 msgid "Cancelar"
 msgstr "Cancel"
@@ -513,6 +604,14 @@ msgstr "Cancel"
 #: app/qml/Main.qml
 msgid "Capas"
 msgstr "Layers"
+
+#: app/qml/CropDialog.qml
+msgid "Capturar"
+msgstr "Capture"
+
+#: app/qml/Main.qml
+msgid "Capturar una zona"
+msgstr "Capture an area"
 
 #: app/qml/MyData.qml
 msgid "Cargo del representante"
@@ -525,6 +624,10 @@ msgstr "Letter"
 #: app/qml/Main.qml
 msgid "Casilla"
 msgstr "Check box"
+
+#: papiro/app/core/translation.py
+msgid "Catalán"
+msgstr "Catalan"
 
 #: app/qml/TextEditor.qml
 msgid "Centrado"
@@ -594,6 +697,7 @@ msgid "Comparar con otro…"
 msgstr "Compare with another…"
 
 #: app/qml/ConvertPanel.qml
+#: app/qml/CropDialog.qml
 #: app/qml/FormPanel.qml
 #: app/qml/ManyPanel.qml
 #: app/qml/SendPanel.qml
@@ -621,6 +725,18 @@ msgstr "With a border"
 msgid "Con codo"
 msgstr "Elbow"
 
+#: app/qml/FactsPanel.qml
+msgid "Con contraseña"
+msgstr "With a password"
+
+#: app/qml/StampMenu.qml
+msgid "Con la fecha del día"
+msgstr "With the date of the day"
+
+#: app/qml/StampMenu.qml
+msgid "Con la hora"
+msgstr "With the time"
+
 #: app/qml/CertificatePanel.qml
 msgid "Con mi firma dibujada al lado"
 msgstr "With my drawn signature beside it"
@@ -629,6 +745,10 @@ msgstr "With my drawn signature beside it"
 #: app/qml/PrintPanel.qml
 msgid "Con mis marcas y lo que he escrito"
 msgstr "With my marks and what I’ve written"
+
+#: app/qml/StampMenu.qml
+msgid "Con número de entrada"
+msgstr "With an entry number"
 
 #: app/qml/LookPanel.qml
 msgid "Con relleno"
@@ -702,9 +822,26 @@ msgstr "Convert"
 msgid "Convertir a Word, foto…"
 msgstr "Convert to Word, photo…"
 
+#: app/qml/StampMenu.qml
+msgid "COPIA"
+msgstr "COPY"
+
+#: app/qml/CleanPanel.qml
 #: app/qml/Main.qml
 msgid "Copia guardada"
 msgstr "Copy saved"
+
+#: app/qml/CleanPanel.qml
+msgid "Copia guardada. En %1 páginas no se ha podido quitar el margen."
+msgstr "Copy saved. On %1 pages the margin could not be removed."
+
+#: app/qml/CleanPanel.qml
+msgid "Copia sin anotaciones"
+msgstr "Copy without annotations"
+
+#: app/qml/Main.qml
+msgid "Copia sin anotaciones…"
+msgstr "Copy without annotations…"
 
 #: app/qml/Main.qml
 msgid "Copiado"
@@ -714,6 +851,10 @@ msgstr "Copied"
 #: app/qml/TranslatePanel.qml
 msgid "Copiar"
 msgstr "Copy"
+
+#: app/qml/FactsPanel.qml
+msgid "copiar"
+msgstr "copy"
 
 #: app/qml/MeasuresPanel.qml
 msgid "Copiar la lista"
@@ -743,6 +884,10 @@ msgstr "Email"
 msgid "Correos"
 msgstr "Emails"
 
+#: app/qml/FactsPanel.qml
+msgid "Creado"
+msgstr "Created"
+
 #: app/qml/ScanScreen.qml
 msgid "Creando el PDF…"
 msgstr "Creating the PDF…"
@@ -771,9 +916,17 @@ msgstr "Italic"
 msgid "Cuánto puede ocupar"
 msgstr "How much it may take"
 
+#: papiro/app/core/replace_text.py
+msgid "Cámbialo a mano con «Editar texto»."
+msgstr "Change it by hand with “Edit text”."
+
 #: app/qml/MyData.qml
 msgid "Código postal"
 msgstr "Postcode"
+
+#: papiro/app/core/other_formats.py
+msgid "cómic"
+msgstr "comic"
 
 #: app/qml/Main.qml
 msgid "Cómo es"
@@ -811,6 +964,10 @@ msgstr "Data filled in"
 msgid "De %1. Vale hasta el %2."
 msgstr "From %1. Valid until %2."
 
+#: app/qml/StampMenu.qml
+msgid "De esa imagen no se ha podido sacar un sello"
+msgstr "No stamp could be made from that picture"
+
 #: app/qml/PagesPanel.qml
 msgid "De la 1 a la %1. Con 0, al principio. También puedes dejar el dedo sobre una y llevarla."
 msgstr "From 1 to %1. With 0, at the start. You can also hold your finger on one and drag it."
@@ -843,6 +1000,10 @@ msgstr "Make what is filled in and the notes permanent"
 msgid "Del móvil…"
 msgstr "From the phone…"
 
+#: app/qml/Main.qml
+msgid "Delante"
+msgstr "To front"
+
 #: app/qml/FieldPanel.qml
 msgid "Derecha"
 msgstr "Right"
@@ -863,7 +1024,9 @@ msgstr "Download (%1 MB)"
 msgid "Descartar"
 msgstr "Discard"
 
+#: app/qml/FactsPanel.qml
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 #: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
 msgid "Deshacer"
@@ -897,6 +1060,10 @@ msgstr "Detect language"
 msgid "Detener"
 msgstr "Stop"
 
+#: app/qml/Main.qml
+msgid "Detrás"
+msgstr "To back"
+
 #: app/qml/PagesPanel.qml
 msgid "Detrás de la página %1"
 msgstr "After page %1"
@@ -905,7 +1072,7 @@ msgstr "After page %1"
 msgid "Dibuja con un dedo. Con dos, mueve y amplía."
 msgstr "Draw with one finger. With two, move and zoom."
 
-#: app/qml/Main.qml
+#: app/qml/StampMenu.qml
 msgid "Dibujar otras iniciales"
 msgstr "Draw other initials"
 
@@ -955,15 +1122,46 @@ msgstr "Double arrow"
 msgid "Documento"
 msgstr "Document"
 
+#: papiro/app/core/export.py
+#: papiro/app/core/extract_images.py
+#: papiro/app/core/many_files.py
+msgid "documento"
+msgstr "document"
+
+#: papiro/app/core/other_formats.py
+msgid "documento de LibreOffice"
+msgstr "LibreOffice document"
+
+#: papiro/app/core/other_formats.py
+msgid "documento de Word"
+msgstr "Word document"
+
+#: papiro/app/core/other_formats.py
+msgid "documento RTF"
+msgstr "RTF document"
+
+#: papiro/app/core/other_formats.py
+msgid "documento XPS"
+msgstr "XPS document"
+
 #: app/qml/Main.qml
 msgid "Documento: %1"
 msgstr "Document: %1"
 
+#: app/qml/CleanPanel.qml
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
 #: app/qml/SendPanel.qml
 msgid "Documentos PDF (*.pdf)"
 msgstr "PDF documents (*.pdf)"
+
+#: app/qml/PagesPanel.qml
+msgid "Dorsos del primero al último"
+msgstr "Backs from first to last"
+
+#: app/qml/PagesPanel.qml
+msgid "Dorsos del último al primero (pila dada la vuelta)"
+msgstr "Backs from last to first (pile turned over)"
 
 #: app/qml/PagesPanel.qml
 msgid "Duplicadas"
@@ -1025,6 +1223,14 @@ msgstr "The PDF will open with these layers"
 #: app/qml/Main.qml
 msgid "El PDF volverá a como estaba el %1."
 msgstr "The PDF will go back to how it was on %1."
+
+#: app/qml/StampMenu.qml
+msgid "El siguiente número"
+msgstr "The next number"
+
+#: papiro/app/core/replace_text.py
+msgid "El texto nuevo no cabe ahí."
+msgstr "The new text does not fit there."
 
 #: app/qml/Main.qml
 msgid "El texto nuevo no cabe ahí: no se ha cambiado nada."
@@ -1088,6 +1294,7 @@ msgstr "Choose a PDF"
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
 #: app/qml/ScanScreen.qml
+#: app/qml/StampMenu.qml
 msgid "Elegir una imagen"
 msgstr "Choose a picture"
 
@@ -1100,9 +1307,17 @@ msgstr "Choose another version of this document to see what was added, removed o
 msgid "Empezar"
 msgstr "Start"
 
+#: app/qml/StampMenu.qml
+msgid "Empezar de 1 cada año"
+msgstr "Start from 1 every year"
+
 #: app/qml/FormPanel.qml
 msgid "Empezar de nuevo"
 msgstr "Start again"
+
+#: papiro/app/core/replace_text.py
+msgid "Empieza en una página y acaba en la siguiente."
+msgstr "It begins on one page and ends on the next."
 
 #: app/qml/Main.qml
 msgid "Empieza en una página y acaba en la siguiente: cámbialo a mano con «Editar texto»."
@@ -1115,6 +1330,10 @@ msgstr "Company"
 #: app/qml/CoverFind.qml
 msgid "Empresas (CIF)"
 msgstr "Companies (CIF)"
+
+#: app/qml/Everywhere.qml
+msgid "En %1 documentos"
+msgstr "In %1 documents"
 
 #: app/qml/PrintPanel.qml
 msgid "En cada cara de papel"
@@ -1131,6 +1350,10 @@ msgstr "Somewhere else"
 #: app/qml/Main.qml
 msgid "En todas"
 msgstr "On all pages"
+
+#: app/qml/Everywhere.qml
+msgid "En un documento"
+msgstr "In one document"
 
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
@@ -1181,6 +1404,10 @@ msgstr "It’s a PDF/A."
 msgid "Es un programa. No lo abras si no sabes quién lo ha metido ahí."
 msgstr "It’s a program. Don’t open it unless you know who put it there."
 
+#: papiro/app/core/replace_text.py
+msgid "Es una foto y ahí no se lee bien: cámbialo a mano con «Editar texto»."
+msgstr "It is a picture and it is not readable there: change it by hand with “Edit text”."
+
 #: app/qml/TranslatePanel.qml
 msgid "Es una traducción automática: para algo importante, revísala."
 msgstr "This is an automatic translation: check it before using it for anything important."
@@ -1218,6 +1445,10 @@ msgstr "Scale"
 msgid "Escala del plano"
 msgstr "Scale of the plan"
 
+#: app/qml/PagesPanel.qml
+msgid "Escaneadas en dos veces: primero todas las caras y después todos los dorsos"
+msgstr "Scanned in two goes: first all the fronts and then all the backs"
+
 #: app/qml/ScanScreen.qml
 msgid "Escaneado"
 msgstr "Scanned"
@@ -1226,6 +1457,10 @@ msgstr "Scanned"
 #: app/qml/ScanScreen.qml
 msgid "Escanear"
 msgstr "Scan"
+
+#: app/qml/Everywhere.qml
+msgid "Escribe al menos dos letras"
+msgstr "Type at least two letters"
 
 #: app/qml/ScalePanel.qml
 msgid "Escribe cuánto mide en realidad."
@@ -1333,6 +1568,14 @@ msgstr "That text is no longer there. Touch the paragraph again."
 msgid "Eso no es un certificado. El archivo acaba en .p12 o .pfx."
 msgstr "That is not a certificate. The file ends in .p12 or .pfx."
 
+#: papiro/app/core/translation.py
+msgid "Español"
+msgstr "Spanish"
+
+#: app/qml/Main.qml
+msgid "Espejo"
+msgstr "Mirror"
+
 #: app/qml/Main.qml
 msgid "Espera a que se reconozca el texto"
 msgstr "Wait until the text is recognized"
@@ -1349,6 +1592,10 @@ msgstr "This page is a photo and its text could not be read."
 #: app/qml/Main.qml
 msgid "Esta página está tumbada: gírala antes en «Página» → «Elegir» → «Girar»."
 msgstr "This page is on its side: turn it first in “Page” → “Choose” → “Rotate”."
+
+#: app/qml/Main.qml
+msgid "Esta página lleva demasiadas líneas para cogerlas una a una."
+msgstr "This page has too many lines to pick them one by one."
 
 #: app/qml/TranslatePanel.qml
 msgid "Esta página no tiene texto que se pueda leer. Si es un escaneado, pasa antes «Reconocer texto»."
@@ -1394,6 +1641,10 @@ msgstr "This PDF"
 msgid "Este PDF es un escaneado sin texto. Pasa antes «Reconocer texto»."
 msgstr "This PDF is a scan with no text. Run “Recognize text” first."
 
+#: app/qml/CleanPanel.qml
+msgid "Este PDF está firmado con certificado: en la copia, la firma ya no valdrá."
+msgstr "This PDF is signed with a certificate: in the copy, the signature will no longer be valid."
+
 #: app/qml/SendPanel.qml
 msgid "Este PDF está firmado con certificado: en la copia, la firma ya no valdrá. Para enviarlo firmado, usa «Compartir»."
 msgstr "This PDF is signed with a certificate: in the copy, the signature will no longer be valid. To send it signed, use “Share”."
@@ -1401,6 +1652,10 @@ msgstr "This PDF is signed with a certificate: in the copy, the signature will n
 #: app/qml/Main.qml
 msgid "Este PDF está firmado: si cambias el formulario, la firma dejará de valer."
 msgstr "This PDF is signed: if you change the form, the signature will no longer be valid."
+
+#: app/qml/Main.qml
+msgid "Este PDF está firmado: si cambias lo que lleva, la firma dejará de valer."
+msgstr "This PDF is signed: if you change what is in it, the signature will stop being valid."
 
 #: app/qml/Main.qml
 #: app/qml/TextEditor.qml
@@ -1419,6 +1674,10 @@ msgstr "This PDF is signed: it is only saved when you ask."
 msgid "Este PDF no lleva ninguno. Puedes meterle un Excel, una foto u otro PDF, y viajan juntos."
 msgstr "This PDF has none. You can put a spreadsheet, a photo or another PDF in it, and they travel together."
 
+#: app/qml/CleanPanel.qml
+msgid "Este PDF no tiene anotaciones: la copia sería igual."
+msgstr "This PDF has no annotations: the copy would be the same."
+
 #: app/qml/SeriesPanel.qml
 msgid "Este PDF no tiene campos ni nombres entre llaves, como {Nombre}: no hay dónde poner los datos."
 msgstr "This PDF has no fields or names in braces, like {Nombre}: there’s nowhere to put the data."
@@ -1435,6 +1694,10 @@ msgstr "This one has %1. It stays as it is."
 msgid "Está en «Tus documentos»"
 msgstr "It is in “Your documents”"
 
+#: papiro/app/core/translation.py
+msgid "Euskera"
+msgstr "Basque"
+
 #: app/qml/ConvertPanel.qml
 msgid "Excel, solo las tablas"
 msgstr "Excel, tables only"
@@ -1443,7 +1706,7 @@ msgstr "Excel, tables only"
 msgid "Fecha"
 msgstr "Date"
 
-#: app/qml/Main.qml
+#: app/qml/StampMenu.qml
 msgid "Fecha de hoy: %1"
 msgstr "Today's date: %1"
 
@@ -1514,6 +1777,10 @@ msgstr "Sign and fill in"
 msgid "Firmarlos con mi certificado"
 msgstr "Sign them with my certificate"
 
+#: app/qml/FactsPanel.qml
+msgid "Firmas con certificado"
+msgstr "Certificate signatures"
+
 #: app/qml/SignaturesPanel.qml
 msgid "Firmas de este PDF"
 msgstr "Signatures in this PDF"
@@ -1542,9 +1809,17 @@ msgstr "Untouched photo"
 msgid "Fotos"
 msgstr "Photos"
 
+#: papiro/app/core/translation.py
+msgid "Francés"
+msgstr "French"
+
 #: app/qml/DressDialog.qml
 msgid "Fuerte"
 msgstr "Strong"
+
+#: papiro/app/core/translation.py
+msgid "Gallego"
+msgstr "Galician"
 
 #: app/qml/PagesPanel.qml
 msgid "Giradas"
@@ -1597,13 +1872,23 @@ msgstr "Saving…"
 #: app/qml/SendPanel.qml
 #: app/qml/SeriesPanel.qml
 #: app/qml/SignaturePad.qml
+#: app/qml/StampMenu.qml
 msgid "Guardar"
 msgstr "Save"
+
+#: app/qml/CleanPanel.qml
+msgid "Guardar la copia…"
+msgstr "Save the copy…"
+
+#: app/qml/CropDialog.qml
+msgid "Guardar la imagen"
+msgstr "Save the picture"
 
 #: app/qml/Main.qml
 msgid "Guardar solo mientras trabajo"
 msgstr "Save by itself while I work"
 
+#: app/qml/CleanPanel.qml
 #: app/qml/Main.qml
 #: app/qml/SendPanel.qml
 msgid "Guardar una copia"
@@ -1612,6 +1897,10 @@ msgstr "Save a copy"
 #: app/qml/Main.qml
 msgid "Guardar una copia…"
 msgstr "Save a copy…"
+
+#: app/qml/CropDialog.qml
+msgid "Guardar…"
+msgstr "Save…"
 
 #: app/qml/SeriesPanel.qml
 msgid "Hace una copia de este PDF por cada fila de una tabla de Excel o CSV: un contrato por trabajador, una carta por cliente…"
@@ -1624,6 +1913,14 @@ msgstr "Make %1 copies"
 #: app/qml/ScanScreen.qml
 msgid "Hacer foto"
 msgstr "Take photo"
+
+#: app/qml/OutlinePanel.qml
+msgid "Hacer un índice"
+msgstr "Make an outline"
+
+#: app/qml/CleanPanel.qml
+msgid "Haciendo la copia…"
+msgstr "Making the copy…"
 
 #: app/qml/Main.qml
 msgid "Has llegado al final"
@@ -1661,6 +1958,10 @@ msgstr "Take a photo of each sheet, best on something dark. Papiro straightens a
 #: app/qml/ManyPanel.qml
 msgid "Hecho"
 msgstr "Done"
+
+#: app/qml/FactsPanel.qml
+msgid "Hecho con"
+msgstr "Made with"
 
 #: app/qml/PagesPanel.qml
 msgid "Hecho: «%1»"
@@ -1721,6 +2022,22 @@ msgstr "Downloaded languages"
 msgid "Imagen"
 msgstr "Picture"
 
+#: papiro/app/core/other_formats.py
+msgid "imagen"
+msgstr "image"
+
+#: app/qml/CropDialog.qml
+msgid "Imagen (*.png)"
+msgstr "Picture (*.png)"
+
+#: app/qml/Main.qml
+msgid "Imagen cambiada"
+msgstr "Picture changed"
+
+#: app/qml/CropDialog.qml
+msgid "Imagen guardada"
+msgstr "Picture saved"
+
 #: app/qml/Main.qml
 msgid "Imagen puesta"
 msgstr "Picture added"
@@ -1732,6 +2049,10 @@ msgstr "Odd"
 #: app/qml/PrintPanel.qml
 msgid "Imprimir"
 msgstr "Print"
+
+#: app/qml/FactsPanel.qml
+msgid "imprimir"
+msgstr "print"
 
 #: app/qml/Main.qml
 msgid "Imprimir…"
@@ -1748,8 +2069,13 @@ msgstr "Pictures"
 #: app/qml/Main.qml
 #: app/qml/PagesPanel.qml
 #: app/qml/ScanScreen.qml
+#: app/qml/StampMenu.qml
 msgid "Imágenes (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
 msgstr "Pictures (*.jpg *.jpeg *.png *.webp *.heic *.heif *.gif *.bmp)"
+
+#: app/qml/Main.qml
+msgid "Imágenes y líneas"
+msgstr "Pictures and lines"
 
 #: app/qml/PagesPanel.qml
 msgid "Imágenes, una por página"
@@ -1758,6 +2084,10 @@ msgstr "Pictures, one per page"
 #: app/qml/DressDialog.qml
 msgid "Inclinada"
 msgstr "Slanted"
+
+#: papiro/app/core/translation.py
+msgid "Inglés"
+msgstr "English"
 
 #: app/qml/Main.qml
 msgid "Iniciales"
@@ -1771,6 +2101,10 @@ msgstr "Initials with your finger"
 msgid "Iniciales en todas las páginas"
 msgstr "Initials on every page"
 
+#: app/qml/PagesPanel.qml
+msgid "Intercalar caras y dorsos"
+msgstr "Interleave fronts and backs"
+
 #: app/qml/Main.qml
 msgid "Ir"
 msgstr "Go"
@@ -1779,6 +2113,10 @@ msgstr "Go"
 #: app/qml/PagesPanel.qml
 msgid "Ir a…"
 msgstr "Go to…"
+
+#: papiro/app/core/translation.py
+msgid "Italiano"
+msgstr "Italian"
 
 #: app/qml/FieldPanel.qml
 msgid "Izquierda"
@@ -1884,6 +2222,14 @@ msgstr "Smaller letters"
 msgid "Leyendo el texto…"
 msgstr "Reading the text…"
 
+#: papiro/app/core/other_formats.py
+msgid "libro de Excel"
+msgstr "Excel workbook"
+
+#: papiro/app/core/other_formats.py
+msgid "libro electrónico"
+msgstr "e-book"
+
 #: app/qml/ConvertPanel.qml
 msgid "Ligera"
 msgstr "Light"
@@ -1900,6 +2246,7 @@ msgstr "List copied: paste it into a spreadsheet or a message."
 #: app/qml/FieldEditor.qml
 #: app/qml/FieldPanel.qml
 #: app/qml/Main.qml
+#: app/qml/OutlinePanel.qml
 #: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
 msgid "Listo"
@@ -1908,6 +2255,10 @@ msgstr "Done"
 #: app/qml/Main.qml
 msgid "Llave"
 msgstr "Brace"
+
+#: app/qml/OutlinePanel.qml
+msgid "Lleva a la página %1"
+msgstr "It leads to page %1"
 
 #: app/qml/SendPanel.qml
 msgid "Lo de ahora"
@@ -1920,6 +2271,10 @@ msgstr "Typed above"
 #: app/qml/ScalePanel.qml
 msgid "Lo que acabas de medir, ¿cuánto mide en realidad?"
 msgstr "How long is what you have just measured, in reality?"
+
+#: app/qml/StampMenu.qml
+msgid "Lo que dice"
+msgstr "What it says"
 
 #: app/qml/Main.qml
 msgid "Lo que has marcado en «%1» todavía no está en el PDF."
@@ -1993,7 +2348,7 @@ msgstr "Watermark"
 msgid "Marca de agua puesta"
 msgstr "Watermark added"
 
-#: app/qml/Main.qml
+#: app/qml/StampMenu.qml
 msgid "Marca de visto"
 msgstr "Check mark"
 
@@ -2062,6 +2417,10 @@ msgstr "Less"
 msgid "Menos sangría"
 msgstr "Less indent"
 
+#: app/qml/OutlinePanel.qml
+msgid "Meterlo en el de encima"
+msgstr "Put it inside the one above"
+
 #: app/qml/ScalePanel.qml
 msgid "Mide en el plano algo que sepas cuánto mide, como una puerta o una pared con su cota."
 msgstr "On the plan, measure something whose length you know, such as a door or a wall with its dimension written."
@@ -2070,6 +2429,7 @@ msgstr "On the plan, measure something whose length you know, such as a door or 
 msgid "Mira las cajas y, si están bien, «Tapar»."
 msgstr "Check the boxes and, if they’re right, “Redact”."
 
+#: app/qml/CleanPanel.qml
 #: app/qml/SendPanel.qml
 msgid "Mirando el documento…"
 msgstr "Looking at the document…"
@@ -2087,9 +2447,17 @@ msgstr "Checking for a new version…"
 msgid "Mis datos"
 msgstr "My details"
 
-#: app/qml/Main.qml
+#: app/qml/StampMenu.qml
 msgid "Mis iniciales"
 msgstr "My initials"
+
+#: app/qml/Main.qml
+msgid "Mostrar"
+msgstr "Show"
+
+#: app/qml/Main.qml
+msgid "Mostrar anotaciones"
+msgstr "Show annotations"
 
 #: app/qml/PagesPanel.qml
 #: app/qml/TextEditor.qml
@@ -2149,9 +2517,17 @@ msgstr "More indent"
 msgid "Máximo de letras"
 msgstr "Maximum of letters"
 
+#: papiro/app/core/stamps.py
+msgid "N.º de entrada: {0}"
+msgstr "Entry no.: {0}"
+
 #: app/qml/TextEditor.qml
 msgid "Negrita"
 msgstr "Bold"
+
+#: app/qml/StampMenu.qml
+msgid "Negro"
+msgstr "Black"
 
 #: app/qml/PagesPanel.qml
 msgid "Ninguna"
@@ -2173,6 +2549,10 @@ msgstr "No changes"
 msgid "No copiar"
 msgstr "No copying"
 
+#: app/qml/FactsPanel.qml
+msgid "No deja: %1"
+msgstr "Not allowed: %1"
+
 #: app/qml/SendPanel.qml
 msgid "No es un PDF/A: falta la letra %1, que no está en este móvil."
 msgstr "It isn’t a PDF/A: the font %1 is missing, and it isn’t on this phone."
@@ -2180,6 +2560,10 @@ msgstr "It isn’t a PDF/A: the font %1 is missing, and it isn’t on this phone
 #: app/qml/Main.qml
 msgid "No está en el documento"
 msgstr "Not in the document"
+
+#: app/qml/Everywhere.qml
+msgid "No está en ninguno de tus documentos"
+msgstr "It is not in any of your documents"
 
 #: app/qml/Main.qml
 msgid "No guardar"
@@ -2221,6 +2605,10 @@ msgstr "There is no voice in this language (%1). The closest one is reading."
 msgid "No imprimir"
 msgstr "No printing"
 
+#: app/qml/OutlinePanel.qml
+msgid "No lleva a ninguna página"
+msgstr "It does not lead to any page"
+
 #: app/qml/ManyPanel.qml
 msgid "No lleva ninguna imagen."
 msgstr "It has no pictures."
@@ -2256,6 +2644,10 @@ msgstr "No table found."
 #: app/qml/Main.qml
 msgid "No se ha encontrado ningún hueco. Ponlos con un toque."
 msgstr "No blanks found. Add the fields with a tap."
+
+#: app/qml/Everywhere.qml
+msgid "No se ha mirado uno que tiene contraseña: ábrelo antes"
+msgstr "One with a password was not searched: open it first"
 
 #: app/qml/Main.qml
 msgid "No se ha podido abrir el enlace"
@@ -2326,9 +2718,17 @@ msgstr "The copy could not be saved"
 msgid "No se ha podido guardar. Los cambios siguen aquí, no se pierden."
 msgstr "It could not be saved. Your changes are still here, nothing is lost."
 
+#: app/qml/CleanPanel.qml
+msgid "No se ha podido hacer la copia"
+msgstr "The copy could not be made"
+
 #: app/qml/SendPanel.qml
 msgid "No se ha podido hacer la copia."
 msgstr "The copy could not be made."
+
+#: app/qml/CropDialog.qml
+msgid "No se ha podido hacer la imagen"
+msgstr "The picture could not be made"
 
 #: app/qml/SendPanel.qml
 msgid "No se ha podido hacer más pequeña: sigue pasando de %1 MB."
@@ -2358,6 +2758,10 @@ msgstr "That photo could not be read"
 #: app/qml/ManyPanel.qml
 msgid "No se ha podido leer ese archivo."
 msgstr "That file could not be read."
+
+#: app/qml/CleanPanel.qml
+msgid "No se ha podido mirar este PDF."
+msgstr "This PDF could not be examined."
 
 #: app/qml/NewsPanel.qml
 msgid "No se ha podido mirar. Comprueba la conexión a internet."
@@ -2411,6 +2815,10 @@ msgstr "No letters were found"
 msgid "No se han encontrado letras."
 msgstr "No letters were found."
 
+#: app/qml/Everywhere.qml
+msgid "No se han mirado %1 que tienen contraseña: ábrelos antes"
+msgstr "%1 with a password were not searched: open them first"
+
 #: app/qml/ComparePanel.qml
 msgid "No se han podido comparar."
 msgstr "They could not be compared."
@@ -2439,6 +2847,10 @@ msgstr "Can’t be changed when filling in"
 msgid "No se pueden borrar todas las páginas"
 msgstr "You can’t delete all the pages"
 
+#: app/qml/PagesPanel.qml
+msgid "No se pueden sustituir todas a la vez: abre el otro PDF"
+msgstr "They cannot all be replaced at once: open the other PDF"
+
 #: app/qml/TranslatePanel.qml
 msgid "No se reconoce el idioma del texto. Elígelo arriba, a la izquierda."
 msgstr "The language of the text cannot be recognized. Choose it at the top left."
@@ -2450,6 +2862,14 @@ msgstr "It has no certificate signatures. A drawn signature cannot be checked."
 #: app/qml/ManyPanel.qml
 msgid "No tiene ninguna tabla."
 msgstr "It has no tables."
+
+#: app/qml/FactsPanel.qml
+msgid "no todas son iguales"
+msgstr "not all are the same"
+
+#: app/qml/FactsPanel.qml
+msgid "no va dentro"
+msgstr "not embedded"
 
 #: app/qml/SignaturesPanel.qml
 msgid "No vale: el PDF no es el que se firmó"
@@ -2470,6 +2890,10 @@ msgid "Nombre de cada archivo"
 msgstr "Name of each file"
 
 #: app/qml/OutlinePanel.qml
+msgid "Nombre del apartado"
+msgstr "Name of the section"
+
+#: app/qml/OutlinePanel.qml
 msgid "Nombre del marcador"
 msgstr "Name of the bookmark"
 
@@ -2480,6 +2904,10 @@ msgstr "Name of the PDF"
 #: app/qml/MyData.qml
 msgid "Nombre del perfil"
 msgstr "Profile name"
+
+#: app/qml/StampMenu.qml
+msgid "Nombre o empresa, encima"
+msgstr "Name or company, on top"
 
 #: app/qml/ConvertPanel.qml
 #: app/qml/DressDialog.qml
@@ -2514,6 +2942,14 @@ msgstr "Note added"
 msgid "Nube"
 msgstr "Cloud"
 
+#: app/qml/StampMenu.qml
+msgid "Nuevo sello con palabras"
+msgstr "New stamp with words"
+
+#: app/qml/StampMenu.qml
+msgid "Nuevo sello con una foto"
+msgstr "New stamp from a photo"
+
 #: app/qml/PagesPanel.qml
 msgid "Numerar"
 msgstr "Number"
@@ -2533,6 +2969,10 @@ msgstr "Smaller number"
 #: app/qml/DressDialog.qml
 msgid "Números, textos y marca de agua"
 msgstr "Numbers, texts and watermark"
+
+#: app/qml/Main.qml
+msgid "Ocultar anotaciones"
+msgstr "Hide annotations"
 
 #: app/qml/SendPanel.qml
 msgid "Ocupa %1."
@@ -2596,9 +3036,17 @@ msgstr "Page %1 again, which already has text"
 msgid "Otro color"
 msgstr "Another colour"
 
+#: app/qml/StampMenu.qml
+msgid "PAGADO"
+msgstr "PAID"
+
 #: app/qml/Main.qml
 msgid "Palabra completa"
 msgstr "Whole word"
+
+#: app/qml/FactsPanel.qml
+msgid "Palabras clave"
+msgstr "Keywords"
 
 #: app/qml/Main.qml
 msgid "Papiro no sabe abrir «%1»"
@@ -2615,6 +3063,10 @@ msgstr "To change it"
 #: app/qml/ConvertPanel.qml
 msgid "Para imprimir"
 msgstr "For printing"
+
+#: app/qml/PagesPanel.qml
+msgid "Para sustituirlas, elige páginas seguidas"
+msgstr "To replace them, choose pages in a row"
 
 #: app/qml/TranslatePanel.qml
 msgid "Para traducir %1 → %2 hay que descargar el idioma una sola vez. Después se traduce sin internet, y el texto nunca sale de tu móvil."
@@ -2736,6 +3188,10 @@ msgstr "For example: 1-3, 7"
 msgid "Por tramos"
 msgstr "Segments"
 
+#: papiro/app/core/translation.py
+msgid "Portugués"
+msgstr "Portuguese"
+
 #: app/qml/Main.qml
 msgid "Pregunta"
 msgstr "Question"
@@ -2743,6 +3199,10 @@ msgstr "Question"
 #: app/qml/FieldPanel.qml
 msgid "Pregunta (la misma en todas sus opciones)"
 msgstr "Question (the same in all its options)"
+
+#: app/qml/StampMenu.qml
+msgid "Preparando el sello…"
+msgstr "Preparing the stamp…"
 
 #: app/qml/SendPanel.qml
 msgid "Preparando…"
@@ -2759,6 +3219,23 @@ msgstr "Prepare to send"
 #: app/qml/Main.qml
 msgid "Preparar para enviar…"
 msgstr "Prepare to send…"
+
+#: papiro/app/core/other_formats.py
+msgid "presentación de PowerPoint"
+msgstr "PowerPoint presentation"
+
+#: app/qml/FactsPanel.qml
+#: app/qml/Main.qml
+msgid "Propiedades"
+msgstr "Properties"
+
+#: app/qml/FactsPanel.qml
+msgid "Propiedades cambiadas"
+msgstr "Properties changed"
+
+#: app/qml/FactsPanel.qml
+msgid "Protección"
+msgstr "Protection"
 
 #: app/qml/MyData.qml
 msgid "Provincia"
@@ -2780,7 +3257,7 @@ msgstr "Placed. Tap where the next one goes"
 msgid "Puestos %1 campos. Repásalos: «Deshacer» los quita."
 msgstr "%1 fields added. Check them: “Undo” removes them."
 
-#: app/qml/Main.qml
+#: app/qml/StampMenu.qml
 msgid "Punto"
 msgstr "Dot"
 
@@ -2789,8 +3266,13 @@ msgstr "Dot"
 msgid "Página"
 msgstr "Page"
 
+#: papiro/app/core/export.py
+msgid "página"
+msgstr "page"
+
 #: app/qml/ComparePanel.qml
 #: app/qml/CountPanel.qml
+#: app/qml/Everywhere.qml
 #: app/qml/FilesPanel.qml
 #: app/qml/Main.qml
 #: app/qml/MeasuresPanel.qml
@@ -2824,10 +3306,20 @@ msgid "Página siguiente"
 msgstr "Next page"
 
 #: app/qml/OutlinePanel.qml
+#: papiro/app/core/excel_export.py
 msgid "Página {0}"
 msgstr "Page {0}"
 
+#: papiro/app/core/page_marks.py
+msgid "Página {página}"
+msgstr "Page {página}"
+
+#: papiro/app/core/page_marks.py
+msgid "Página {página} de {total}"
+msgstr "Page {página} of {total}"
+
 #: app/qml/ConvertPanel.qml
+#: app/qml/FactsPanel.qml
 #: app/qml/PagesPanel.qml
 #: app/qml/PrintPanel.qml
 msgid "Páginas"
@@ -2861,6 +3353,14 @@ msgstr "Pages numbered"
 msgid "Páginas sin texto, que no se cuentan: %1"
 msgstr "Pages without text, not counted: %1"
 
+#: app/qml/PagesPanel.qml
+msgid "Páginas sustituidas"
+msgstr "Pages replaced"
+
+#: papiro/app/core/excel_export.py
+msgid "Páginas {0}-{1}"
+msgstr "Pages {0}-{1}"
+
 #: app/qml/PrintPanel.qml
 msgid "Póster"
 msgstr "Poster"
@@ -2868,6 +3368,10 @@ msgstr "Poster"
 #: app/qml/CertificatePanel.qml
 msgid "Que la firma se vea en la página"
 msgstr "Show the signature on the page"
+
+#: app/qml/OutlinePanel.qml
+msgid "Que lleve a donde estoy"
+msgstr "Make it lead to where I am"
 
 #: app/qml/SeriesPanel.qml
 msgid "Que no se puedan cambiar"
@@ -2908,6 +3412,7 @@ msgstr "Removed. “Undo” brings it back."
 #: app/qml/LinkEditor.qml
 #: app/qml/Main.qml
 #: app/qml/MyData.qml
+#: app/qml/OutlinePanel.qml
 #: app/qml/ScanScreen.qml
 #: app/qml/TextEditor.qml
 #: app/qml/TranslatePanel.qml
@@ -2954,7 +3459,20 @@ msgstr "Remove the hidden data (author, dates…)"
 msgid "Quitar los que hay"
 msgstr "Remove the current ones"
 
+#: app/qml/CleanPanel.qml
+msgid "Quitar también lo que pusieron otros programas (%1)"
+msgstr "Also remove what other programs put (%1)"
+
+#: app/qml/CleanPanel.qml
+msgid "Quitar también los márgenes y las hojas que añadiste"
+msgstr "Also remove the margins and sheets you added"
+
+#: app/qml/CleanPanel.qml
+msgid "Quitar también mis firmas y sellos (%1)"
+msgstr "Also remove my signatures and stamps (%1)"
+
 #: app/qml/Documents.qml
+#: app/qml/StampMenu.qml
 msgid "Quitar «%1»"
 msgstr "Remove “%1”"
 
@@ -2982,6 +3500,18 @@ msgstr "What's new"
 msgid "Razón social"
 msgstr "Company name"
 
+#: app/qml/Main.qml
+msgid "RECIBIDO"
+msgstr "RECEIVED"
+
+#: app/qml/StampMenu.qml
+msgid "Recibido, con la fecha"
+msgstr "Received, with the date"
+
+#: app/qml/StampMenu.qml
+msgid "Recibido, entrada %1"
+msgstr "Received, entry %1"
+
 #: app/qml/ManyPanel.qml
 msgid "Reconocer el texto de los escaneados"
 msgstr "Recognize the text of scans"
@@ -3001,6 +3531,7 @@ msgid "Recortadas"
 msgstr "Cropped"
 
 #: app/qml/CropDialog.qml
+#: app/qml/Main.qml
 msgid "Recortar"
 msgstr "Crop"
 
@@ -3027,6 +3558,10 @@ msgstr "Replace"
 #: app/qml/Main.qml
 msgid "Rehacer"
 msgstr "Redo"
+
+#: app/qml/FactsPanel.qml
+msgid "rellenar"
+msgstr "fill in"
 
 #: app/qml/Main.qml
 msgid "Rellenar con mis datos"
@@ -3089,6 +3624,14 @@ msgstr "Check the IBAN: the numbers do not add up."
 msgid "Revisa el número: la letra o el dígito de control no cuadra."
 msgstr "Check the number: the letter or the check digit does not match."
 
+#: app/qml/StampMenu.qml
+msgid "REVISADO"
+msgstr "REVIEWED"
+
+#: app/qml/StampMenu.qml
+msgid "Rojo"
+msgstr "Red"
+
 #: app/qml/Main.qml
 msgid "Rombo"
 msgstr "Diamond"
@@ -3104,6 +3647,10 @@ msgstr "Take out its photos"
 #: app/qml/PagesPanel.qml
 msgid "Sacarlas a un PDF nuevo"
 msgstr "Take them to a new PDF"
+
+#: app/qml/OutlinePanel.qml
+msgid "Sacarlo un nivel"
+msgstr "Move it out one level"
 
 #: app/qml/PagesPanel.qml
 msgid "Saldrán %1 PDF. Este se queda como está."
@@ -3195,7 +3742,20 @@ msgstr "Continue (%1)"
 msgid "Seguridad Social"
 msgstr "Social Security"
 
+#: app/qml/StampMenu.qml
+msgid "Sello"
+msgstr "Stamp"
+
+#: app/qml/StampMenu.qml
+msgid "Sello con palabras"
+msgstr "Stamp with words"
+
+#: app/qml/StampMenu.qml
+msgid "Sello «Recibido»"
+msgstr "“Received” stamp"
+
 #: app/qml/Main.qml
+#: app/qml/StampMenu.qml
 msgid "Sellos e iniciales"
 msgstr "Stamps and initials"
 
@@ -3215,6 +3775,10 @@ msgstr "If it takes more, photos lose sharpness until it fits."
 #: app/qml/Main.qml
 msgid "Siguiente"
 msgstr "Next"
+
+#: app/qml/CleanPanel.qml
+msgid "sin anotaciones"
+msgstr "without annotations"
 
 #: app/qml/Main.qml
 msgid "Sin cambiar: %1 (página %2). %3"
@@ -3292,6 +3856,10 @@ msgstr "Its author does not allow changes."
 msgid "Suave"
 msgstr "Light"
 
+#: app/qml/OutlinePanel.qml
+msgid "Subir"
+msgstr "Move up"
+
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
 msgid "Subrayado"
@@ -3318,6 +3886,10 @@ msgstr "Area"
 #: app/qml/TextEditor.qml
 msgid "Superíndice"
 msgstr "Superscript"
+
+#: app/qml/PagesPanel.qml
+msgid "Sustituirlas por las de otro PDF"
+msgstr "Replace with another PDF"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -3445,6 +4017,10 @@ msgstr "Type of picture"
 msgid "Tipo de letra"
 msgstr "Font"
 
+#: app/qml/FactsPanel.qml
+msgid "Tipos de letra"
+msgstr "Fonts"
+
 #: app/qml/Main.qml
 msgid "Toca cada esquina de la habitación. Al final, «Terminar»."
 msgstr "Touch each corner of the room. At the end, “Finish”."
@@ -3472,6 +4048,10 @@ msgstr "Touch what is covered to see it"
 #: app/qml/Main.qml
 msgid "Toca un párrafo para cambiarlo"
 msgstr "Touch a paragraph to change it"
+
+#: app/qml/Main.qml
+msgid "Toca una imagen, una línea o un recuadro"
+msgstr "Tap a picture, a line or a box"
 
 #: app/qml/Main.qml
 msgid "Toca una vez por cada opción de la pregunta."
@@ -3510,6 +4090,10 @@ msgstr "There are none yet. The first time you save after opening the document, 
 #: app/qml/PagesPanel.qml
 msgid "Todo el documento"
 msgstr "The whole document"
+
+#: app/qml/Main.qml
+msgid "Todo junto"
+msgstr "All together"
 
 #: app/qml/Main.qml
 msgid "Todos"
@@ -3560,6 +4144,10 @@ msgstr "Your PDF hasn’t changed."
 msgid "Tus documentos"
 msgstr "Your documents"
 
+#: app/qml/FactsPanel.qml
+msgid "Título"
+msgstr "Title"
+
 #: app/qml/ManyPanel.qml
 msgid "Tócalos en el orden en que los quieras."
 msgstr "Tap them in the order you want them."
@@ -3575,6 +4163,10 @@ msgstr "A bit spread out"
 #: app/qml/FieldPanel.qml
 msgid "Una casilla para cada letra (DNI, código postal…)"
 msgstr "A box for each letter (ID number, postcode…)"
+
+#: app/qml/CleanPanel.qml
+msgid "Una copia del PDF sin lo que has puesto encima: subrayados, notas, dibujos, textos y marcadores. Lo rellenado en un formulario se queda. Tu PDF no cambia."
+msgstr "A copy of the PDF without what you put on it: highlights, notes, drawings, texts and bookmarks. What was filled in on a form stays. Your PDF does not change."
 
 #: app/qml/ManyPanel.qml
 msgid "Una de sus letras no deja hacer un PDF/A."
@@ -3603,6 +4195,10 @@ msgstr "Join them into a single PDF"
 #: app/qml/ManyPanel.qml
 msgid "Uno de los archivos no se puede leer."
 msgstr "One of the files cannot be read."
+
+#: app/qml/StampMenu.qml
+msgid "URGENTE"
+msgstr "URGENT"
 
 #: app/qml/ColourPanel.qml
 msgid "Usar"
@@ -3673,6 +4269,10 @@ msgstr "See only this colour"
 msgid "Ver un documento de ejemplo"
 msgstr "See a sample document"
 
+#: app/qml/StampMenu.qml
+msgid "Verde"
+msgstr "Green"
+
 #: app/qml/Main.qml
 msgid "Versiones anteriores"
 msgstr "Previous versions"
@@ -3681,11 +4281,16 @@ msgstr "Previous versions"
 msgid "Versión de Papiro"
 msgstr "Papiro version"
 
+#: app/qml/FactsPanel.qml
+msgid "Versión de PDF"
+msgstr "PDF version"
+
 #: app/qml/FilesPanel.qml
 msgid "Vienen dentro de este PDF. Abre solo los de quien te fíes."
 msgstr "They come inside this PDF. Only open those from people you trust."
 
 #: app/qml/CropDialog.qml
+#: app/qml/FactsPanel.qml
 #: app/qml/Main.qml
 #: app/qml/ScanScreen.qml
 msgid "Volver"
@@ -3731,6 +4336,58 @@ msgstr "Another field already has that name. Choose a different one."
 #: app/qml/MyData.qml
 msgid "Yo"
 msgstr "Me"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (comprimido)"
+msgstr "{0} (compressed)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (con contraseña)"
+msgstr "{0} (with password)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (con marca)"
+msgstr "{0} (watermarked)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (con texto)"
+msgstr "{0} (with text)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (fijado)"
+msgstr "{0} (fixed)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (listo)"
+msgstr "{0} (ready)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (numerado)"
+msgstr "{0} (numbered)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (PDF-A)"
+msgstr "{0} (PDF-A)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (sin datos ocultos)"
+msgstr "{0} (no hidden data)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (sin hojas en blanco)"
+msgstr "{0} (no blank pages)"
+
+#: papiro/app/core/combine.py
+msgid "{0} - parte {1}.pdf"
+msgstr "{0} - part {1}.pdf"
+
+#: papiro/app/core/extract_images.py
+msgid "{0} - página {1} - imagen {2}"
+msgstr "{0} - page {1} - picture {2}"
+
+#: papiro/app/core/page_marks.py
+msgid "{página} de {total}"
+msgstr "{página} of {total}"
 
 #: app/qml/Main.qml
 msgid "«%1» está dañado y no se puede abrir"
@@ -3805,3 +4462,7 @@ msgstr "Contents"
 #: app/qml/Main.qml
 msgid "Óvalo"
 msgstr "Oval"
+
+#: papiro/app/core/export.py
+msgid "— Página {0} —"
+msgstr "— Page {0} —"

@@ -28,13 +28,50 @@ Drawer {
     readonly property var shown: written.items.filter(function (e) { return colour === "" || e.color === colour })
     readonly property int highlighted: written.items.filter(function (e) { return e.kind === "highlight" }).length
 
+    // «Cambiar el índice»: each section with what can be done with it.
+    property bool changing: false
+    property string chosen: ""          // the place of the one being changed
     onAboutToShow: {
-        if (sections === null) sections = app.reader.outline()
+        readSections()
+        if (current >= 0) outlineList.positionViewAtIndex(current, ListView.Center)
+        refresh()
+    }
+    onClosed: { changing = false; chosen = "" }
+    function readSections() {
+        if (sections === null) sections = changing ? app.reader.contents.sections() : app.reader.outline()
         var here = -1
         for (var i = 0; i < sections.length; i++) if (sections[i].page <= page) here = i
         current = here
-        if (here >= 0) outlineList.positionViewAtIndex(here, ListView.Center)
-        refresh()
+    }
+    function readAgain() {
+        var at = outlineList.contentY
+        sections = null
+        if (!opened) return
+        readSections()
+        outlineList.forceLayout()
+        outlineList.contentY = Math.max(outlineList.originY, Math.min(at, outlineList.originY + outlineList.contentHeight - outlineList.height))
+    }
+    function change(on) {
+        changing = on
+        chosen = ""
+        app.reader.log("Cambiar el índice: " + (on ? "sí" : "listo"))
+        readAgain()
+        places.restart()
+    }
+    // What a button of a section does. Here and not in the button, which goes
+    // with the change: the list is made again.
+    function act(what, s) {
+        var contents = app.reader.contents
+        if (what === "nombre") rename.askSection(s)
+        else if (what === "quitar") { if (contents.remove(s.place, s.title)) chosen = "" }
+        else if (what === "aqui") {
+            var at = app.placeNow()
+            if (contents.lead(s.place, s.title, at.page, at.top)) app.tell(qsTr("Lleva a la página %1").arg(at.page + 1))
+        } else step(s, what)
+    }
+    function step(section, way) {
+        var there = app.reader.contents.move(section.place, section.title, way)
+        if (there.length) chosen = there.join(".")
     }
     function refresh() {
         if (tabs.currentIndex === 1) marks = app.marks.bookmarks()
@@ -47,7 +84,10 @@ Drawer {
     }
     Connections {
         target: panel.app.marks
-        function onBookmarksChanged() { if (panel.opened && tabs.currentIndex === 1) panel.marks = panel.app.marks.bookmarks() }
+        function onBookmarksChanged() {
+            panel.readAgain()  // the sections too: they go with their pages
+            if (panel.opened && tabs.currentIndex === 1) panel.marks = panel.app.marks.bookmarks()
+        }
     }
     onOpened: places.restart()
     Timer {
@@ -60,6 +100,8 @@ Drawer {
             panel.app.report("tab-marcadores", tab1)
             panel.app.report("tab-anotaciones", tab2)
             panel.app.report("poner-marcador", addButton)
+            panel.app.report("cambiar-indice", changeButton)
+            panel.app.report("poner-apartado", addSection)
             panel.app.report("repasar", writtenList.headerItem.review)
             panel.app.report("compartir-resumen", writtenList.headerItem.summary)
             if (tabs.currentIndex === 1 && markList.count) panel.app.report("marcador-0", markList.itemAtIndex(0))
@@ -111,13 +153,13 @@ Drawer {
         anchors { top: tabs.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
         visible: tabs.currentIndex === 0
         Empty {
-            visible: panel.sections !== null && panel.sections.length === 0
+            visible: panel.sections !== null && panel.sections.length === 0 && !panel.changing
             text: qsTr("Este documento no tiene índice. Puedes ir a una página con «Página» o poner tus marcadores.")
         }
         ListView {
             id: outlineList
             objectName: "outlineList"
-            anchors.fill: parent
+            anchors { fill: parent; bottomMargin: outlineBar.height }
             clip: true
             model: panel.sections || []
             delegate: ItemDelegate {
@@ -125,20 +167,106 @@ Drawer {
                 required property int index
                 objectName: "apartado-" + index
                 property int page: modelData.page
+                id: sectionRow
+                readonly property bool picked: panel.changing && panel.chosen === modelData.place.join(".")
                 width: outlineList.width
                 height: Math.max(panel.app.touch, implicitHeight)
-                leftPadding: 20 + (modelData.level - 1) * 18
-                highlighted: index === panel.current
-                contentItem: Label {
-                    text: modelData.title
-                    font.pixelSize: modelData.level === 1 ? 17 : 16
-                    font.bold: modelData.level === 1
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
-                    verticalAlignment: Text.AlignVCenter
+                leftPadding: 20 + Math.min(6, modelData.level - 1) * 18
+                highlighted: panel.changing ? picked : index === panel.current
+                contentItem: Column {
+                    Label {
+                        width: parent.width
+                        topPadding: sectionRow.picked ? 6 : 0
+                        text: sectionRow.modelData.title
+                        font.pixelSize: sectionRow.modelData.level === 1 ? 17 : 16
+                        font.bold: sectionRow.modelData.level === 1
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                    }
+                    Label {
+                        visible: sectionRow.picked
+                        text: sectionRow.modelData.page < 0 ? qsTr("No lleva a ninguna página")
+                                                            : qsTr("Página %1").arg(sectionRow.modelData.page + 1)
+                        font.pixelSize: 13; color: panel.app.mutedColor
+                    }
+                    // What can be done with it, as big as the finger.
+                    Flow {
+                        visible: sectionRow.picked
+                        width: parent.width
+                        Repeater {
+                            model: !sectionRow.picked ? [] : [
+                                ["nombre", qsTr("Cambiar el nombre"), panel.app.icons.pen, true],
+                                ["aqui", qsTr("Que lleve a donde estoy"), panel.app.icons.aim, true],
+                                ["up", qsTr("Subir"), panel.app.icons.up, sectionRow.modelData.can.indexOf("up") >= 0],
+                                ["down", qsTr("Bajar"), panel.app.icons.down, sectionRow.modelData.can.indexOf("down") >= 0],
+                                ["out", qsTr("Sacarlo un nivel"), panel.app.icons.outward, sectionRow.modelData.can.indexOf("out") >= 0],
+                                ["in", qsTr("Meterlo en el de encima"), panel.app.icons.inward, sectionRow.modelData.can.indexOf("in") >= 0],
+                                ["quitar", qsTr("Quitar"), panel.app.icons.trash, true]]
+                            delegate: ToolButton {
+                                required property var modelData
+                                objectName: "apartado-" + modelData[0]
+                                width: Math.min(44, parent.width / 7); height: 48
+                                padding: 0
+                                enabled: modelData[3]
+                                opacity: enabled ? 1 : 0.3
+                                contentItem: Item {
+                                    LineIcon { anchors.centerIn: parent; scale: 0.9; path: modelData[2]; colour: panel.app.inkColor }
+                                }
+                                Accessible.name: modelData[1]
+                                onClicked: {
+                                    panel.act(modelData[0], sectionRow.modelData)
+                                }
+                            }
+                        }
+                    }
                 }
-                onClicked: { panel.close(); panel.app.goToPage(modelData.page) }
+                onClicked: {
+                    if (panel.changing) { panel.chosen = picked ? "" : modelData.place.join("."); return }
+                    panel.close()
+                    panel.app.goToPage(modelData.page)
+                }
+            }
+        }
+        Row {
+            id: outlineBar
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 8; rightMargin: 8 }
+            height: 56
+            component BarWord: Button {
+                flat: true; focusPolicy: Qt.NoFocus
+                height: 56
+                font.pixelSize: 15; font.capitalization: Font.MixedCase
+                Material.foreground: panel.app.accentColor
+                contentItem: Label {
+                    text: parent.text; font: parent.font; color: parent.enabled ? panel.app.accentColor : panel.app.mutedColor
+                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                    fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11
+                }
+            }
+            BarWord {
+                id: undoSection
+                objectName: "indice-deshacer"
+                visible: panel.changing
+                width: visible ? parent.width / 3 : 0
+                text: qsTr("Deshacer")
+                enabled: panel.app.marks.canUndo
+                onClicked: panel.app.marks.undo()
+            }
+            BarWord {
+                id: addSection
+                objectName: "poner-apartado"
+                visible: panel.changing || (panel.sections !== null && panel.sections.length === 0)
+                width: visible ? (panel.changing ? parent.width / 3 : parent.width) : 0
+                text: panel.changing ? qsTr("Añadir") : qsTr("Hacer un índice")
+                onClicked: { if (!panel.changing) panel.change(true); rename.askNew() }
+            }
+            BarWord {
+                id: changeButton
+                objectName: "cambiar-indice"
+                visible: !addSection.visible || panel.changing
+                width: visible ? (panel.changing ? parent.width / 3 : parent.width) : 0
+                text: panel.changing ? qsTr("Listo") : qsTr("Cambiar el índice")
+                onClicked: panel.change(!panel.changing)
             }
         }
     }
@@ -333,17 +461,28 @@ Drawer {
         id: rename
         objectName: "renameBookmark"
         property string name
-        function ask(bookmark) { name = bookmark.name; field.text = bookmark.title; open() }
+        property var section: null  // or a section of the outline: {} for a new one
+        function ask(bookmark) { section = null; name = bookmark.name; field.text = bookmark.title; open() }
+        function askSection(one) { section = one; field.text = one.title; open() }
+        function askNew() { section = {}; field.text = ""; open() }
         parent: Overlay.overlay
         modal: true
         x: (panel.app.width - width) / 2
         y: panel.app.statusBar + 56
         width: Math.min(panel.app.width - 32, 420)
-        title: qsTr("Nombre del marcador")
+        title: section === null ? qsTr("Nombre del marcador") : section.title === undefined
+               ? qsTr("Apartado nuevo, en la página %1").arg(panel.page + 1) : qsTr("Nombre del apartado")
         background: Rectangle { color: panel.app.barColor; radius: 16 }
         onOpened: { field.forceActiveFocus(); field.selectAll(); Qt.inputMethod.show() }
         onClosed: Qt.inputMethod.hide()
-        onAccepted: panel.app.marks.renameBookmark(name, field.text)
+        onAccepted: {
+            if (section === null) panel.app.marks.renameBookmark(name, field.text)
+            else if (section.title !== undefined) panel.app.reader.contents.rename(section.place, section.title, field.text)
+            else {
+                var at = panel.app.placeNow()
+                panel.app.reader.contents.add(at.page, at.top, field.text)
+            }
+        }
         TextField {
             id: field
             objectName: "bookmarkName"

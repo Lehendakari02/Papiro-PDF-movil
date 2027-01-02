@@ -54,7 +54,7 @@ said() {  # what the app and Android say, at the end or wherever this stops
   echo "=== registro ==="
   kill $logger 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
   log
-  grep -E "Trozo|Pasado a PDF|No se puede pasar|Varios:|Traduc|Idioma descargado|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
+  grep -E "Trozo|Pasado a PDF|No se puede pasar|Varios:|Traduc|Idioma descargado|Imprimir|imprim|impreso|Medida|Medir|Escala|Plano|Convert|Comparad|Cambio [0-9]|Campo puesto|Formulario, toque|Huecos:|Pellizco|Doble toque|Primera página|Buscar|Búsqueda|Resultado|Índice|Ir a la|Aspecto|Barras|Abierto|Abrir|Recibido|Papiro:|No se puede|Anotar|Dibujo|Seleccionado|Resaltado|Subrayado|Borrado|Elegido|Deshacer|Rehacer|Aviso|Recuperados|Guardado|No guardar|No se pudo|Vuelta a la|Copia guardada|Cambios apartados|Compartir|compartir|Guardar solo|Miniatura|Asa|Atrás|Color|Vuelta|Enlace|contraseña|Marcador|Repaso|repaso|Tus documentos|Quitado|Campo|Firma|Firmar|Firmado|Sello|Puesto|Iniciales|Arranque|Idioma|Mis datos|Rellenado|Reempla|Editar|Párrafos|Texto|Cambio de texto|Forma en|Herramienta|Comentario|Movido|Imagen|Páginas|Voz|Voces|Solo el texto|Cámara|Páginas escaneadas|No se pudo reconocer|Hoja vista|Escaneado|Tapar|Datos|Copia lista|Certificado|Firmas comprobadas|Versión:|instalar" /tmp/registro.txt
   echo "--- La app (proceso $(adb shell pidof "$package" | tr -d '\r'), sus mensajes y fallos ---"
   grep -v "extracting" /tmp/registro.txt \
     | grep -iE "python|qt|papiro|mupdf|fatal|crash|AndroidRuntime|DEBUG|linker|dlopen|ActivityManager.*(died|crash|Start proc)" \
@@ -169,6 +169,9 @@ press() {  # press NAME [SECONDS]: touch a button once its place is known
   taps $xy 1
   sleep "${2:-2}"
 }
+menu_end() {  # the document's menu, moved to its end
+  adb shell input swipe $cx $((height * 3 / 4)) $cx $((height / 4)) 200; sleep 2
+}
 taps $cx $cy 2
 desc="doble toque: vuelve al ancho de la página"; check wait_for "Doble toque: zoom 1.00" 20
 sleep 3
@@ -198,6 +201,11 @@ shot en-espanol
 for _ in 1 2; do adb shell input swipe $cx $((height * 3 / 10)) $cx $((height * 8 / 10)) 500; sleep 2; done
 sleep 1
 taps $cx $((height * 60 / 100)) 1
+# (Between two lines, the touch hides the bars: shown again, and a little lower.)
+if ! wait_for "Aviso: Página" 8; then
+  taps $((width * 5 / 100)) $cy 1; sleep 3
+  taps $cx $((height * 61 / 100)) 1
+fi
 desc="tocar un enlace lleva a su página"; check wait_for "Aviso: Página" 15
 sleep 2
 shot enlace
@@ -287,6 +295,38 @@ adb shell input keyevent 66
 desc="«art.14» lleva al artículo 14"; check wait_for "Ir a «article 14»: página" 20
 sleep 3
 shot articulo-14
+
+# On the oldest Android (PAPIRO_CORTA) it is enough to see that the app opens,
+# reads, searches and comes back from the background: the rest is the same code.
+if [ -n "${PAPIRO_CORTA:-}" ]; then
+  # And with the keyboard of the screen there, which the emulator keeps away.
+  adb shell settings put secure show_ime_with_hard_keyboard 1
+  closed=$(times "Búsqueda cerrada")
+  press buscar 5; shot teclado
+  adb shell input keyevent 4; sleep 3
+  shot sin-teclado
+  adb shell input keyevent 4
+  closed_again() { for _ in $(seq 1 10); do [ "$(times "Búsqueda cerrada")" -gt "$closed" ] && return 0; sleep 1; done; return 1; }
+  desc="un Atrás quita el teclado y el siguiente cierra la búsqueda"; check closed_again
+  adb shell settings put secure show_ime_with_hard_keyboard 0
+  press anotar 3; shot anotar
+  adb shell input keyevent 4; sleep 2
+  for _ in 1 2 3; do
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 4
+  done
+  panels=$(times "Sitio tab-indice")
+  press indice 3
+  # (The list itself is only written down the first time.)
+  opened_again() { for _ in $(seq 1 10); do [ "$(times "Sitio tab-indice")" -gt "$panels" ] && return 0; sleep 1; done; return 1; }
+  desc="al volver a la app, contesta"; check opened_again
+  shot vuelta
+  desc="y sigue abierta"; check still_open
+  trap - EXIT; said
+  echo "$fails comprobaciones fallan"
+  exit $((fails > 0))
+fi
+
 press indice 3
 press tab-marcadores 2
 press poner-marcador 3
@@ -792,7 +832,7 @@ desc="«Versiones anteriores» vuelve a la de antes"; check wait_for "Vuelta a l
 sleep 4
 shot version-vuelta
 press documento 3
-press menu-apartados 3
+menu_end; press menu-apartados 3
 shot apartados
 press apartado-0 3
 desc="y lo que no estaba guardado se puede recuperar"; check wait_for "Recuperados 1 cambios apartados" 15
@@ -825,7 +865,7 @@ shot compartido
 # itself after 30 s with no changes. (The PDF open now is the one shared
 # with Papiro, with nothing pending.) The menu closes touching outside it.
 press documento 3
-press menu-guardar-solo 4
+menu_end; press menu-guardar-solo 4
 desc="«Guardar solo» se enciende en el menú del documento"; check wait_for "Guardar solo: sí" 10
 shot guardar-solo
 taps $cx $((height * 6 / 100)) 1; sleep 2  # (the menu reaches almost to the top bar)
@@ -835,7 +875,7 @@ saved_soon() { for i in $(seq 1 45); do more_saved && return 0; sleep 1; done; r
 desc="y un cambio nuevo se guarda solo al rato"; check saved_soon
 shot guardado-solo
 press documento 3
-press menu-guardar-solo 3
+menu_end; press menu-guardar-solo 3
 desc="y se apaga"; check wait_for "Guardar solo: no" 10
 adb shell input keyevent 4; sleep 2
 desc="atrás cierra el menú del documento"; check wait_for "Menú del documento cerrado" 5
@@ -1057,12 +1097,63 @@ desc="la misma clave se pone encima"; check adb install -r /tmp/una.apk
 desc="otra clave, no"; check refused adb install -r /tmp/otra.apk
 
 # Reading fast: how long the pages take, and how much memory.
-adb shell am start -a android.intent.action.VIEW -d "file://$own/largo.pdf" -t application/pdf \
-  --grant-read-uri-permission -p "$package" > /dev/null
-sleep 8
+# (Put on anew, the app has nothing of before.) Two documents, for «Buscar en todos».
+reads=$(times "Abierto: largo.pdf")
+adb push "$here/../papiro/tests/ejemplos/boe.pdf" /data/local/tmp/ley.pdf > /dev/null
+adb shell chmod 644 /data/local/tmp/ley.pdf
+adb shell run-as "$package" mkdir -p files/entrada
+for pdf in ley largo; do
+  adb shell run-as "$package" cp "/data/local/tmp/$pdf.pdf" "files/entrada/$pdf.pdf"
+  adb shell am start -a android.intent.action.VIEW -d "file://$own/$pdf.pdf" -t application/pdf \
+    --grant-read-uri-permission -p "$package" > /dev/null
+  sleep 10
+done
+long_again() { [ "$(times "Abierto: largo.pdf")" -gt "$reads" ]; }
+desc="la de 520 páginas, abierta para medir"; check long_again
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe $((width / 2)) $((height * 3 / 4)) $((width / 2)) $((height / 4)) 120; sleep 0.4; done
 sleep 2
 memory="Memoria leyendo 520 páginas: $(adb shell dumpsys meminfo "$package" | grep -m1 -E "TOTAL( PSS)?:?" | grep -oE '[0-9]+' | head -1) KB"
+
+# The rest of the desktop program: hide what was put, pictures and lines,
+# the outline, a stamp with its number, a zone as a picture, and all the documents.
+press documento 3
+press menu-sellos 4
+shot sellos-propios
+press sello-recibido 4
+press firma-poner 4
+desc="«Recibido» se pone con su número"; check wait_for "Puesto recibido en la página" 15
+shot recibido
+press documento 3
+press menu-ocultar 4
+desc="«Ocultar anotaciones»"; check wait_for "Anotaciones: ocultas" 10
+shot ocultas
+press deshacer-aviso 3
+desc="y vuelven"; check wait_for "Anotaciones: a la vista" 10
+press documento 3
+press menu-imagenes 5
+shot imagenes-y-lineas
+press editar-listo 3
+press documento 3
+press menu-limpia 5
+shot copia-sin-anotaciones
+adb shell input keyevent KEYCODE_BACK; sleep 2
+press documento 3
+press menu-capturar 5
+shot capturar
+press captura-compartir 6
+desc="una zona sale como imagen"; check wait_for "Zona capturada: [1-9]" 20
+shot captura-compartida
+adb shell input keyevent KEYCODE_BACK; sleep 2
+press indice 4
+press cambiar-indice 3
+shot cambiar-indice
+adb shell input keyevent KEYCODE_BACK; sleep 2
+press abrir 4
+press buscar-todos 3
+write articulo
+desc="«Buscar en todos» mira todos los documentos"; check wait_for "Buscar en todos «articulo»: [0-9]* en [2-9]" 90
+sleep 2
+shot buscar-en-todos
 
 echo "=== tiempos ==="
 log; grep -E "Traducido:|Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo|Memoria" /tmp/registro.txt

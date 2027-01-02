@@ -89,6 +89,7 @@ DATA = Path(os.environ.get("PAPIRO_DATOS") or os.environ.get("ANDROID_PRIVATE")
             or Path.home() / ".papiro-movil")
 SEVERAL = DATA / "papiro-varios.txt"  # the same, of several sent at once
 INBOX = DATA / "papiro-abrir.txt"   # written by the Java side: path of a PDF received
+TONE = DATA / "papiro-tono.txt"     # written here: light or dark paper (android/recetas/actividad)
 ALIVE = DATA / "papiro-vivo.txt"    # written here, see still_here
 LEAVE = DATA / "papiro-salir.txt"   # written here: the Java side sends the app to the background
 DOCUMENTS = DATA / "documentos"     # copies of the PDF received or chosen
@@ -164,6 +165,7 @@ class PageImages(QQuickImageProvider):
         super().__init__(QQuickImageProvider.ImageType.Image)
         self.document = document
         self.lock = lock  # the screen draws in several threads; marks change the pages
+        self.clean = False  # «Ocultar anotaciones»
 
     def requestImage(self, image_id, size, requested_size):
         started = time.perf_counter()
@@ -175,6 +177,18 @@ class PageImages(QQuickImageProvider):
                 return QImage()
             return self._draw(started, kind, tone, number, width, piece, size)
 
+    def pixmap(self, page, matrix, clip=None):
+        # (Without the orange «SIGN» flags the engine puts over the places to sign.)
+        plain = contextlib.nullcontext()
+        if self.document.is_form_pdf:
+            from app.core.forms import without_sign_flags
+            plain = without_sign_flags(self.document, page)
+        with plain:
+            if self.clean:
+                from app.core.render_service import _clean_pixmap
+                return _clean_pixmap(page, matrix, clip)
+            return page.get_pixmap(matrix=matrix, clip=clip, alpha=False)
+
     def _draw(self, started, kind, tone, number, width, piece, size):
         page = self.document[int(number)]
         zoom = max(int(width), 1) / page.rect.width
@@ -184,16 +198,11 @@ class PageImages(QQuickImageProvider):
             r = page.rect
             clip = pymupdf.Rect(r.x0 + x0 * r.width, r.y0 + y0 * r.height,
                                 r.x0 + x1 * r.width, r.y0 + y1 * r.height)
-        # (Without the orange «SIGN» flags the engine puts over the places to sign.)
-        plain = contextlib.nullcontext()
-        if self.document.is_form_pdf:
-            from app.core.forms import without_sign_flags
-            plain = without_sign_flags(self.document, page)
-        with plain:
-            pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip, alpha=False)
+        pixmap = self.pixmap(page, pymupdf.Matrix(zoom, zoom), clip)
         image = QImage(pixmap.samples_mv, pixmap.width, pixmap.height,
                        pixmap.stride, QImage.Format.Format_RGB888).copy()
-        self._link_lines(int(number), page, image, zoom, clip)
+        if not self.clean:
+            self._link_lines(int(number), page, image, zoom, clip)
         image = tinted(image, tone)
         size.setWidth(image.width())
         size.setHeight(image.height())
@@ -263,6 +272,8 @@ class Reader(QObject):
         self._forms = Forms(self._marks, SIGNATURE, MY_DATA)
         self._edits = None
         self._pieces = None
+        self._things = None
+        self._contents = None
         self._comments = None
         self._links = None
         self._page_work = None
@@ -273,8 +284,15 @@ class Reader(QObject):
         self._sending = None
         self._tables = None
         self._designer = None
+        finding = getattr(opener, "finding", None)
+        self._start_search = finding[1] if finding and finding[0] == str(path) else ""
+        if finding:
+            opener.finding = None
         self._converting = None
         self._comparing = None
+        self._everywhere = None
+        self._cleaning = None
+        self._facts = None
         self._translating = None
         self._many = None
         self._attached = None
@@ -311,6 +329,14 @@ class Reader(QObject):
         return self._forms
 
     @Property(QObject, constant=True)
+    def stamps(self):
+        """The stamps of one's own (app/sellos.py)."""
+        if self._forms.stamps is None:
+            import sellos
+            self._forms.stamps = sellos.Stamps(self.settings, DATA / "sellos", self._photo_by_android)
+        return self._forms.stamps
+
+    @Property(QObject, constant=True)
     def edits(self):
         """«Editar texto» (app/editar.py), read only when it is used: the app opens sooner."""
         if self._edits is None:
@@ -326,6 +352,14 @@ class Reader(QObject):
             import piezas
             self._pieces = piezas.Pieces(self._marks)
         return self._pieces
+
+    @Property(QObject, constant=True)
+    def things(self):
+        """«Imágenes y líneas»: what the page itself draws (app/objetos.py)."""
+        if self._things is None:
+            import objetos
+            self._things = objetos.Things(self._marks)
+        return self._things
 
     @Property(QObject, constant=True)
     def comments(self):
@@ -390,6 +424,36 @@ class Reader(QObject):
             import convertir
             self._converting = convertir.Converting(self, DATA / "convertir")
         return self._converting
+
+    @Property(QObject, constant=True)
+    def cleaning(self):
+        """A copy without what was put on the pages (app/limpia.py)."""
+        if self._cleaning is None:
+            import limpia
+            self._cleaning = limpia.Cleaning(self, DATA / "limpia")
+        return self._cleaning
+
+    @Property(QObject, constant=True)
+    def facts(self):
+        """What the PDF says of itself, and a zone as a picture (app/ficha.py)."""
+        if self._facts is None:
+            import ficha
+            self._facts = ficha.Facts(self)
+        return self._facts
+
+    @Slot(bool)
+    def hideMarks(self, hidden):
+        """«Ocultar anotaciones»: the pages are drawn without them; they stay in the PDF."""
+        self.images.clean = self._marks.hidden = hidden
+        print(f"Anotaciones: {'ocultas' if hidden else 'a la vista'}", flush=True)
+
+    @Property(QObject, constant=True)
+    def everywhere(self):
+        """Looking in all the documents of the app (app/todos.py)."""
+        if self._everywhere is None:
+            import todos
+            self._everywhere = todos.Everywhere(self)
+        return self._everywhere
 
     @Property(QObject, constant=True)
     def comparing(self):
@@ -505,6 +569,11 @@ class Reader(QObject):
         photo takes a while); the answer comes with ``imagePut``."""
         threading.Thread(target=self._read_image, args=(url, page, fx, fy, what, wide, high), daemon=True).start()
 
+    @Slot(str)
+    def swapImage(self, url):
+        """A picture of the phone in the place of the one held (``things``)."""
+        threading.Thread(target=self._read_image, args=(url, -1, 0.0, 0.0, "", 0.0, 0.0), daemon=True).start()
+
     def _read_image(self, url, page, *how):
         import imagenes
         started, picture = time.perf_counter(), None
@@ -536,6 +605,10 @@ class Reader(QObject):
             made.unlink(missing_ok=True)
 
     def _put_image(self, picture, page, *how):
+        if page < 0:  # in the place of another
+            done = bool(picture) and self.things.swap(picture)
+            self.imagePut.emit(page, "cambiada" if done else "")
+            return
         name = self.pieces.putImage(page, picture, *how) if picture else ""
         self.imagePut.emit(page, name)
 
@@ -887,6 +960,22 @@ class Reader(QObject):
         if self.opener and path != self.path:
             QTimer.singleShot(0, lambda: self.opener.open(Path(path)))
 
+    @Slot(str, int, str)
+    def openFound(self, path, page, query):
+        """One of the documents where ``query`` was found, at that page and
+        with the same search in it."""
+        key = path.replace("/", "|")
+        self.settings.setValue("paginas/" + key, page)
+        self.settings.remove("sitio/" + key)
+        if self.opener:
+            self.opener.finding = (path, query)
+        self.openKept(path)
+
+    @Property(str, constant=True)
+    def startSearch(self):
+        """What was being looked for when this PDF was opened, or nothing."""
+        return self._start_search
+
     @Slot(str, result=bool)
     def forget(self, path):
         """Takes a PDF out of the app (never the one being read)."""
@@ -1045,10 +1134,18 @@ class Reader(QObject):
     def outline(self):
         """The document's own sections: [{"level", "title", "page"}], page from
         0 (the person's bookmarks are apart: ``marks.bookmarks``)."""
-        entries = [{"level": e.level, "title": e.title, "page": e.page}
+        entries = [{"level": e.level, "title": e.title, "page": e.page, "place": list(e.place), "can": []}
                    for e in read_outline(self.document) if e.page >= 0 and not e.group and not e.bookmark]
         print(f"Índice: {len(entries)} apartados", flush=True)
         return entries
+
+    @Property(QObject, constant=True)
+    def contents(self):
+        """«Cambiar el índice» (app/apartados.py)."""
+        if self._contents is None:
+            import apartados
+            self._contents = apartados.Contents(self._marks)
+        return self._contents
 
     @Slot(str, bool, bool, result=int)
     def search(self, query, whole_word=False, exact=False):
@@ -1085,6 +1182,10 @@ class Reader(QObject):
             self._converting.close()
         if self._comparing is not None:
             self._comparing.close()
+        if self._everywhere is not None:
+            self._everywhere.close()
+        if self._cleaning is not None:
+            self._cleaning.close()
         if self._translating is not None:
             self._translating.close()
         if self._many is not None:
@@ -1235,6 +1336,8 @@ def dark_system_bars(tone):
     would be dark on the dark bar."""
     QGuiApplication.styleHints().setColorScheme(
         Qt.ColorScheme.Dark if tone == "noche" else Qt.ColorScheme.Light)
+    if os.environ.get("ANDROID_PRIVATE"):  # Android 10, where Qt cannot: the Java side
+        TONE.write_text("oscuro" if tone == "noche" else "claro", encoding="utf-8")
 
 
 class Opener(QObject):
@@ -1250,6 +1353,7 @@ class Opener(QObject):
         self.asking = None    # the PDF waiting for its password
         self.failed = None    # (name, why) of one that could not be opened with no screen yet
         self.passwords = {}   # path -> password, only while the app is open
+        self.finding = None   # (path, words) to look for in the PDF about to open
         self.turning, self.turned = "", 0  # what is being made a PDF, and how many so far
         self.say_turning = QTimer(self, interval=4000)  # said again while it lasts
         self.say_turning.timeout.connect(self._say_turning)

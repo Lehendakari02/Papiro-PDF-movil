@@ -78,4 +78,14 @@ for old, new in changes.items():
         sys.exit(f"pyside6-android-deploy changed: {old!r} not found in {tool}")
     text = text.replace(old, new, 1)
 tool.write_text(text, encoding="utf-8")
+
+# Android 10 at least. The tool says 9 (API 28), but its own libshiboken6.so
+# does not load there ("unknown reloc type": threads' variables as Android
+# knows them since API 29), and the app closed as soon as it was opened.
+levels = tool.with_name("android_utilities.py")
+text = levels.read_text(encoding="utf-8")
+old = 'MIN_ANDROID_API_LEVEL = "28"'
+if old not in text:
+    sys.exit(f"pyside6-android-deploy changed: {old!r} not found in {levels}")
+levels.write_text(text.replace(old, 'MIN_ANDROID_API_LEVEL = "29"', 1), encoding="utf-8")
 print(f"Ajustado {tool}")

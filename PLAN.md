@@ -76,6 +76,15 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
     cambia (PR 27). No hace falta la app de Office. Varios compartidos de golpe van a «Varios a la vez».
 13. **Repaso entero de optimización para móviles**, lo último antes de publicar (Julen, 29/12/2026): arranque, memoria, batería,
     tamaño del `.apk` y fluidez, con medidas de antes y después. El del ordenador se hizo para PC y no basta.
+    ✅ (PR 27 y 28): las cifras, abajo. En reposo, con un PDF abierto, la app gasta un 0,25 % de un procesador (medido en el ordenador).
+
+14. **Repaso función a función con la 1.4.0** (1-ene-2027: faltaban unas cuantas que no se habían apuntado) ✅ (PR 28): imágenes, líneas y recuadros
+    del PDF (coger, mover, estirar, recortar, girar, cambiar, color y grosor); cambiar el índice; sustituir páginas e intercalar caras y
+    dorsos; buscar en todos los documentos; ocultar anotaciones y copia sin ellas; propiedades; sellos propios (palabras o foto) y
+    «Recibido» con número; capturar una zona.
+
+**No está:** leer en voz alta con la pantalla apagada, DNIe por NFC, enlazar a otro documento, dos documentos o dos páginas a la vez (en
+un móvil no caben) y corrector ortográfico (lo pone el teclado).
 
 **Cambia o se propone otra cosa:**
 - Dos documentos a la vez: en un móvil no caben; se propone pasar de uno a otro con un toque, y lado a lado en tabletas.
@@ -95,7 +104,7 @@ Con `papiro/tests/ejemplos/`, en un Android modesto (de varios años). Hasta ten
 | Pasar a una página aún no dibujada | 0,2 s | la mitad, menos de 0,01 s; 9 de cada 10, menos de 0,07; la peor, 0,19-0,48 |
 | Pasar a una página escaneada | 0,4 s | sin medir |
 | Desplazarse y ampliar | sin tirones | trozo ampliado: la mitad, 0,05 s; el peor, 0,36 |
-| Memoria leyendo 520 páginas | menos de 300 MB | 221 MB |
+| Memoria leyendo 520 páginas | menos de 300 MB | 246 MB (los 221 de antes eran con otro PDF más corto) |
 
 Hecho en el repaso de velocidad (30-dic-2026, medido en el ordenador; el emulador lo repite en cada PR, «tiempos»):
 - Abrir otro PDF con la app abierta: la pantalla tarda 0,034 s en vez de 0,106. Todos los PDF comparten el motor de la pantalla (`Shown`).

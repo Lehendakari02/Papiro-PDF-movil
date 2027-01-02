@@ -30,6 +30,7 @@ import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program imp
 from app.core import my_signature
 from app.core.combine import safe_name
 from app.core.forms import sign_places
+from app.core.i18n import tr
 from app.core.saving import write_copy
 from app.core.signing_base import (
     BOX_SIZE,
@@ -446,7 +447,9 @@ class Certified(QObject):
             base = self._base()
             try:
                 self.documents.mkdir(parents=True, exist_ok=True)
-                target = _free_name(self.documents, safe_name(name.removesuffix("-firmado") + "-firmado") + ".pdf")
+                signed = tr("-firmado")  # (also the desktop program's)
+                bare = name.removesuffix("-firmado").removesuffix(signed)
+                target = _free_name(self.documents, safe_name(bare + signed) + ".pdf")
                 _signing().sign_pdf(base, target, signer, visible, server, password, close)
             finally:
                 base.unlink(missing_ok=True)

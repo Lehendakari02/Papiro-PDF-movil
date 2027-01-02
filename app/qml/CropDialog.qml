@@ -1,13 +1,17 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
+import QtQuick.Dialogs
 
 // Cut the pages by hand: the first of those chosen, whole, with a frame whose
 // sides and corners go with the finger. The same is cut on all of them.
 Popup {
     id: panel
-    required property var app
-    required property var work
+    required property var app       // the main window
+    property var work: null
+    // «Capturar una zona»: the same frame, but what is inside becomes a picture.
+    property bool capturing: false
+    signal told(string what)
     objectName: "cropDialog"
     parent: Overlay.overlay
     modal: true
@@ -22,19 +26,33 @@ Popup {
     property real cutRight: 0
     property real cutBottom: 0
     readonly property bool cut: cutLeft + cutTop + cutRight + cutBottom > 0.002
-    readonly property real least: 0.15  // of the page: what stays, at least
+    readonly property real least: capturing ? 0.04 : 0.15  // of the page: what stays, at least
     function begin(chosen) {
         pages = chosen
         cutLeft = cutTop = cutRight = cutBottom = 0
         open()
     }
     function goBack() { close() }
+    function capture(url) {
+        var done = app.reader.facts.capture(pages[0], cutLeft, cutTop, cutRight, cutBottom, url)
+        if (done) close()
+        told(!done ? qsTr("No se ha podido hacer la imagen") : url !== "" ? qsTr("Imagen guardada") : "")
+    }
+    FileDialog {
+        id: where
+        title: qsTr("Guardar la imagen")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "png"
+        nameFilters: [qsTr("Imagen (*.png)")]
+        selectedFile: panel.app.reader.name + " - " + (panel.pages[0] + 1) + ".png"
+        onAccepted: panel.capture(selectedFile.toString())
+    }
     onOpened: placeCrop.restart()
     Timer {
         id: placeCrop
         interval: 400
         onTriggered: {
-            panel.app.report("recorte-listo", doneButton)
+            panel.app.report(panel.capturing ? "captura-compartir" : "recorte-listo", panel.capturing ? lendButton : doneButton)
             panel.app.report("recorte-esquina-0", corners.itemAt(0))
             panel.app.report("recorte-esquina-3", corners.itemAt(3))
         }
@@ -55,15 +73,39 @@ Popup {
                 Accessible.name: qsTr("Volver")
             }
             Label {
-                anchors { left: closeButton.right; right: doneButton.left; verticalCenter: closeButton.verticalCenter }
-                text: panel.pages.length > 1 ? qsTr("Recortar %1 páginas").arg(panel.pages.length) : qsTr("Recortar")
+                anchors { left: closeButton.right; right: panel.capturing ? keepButton.left : doneButton.left; verticalCenter: closeButton.verticalCenter }
+                text: panel.capturing ? qsTr("Capturar") : panel.pages.length > 1 ? qsTr("Recortar %1 páginas").arg(panel.pages.length) : qsTr("Recortar")
                 fontSizeMode: Text.HorizontalFit; minimumPixelSize: 13
                 elide: Text.ElideRight
                 font.pixelSize: 18
                 color: panel.app.inkColor
             }
+            component Do: Button {
+                height: 48
+                flat: true; focusPolicy: Qt.NoFocus
+                leftPadding: 8; rightPadding: 8
+                Material.foreground: panel.app.accentColor
+                font.capitalization: Font.MixedCase; font.pixelSize: 16
+            }
+            Do {
+                id: keepButton
+                objectName: "captura-guardar"
+                visible: panel.capturing
+                anchors { right: lendButton.left; verticalCenter: closeButton.verticalCenter }
+                text: qsTr("Guardar…")
+                onClicked: where.open()
+            }
+            Do {
+                id: lendButton
+                objectName: "captura-compartir"
+                visible: panel.capturing
+                anchors { right: parent.right; rightMargin: 4 + panel.app.safeRight; verticalCenter: closeButton.verticalCenter }
+                text: qsTr("Compartir")
+                onClicked: panel.capture("")
+            }
             Button {
                 id: doneButton
+                visible: !panel.capturing
                 objectName: "recorte-listo"
                 anchors { right: parent.right; rightMargin: 12 + panel.app.safeRight; verticalCenter: closeButton.verticalCenter }
                 height: 48

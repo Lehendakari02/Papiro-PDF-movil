@@ -51,7 +51,7 @@ Item {
 
     // As it was, taken along: what has no lines of its own (a picture, a text).
     Image {
-        visible: frame.held && frame.now.lines.length === 0
+        visible: frame.held && frame.now.lines.length === 0 && !frame.piece.cropping
         x: frame.now ? frame.now.box[0] * frame.width : 0; y: frame.now ? frame.now.box[1] * frame.height : 0
         width: frame.now ? (frame.now.box[2] - frame.now.box[0]) * frame.width : 1
         height: frame.now ? (frame.now.box[3] - frame.now.box[1]) * frame.height : 1
