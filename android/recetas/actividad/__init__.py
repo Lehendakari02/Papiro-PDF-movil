@@ -177,6 +177,45 @@ RECEIVE = r'''
         });
     }
 
+    // Before Android 11 nobody tells Qt that Back put the keyboard away: it
+    // went on believing it there, and took the next Back to put it away again,
+    // so one did nothing. Qt is told here, with its own method.
+    private boolean papiroKeyboard;
+    private void papiroWatchKeyboard() {
+        if (android.os.Build.VERSION.SDK_INT >= 30) return;
+        final android.view.View view = getWindow().getDecorView();
+        view.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+            public void onGlobalLayout() {
+                android.view.WindowInsets insets = view.getRootWindowInsets();
+                if (insets == null) return;
+                boolean there = insets.getSystemWindowInsetBottom() - insets.getStableInsetBottom()
+                    > 80 * getResources().getDisplayMetrics().density;
+                if (papiroKeyboard && !there) papiroKeyboardGone();
+                papiroKeyboard = there;
+            }
+        });
+    }
+
+    private void papiroKeyboardGone() {
+        try {
+            Object from = this;
+            for (String name : new String[] {"m_delegate", "m_inputDelegate"}) {
+                java.lang.reflect.Field field = null;
+                for (Class<?> kind = from.getClass(); kind != null && field == null; kind = kind.getSuperclass()) {
+                    try { field = kind.getDeclaredField(name); } catch (NoSuchFieldException e) { }
+                }
+                field.setAccessible(true);
+                from = field.get(from);
+            }
+            java.lang.reflect.Method tell = from.getClass().getDeclaredMethod("setKeyboardVisibility", boolean.class, long.class);
+            tell.setAccessible(true);
+            tell.invoke(from, false, System.nanoTime());
+            Log.i(TAG, "Papiro: el teclado ya no está");
+        } catch (Exception e) {
+            Log.w(TAG, "Papiro: Qt no sabe que el teclado ya no está", e);
+        }
+    }
+
     // Coming back to the app, Qt asks Android for a new surface to draw on and
     // waits. If Android gives it before Qt has written down that it asked
     // (QAndroidPlatformWindow::setSurface, m_androidSurfaceCreated), Qt lets it
@@ -544,8 +583,10 @@ RECEIVE = r'''
         if (android.os.Build.VERSION.SDK_INT >= 30) return;
         runOnUiThread(new Runnable() {
             public void run() {
-                android.view.View view = getWindow().getDecorView();
-                int flags = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                // In the view inside: Android adds up what they all ask for,
+                // and in the one of the window Qt puts its own over it.
+                android.view.View view = findViewById(android.R.id.content);
+                int flags = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
                 int now = view.getSystemUiVisibility();
                 view.setSystemUiVisibility(paper ? now | flags : now & ~flags);
             }
@@ -886,7 +927,7 @@ class ActivityRecipe(PythonRecipe):
         text, found = DOUBLE_BACK.subn(lambda match: RECEIVE, text)  # as it is: a plain string would turn its \\n into new lines
         if found != 1:
             raise RuntimeError(f"PythonActivity.java changed: no «Click again» in {activity}")
-        text = replace_once(text, AFTER_CREATE, AFTER_CREATE + "        papiroReceive(getIntent());\n        papiroWatchLeave();\n        papiroNoGrey();\n",
+        text = replace_once(text, AFTER_CREATE, AFTER_CREATE + "        papiroReceive(getIntent());\n        papiroWatchLeave();\n        papiroNoGrey();\n        papiroWatchKeyboard();\n",
                             "super.onCreate")
         text = replace_once(text, NEW_INTENT,
                             NEW_INTENT + "        setIntent(intent);\n        papiroReceive(intent);\n",

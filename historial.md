@@ -115,3 +115,4 @@ Una línea por PR.
 - PR 28 (2-ene-2027): se prueba también en el Android más antiguo que admite, que pasa a ser el 10: en el 9 las piezas de Qt para Python no cargan y la app se cerraba al abrirla. El README empieza por qué hace la app y cómo se instala.
 - PR 28: también, lo que faltaba del programa de ordenador: «Imágenes y líneas», cambiar el índice, sustituir páginas, intercalar caras y dorsos, buscar en
   todos los documentos, ocultar las anotaciones y una copia sin ellas, propiedades, sellos propios, «Recibido» con número y capturar una zona. Con el móvil tumbado, la tarjeta de lo elegido ya no tapa sus esquinas.
+  Del Android 10 salieron tres fallos, arreglados: la firma con certificado no cargaba, «Atrás» no hacía nada la primera vez tras quitar el teclado y el reloj no se veía.
