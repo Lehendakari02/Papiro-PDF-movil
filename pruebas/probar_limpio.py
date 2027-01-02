@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pymupdf
 from pantalla import DATA, LOG, ROOT, Screen, check, finish, wait
+from PySide6.QtCore import QPointF
 from PySide6.QtGui import QColor, QImage, QPainter
 
 s = Screen(sys.argv[1] if len(sys.argv) > 1 else ROOT / "pruebas" / "capturas")
@@ -29,6 +30,15 @@ def drawn():
     return sum(1 for y in range(0, image.height(), 3) for x in range(0, image.width(), 3)
                if (c := image.pixelColor(x, y)).red() > 200 and c.green() > 180 and c.blue() < 170)
 
+
+# ---- The menu says when it goes on below. ----
+s.tap("documento", 0.8)
+last = s.item("menu-guardar-solo")
+hidden = last.mapToScene(QPointF(0, last.height())).y() > s.window.height()
+check(s.seen("menu-sigue") or not hidden, "el menú dice si sigue por debajo")
+s.shot("l0-menu")
+s.back()
+wait(0.6)
 
 # ---- Hidden, and back. ----
 s.bring(0, 0.5, 0.2)

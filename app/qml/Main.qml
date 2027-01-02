@@ -4752,7 +4752,7 @@ ApplicationWindow {
             id: docMenuPanel
             objectName: "docMenu"
             readonly property int columns: width > 560 ? 3 : 2
-            // Two by two, in groups: all of it is seen at once, without scrolling.
+            // Two by two, in groups: nearly all of it is seen at once.
             component MenuEntry: ItemDelegate {
                 id: entry
                 width: (docMenuPanel.width - 2 * docMenuPanel.padding) / docMenuPanel.columns
@@ -5042,6 +5042,23 @@ ApplicationWindow {
                         text: qsTr("Cambios que no guardaste (%1)").arg(window.asideList.length)
                         onClicked: { docMenuPanel.close(); asideDialog.open() }
                     }
+                }
+                // There is more below.
+                Item {
+                    objectName: "menu-sigue"
+                    parent: docRoll  // over what scrolls
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 44
+                    visible: !docRoll.atYEnd && docRoll.contentHeight > docRoll.height + 4
+                    Rectangle {
+                        anchors.fill: parent
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: Qt.rgba(window.barColor.r, window.barColor.g, window.barColor.b, 0) }
+                            GradientStop { position: 0.75; color: window.barColor }
+                        }
+                    }
+                    Icon { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } path: window.icons.down }
+                    Accessible.ignored: true
                 }
             }
         }

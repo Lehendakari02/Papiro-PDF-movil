@@ -169,6 +169,9 @@ press() {  # press NAME [SECONDS]: touch a button once its place is known
   taps $xy 1
   sleep "${2:-2}"
 }
+menu_end() {  # the document's menu, moved to its end
+  adb shell input swipe $cx $((height * 3 / 4)) $cx $((height / 4)) 200; sleep 2
+}
 taps $cx $cy 2
 desc="doble toque: vuelve al ancho de la página"; check wait_for "Doble toque: zoom 1.00" 20
 sleep 3
@@ -829,7 +832,7 @@ desc="«Versiones anteriores» vuelve a la de antes"; check wait_for "Vuelta a l
 sleep 4
 shot version-vuelta
 press documento 3
-press menu-apartados 3
+menu_end; press menu-apartados 3
 shot apartados
 press apartado-0 3
 desc="y lo que no estaba guardado se puede recuperar"; check wait_for "Recuperados 1 cambios apartados" 15
@@ -862,7 +865,7 @@ shot compartido
 # itself after 30 s with no changes. (The PDF open now is the one shared
 # with Papiro, with nothing pending.) The menu closes touching outside it.
 press documento 3
-press menu-guardar-solo 4
+menu_end; press menu-guardar-solo 4
 desc="«Guardar solo» se enciende en el menú del documento"; check wait_for "Guardar solo: sí" 10
 shot guardar-solo
 taps $cx $((height * 6 / 100)) 1; sleep 2  # (the menu reaches almost to the top bar)
@@ -872,7 +875,7 @@ saved_soon() { for i in $(seq 1 45); do more_saved && return 0; sleep 1; done; r
 desc="y un cambio nuevo se guarda solo al rato"; check saved_soon
 shot guardado-solo
 press documento 3
-press menu-guardar-solo 3
+menu_end; press menu-guardar-solo 3
 desc="y se apaga"; check wait_for "Guardar solo: no" 10
 adb shell input keyevent 4; sleep 2
 desc="atrás cierra el menú del documento"; check wait_for "Menú del documento cerrado" 5
@@ -1094,9 +1097,19 @@ desc="la misma clave se pone encima"; check adb install -r /tmp/una.apk
 desc="otra clave, no"; check refused adb install -r /tmp/otra.apk
 
 # Reading fast: how long the pages take, and how much memory.
-adb shell am start -a android.intent.action.VIEW -d "file://$own/largo.pdf" -t application/pdf \
-  --grant-read-uri-permission -p "$package" > /dev/null
-sleep 8
+# (Put on anew, the app has nothing of before.) Two documents, for «Buscar en todos».
+reads=$(times "Abierto: largo.pdf")
+adb push "$here/../papiro/tests/ejemplos/boe.pdf" /data/local/tmp/ley.pdf > /dev/null
+adb shell chmod 644 /data/local/tmp/ley.pdf
+adb shell run-as "$package" mkdir -p files/entrada
+for pdf in ley largo; do
+  adb shell run-as "$package" cp "/data/local/tmp/$pdf.pdf" "files/entrada/$pdf.pdf"
+  adb shell am start -a android.intent.action.VIEW -d "file://$own/$pdf.pdf" -t application/pdf \
+    --grant-read-uri-permission -p "$package" > /dev/null
+  sleep 10
+done
+long_again() { [ "$(times "Abierto: largo.pdf")" -gt "$reads" ]; }
+desc="la de 520 páginas, abierta para medir"; check long_again
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe $((width / 2)) $((height * 3 / 4)) $((width / 2)) $((height / 4)) 120; sleep 0.4; done
 sleep 2
 memory="Memoria leyendo 520 páginas: $(adb shell dumpsys meminfo "$package" | grep -m1 -E "TOTAL( PSS)?:?" | grep -oE '[0-9]+' | head -1) KB"
