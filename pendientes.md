@@ -1,8 +1,8 @@
 # Pendientes
 
 - Reparto (Julen, 29-dic; `PLAN.md`, «Cómo se reparte»): la clave está hecha (2-ene; está en Bitwarden y en los secretos del
-  repositorio, y su huella, que es pública, en `android/huella-clave.txt`). Falta un ensayo con una Release marcada como «pre-release»
-  (la app no avisa de esas) antes de la 1.0.0.
+  repositorio, y su huella, que es pública, en `android/huella-clave.txt`). El ensayo, la «pre-release» 0.9.0 (la app no avisa
+  de esas), está publicado; falta que Julen lo pruebe en su móvil antes de la 1.0.0.
 - Arranque (emulador, 1-ene): 7,7-9,8 s la primera vez y 3,3 s las siguientes. Falta medirlo en un móvil de verdad
   (el emulador dice por pasos en qué se va: «Pasos del arranque»).
 - Seguir adelgazando: las fuentes de reserva de MuPDF (chino, japonés, coreano…) son buena parte de `libmupdf.so` (32 MB). Quitarlas

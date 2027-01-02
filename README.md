@@ -175,7 +175,8 @@ Hecho lo del programa de ordenador que tiene sentido en un móvil (lo que no est
   `bash pruebas/todas.sh [carpeta]` las pasa todas en los cuatro tamaños, varias a la vez.
   `PAPIRO_PRUEBA_TAMANO=915x412` prueba otro tamaño de pantalla (GitHub la pasa también en 360x640, 915x412 y 800x1280).
 - **Publicar una versión**: poner el número en `app/version.py` y crear en GitHub una Release con la etiqueta `v` + ese número. El mismo
-  flujo hace los `.apk` (ya no de prueba), los firma con `android/firmar_apk.sh` y los añade a la Release con su `SHA256SUMS.txt`. La clave
+  flujo hace los `.apk` (ya no de prueba), los firma con `android/firmar_apk.sh`, comprueba en el emulador que el firmado se instala y se
+  abre (`android/probar_publicada.sh`) y los añade a la Release con su `SHA256SUMS.txt`. La clave
   sale de dos secretos del repositorio, `PAPIRO_ANDROID_CLAVE` (el archivo `.p12` en base64) y `PAPIRO_ANDROID_PALABRA` (su contraseña);
   con una clave que no tenga la huella de `android/huella-clave.txt` no firma nada. En cada PR se prueba con claves inventadas.
 - `.github/workflows/motor-android.yml`, en cada PR:
