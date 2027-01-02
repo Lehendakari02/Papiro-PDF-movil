@@ -82,6 +82,7 @@ class Annotations(QObject):
         # is written down the moment it is made, so closing the app by force,
         # or Android closing it, loses nothing. None: not kept (tests).
         self.journal = journal
+        self.hidden = False  # «Ocultar anotaciones»: nothing of them to touch
         self._texts = {}
         self._done = []    # orders carried out, the last one last
         self._undone = []  # orders undone, ready to be done again
@@ -341,7 +342,7 @@ class Annotations(QObject):
     @Slot(int, float, float, result="QVariant")
     def markAt(self, page, fx, fy):
         """What is marked or drawn under a finger: {"kind", "name", "rects"}, or None."""
-        if not 0 <= page < self.document.page_count:
+        if self.hidden or not 0 <= page < self.document.page_count:
             return None
         x, y = self._point(page, fx, fy)
         with self.lock:

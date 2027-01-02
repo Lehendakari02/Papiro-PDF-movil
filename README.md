@@ -8,7 +8,8 @@ nube: los PDF no salen del móvil. Software libre (AGPL-3.0).
 
 - **Leer y estudiar**: subrayar, notas, dibujar, buscar sin tildes, índice, marcadores, modo repaso, de noche, en voz alta.
 - **Rellenar y firmar**: formularios, «Mis datos», firma con el dedo y con certificado digital.
-- **Editar**: cambiar el texto, mover, girar y borrar páginas, tapar datos, numerar, márgenes.
+- **Editar**: cambiar el texto, las imágenes y las líneas; mover, girar, sustituir y borrar páginas; tapar datos, numerar, márgenes, índice.
+- **Encontrar**: sin tildes, en el documento o en todos los que guarda la app a la vez.
 - **Escanear y reconocer texto** con la cámara, traducir, comparar, medir, pasar a Word, Excel o imágenes, y varios archivos a la vez.
 
 Lo que se guarda es PDF normal: se abre igual en el ordenador y en cualquier otro lector.
@@ -26,7 +27,7 @@ Cuando salga otra versión, la propia app avisa y se instala encima, sin perder 
 
 ## Estado
 
-Todas las funciones, hechas; falta publicar la 1.0.0 (ver `PLAN.md` y `pendientes.md`).
+Hecho lo del programa de ordenador que tiene sentido en un móvil (lo que no está, en `PLAN.md`); falta publicar la 1.0.0 (ver `PLAN.md` y `pendientes.md`).
 
 ## Cómo funciona
 
@@ -72,6 +73,11 @@ Todas las funciones, hechas; falta publicar la 1.0.0 (ver `PLAN.md` y `pendiente
   - **Abrir lo que no es un PDF** (`app/otros.py` y `Opener.receive` en `app/main.py`, con `other_formats.py` del ordenador): Word, Excel,
     PowerPoint, libros, texto y fotos (HEIC, por Android) se pasan a PDF en un hilo aparte y salen en «Tus documentos». Qué es lo dice
     el contenido, no el nombre. El mismo archivo abierto otra vez da el mismo PDF, con lo guardado en él.
+  - **Buscar en todos** (`app/todos.py` y `Everywhere.qml`), encima de la lista: las mismas palabras en todos los PDF que guarda la app, en un
+    hilo que cede el paso a la pantalla en cada página. Un toque abre el documento en esa página y con la misma búsqueda.
+  - **Imágenes y líneas** (`app/objetos.py`, con `page_images.py` y `page_shapes.py`), **Cambiar el índice** (`app/apartados.py`, con
+    `outline_orders.py`), **Copia sin anotaciones** (`app/limpia.py`), **Propiedades** y **Capturar una zona** (`app/ficha.py`) y los
+    **sellos propios** (`app/sellos.py`, con `stamps.py`).
   - **Varios a la vez** (`app/varios.py` y `ManyPanel.qml`, con `many_files.py` y `combine.py` del ordenador), en «Tus documentos»:
     se eligen por orden, de la app o del móvil (también Word, Excel o fotos), se marca qué hacer y se hace todo seguido sobre copias.
     Lo que sale se deja en Papiro, se comparte (varios archivos de una vez) o se guarda; al cerrar no queda nada más.
@@ -165,7 +171,7 @@ Todas las funciones, hechas; falta publicar la 1.0.0 (ver `PLAN.md` y `pendiente
   doble toque) y la barra de abajo (buscar, índice, página, aspecto), y guarda capturas. `QT_QPA_PLATFORM=offscreen python pruebas/probar_gestos.py [carpeta]`.
   `pruebas/probar_lector.py`: lo demás del lector (contraseña, girar, enlaces, buscar, colores, atrás), con las
   piezas comunes de `pruebas/pantalla.py`. `probar_estudiar.py`, `probar_rellenar.py`, `probar_editar.py`,
-  `probar_mover.py`, `probar_formas.py`, `probar_paginas.py`, `probar_leer.py` (con una voz fingida), `probar_escanear.py` (con una cámara fingida), `probar_reconocer.py`, `probar_tapar.py`, `probar_enviar.py`, `probar_formularios.py`, `probar_crear.py`, `probar_convertir.py`, `probar_comparar.py`, `probar_medir.py`, `probar_imprimir.py`, `probar_certificado.py`, `probar_version.py` (con un GitHub fingido), `probar_comentarios.py`, `probar_textos.py`, `probar_reemplazar.py` (con `parrafos.py`) y `probar_idiomas.py`: lo suyo.
+  `probar_mover.py`, `probar_formas.py`, `probar_paginas.py`, `probar_leer.py` (con una voz fingida), `probar_escanear.py` (con una cámara fingida), `probar_reconocer.py`, `probar_tapar.py`, `probar_enviar.py`, `probar_formularios.py`, `probar_crear.py`, `probar_convertir.py`, `probar_comparar.py`, `probar_medir.py`, `probar_imprimir.py`, `probar_certificado.py`, `probar_version.py` (con un GitHub fingido), `probar_comentarios.py`, `probar_textos.py`, `probar_reemplazar.py` (con `parrafos.py`) `probar_objetos.py`, `probar_indice.py`, `probar_todos.py`, `probar_limpio.py` y `probar_idiomas.py`: lo suyo.
   `bash pruebas/todas.sh [carpeta]` las pasa todas en los cuatro tamaños, varias a la vez.
   `PAPIRO_PRUEBA_TAMANO=915x412` prueba otro tamaño de pantalla (GitHub la pasa también en 360x640, 915x412 y 800x1280).
 - **Publicar una versión**: poner el número en `app/version.py` y crear en GitHub una Release con la etiqueta `v` + ese número. El mismo
@@ -173,7 +179,7 @@ Todas las funciones, hechas; falta publicar la 1.0.0 (ver `PLAN.md` y `pendiente
   sale de dos secretos del repositorio, `PAPIRO_ANDROID_CLAVE` (el archivo `.p12` en base64) y `PAPIRO_ANDROID_PALABRA` (su contraseña);
   con una clave que no tenga la huella de `android/huella-clave.txt` no firma nada. En cada PR se prueba con claves inventadas.
 - `.github/workflows/motor-android.yml`, en cada PR:
-  0. **Gestos en el ordenador**: `pruebas/todas.sh`.
+  0. **Gestos en el ordenador**: `pruebas/todas.sh`, en dos máquinas: el móvil de pie, y tumbado con la tableta.
   1. **PyMuPDF para Android**, para `x86_64` (el emulador) y `arm64-v8a` (los móviles de verdad): compila PyMuPDF 2.1 (y MuPDF) para Android con cibuildwheel. Los apaños para que
      compile están comentados en el propio flujo y en `android/motor/`. La rueda se guarda en la caché de GitHub
      mientras no cambie `android/motor/` (ver su `LEEME.md`).

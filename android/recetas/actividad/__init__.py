@@ -293,6 +293,10 @@ RECEIVE = r'''
                     papiroAwake(papiroRead(new File(folder, path)).startsWith("1"));
                     return;
                 }
+                if ("papiro-tono.txt".equals(path)) {
+                    papiroIcons(papiroRead(new File(folder, path)).startsWith("claro"));
+                    return;
+                }
                 if ("papiro-vivo.txt".equals(path)) {
                     papiroAnswered = true;
                     return;
@@ -532,6 +536,20 @@ RECEIVE = r'''
         } catch (Exception e) {
             return "";
         }
+    }
+
+    // Papiro: the clock and the battery, dark over light paper. Qt does it
+    // from Android 11 on; in Android 10 they were white over white.
+    private void papiroIcons(final boolean paper) {
+        if (android.os.Build.VERSION.SDK_INT >= 30) return;
+        runOnUiThread(new Runnable() {
+            public void run() {
+                android.view.View view = getWindow().getDecorView();
+                int flags = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                int now = view.getSystemUiVisibility();
+                view.setSystemUiVisibility(paper ? now | flags : now & ~flags);
+            }
+        });
     }
 
     private void papiroAwake(final boolean on) {

@@ -198,6 +198,11 @@ shot en-espanol
 for _ in 1 2; do adb shell input swipe $cx $((height * 3 / 10)) $cx $((height * 8 / 10)) 500; sleep 2; done
 sleep 1
 taps $cx $((height * 60 / 100)) 1
+# (Between two lines, the touch hides the bars: shown again, and a little lower.)
+if ! wait_for "Aviso: Página" 8; then
+  taps $((width * 5 / 100)) $cy 1; sleep 3
+  taps $cx $((height * 61 / 100)) 1
+fi
 desc="tocar un enlace lleva a su página"; check wait_for "Aviso: Página" 15
 sleep 2
 shot enlace
@@ -1083,6 +1088,47 @@ sleep 8
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe $((width / 2)) $((height * 3 / 4)) $((width / 2)) $((height / 4)) 120; sleep 0.4; done
 sleep 2
 memory="Memoria leyendo 520 páginas: $(adb shell dumpsys meminfo "$package" | grep -m1 -E "TOTAL( PSS)?:?" | grep -oE '[0-9]+' | head -1) KB"
+
+# The rest of the desktop program: hide what was put, pictures and lines,
+# the outline, a stamp with its number, a zone as a picture, and all the documents.
+press documento 3
+press menu-sellos 4
+shot sellos-propios
+press sello-recibido 4
+press firma-poner 4
+desc="«Recibido» se pone con su número"; check wait_for "Puesto recibido en la página" 15
+shot recibido
+press documento 3
+press menu-ocultar 4
+desc="«Ocultar anotaciones»"; check wait_for "Anotaciones: ocultas" 10
+shot ocultas
+press deshacer-aviso 3
+desc="y vuelven"; check wait_for "Anotaciones: a la vista" 10
+press documento 3
+press menu-imagenes 5
+shot imagenes-y-lineas
+press editar-listo 3
+press documento 3
+press menu-limpia 5
+shot copia-sin-anotaciones
+adb shell input keyevent KEYCODE_BACK; sleep 2
+press documento 3
+press menu-capturar 5
+shot capturar
+press captura-compartir 6
+desc="una zona sale como imagen"; check wait_for "Zona capturada: [1-9]" 20
+shot captura-compartida
+adb shell input keyevent KEYCODE_BACK; sleep 2
+press indice 4
+press cambiar-indice 3
+shot cambiar-indice
+adb shell input keyevent KEYCODE_BACK; sleep 2
+press abrir 4
+press buscar-todos 3
+write articulo
+desc="«Buscar en todos» mira todos los documentos"; check wait_for "Buscar en todos «articulo»: [0-9]* en [2-9]" 90
+sleep 2
+shot buscar-en-todos
 
 echo "=== tiempos ==="
 log; grep -E "Traducido:|Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo|Memoria" /tmp/registro.txt

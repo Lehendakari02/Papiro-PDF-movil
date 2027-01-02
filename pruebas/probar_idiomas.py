@@ -48,8 +48,8 @@ def cut():
     def look(item):
         if not item.isVisible() or not item.opacity():
             return
-        text = item.property("text")
-        if text and text not in OUTLINE and item.property("contentWidth") is not None:
+        text = item.property("text")  # (what is written in a field moves along with the finger)
+        if text and text not in OUTLINE and not item.inherits("QQuickTextInput") and item.property("contentWidth") is not None:
             left = item.mapToScene(QPointF(0, 0)).x()
             if item.property("truncated") or item.property("contentWidth") > item.width() + 1 \
                     or left < -1 or left + item.width() > width + 1:
@@ -97,6 +97,10 @@ for code in CODES:
     for name, how in (("aspecto", ("aspecto",)), ("indice", ("indice",)), ("documento", ("documento",)),
                       ("documentos", ("abrir",)), ("datos", ("documento", "menu-datos")), ("firmar", ("documento", "menu-firmar")),
                       ("sellos", ("documento", "menu-sellos")),
+                      ("propiedades", ("documento", "menu-propiedades")), ("limpia", ("documento", "menu-limpia")),
+                      ("capturar", ("documento", "menu-capturar")), ("sello-nuevo", ("documento", "menu-sellos", "sello-nuevo")),
+                      ("recibido", ("documento", "menu-sellos", "sello-recibido-ajustes")),
+                      ("cambiar-indice", ("indice", "cambiar-indice", "apartado-0")), ("imagenes", ("documento", "menu-imagenes")),
                       ("ir", ("pagina", "ir-numero"))):
         for step in how:
             s.tap(step, 0.8)

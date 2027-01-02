@@ -92,8 +92,9 @@ class PageWork(QObject):
             print(f"Páginas: {what} en {time.perf_counter() - started:.2f} s", flush=True)
             if first < 0:
                 first, count = (pages[0], 0) if pages else (0, 0)
-            if hasattr(order, "sizes") and what == "puestas":
-                count = len(order.sizes)
+            put = getattr(order, "put", order)  # (when they take the place of others)
+            if hasattr(put, "sizes") and what in ("puestas", "cambiadas"):
+                count = len(put.sizes)
         self._over.emit(order, pages, what, first, count, error)
 
     def _finished(self, order, pages, what, first, count, error):
@@ -138,16 +139,21 @@ class PageWork(QObject):
     @Slot(int, "QVariantList", bool, result=bool)
     def addFiles(self, at, urls, pictures):
         """The pages of other PDF, or pictures (each one, a page)."""
-        return self._add(at, [str(url) for url in urls], pictures, None)
+        return self._add(at, [str(url) for url in urls], pictures, None, None)
+
+    @Slot(int, int, str, result=bool)
+    def swapFor(self, first, last, url):
+        """Pages ``first`` to ``last``, changed for those of another PDF."""
+        return self._add(first, [url], False, last, None)
 
     @Slot(str, result=bool)
     def addLocked(self, password):
         """The PDF that asked for its password, with it."""
         return self._locked is not None and self._add(*self._locked, password)
 
-    def _add(self, at, urls, pictures, password):
+    def _add(self, at, urls, pictures, last, password):
         if not self._busy:
-            self._locked = (at, urls, pictures)
+            self._locked = (at, urls, pictures, last)
 
         def make(doc):
             import imagenes
@@ -163,11 +169,14 @@ class PageWork(QObject):
                     kind = "pdf" if not pictures else "jpg" if data.startswith(b"\xff\xd8") else "png"
                     files.append(self.scratch / f"poner-{number}.{kind}")
                     files[-1].write_bytes(data)
-                return page_orders.insert_pages(at, [(file, password) for file in files])
+                sources = [(file, password) for file in files]
+                if last is not None:
+                    return page_orders.replace_pages(at, last, sources)
+                return page_orders.insert_pages(at, sources)
             finally:
                 for file in files:
                     file.unlink(missing_ok=True)
-        return self._send(make, "puestas", at, len(urls))
+        return self._send(make, "puestas" if last is None else "cambiadas", at, len(urls))
 
     @Slot(int, str, int, result=bool)
     def addScan(self, at, path, count):
@@ -176,6 +185,16 @@ class PageWork(QObject):
         def make(doc):
             return page_orders.insert_pages(at, [Path(path)])
         return self._send(make, "puestas", at, count)
+
+    @Slot(bool, result=bool)
+    def interleave(self, backs_reversed):
+        """Scanned in two goes, all the fronts and then all the backs: each
+        back, behind its front."""
+        def make(doc):
+            if doc.page_count < 3:
+                return None  # a front and its back: they are in order
+            return page_orders.reorder_pages(page_orders.interleaved(doc.page_count, backs_reversed))
+        return self._send(make, "intercaladas")
 
     @Slot(result=bool)
     def reverse(self):

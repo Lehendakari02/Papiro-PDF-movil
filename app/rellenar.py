@@ -50,6 +50,7 @@ class Forms(QObject):
         self._data_file = Path(data)
         self._profiles = self._read_data()
         self._who = 0  # whose data is offered: the last used in this document
+        self.stamps = None  # the stamps of one's own (app/sellos.py)
         self._version = 0  # part of the picture's address: Qt keeps it by address
 
     @property
@@ -282,7 +283,7 @@ class Forms(QObject):
         if kind == stamps.TODAY:
             _lines, (x0, y0, x1, y1) = self._date_box(stamps.DEFAULT_SIZE)
             return (y1 - y0) / (x1 - x0)
-        png = my_signature.load(self.folder, kind) if kind in my_signature.KINDS else None
+        png = self._png(kind)
         if png is None:
             return 0.4
         width, height = my_signature.size_of(png)
@@ -299,8 +300,18 @@ class Forms(QObject):
             points = x1 - x0
         else:
             points = {SIGNATURE: SIGNATURE_WIDTH, INITIALS: INITIALS_WIDTH}.get(kind, stamps.DEFAULT_SIZE)
+            if kind not in stamps.MARKS and kind not in my_signature.KINDS:
+                made = self.stamps.made(kind)
+                points = made[1] if made else points
         with self.lock:
             return min(0.9, points / self.document[page].rect.width)
+
+    def _png(self, kind):
+        """The picture of the signature, the initials or a stamp of one's own."""
+        if kind in my_signature.KINDS:
+            return my_signature.load(self.folder, kind)
+        made = self.stamps.made(kind) if self.stamps is not None else None
+        return made[0] if made else None
 
     @Property(str, constant=True)
     def today(self):
@@ -359,7 +370,8 @@ class Forms(QObject):
             return False
         with self.lock:
             r = self.document[page].rect
-        low = SMALLEST.get(kind, MARK_SIZES[0])
+        own = kind not in my_signature.KINDS and kind not in stamps.MARKS and kind != stamps.TODAY
+        low = 24.0 if own else SMALLEST.get(kind, MARK_SIZES[0])
         width = min(max(low, fraction * r.width), r.width)
         if kind in stamps.MARKS:
             width = min(width, MARK_SIZES[1])
@@ -377,9 +389,11 @@ class Forms(QObject):
             look = stamps.text_look(stamps.Stamp(kind), min(max(size, MARK_SIZES[0]), MARK_SIZES[1]))
             order = notes.new_text_box(page, (x, y), self.today, **look)
         else:
-            png = my_signature.load(self.folder, kind) if kind in my_signature.KINDS else None
+            png = self._png(kind)
             if png is None:
                 return False
+            if own:
+                what = self.stamps.made(kind)[2]
             rect = (x, y, x + width, y + height)
             if everywhere:
                 order = AddPictures(png, self._every_page(rect, r), what)
@@ -387,6 +401,8 @@ class Forms(QObject):
                 order = AddPicture(page, rect, png, new_name(), what)
         if not self.marks._do(order):
             return False
+        if own:
+            self.stamps.was_put(kind)
         where = "en todas las páginas" if everywhere else f"en la página {page + 1}"
         print(f"Firmado {where}" if kind == SIGNATURE else f"Puesto {kind} {where}", flush=True)
         return True

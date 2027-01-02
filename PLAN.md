@@ -78,6 +78,14 @@ perfiles, firma con el dedo, iniciales y sellos; diario, versiones, guardar una 
     tamaño del `.apk` y fluidez, con medidas de antes y después. El del ordenador se hizo para PC y no basta.
     ✅ (PR 27 y 28): las cifras, abajo. En reposo, con un PDF abierto, la app gasta un 0,25 % de un procesador (medido en el ordenador).
 
+14. **Repaso función a función con la 1.4.0** (1-ene-2027: faltaban unas cuantas que no se habían apuntado) ✅ (PR 28): imágenes, líneas y recuadros
+    del PDF (coger, mover, estirar, recortar, girar, cambiar, color y grosor); cambiar el índice; sustituir páginas e intercalar caras y
+    dorsos; buscar en todos los documentos; ocultar anotaciones y copia sin ellas; propiedades; sellos propios (palabras o foto) y
+    «Recibido» con número; capturar una zona.
+
+**No está:** leer en voz alta con la pantalla apagada, DNIe por NFC, enlazar a otro documento, dos documentos o dos páginas a la vez (en
+un móvil no caben) y corrector ortográfico (lo pone el teclado).
+
 **Cambia o se propone otra cosa:**
 - Dos documentos a la vez: en un móvil no caben; se propone pasar de uno a otro con un toque, y lado a lado en tabletas.
 - Traducir: dentro de Papiro, como en el ordenador. Si en un móvil modesto va mal, enseñárselo a Julen con las cifras.

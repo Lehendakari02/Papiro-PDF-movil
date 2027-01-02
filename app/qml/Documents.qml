@@ -81,10 +81,23 @@ Popup {
             onClicked: { documents.close(); documents.manyAtOnce() }
         }
     }
+    Everywhere {
+        id: everywhere
+        app: documents.app
+        visible: documents.found.length > 1 && !documents.greeting
+        anchors { top: bar.bottom; horizontalCenter: parent.horizontalCenter }
+        width: list.width
+        height: asking ? parent.height - y : fieldHeight
+        onGoing: documents.close()
+    }
+    onClosed: everywhere.clear()
+    // Android's Back: what is being looked for first.
+    function goBack() { if (everywhere.asking) everywhere.clear(); else close() }
     ListView {
         id: list
         objectName: "documentList"
-        anchors { top: bar.bottom; bottom: footer.top; horizontalCenter: parent.horizontalCenter }
+        visible: !everywhere.asking
+        anchors { top: everywhere.visible ? everywhere.bottom : bar.bottom; bottom: footer.top; horizontalCenter: parent.horizontalCenter }
         width: Math.min(parent.width - documents.app.safeLeft - documents.app.safeRight, 720)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -205,6 +218,7 @@ Popup {
     // Where the thumb is: another PDF, with Android's own chooser.
     Rectangle {
         id: footer
+        visible: !everywhere.asking
         anchors.bottom: parent.bottom
         width: parent.width
         height: 72 + documents.app.gestureBar

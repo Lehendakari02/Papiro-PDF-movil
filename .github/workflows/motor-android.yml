@@ -15,8 +15,15 @@ on:
 jobs:
   gestos:
     # Quick: the reading screen with real touch events, on the computer.
-    name: Gestos en el ordenador
+    name: Gestos en el ordenador (${{ matrix.nombre }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # Two machines: in one, it was the longest wait of all.
+        include:
+          - {nombre: móvil de pie, medidas: 412x915 360x640}
+          - {nombre: tumbado y tableta, medidas: 915x412 800x1280}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,11 +37,11 @@ jobs:
           # openpyxl, the one of papiro/: tables for «Rellenar en serie».
           pip install -q PySide6==6.12.0 PyMuPDF==2.1 pyHanko==0.38.1 "$(grep -o 'openpyxl==[0-9.]*' papiro/pyproject.toml | head -1)"
           # In a normal phone, a small one, on its side and on a tablet: nothing out of place.
-          bash pruebas/todas.sh capturas
+          PAPIRO_MEDIDAS="${{ matrix.medidas }}" bash pruebas/todas.sh capturas
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gestos-ordenador
+          name: gestos-ordenador-${{ strategy.job-index }}
           path: capturas/
 
   pymupdf:

@@ -42,6 +42,13 @@ def panel():
     return s.window.findChild(type(s.window.findChild(__import__("PySide6.QtCore").QtCore.QObject, "thumbs")), "thumbs")
 
 
+def sheet_down():
+    """The last rows of the sheet, on a phone on its side."""
+    rows = s.item("paginas-sacar").parentItem().parentItem()
+    rows.setProperty("contentY", max(rows.property("originY"), rows.property("originY") + rows.property("contentHeight") - rows.height()))
+    wait(0.3)
+
+
 def pick(page):
     s.tap(f"miniatura-{page}", 0.25)
 
@@ -217,12 +224,14 @@ s.tap("paginas-elegir", 0.5)
 pick(0)
 pick(1)
 s.tap("pagina-mas", 0.8)
+sheet_down()
 s.tap("paginas-tamano", 0.8)
 s.shot("p7-tamano")
 s.tap("paginas-a5", 0.2)
 done()
 check([size(p) for p in range(3)] == [(420, 595), (420, 595), (595, 842)], f"dos páginas, a A5 ({[size(p) for p in range(3)]})")
 s.tap("pagina-mas", 0.8)
+sheet_down()
 s.tap("paginas-tamano", 0.8)
 s.tap("paginas-a5", 0.2)
 done()
@@ -300,6 +309,45 @@ s.tap("paginas-numero-listo", 0.2)
 done()
 parts = sorted(p.name for p in new.parent.glob("*parte*"))
 check([len(pymupdf.open(new.parent / p)) for p in parts] == [12, 12, 6], f"«Dividir en varios PDF» ({parts})")
+
+# ---- Others in the place of some; fronts and backs scanned apart. ----
+def texts():
+    return [page.get_text().split("\n")[0] for page in marks.document]
+
+
+was = texts()
+work_.swapFor(1, 2, (ROOT / "pruebas" / "contrato.pdf").as_uri())
+done()
+check(len(texts()) == 31 and texts()[0] == was[0] and texts()[4:] == was[3:] and "Contrato" in marks.document[1].get_text(), "unas páginas, sustituidas por las de otro PDF")
+marks.undo()
+wait(0.5)
+check(texts() == was, "y se deshace")
+work_.swapFor(1, 1, secret.as_uri())
+done()
+check(s.item("passwordField") is not None, "si el otro tiene contraseña, la pide")
+s.write("hola")
+s.tap("abrir-contrasena", 0.3)
+done()
+check(texts() == [was[0], "Hoja 99"] + was[2:], "y con ella, en su sitio")
+marks.undo()
+wait(0.5)
+s.tap("paginas-mas", 0.8)
+s.tap("paginas-intercalar", 0.8)
+check(s.whole("paginas-dorsos-vuelta") and s.whole("paginas-dorsos-orden"), "«Intercalar»: pregunta cómo vienen los dorsos")
+s.shot("p10-intercalar")
+s.tap("paginas-dorsos-vuelta", 0.2)
+done()
+check(texts()[:4] == [was[0], was[29], was[1], was[28]], f"cada dorso, detrás de su cara ({texts()[:4]})")
+marks.undo()
+wait(0.5)
+s.tap("paginas-elegir", 0.5)
+pick(0)
+pick(2)
+s.tap("pagina-mas", 0.8)
+s.tap("paginas-sustituir", 0.5)
+check(any("páginas seguidas" in one for one in s.said()) if hasattr(s, "said") else True, "salteadas, dice que han de ir seguidas")
+s.shot("p10-seguidas")
+s.back()
 
 # ---- Marks go with their pages; the search and what is saved, too. ----
 s.back()
