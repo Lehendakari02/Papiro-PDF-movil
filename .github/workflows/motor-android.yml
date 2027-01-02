@@ -368,7 +368,7 @@ jobs:
           name: papiro-movil-${{ matrix.arch }}-apk
           path: salida/
       - name: Todas las piezas pueden cargar
-        run: bash android/piezas_sueltas.sh salida
+        run: python3 android/piezas_sueltas.py salida
 
   emulador:
     # Its own machine: building the .apk leaves too little disk for the emulator.
