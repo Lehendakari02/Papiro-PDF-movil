@@ -126,6 +126,7 @@ Popup {
             required property int index
             property alias bin: binButton
             objectName: "documento-" + index
+            Accessible.name: documents.app.spoken(contentItem)
             width: list.width
             height: 72
             leftPadding: 20; rightPadding: modelData.now ? 20 : 68

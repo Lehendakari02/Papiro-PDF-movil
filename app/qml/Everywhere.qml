@@ -180,6 +180,7 @@ Item {
                     required property var modelData
                     required property int index
                     objectName: "encontrado-" + group.index + "-" + index
+                    Accessible.name: everywhere.app.spoken(contentItem)
                     width: group.width
                     leftPadding: 20; rightPadding: 20; topPadding: 7; bottomPadding: 7
                     contentItem: Column {

@@ -46,7 +46,7 @@ Popup {
         width: parent ? parent.width : 0
         height: 52
         leftPadding: 8; rightPadding: 8
-        font.pixelSize: 16
+        font.pixelSize: panel.width < 340 ? 15 : 16
     }
     contentItem: Flickable {
         implicitHeight: sheet.implicitHeight

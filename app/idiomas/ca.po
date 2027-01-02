@@ -211,6 +211,10 @@ msgstr "Ara ocupa %1. Es fa una còpia: el teu PDF no canvia."
 msgid "Alemán"
 msgstr "Alemany"
 
+#: app/qml/Main.qml
+msgid "Algo ha fallado. Lo que has marcado no se pierde."
+msgstr "Alguna cosa ha fallat. El que has marcat no es perd."
+
 #: papiro/app/core/replace_text.py
 msgid "Alguna letra no está en ninguna fuente del ordenador."
 msgstr "Alguna lletra no és a cap tipus de lletra de l'ordinador."
@@ -228,6 +232,10 @@ msgstr "Algunes"
 msgid "Alguno de esos caracteres no está en ninguna letra del móvil."
 msgstr "Algun d'aquests caràcters no és a cap font del mòbil."
 
+#: app/qml/Main.qml
+msgid "Algún cambio sin guardar no se ha podido recuperar. Sigue en el menú del documento, en «Cambios que no guardaste»."
+msgstr "Algun canvi sense desar no s'ha pogut recuperar. Continua al menú del document, a «Canvis que no vas desar»."
+
 #: app/qml/FieldPanel.qml
 msgid "Alineación"
 msgstr "Alineació"
@@ -235,6 +243,10 @@ msgstr "Alineació"
 #: app/qml/TextEditor.qml
 msgid "Alinear y separar líneas"
 msgstr "Alinear i separar línies"
+
+#: app/qml/Main.qml
+msgid "Amarillo"
+msgstr "Groc"
 
 #: app/qml/SignaturesPanel.qml
 msgid "Android no conoce a la autoridad que dio el certificado. Puedes comprobarla en VALIDe, la web del Gobierno."
@@ -400,6 +412,7 @@ msgstr "Autor"
 msgid "Avisar cuando haya una versión nueva"
 msgstr "Avisa'm quan hi hagi una versió nova"
 
+#: app/qml/Main.qml
 #: app/qml/StampMenu.qml
 msgid "Azul"
 msgstr "Blau"
@@ -430,6 +443,10 @@ msgstr "Encara no s’ha tapat"
 msgid "Bajar"
 msgstr "Baixar"
 
+#: app/qml/Main.qml
+msgid "Blanco"
+msgstr "Blanc"
+
 #: app/qml/ScanScreen.qml
 msgid "Blanco y negro"
 msgstr "Blanc i negre"
@@ -456,6 +473,7 @@ msgid "Borrar"
 msgstr "Esborrar"
 
 #: app/qml/Everywhere.qml
+#: app/qml/Main.qml
 msgid "Borrar lo escrito"
 msgstr "Esborra el que s'ha escrit"
 
@@ -641,6 +659,10 @@ msgstr "Centre"
 #: app/qml/TranslatePanel.qml
 msgid "Cerrar"
 msgstr "Tancar"
+
+#: app/qml/Main.qml
+msgid "Cerrar la búsqueda"
+msgstr "Tanca la cerca"
 
 #: app/qml/SignaturesPanel.qml
 msgid "Certificado de %1."
@@ -855,6 +877,14 @@ msgstr "Copiar"
 #: app/qml/FactsPanel.qml
 msgid "copiar"
 msgstr "copiar"
+
+#: app/qml/Main.qml
+msgid "Copiar informe"
+msgstr "Copia l'informe"
+
+#: app/qml/NewsPanel.qml
+msgid "Copiar informe de error"
+msgstr "Copiar l'informe d'error"
 
 #: app/qml/MeasuresPanel.qml
 msgid "Copiar la lista"
@@ -1380,6 +1410,10 @@ msgstr "Entre lletres"
 msgid "Entre líneas"
 msgstr "Entre línies"
 
+#: papiro/app/core/error_log.py
+msgid "Errores registrados: {0}. Últimos {1}:"
+msgstr "Errors registrats: {0}. Últims {1}:"
+
 #: app/qml/FilesPanel.qml
 msgid "Es demasiado grande: como mucho, 100 MB."
 msgstr "És massa gran: com a molt, 100 MB."
@@ -1714,6 +1748,10 @@ msgstr "Data d'avui: %1"
 msgid "Fecha de nacimiento"
 msgstr "Data de naixement"
 
+#: papiro/app/core/error_log.py
+msgid "Fecha del informe: {0}"
+msgstr "Data de l'informe: {0}"
+
 #: app/qml/SendPanel.qml
 msgid "Fijar lo rellenado: ya no se podrá cambiar"
 msgstr "Fixar el que s’ha emplenat: ja no es podrà canviar"
@@ -1839,6 +1877,7 @@ msgstr "Girar a l'esquerra"
 msgid "Globo"
 msgstr "Globus"
 
+#: app/qml/Main.qml
 #: app/qml/ScanScreen.qml
 msgid "Gris"
 msgstr "Gris"
@@ -2084,6 +2123,14 @@ msgstr "Imatges, una per pàgina"
 #: app/qml/DressDialog.qml
 msgid "Inclinada"
 msgstr "Inclinada"
+
+#: app/qml/Main.qml
+msgid "Informe copiado. No se envía solo: pégalo donde quieras avisar. Puede nombrar tu documento."
+msgstr "Informe copiat. No s'envia sol: enganxa'l on vulguis avisar. Pot anomenar el teu document."
+
+#: papiro/app/core/error_log.py
+msgid "Informe de error de {0}"
+msgstr "Informe d'error de {0}"
 
 #: papiro/app/core/translation.py
 msgid "Inglés"
@@ -2385,6 +2432,10 @@ msgid "Margen debajo, para apuntes"
 msgstr "Marge a sota, per a apunts"
 
 #: app/qml/Main.qml
+msgid "Marrón"
+msgstr "Marró"
+
+#: app/qml/Main.qml
 #: app/qml/MeasuresPanel.qml
 msgid "Medida"
 msgstr "Mesura"
@@ -2452,12 +2503,20 @@ msgid "Mis iniciales"
 msgstr "Les meves inicials"
 
 #: app/qml/Main.qml
+msgid "Morado"
+msgstr "Lila"
+
+#: app/qml/Main.qml
 msgid "Mostrar"
 msgstr "Mostra"
 
 #: app/qml/Main.qml
 msgid "Mostrar anotaciones"
 msgstr "Mostrar les anotacions"
+
+#: papiro/app/core/error_log.py
+msgid "Motor PDF: PyMuPDF {0}"
+msgstr "Motor PDF: PyMuPDF {0}"
 
 #: app/qml/PagesPanel.qml
 #: app/qml/TextEditor.qml
@@ -2521,10 +2580,15 @@ msgstr "Màxim de lletres"
 msgid "N.º de entrada: {0}"
 msgstr "Núm. d'entrada: {0}"
 
+#: app/qml/Main.qml
+msgid "Naranja"
+msgstr "Taronja"
+
 #: app/qml/TextEditor.qml
 msgid "Negrita"
 msgstr "Negreta"
 
+#: app/qml/Main.qml
 #: app/qml/StampMenu.qml
 msgid "Negro"
 msgstr "Negre"
@@ -2536,6 +2600,10 @@ msgstr "Cap"
 #: app/qml/ConvertPanel.qml
 msgid "Nitidez"
 msgstr "Nitidesa"
+
+#: papiro/app/core/error_log.py
+msgid "no"
+msgstr "no"
 
 #: app/qml/Main.qml
 msgid "No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo."
@@ -2569,6 +2637,10 @@ msgstr "No és a cap dels teus documents"
 msgid "No guardar"
 msgstr "No desar"
 
+#: app/qml/Main.qml
+msgid "No ha llegado «%1». Prueba a descargarlo antes en el móvil."
+msgstr "No ha arribat «%1». Prova de baixar-lo abans al mòbil."
+
 #: app/qml/ManyPanel.qml
 msgid "No ha salido nada"
 msgstr "No n'ha sortit res"
@@ -2580,6 +2652,10 @@ msgstr "No hi havia res a canviar."
 #: app/qml/Main.qml
 msgid "No hay campos vacíos que pidan estos datos."
 msgstr "No hi ha camps buits que demanin aquestes dades."
+
+#: papiro/app/core/error_log.py
+msgid "No hay errores registrados."
+msgstr "No hi ha errors registrats."
 
 #: app/qml/PagesPanel.qml
 msgid "No hay nada que cambiar"
@@ -2624,6 +2700,10 @@ msgstr "No queda espai al mòbil per a «%1»"
 #: app/qml/ManyPanel.qml
 msgid "No queda sitio en el móvil."
 msgstr "No queda espai al mòbil."
+
+#: app/qml/Main.qml
+msgid "No queda sitio en el móvil. Libera espacio y guarda el PDF: lo último que has hecho solo está en la pantalla."
+msgstr "No queda espai al mòbil. Allibera espai i desa el PDF: l'últim que has fet només és a la pantalla."
 
 #: app/qml/SendPanel.qml
 msgid "No rellenar"
@@ -3224,6 +3304,10 @@ msgstr "Preparar per enviar…"
 msgid "presentación de PowerPoint"
 msgstr "presentació del PowerPoint"
 
+#: papiro/app/core/error_log.py
+msgid "Programa: {0}"
+msgstr "Programa: {0}"
+
 #: app/qml/FactsPanel.qml
 #: app/qml/Main.qml
 msgid "Propiedades"
@@ -3612,6 +3696,14 @@ msgstr "Resposta posada"
 msgid "Respuestas: %1"
 msgstr "Respostes: %1"
 
+#: app/qml/Main.qml
+msgid "Resultado anterior"
+msgstr "Resultat anterior"
+
+#: app/qml/Main.qml
+msgid "Resultado siguiente"
+msgstr "Resultat següent"
+
 #: app/qml/OutlinePanel.qml
 msgid "Resumen de {0}"
 msgstr "Resum de {0}"
@@ -3628,6 +3720,7 @@ msgstr "Revisa el número: la lletra o el dígit de control no quadra."
 msgid "REVISADO"
 msgstr "REVISAT"
 
+#: app/qml/Main.qml
 #: app/qml/StampMenu.qml
 msgid "Rojo"
 msgstr "Vermell"
@@ -3635,6 +3728,10 @@ msgstr "Vermell"
 #: app/qml/Main.qml
 msgid "Rombo"
 msgstr "Rombe"
+
+#: app/qml/Main.qml
+msgid "Rosa"
+msgstr "Rosa"
 
 #: app/qml/FormPanel.qml
 msgid "Sacar los datos a un archivo"
@@ -3788,6 +3885,10 @@ msgstr "Sense canviar: %1 (pàgina %2). %3"
 msgid "Sin cambios, pero no se sabe de quién es"
 msgstr "Sense canvis, però no se sap de qui és"
 
+#: app/qml/Main.qml
+msgid "Sin color"
+msgstr "Sense color"
+
 #: app/qml/SeriesPanel.qml
 msgid "Sin columna"
 msgstr "Sense columna"
@@ -3831,6 +3932,10 @@ msgstr "Sense retall"
 #: app/qml/FormPanel.qml
 msgid "Sin sitio en este formulario: %1"
 msgstr "Sense lloc en aquest formulari: %1"
+
+#: papiro/app/core/error_log.py
+msgid "Sistema: {0}"
+msgstr "Sistema: {0}"
 
 #: app/qml/RecognizePanel.qml
 msgid "Solo la página %1"
@@ -3890,6 +3995,10 @@ msgstr "Superíndex"
 #: app/qml/PagesPanel.qml
 msgid "Sustituirlas por las de otro PDF"
 msgstr "Substitueix-les per les d'un altre PDF"
+
+#: papiro/app/core/error_log.py
+msgid "sí"
+msgstr "sí"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -4124,6 +4233,10 @@ msgid "Traer datos de un archivo"
 msgstr "Portar dades d’un fitxer"
 
 #: app/qml/Main.qml
+msgid "Trayendo «%1»…"
+msgstr "Portant «%1»…"
+
+#: app/qml/Main.qml
 msgid "Trazo"
 msgstr "Traç"
 
@@ -4269,6 +4382,7 @@ msgstr "Veure només aquest color"
 msgid "Ver un documento de ejemplo"
 msgstr "Veure un document d'exemple"
 
+#: app/qml/Main.qml
 #: app/qml/StampMenu.qml
 msgid "Verde"
 msgstr "Verd"
@@ -4284,6 +4398,14 @@ msgstr "Versió de Papiro"
 #: app/qml/FactsPanel.qml
 msgid "Versión de PDF"
 msgstr "Versió de PDF"
+
+#: papiro/app/core/error_log.py
+msgid "Versión portátil: {0}"
+msgstr "Versió portable: {0}"
+
+#: papiro/app/core/error_log.py
+msgid "versión {0}"
+msgstr "versió {0}"
 
 #: app/qml/FilesPanel.qml
 msgid "Vienen dentro de este PDF. Abre solo los de quien te fíes."

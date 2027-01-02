@@ -89,6 +89,7 @@ Popup {
                 width: list.width
                 ItemDelegate {
                     objectName: "medida-" + one.index
+                    Accessible.name: panel.app.spoken(contentItem)
                     width: parent.width
                     leftPadding: 8; rightPadding: 8
                     contentItem: Column {

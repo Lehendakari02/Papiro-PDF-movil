@@ -92,6 +92,7 @@ Dialog {
                     required property var modelData
                     required property int index
                     objectName: "mensaje-" + index
+                    Accessible.name: panel.app.spoken(contentItem)
                     // The answers, a step in from what they answer.
                     x: modelData.index > 0 ? 16 : 0
                     width: all.width - x

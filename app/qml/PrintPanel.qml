@@ -79,7 +79,7 @@ Popup {
     component Chip: Button {
         id: chip
         property bool chosen: false
-        height: 48
+        width: Math.max(48, implicitWidth); height: 48
         leftPadding: 14; rightPadding: 14
         font.pixelSize: 15; font.capitalization: Font.MixedCase
         focusPolicy: Qt.NoFocus

@@ -116,6 +116,9 @@ class Screen:
     def shot(self, name):
         wait(0.4)
         self.window.grabWindow().save(str(self.folder / f"{name}.png"))
+        if "PAPIRO_AUDITA" in os.environ:  # buttons without a name, small, texts cut… (pruebas/mirar.py)
+            import mirar
+            mirar.look(self.window, name)
 
     # Things on the screen, by their objectName.
     def items(self, root=None):

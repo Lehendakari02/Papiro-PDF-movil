@@ -71,6 +71,7 @@ Popup {
                 width: list.width
                 ItemDelegate {
                     objectName: "adjunto-" + one.index
+                    Accessible.name: panel.app.spoken(contentItem)
                     width: parent.width
                     leftPadding: 8; rightPadding: 8
                     contentItem: Column {

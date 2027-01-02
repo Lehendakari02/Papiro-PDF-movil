@@ -15,6 +15,7 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
+import pymupdf
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
@@ -194,6 +195,7 @@ class Recognition(QObject):
                         if page is None or page < 0:
                             continue  # taken away meanwhile
                         grey, dpi = ocr.page_picture(self.marks.document[page])
+                        pymupdf.TOOLS.store_shrink(100)  # the scan, unpacked: some 25 MB each
                     key = picture_key(grey.width, grey.height, dpi, grey.samples, choice)
                     found = self.cache.get(key, number)
                     if found is None:

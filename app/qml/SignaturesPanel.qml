@@ -80,6 +80,7 @@ Popup {
                     required property var modelData
                     required property int index
                     objectName: "firma-comprobada-" + index
+                    Accessible.name: panel.app.spoken(contentItem)
                     width: parent.width
                     height: words.height + 20
                     enabled: modelData.page >= 0

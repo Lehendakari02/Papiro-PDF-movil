@@ -77,7 +77,7 @@ Popup {
     component Chip: Button {
         id: chip
         property bool chosen: false
-        height: 48
+        width: Math.max(48, implicitWidth); height: 48
         leftPadding: 14; rightPadding: 14
         font.pixelSize: 15; font.capitalization: Font.MixedCase
         focusPolicy: Qt.NoFocus
@@ -162,6 +162,7 @@ Popup {
                 required property var modelData
                 required property int index
                 objectName: "cambio-" + index
+                Accessible.name: panel.app.spoken(contentItem)
                 width: rows.width
                 highlighted: panel.app.comparing && index === panel.app.changeNow
                 leftPadding: 12; rightPadding: 8

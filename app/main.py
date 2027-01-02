@@ -105,6 +105,7 @@ PHOTO = DATA / "papiro-foto.txt"       # written here: the Java side turns foto.
 SHARE = DATA / "papiro-compartir.txt"  # written here: the Java side opens Android's "Compartir"
 
 
+MOST_KEPT = 48_000_000  # bytes of scans the engine may keep unpacked; by itself, up to 256 MB and no page opens sooner
 LINK_REACH = 6.0  # how far from a link a finger still touches it, in points
 
 
@@ -169,6 +170,7 @@ class PageImages(QQuickImageProvider):
         self.document = document
         self.lock = lock  # the screen draws in several threads; marks change the pages
         self.clean = False  # «Ocultar anotaciones»
+        self._scans, self._kept = {}, 0
 
     def requestImage(self, image_id, size, requested_size):
         started = time.perf_counter()
@@ -178,7 +180,23 @@ class PageImages(QQuickImageProvider):
         with self.lock:
             if int(number) >= self.document.page_count:  # it was taken away meanwhile
                 return QImage()
-            return self._draw(started, kind, tone, number, width, piece, size)
+            image = self._draw(started, kind, tone, number, width, piece, size)
+            self._let_go(int(number))
+            return image
+
+    def _let_go(self, number):
+        """A scanned page takes some 25 MB once unpacked, and the engine keeps
+        the last ones: too much for a modest phone."""
+        page = self.document[number]
+        heavy = self._scans.get(page.xref)
+        if heavy is None:
+            with contextlib.suppress(Exception):  # a damaged page weighs nothing
+                heavy = sum(one[2] * one[3] * 3 for one in page.get_images())
+            self._scans[page.xref] = heavy = heavy or 0
+        self._kept += heavy
+        if self._kept > MOST_KEPT:
+            self._kept = 0
+            pymupdf.TOOLS.store_shrink(100)
 
     def pixmap(self, page, matrix, clip=None):
         # (Without the orange «SIGN» flags the engine puts over the places to sign.)

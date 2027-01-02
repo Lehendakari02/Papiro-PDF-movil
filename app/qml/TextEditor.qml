@@ -380,6 +380,7 @@ Popup {
                     required property string modelData
                     required property int index
                     objectName: "tinta-" + index
+                    Accessible.name: editor.app.colourName(modelData)
                     width: inks.parent.width / 8; height: 44
                     focusPolicy: Qt.NoFocus
                     Rectangle {

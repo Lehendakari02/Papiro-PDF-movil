@@ -81,6 +81,7 @@ Popup {
         contentItem: Label {
             text: language.text
             font.pixelSize: 15; font.bold: true
+            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 12
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
             color: panel.app.inkColor
@@ -244,6 +245,7 @@ Popup {
                 readonly property int needs: panel.choosing === "target" && panel.work.found && code !== panel.work.found
                                              ? panel.work.toDownload(panel.work.found, code) : 0
                 objectName: "idioma-" + (code || "detectar")
+                Accessible.name: panel.app.spoken(contentItem)
                 width: choices.width; height: 52
                 focusPolicy: Qt.NoFocus
                 contentItem: Row {

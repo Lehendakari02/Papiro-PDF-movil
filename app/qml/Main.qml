@@ -257,7 +257,7 @@ ApplicationWindow {
                                                : qsTr("Se han recuperado %1 cambios sin guardar").arg(reader.recovered),
                         false)
         if (reader.lostChanges > 0)
-            notice.show(qsTr("Algún cambio sin guardar no se ha podido poner. Sigue en «Cambios apartados», en el menú del documento."), false)
+            notice.show(qsTr("Algún cambio sin guardar no se ha podido recuperar. Sigue en el menú del documento, en «Cambios que no guardaste»."), false)
     }
     // Back where this document was left (once the pages are laid out). Until
     // then no page is drawn: the first ones would be, only to leave them.
@@ -2000,6 +2000,7 @@ ApplicationWindow {
         property string iconFill: ""
         property string label
         property bool on: false  // a tool that stays chosen (the eraser)
+        Accessible.name: label
         width: parent.width / parent.buttons
         height: 64
         Rectangle {
@@ -2119,6 +2120,7 @@ ApplicationWindow {
             IconButton {
                 id: backButton
                 objectName: "volver"
+                Accessible.name: qsTr("Cerrar la búsqueda")
                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                 iconPath: window.icons.back
                 onClicked: window.closeSearch()
@@ -2154,6 +2156,7 @@ ApplicationWindow {
             }
             IconButton {
                 id: clearButton
+                Accessible.name: qsTr("Borrar lo escrito")
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 iconPath: window.icons.close
                 visible: searchField.text !== ""
@@ -2915,6 +2918,7 @@ ApplicationWindow {
             IconButton {
                 id: previous
                 objectName: "anterior"
+                Accessible.name: qsTr("Resultado anterior")
                 anchors { right: next.left; verticalCenter: parent.verticalCenter }
                 iconPath: window.icons.up
                 enabled: window.hits.length > 1
@@ -2923,6 +2927,7 @@ ApplicationWindow {
             IconButton {
                 id: next
                 objectName: "siguiente"
+                Accessible.name: qsTr("Resultado siguiente")
                 anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
                 iconPath: window.icons.down
                 enabled: window.hits.length > 1
@@ -3074,6 +3079,30 @@ ApplicationWindow {
         else openKept(path)
     }
     function openKept(path) { reader.openKept(path) }
+    // For who does not see the screen: all that a row says, and what a colour is called.
+    function spoken(item) {
+        if (!item) return ""
+        var said = item.text ? [String(item.text).replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")] : []
+        for (var i = 0; i < item.children.length; i++) {
+            var inside = spoken(item.children[i])
+            if (inside !== "") said.push(inside)
+        }
+        return said.join(". ")
+    }
+    function colourName(code) {
+        if (!code) return qsTr("Sin color")
+        var c = Qt.color(code), hue = c.hslHue * 360
+        if (c.hslLightness < 0.16) return qsTr("Negro")
+        if (c.hslLightness > 0.95) return qsTr("Blanco")
+        if (c.hslSaturation < 0.12) return qsTr("Gris")
+        if (hue < 12 || hue >= 345) return qsTr("Rojo")
+        if (hue < 42) return c.hslLightness < 0.35 ? qsTr("Marrón") : qsTr("Naranja")
+        if (hue < 70) return qsTr("Amarillo")
+        if (hue < 170) return qsTr("Verde")
+        if (hue < 255) return qsTr("Azul")
+        if (hue < 300) return qsTr("Morado")
+        return qsTr("Rosa")
+    }
     // Nothing is sent: it is pasted where the person wants.
     function copyReport() {
         reader.copyReport()
@@ -3977,6 +4006,7 @@ ApplicationWindow {
                 required property var modelData
                 required property int index
                 objectName: "resultado-" + index
+                Accessible.name: window.spoken(contentItem)
                 property int hit: index
                 width: resultList.width
                 highlighted: index === window.hitIndex
@@ -4135,6 +4165,7 @@ ApplicationWindow {
                         required property string modelData
                         required property int index
                         objectName: "color-" + index
+                        Accessible.name: window.colourName(modelData)
                         width: window.selSlot; height: window.touch + 8
                         contentItem: Item {
                             Rectangle {
@@ -4396,6 +4427,7 @@ ApplicationWindow {
                     required property int index
                     readonly property bool now: window.picked !== null && window.picked.color === modelData
                     objectName: "cambiar-" + index
+                    Accessible.name: window.colourName(modelData)
                     width: window.touch + 8; height: window.touch + 8
                     contentItem: Item {
                         Rectangle {
@@ -5477,6 +5509,7 @@ ApplicationWindow {
             undoable = button
             noticeTimer.restart()
             window.reader.log("Aviso: " + text)
+            notice.Accessible.announce(text)  // who does not see the screen hears it
             reportNotice.restart()
         }
         visible: noticeTimer.running

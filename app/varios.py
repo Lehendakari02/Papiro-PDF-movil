@@ -15,6 +15,7 @@ import time
 import zipfile
 from pathlib import Path
 
+import pymupdf
 from PySide6.QtCore import Property, QFile, QFileInfo, QIODevice, QObject, QUrl, Signal, Slot
 
 import leer_letras
@@ -227,6 +228,7 @@ class Many(QObject):
                                           lambda page, pages, i=index, n=path.stem: going(i, n, page, pages))
                     if outcome.details:
                         print(f"Varios: {outcome.details}", flush=True)
+                    pymupdf.TOOLS.store_shrink(100)  # nothing of a document done is needed any more
                     made += outcome.targets
                     told.append(self._told(path.stem, outcome.result, outcome.notes, len(outcome.targets), outcome.failed_at,
                                            many.TO_PDF in works and path.suffix.lower() != ".pdf"))
