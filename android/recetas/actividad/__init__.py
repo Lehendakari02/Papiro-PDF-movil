@@ -196,6 +196,15 @@ RECEIVE = r'''
         });
     }
 
+    // A Back that gets here is not for the keyboard: the phone gives it first.
+    // (With one of keys, Qt believes the one of the screen there and nothing shows.)
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (android.os.Build.VERSION.SDK_INT < 30 && !papiroKeyboard && event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                && event.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK) papiroKeyboardGone();
+        return super.dispatchKeyEvent(event);
+    }
+
     private void papiroKeyboardGone() {
         try {
             Object from = this;

@@ -296,6 +296,16 @@ shot articulo-14
 # On the oldest Android (PAPIRO_CORTA) it is enough to see that the app opens,
 # reads, searches and comes back from the background: the rest is the same code.
 if [ -n "${PAPIRO_CORTA:-}" ]; then
+  # And with the keyboard of the screen there, which the emulator keeps away.
+  adb shell settings put secure show_ime_with_hard_keyboard 1
+  closed=$(times "Búsqueda cerrada")
+  press buscar 5; shot teclado
+  adb shell input keyevent 4; sleep 3
+  shot sin-teclado
+  adb shell input keyevent 4
+  closed_again() { for _ in $(seq 1 10); do [ "$(times "Búsqueda cerrada")" -gt "$closed" ] && return 0; sleep 1; done; return 1; }
+  desc="un Atrás quita el teclado y el siguiente cierra la búsqueda"; check closed_again
+  adb shell settings put secure show_ime_with_hard_keyboard 0
   press anotar 3; shot anotar
   adb shell input keyevent 4; sleep 2
   for _ in 1 2 3; do
