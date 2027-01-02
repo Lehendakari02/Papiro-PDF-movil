@@ -4,7 +4,7 @@ The .apk takes it from here (android/preparar_pyside.py). To publish one: this
 number, and a Release of this repository called "v" + the number.
 """
 
-VERSION = "0.9.0"  # 1.0.0 is the first one published
+VERSION = "0.9.1"  # 1.0.0 is the first one published
 
 
 def code(version=VERSION):

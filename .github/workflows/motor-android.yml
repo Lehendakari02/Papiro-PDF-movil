@@ -235,17 +235,18 @@ jobs:
           path: traducir/
 
   apk:
-    name: App de prueba, .apk (${{ matrix.arch }})
+    name: App, .apk (${{ matrix.arch }}${{ matrix.modo && ', como se publica' || '' }})
     needs: [pymupdf, firma, traducir]
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: x86_64
-            qt: x86_64       # Qt names the processors its own way
-          - arch: arm64_v8a
-            qt: aarch64
+        # qt: Qt names the processors its own way. modo: in a PR, also one made
+        # like those of a version, which Android treats another way (0.9.0
+        # worked as a test .apk and closed on opening as the published one).
+        include: ${{ fromJSON(github.event_name == 'release'
+          && '[{"arch":"x86_64","qt":"x86_64"},{"arch":"arm64_v8a","qt":"aarch64"}]'
+          || '[{"arch":"x86_64","qt":"x86_64"},{"arch":"arm64_v8a","qt":"aarch64"},{"arch":"x86_64","qt":"x86_64","modo":"release"}]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -321,7 +322,7 @@ jobs:
           restore-keys: gradle-${{ matrix.arch }}-
       - name: Crear el .apk
         env:
-          PAPIRO_MODO: ${{ github.event_name == 'release' && 'release' || '' }}
+          PAPIRO_MODO: ${{ github.event_name == 'release' && 'release' || matrix.modo }}
         run: |
           cp pruebas/boe.pdf app/
           # The desktop program's PDF logic (searching, outline...), used as it
@@ -365,7 +366,7 @@ jobs:
         run: bash android/peso_apk.sh salida app
       - uses: actions/upload-artifact@v4
         with:
-          name: papiro-movil-${{ matrix.arch }}-apk
+          name: papiro-${{ matrix.modo && 'como-se-publica' || 'movil' }}-${{ matrix.arch }}-apk
           path: salida/
       - name: Todas las piezas pueden cargar
         run: python3 android/piezas_sueltas.py salida
@@ -415,22 +416,32 @@ jobs:
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash android/probar_en_emulador.sh salida
 
-  publicar:
+  firmar:
     # Papiro-PDF-1.0.0-arm64.apk, signed with Papiro's key, in the version just
     # published. The key: Bitwarden and two secrets of this repository.
-    name: Firmar y publicar los .apk
+    name: Firmar los .apk
     needs: [gestos, apk]
-    if: github.event_name == 'release'
     runs-on: ubuntu-24.04
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: papiro-movil-*-apk
+          pattern: papiro-*-apk
           path: salida
+      - name: Firmar con una clave inventada (en una PR)
+        if: github.event_name != 'release'
+        env:
+          PAPIRO_PALABRA: de-prueba
+          PAPIRO_CLAVE: ${{ runner.temp }}/inventada.p12
+        run: |
+          keytool -genkeypair -storetype PKCS12 -keystore "$PAPIRO_CLAVE" -storepass "$PAPIRO_PALABRA" -alias papiro \
+            -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Papiro de prueba"
+          mkdir listos
+          bash android/firmar_apk.sh salida/papiro-como-se-publica-x86_64-apk/*.apk listos/Papiro-PDF-prueba-x86_64.apk
       - name: Firmar
+        if: github.event_name == 'release'
         env:
           CLAVE: ${{ secrets.PAPIRO_ANDROID_CLAVE }}
           PAPIRO_PALABRA: ${{ secrets.PAPIRO_ANDROID_PALABRA }}
@@ -452,6 +463,57 @@ jobs:
             bash android/firmar_apk.sh "$in" "listos/Papiro-PDF-$version-${pair##*:}.apk" android/huella-clave.txt
           done
           (cd listos && sha256sum ./*.apk | sed 's# \./# #' > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: papiro-firmados
+          path: listos/
+
+  probar-firmada:
+    # The very .apk people will download: nobody gets one that does not open.
+    name: La firmada se abre (Android ${{ matrix.android }})
+    needs: firmar
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {android: 15, api: 35}
+          - {android: 10, api: 29}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: papiro-firmados
+          path: listos
+      - name: Permitir el emulador rápido (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Instalarla, abrirla y ponerla encima
+        timeout-minutes: 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash android/probar_publicada.sh listos/*-x86_64.apk
+
+  publicar:
+    name: Añadir los .apk a la versión
+    needs: probar-firmada
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: papiro-firmados
+          path: listos
       - name: Añadirlos a la versión
         env:
           GH_TOKEN: ${{ github.token }}
