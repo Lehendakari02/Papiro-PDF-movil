@@ -9,13 +9,13 @@ the open PDF, to see it there.
 import contextlib
 import shutil
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pymupdf
 from PySide6.QtCore import Property, QFileInfo, QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core import compare
 from app.core.combine import CombineError, NeedsPassword, Source
 from app.core.saving import SaveError, write_copy
@@ -45,7 +45,7 @@ class Comparing(QObject):
         self._name = ""
         self._changes = []
         self._older = True
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="comparar")
+        self._apart = Apart("comparar")
         self._over.connect(self._finished)
 
     @Property(bool, notify=busyChanged)

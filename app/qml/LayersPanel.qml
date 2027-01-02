@@ -46,6 +46,7 @@ Popup {
                 Switch {
                     id: seen
                     objectName: "capa-" + index
+                    height: parent.height; width: implicitWidth
                     visible: modelData.kind !== "group"
                     enabled: !modelData.locked
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }

@@ -73,7 +73,7 @@ Popup {
     closePolicy: Popup.NoAutoClose
     x: (app.width - width) / 2
     y: app.statusBar + 6
-    width: Math.min(app.width - 12, 640)
+    width: Math.min(app.width - 12, 720)
     padding: 6
     background: Rectangle {
         color: editor.app.barColor; radius: 14
@@ -380,6 +380,7 @@ Popup {
                     required property string modelData
                     required property int index
                     objectName: "tinta-" + index
+                    Accessible.name: editor.app.colourName(modelData)
                     width: inks.parent.width / 8; height: 44
                     focusPolicy: Qt.NoFocus
                     Rectangle {

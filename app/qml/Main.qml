@@ -66,6 +66,7 @@ ApplicationWindow {
     property bool barsShown: true
     readonly property int touch: 48   // smallest thing a finger must hit, in dp
     readonly property real dpr: Screen.devicePixelRatio
+    readonly property int longestDrawn: 6000  // points high, of a whole page: twice what most need, and what any phone can show at once
     // Space taken by the system bars (status bar, gesture bar, notch).
     readonly property real safeTop: safe.SafeArea.margins.top
     readonly property real safeBottom: safe.SafeArea.margins.bottom
@@ -255,6 +256,8 @@ ApplicationWindow {
             notice.show(reader.recovered === 1 ? qsTr("Se ha recuperado 1 cambio sin guardar")
                                                : qsTr("Se han recuperado %1 cambios sin guardar").arg(reader.recovered),
                         false)
+        if (reader.lostChanges > 0)
+            notice.show(qsTr("Algún cambio sin guardar no se ha podido recuperar. Sigue en el menú del documento, en «Cambios que no guardaste»."), false)
     }
     // Back where this document was left (once the pages are laid out). Until
     // then no page is drawn: the first ones would be, only to leave them.
@@ -403,6 +406,7 @@ ApplicationWindow {
     property var revisions: ({})
     Connections {
         target: window.marks
+        function onNotKept() { notice.show(qsTr("No queda sitio en el móvil. Libera espacio y guarda el PDF: lo último que has hecho solo está en la pantalla."), false) }
         function onPageChanged(page) {
             if (window.marksHidden) window.hideMarks(false)  // something was put: it has to be seen
             var copy = Object.assign({}, window.revisions)
@@ -1196,6 +1200,8 @@ ApplicationWindow {
 
         delegate: Rectangle {
             id: pageItem
+            Accessible.role: Accessible.Graphic
+            Accessible.name: qsTr("Página %1").arg(index + 1)
             required property int index
             // Not asked to Python here: while Python draws a page, a call from
             // the screen would wait for it, and the fingers would feel stuck.
@@ -1203,18 +1209,23 @@ ApplicationWindow {
             width: pages.width * window.zoom
             height: width * ratio
             color: window.paperColor
+            // How wide it is drawn: as the screen. Of a very long one (a web
+            // page, a receipt) less, or it alone would fill the phone's memory;
+            // what is on the screen is then drawn sharp, as when zoomed in.
+            readonly property int drawn: Math.ceil(Math.min(pages.width * window.dpr, window.longestDrawn / ratio))
+            readonly property bool blurred: window.zoom > 1.05 || drawn < pages.width * window.dpr * 0.95
 
             // The whole page, as wide as the screen: always there, drawn once.
             // Zoomed in it looks blurry until the sharp piece arrives.
             Image {
                 // Its own property: sourceSize changes when the image arrives,
                 // and the address must not follow it (a loop).
-                readonly property int pixels: Math.ceil(pages.width * window.dpr)
+                readonly property int pixels: pageItem.drawn
                 anchors.fill: parent
                 asynchronous: true
                 retainWhileLoading: true  // after a mark, the old image until the new one
                 sourceSize.width: pixels
-                source: !window.placed ? "" : "image://pdf/page/" + window.tone + "/" + pageItem.index + "/" + pixels
+                source: !window.placed || pixels < 1 ? "" : "image://pdf/page/" + window.tone + "/" + pageItem.index + "/" + pixels
                     + "/" + (window.revisions[pageItem.index] || 0) + "/" + window.reader.key
                 onStatusChanged: if (status === Image.Ready) window.reader.firstPageShown()
             }
@@ -1226,7 +1237,7 @@ ApplicationWindow {
             function refreshDetail() {
                 var tl = pageItem.mapFromItem(pages, 0, 0)
                 var w = pageItem.width, h = pageItem.height
-                var shown = window.zoom > 1.05
+                var shown = blurred
                     && tl.x < w && tl.y < h && tl.x + pages.width > 0 && tl.y + pages.height > 0
                 if (!shown) {
                     detailA.wanted = ""; detailB.wanted = ""
@@ -1259,7 +1270,7 @@ ApplicationWindow {
                 target: window
                 function onSettledChanged() { pageItem.refreshDetail() }
             }
-            Component.onCompleted: if (window.zoom > 1.05) settleTimer.restart()
+            Component.onCompleted: if (blurred) settleTimer.restart()
 
             // The places of a form to fill in, in blue so they are found; what
             // is touched is handled with the page's other touches (fieldAt).
@@ -1991,6 +2002,7 @@ ApplicationWindow {
         property string iconFill: ""
         property string label
         property bool on: false  // a tool that stays chosen (the eraser)
+        Accessible.name: label
         width: parent.width / parent.buttons
         height: 64
         Rectangle {
@@ -2110,6 +2122,7 @@ ApplicationWindow {
             IconButton {
                 id: backButton
                 objectName: "volver"
+                Accessible.name: qsTr("Cerrar la búsqueda")
                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                 iconPath: window.icons.back
                 onClicked: window.closeSearch()
@@ -2145,6 +2158,7 @@ ApplicationWindow {
             }
             IconButton {
                 id: clearButton
+                Accessible.name: qsTr("Borrar lo escrito")
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 iconPath: window.icons.close
                 visible: searchField.text !== ""
@@ -2906,6 +2920,7 @@ ApplicationWindow {
             IconButton {
                 id: previous
                 objectName: "anterior"
+                Accessible.name: qsTr("Resultado anterior")
                 anchors { right: next.left; verticalCenter: parent.verticalCenter }
                 iconPath: window.icons.up
                 enabled: window.hits.length > 1
@@ -2914,6 +2929,7 @@ ApplicationWindow {
             IconButton {
                 id: next
                 objectName: "siguiente"
+                Accessible.name: qsTr("Resultado siguiente")
                 anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
                 iconPath: window.icons.down
                 enabled: window.hits.length > 1
@@ -3065,6 +3081,35 @@ ApplicationWindow {
         else openKept(path)
     }
     function openKept(path) { reader.openKept(path) }
+    // For who does not see the screen: all that a row says, and what a colour is called.
+    function spoken(item) {
+        if (!item) return ""
+        var said = item.text ? [String(item.text).replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")] : []
+        for (var i = 0; i < item.children.length; i++) {
+            var inside = spoken(item.children[i])
+            if (inside !== "") said.push(inside)
+        }
+        return said.join(". ")
+    }
+    function colourName(code) {
+        if (!code) return qsTr("Sin color")
+        var c = Qt.color(code), hue = c.hslHue * 360
+        if (c.hslLightness < 0.16) return qsTr("Negro")
+        if (c.hslLightness > 0.95) return qsTr("Blanco")
+        if (c.hslSaturation < 0.12) return qsTr("Gris")
+        if (hue < 12 || hue >= 345) return qsTr("Rojo")
+        if (hue < 42) return c.hslLightness < 0.35 ? qsTr("Marrón") : qsTr("Naranja")
+        if (hue < 70) return qsTr("Amarillo")
+        if (hue < 170) return qsTr("Verde")
+        if (hue < 255) return qsTr("Azul")
+        if (hue < 300) return qsTr("Morado")
+        return qsTr("Rosa")
+    }
+    // Nothing is sent: it is pasted where the person wants.
+    function copyReport() {
+        reader.copyReport()
+        notice.show(qsTr("Informe copiado. No se envía solo: pégalo donde quieras avisar. Puede nombrar tu documento."), false)
+    }
     function tell(text, canUndo) { notice.show(text, canUndo === true) }
     // What is being read: its page and the height at the top of the screen.
     function placeNow() {
@@ -3963,6 +4008,7 @@ ApplicationWindow {
                 required property var modelData
                 required property int index
                 objectName: "resultado-" + index
+                Accessible.name: window.spoken(contentItem)
                 property int hit: index
                 width: resultList.width
                 highlighted: index === window.hitIndex
@@ -4121,6 +4167,7 @@ ApplicationWindow {
                         required property string modelData
                         required property int index
                         objectName: "color-" + index
+                        Accessible.name: window.colourName(modelData)
                         width: window.selSlot; height: window.touch + 8
                         contentItem: Item {
                             Rectangle {
@@ -4382,6 +4429,7 @@ ApplicationWindow {
                     required property int index
                     readonly property bool now: window.picked !== null && window.picked.color === modelData
                     objectName: "cambiar-" + index
+                    Accessible.name: window.colourName(modelData)
                     width: window.touch + 8; height: window.touch + 8
                     contentItem: Item {
                         Rectangle {
@@ -4635,7 +4683,9 @@ ApplicationWindow {
             }
             ScrollView {
                 width: parent.width
-                height: Math.min(200, Math.max(96, noteText.implicitHeight))
+                // Implicit: the dialog makes itself as tall as this says, not as its height.
+                implicitHeight: Math.min(200, Math.max(96, noteText.implicitHeight))
+                height: implicitHeight
                 TextArea {
                     id: noteText
                     objectName: "noteText"
@@ -5355,11 +5405,16 @@ ApplicationWindow {
             passwordDialog.open()
         }
         function onSeveralArrived(urls) { manyPanel.made().receive(urls) }
+        function onFault() {
+            notice.offer(qsTr("Algo ha fallado. Lo que has marcado no se pierde."), qsTr("Copiar informe"), window.copyReport)
+        }
+        function onBringing(name) { notice.show(qsTr("Trayendo «%1»…").arg(name), false) }
         function onTurning(name) { notice.show(qsTr("Pasando «%1» a PDF…").arg(name), false) }
         function onOpenFailed(name, why) {
             notice.show(why === "other" ? qsTr("Papiro no sabe abrir «%1»").arg(name)
                         : why === "convert" ? qsTr("No se ha podido pasar «%1» a PDF").arg(name)
                         : why === "missing" ? qsTr("No se encuentra «%1»").arg(name)
+                        : why === "unreachable" ? qsTr("No ha llegado «%1». Prueba a descargarlo antes en el móvil.").arg(name)
                         : why === "space" ? qsTr("No queda sitio en el móvil para «%1»").arg(name)
                         : qsTr("«%1» está dañado y no se puede abrir").arg(name), false)
         }
@@ -5458,6 +5513,7 @@ ApplicationWindow {
             undoable = button
             noticeTimer.restart()
             window.reader.log("Aviso: " + text)
+            notice.Accessible.announce(text)  // who does not see the screen hears it
             reportNotice.restart()
         }
         visible: noticeTimer.running
@@ -5471,10 +5527,11 @@ ApplicationWindow {
         padding: 4
         leftPadding: 16
         background: Rectangle { color: window.night ? "#e3e4e8" : "#323232"; radius: 8 }
-        Timer { id: noticeTimer; interval: 6000 }  // time to read it and reach Deshacer
+        Timer { id: noticeTimer; interval: Math.max(6000, 75 * notice.message.length) }  // time to read it and reach Deshacer
         Timer { id: reportNotice; interval: 300; onTriggered: window.report("deshacer-aviso", noticeUndo) }
         Label {
-            anchors { left: parent.left; right: noticeUndo.left; verticalCenter: parent.verticalCenter }
+            id: noticeText
+            anchors { left: parent.left; right: notice.undoable ? noticeUndo.left : parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             text: notice.message
             wrapMode: Text.WordWrap
             color: window.night ? "#1f1f1f" : "#f2f2f2"
@@ -5495,6 +5552,6 @@ ApplicationWindow {
                 else window.marks.undo()
             }
         }
-        implicitHeight: Math.max(window.touch, noticeUndo.implicitHeight) + 8
+        implicitHeight: Math.max(window.touch, noticeUndo.implicitHeight, noticeText.implicitHeight + 12) + 8
     }
 }

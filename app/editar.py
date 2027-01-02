@@ -11,7 +11,6 @@ the screen never stops.
 import contextlib
 import os
 import time
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
@@ -19,6 +18,7 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QTextCharFormat, QTextCursor, QTextFormat
 
 import papiro_core  # noqa: F401
+from fallos import Apart
 from app.core import text_edit
 from app.core.commands import CommandError
 from app.core.notes import (FONTS, MAX_SIZE, MIN_SIZE, TEXT_BOX, TEXT_COLOR, Remove, Replace, new_text_box,
@@ -111,7 +111,7 @@ class Edits(QObject):
 
     def _in_background(self, work, *what):
         if self._apart is None:
-            self._apart = ThreadPoolExecutor(1, thread_name_prefix="editar")
+            self._apart = Apart("editar")
         self._apart.submit(work, *what)
 
     @Property("QVariantList", constant=True)

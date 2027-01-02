@@ -10,12 +10,12 @@ screen must go on. The answer comes with ``done`` or ``failed``.
 
 import contextlib
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from anotar import to_color
 from app.core import blank_pages, combine, page_marks, page_orders
 from app.core.commands import CommandError, new_name
@@ -45,7 +45,7 @@ class PageWork(QObject):
         self.scratch = Path(scratch)  # for what is chosen, while it is read
         self._busy = False
         self._locked = None  # what was being put when its password was missing
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="paginas")
+        self._apart = Apart("paginas")
         self._over.connect(self._finished)
         self._written.connect(self._files_made)
 
@@ -325,8 +325,8 @@ class PageWork(QObject):
             source = combine.Source(whole, password)
             paths = combine.split(source, parts, self.folder, names, password=password)
             print(f"PDF nuevos: {len(paths)} en {time.perf_counter() - started:.2f} s", flush=True)
-        except (combine.CombineError, SaveError, OSError) as failure:
-            print(f"No se pudo: {failure}", flush=True)
+        except Exception as failure:  # a damaged page, say: said, never waiting for ever
+            print(f"No se pudo: {failure!r}", flush=True)
             error = "other"
         finally:
             if whole is not None:

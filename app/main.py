@@ -47,13 +47,14 @@ from app.core.places import PlaceSearch, parse_wanted
 from app.core.annotation_list import document_entries
 from app.core.summary import summary_of, write_pdf
 from app.core.search import SearchOptions, read_page_text, search_document
+import fallos
 import idioma
 import otros
 from app.core import i18n
 from anotar import Annotations
 from rellenar import Forms
 from version import VERSION
-from documentos import ARRIVING, already_here, fingerprint, forget_document, kept_documents, place_received, save_in_place
+from documentos import ARRIVING, already_here, fingerprint, fitting, forget_document, kept_documents, place_received, save_in_place
 
 
 
@@ -88,6 +89,8 @@ STARTED = time.perf_counter()  # the imports done
 DATA = Path(os.environ.get("PAPIRO_DATOS") or os.environ.get("ANDROID_PRIVATE")
             or Path.home() / ".papiro-movil")
 SEVERAL = DATA / "papiro-varios.txt"  # the same, of several sent at once
+BRINGING = DATA / "papiro-trae.txt"   # the Java side is copying this one now
+NOT_BROUGHT = DATA / "papiro-fallo.txt"  # it could not: why, and its name
 INBOX = DATA / "papiro-abrir.txt"   # written by the Java side: path of a PDF received
 TONE = DATA / "papiro-tono.txt"     # written here: light or dark paper (android/recetas/actividad)
 ALIVE = DATA / "papiro-vivo.txt"    # written here, see still_here
@@ -102,6 +105,7 @@ PHOTO = DATA / "papiro-foto.txt"       # written here: the Java side turns foto.
 SHARE = DATA / "papiro-compartir.txt"  # written here: the Java side opens Android's "Compartir"
 
 
+MOST_KEPT = 48_000_000  # bytes of scans the engine may keep unpacked; by itself, up to 256 MB and no page opens sooner
 LINK_REACH = 6.0  # how far from a link a finger still touches it, in points
 
 
@@ -166,6 +170,7 @@ class PageImages(QQuickImageProvider):
         self.document = document
         self.lock = lock  # the screen draws in several threads; marks change the pages
         self.clean = False  # «Ocultar anotaciones»
+        self._scans, self._kept = {}, 0
 
     def requestImage(self, image_id, size, requested_size):
         started = time.perf_counter()
@@ -175,7 +180,23 @@ class PageImages(QQuickImageProvider):
         with self.lock:
             if int(number) >= self.document.page_count:  # it was taken away meanwhile
                 return QImage()
-            return self._draw(started, kind, tone, number, width, piece, size)
+            image = self._draw(started, kind, tone, number, width, piece, size)
+            self._let_go(int(number))
+            return image
+
+    def _let_go(self, number):
+        """A scanned page takes some 25 MB once unpacked, and the engine keeps
+        the last ones: too much for a modest phone."""
+        page = self.document[number]
+        heavy = self._scans.get(page.xref)
+        if heavy is None:
+            with contextlib.suppress(Exception):  # a damaged page weighs nothing
+                heavy = sum(one[2] * one[3] * 3 for one in page.get_images())
+            self._scans[page.xref] = heavy = heavy or 0
+        self._kept += heavy
+        if self._kept > MOST_KEPT:
+            self._kept = 0
+            pymupdf.TOOLS.store_shrink(100)
 
     def pixmap(self, page, matrix, clip=None):
         # (Without the orange «SIGN» flags the engine puts over the places to sign.)
@@ -202,7 +223,8 @@ class PageImages(QQuickImageProvider):
         image = QImage(pixmap.samples_mv, pixmap.width, pixmap.height,
                        pixmap.stride, QImage.Format.Format_RGB888).copy()
         if not self.clean:
-            self._link_lines(int(number), page, image, zoom, clip)
+            with contextlib.suppress(Exception):  # links that are broken: the page is seen all the same
+                self._link_lines(int(number), page, image, zoom, clip)
         image = tinted(image, tone)
         size.setWidth(image.width())
         size.setHeight(image.height())
@@ -253,6 +275,8 @@ class Reader(QObject):
     _imageRead = Signal(object, int, float, float, str, float, float)
     # Another PDF could not be opened: its name, and why (Opener.why).
     severalArrived = Signal("QVariantList")
+    bringing = Signal(str)  # one sent from another app takes a while to come
+    fault = Signal()  # something nobody thought of went wrong (app/fallos.py)
     turning = Signal(str)  # a Word, a photo… being made a PDF
     openFailed = Signal(str, str)
     # Another PDF asks for its password: its name, and whether one was tried.
@@ -260,6 +284,7 @@ class Reader(QObject):
     _newsLoaded = Signal()
     newVersion = Signal(str)  # there is a new version of the app
 
+    _one_photo = threading.Lock()
     first = True  # the first PDF shown since the app started
     opened = 0    # PDFs opened so far: each one's images have their own addresses
 
@@ -581,8 +606,8 @@ class Reader(QObject):
             data = imagenes.bytes_of(url)
             if data:
                 picture = imagenes.ready(data) or self._photo_by_android(data)
-        except (OSError, MemoryError) as error:
-            print(f"No se puede leer la imagen: {error}", flush=True)
+        except Exception as error:  # said on the screen
+            print(f"No se puede leer la imagen: {error!r}", flush=True)
         print(f"Imagen leída: {len(picture or b'') // 1024} KB en {time.perf_counter() - started:.2f} s", flush=True)
         self._imageRead.emit(picture, page, *how)
 
@@ -591,6 +616,11 @@ class Reader(QObject):
         """A photo that Qt cannot read (HEIC): Android turns it into a JPEG."""
         if "ANDROID_PRIVATE" not in os.environ:
             return None
+        with Reader._one_photo:  # one at a time: they share the file
+            return Reader._through_android(data)
+
+    @staticmethod
+    def _through_android(data):
         given, made = DATA / "foto.entrada", DATA / "foto.salida"
         try:
             made.unlink(missing_ok=True)
@@ -611,6 +641,18 @@ class Reader(QObject):
             return
         name = self.pieces.putImage(page, picture, *how) if picture else ""
         self.imagePut.emit(page, name)
+
+    @Slot()
+    def copyReport(self):
+        """«Copiar informe de error»: to the clipboard, and nowhere else."""
+        faults = self.opener.faults if self.opener else None
+        QGuiApplication.clipboard().setText((faults or fallos.Faults(DATA)).report())
+        print("Informe de error copiado", flush=True)
+
+    @Property(int, constant=True)
+    def lostChanges(self):
+        """How many could not be put back: they are among the ones set aside."""
+        return self._marks.lost
 
     @Property(int, constant=True)
     def recovered(self):
@@ -702,7 +744,10 @@ class Reader(QObject):
             except Exception as failed:  # PyMuPDF raises several kinds of errors
                 error = str(failed) or "failed"
             finally:
-                self._go_on()
+                try:
+                    self._go_on()
+                except Exception as failed:  # (written as it was told: it opens from there the next time)
+                    print(f"No se pudo seguir con lo guardado: {failed!r}", flush=True)
         if error:
             print(f"No se pudo guardar: {error}", flush=True)
         else:
@@ -784,7 +829,8 @@ class Reader(QObject):
         if not 0 <= index < len(found):
             return 0
         brought = self._marks.bring_back(found[index].entries)
-        Journal(JOURNAL).forget(found[index])
+        if brought or not found[index].entries:  # none could go back: they stay aside
+            Journal(JOURNAL).forget(found[index])
         print(f"Recuperados {brought} cambios apartados", flush=True)
         return brought
 
@@ -1005,8 +1051,6 @@ class Reader(QObject):
                 print(f"No se puede abrir {url}", flush=True)
                 self.openFailed.emit(document_name(url), "missing")
                 return
-            data = bytes(source.readAll().data())
-            source.close()
             # Qt asks Android for the file's name (a content:// address may say
             # only a number).
             shown = QFileInfo(url).fileName()
@@ -1016,11 +1060,16 @@ class Reader(QObject):
                 path = path.with_name(path.stem)  # its own ending: «Carta.docx»
             try:
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(data)
+                with path.open("wb") as copy:  # in pieces: a big one does not fit twice in a modest phone
+                    while piece := source.read(1 << 20).data():
+                        copy.write(piece)
             except OSError as error:  # no room left on the phone
                 print(f"No se puede guardar lo elegido: {error}", flush=True)
+                path.unlink(missing_ok=True)
                 self.openFailed.emit(path.name, "space")
                 return
+            finally:
+                source.close()
         print(f"Abrir: {path.name}", flush=True)
         if self.opener:
             # After this call returns: the screen that called it goes away.
@@ -1195,22 +1244,24 @@ class Reader(QObject):
 
     def _run_search(self, number, query, options):
         started = time.perf_counter()
-        document = self._own_copy()
         total, waiting, sent = 0, [], 0.0
         sizes = {}  # of the pages, looked up once: a common word is on them thousands of times
-        for _page, hits in search_document(document, query, options):
-            if number != self._search:
-                return  # a newer search took over
-            total += len(hits)
-            waiting += [self._hit(document, h, sizes) for h in hits]
-            # A few times a second, not page by page: each time, the screen
-            # works out again everything that hangs from the results.
-            if waiting and time.perf_counter() - sent > SEARCH_PAUSE:
-                self.searchFound.emit(number, waiting)
-                waiting, sent = [], time.perf_counter()
+        try:
+            with self._own_copy() as document:
+                for _page, hits in search_document(document, query, options):
+                    if number != self._search:
+                        return  # a newer search took over
+                    total += len(hits)
+                    waiting += [self._hit(document, h, sizes) for h in hits]
+                    # A few times a second, not page by page: each time, the screen
+                    # works out again everything that hangs from the results.
+                    if waiting and time.perf_counter() - sent > SEARCH_PAUSE:
+                        self.searchFound.emit(number, waiting)
+                        waiting, sent = [], time.perf_counter()
+        except Exception as error:  # what was found up to there; never looking for ever
+            print(f"La búsqueda se ha parado: {error!r}", flush=True)
         if waiting:
             self.searchFound.emit(number, waiting)
-        document.close()
         print(f"Buscar «{query}»: {total} resultados en {time.perf_counter() - started:.2f} s", flush=True)
         self.searchFinished.emit(number, total)
 
@@ -1227,23 +1278,25 @@ class Reader(QObject):
         return self._place
 
     def _find_place(self, number, wanted):
-        document = self._own_copy()
-        search = PlaceSearch(wanted, document.page_count)
-        while not search.done:
-            if number != self._place:
-                return
-            page = search.next_page()
-            try:
-                text = read_page_text(document[page])
-            except Exception:  # a damaged page: the others are still looked at
-                text = None
-            search.take(text)
-        found = search.answer
-        top = 0.0
-        if found is not None:
-            r = document[found.page].rect
-            top = (found.rect[1] - r.y0) / r.height
-        document.close()
+        found, top = None, 0.0
+        try:
+            with self._own_copy() as document:
+                search = PlaceSearch(wanted, document.page_count)
+                while not search.done:
+                    if number != self._place:
+                        return
+                    page = search.next_page()
+                    try:
+                        text = read_page_text(document[page])
+                    except Exception:  # a damaged page: the others are still looked at
+                        text = None
+                    search.take(text)
+                found = search.answer
+                if found is not None:
+                    r = document[found.page].rect
+                    top = (found.rect[1] - r.y0) / r.height
+        except Exception as error:  # said as not there; never looking for ever
+            print(f"No se pudo buscar el sitio: {error!r}", flush=True)
         print(f"Ir a «{wanted.word or wanted.kind} {wanted.number}»: "
               + (f"página {found.page + 1}" if found else "no está"), flush=True)
         self.placeFound.emit(number, found.page if found else -1, top)
@@ -1320,7 +1373,7 @@ def document_name(url):
     """A file name for a PDF given as a content:// address."""
     name = unquote(unquote(url)).rstrip("/").split("/")[-1].split(":")[-1].strip()
     name = "".join("_" if c in '\\/:*?"<>|' else c for c in name) or "documento"
-    return name if name.lower().endswith(".pdf") else name + ".pdf"
+    return fitting(name if name.lower().endswith(".pdf") else name + ".pdf")
 
 
 class Locked(Exception):
@@ -1354,6 +1407,8 @@ class Opener(QObject):
         self.failed = None    # (name, why) of one that could not be opened with no screen yet
         self.passwords = {}   # path -> password, only while the app is open
         self.finding = None   # (path, words) to look for in the PDF about to open
+        self.said_bringing = 0.0
+        self.faults = None    # see app/fallos.py
         self.turning, self.turned = "", 0  # what is being made a PDF, and how many so far
         self.say_turning = QTimer(self, interval=4000)  # said again while it lasts
         self.say_turning.timeout.connect(self._say_turning)
@@ -1361,6 +1416,7 @@ class Opener(QObject):
         self.inbox = QTimer(self, interval=700)
         self.inbox.timeout.connect(self.check_inbox)
         self.inbox.timeout.connect(self.check_several)
+        self.inbox.timeout.connect(self.check_bringing)
         self.inbox.start()
 
     def first(self):
@@ -1410,6 +1466,22 @@ class Opener(QObject):
         SEVERAL.unlink(missing_ok=True)
         print(f"Recibidos de otra app: {len(paths)}", flush=True)
         self.engine.reader.severalArrived.emit([QUrl.fromLocalFile(path).toString() for path in paths])
+
+    def check_bringing(self):
+        """One sent from another app that takes a while (Drive, a slow
+        connection), or that could not be brought: said."""
+        if self.engine is None:
+            return
+        if NOT_BROUGHT.exists():
+            with contextlib.suppress(OSError, ValueError):
+                why, name = NOT_BROUGHT.read_text(encoding="utf-8").split("\n", 1)
+                print(f"No ha llegado de otra app: {why}", flush=True)
+                self._tell(name.strip(), why)
+            NOT_BROUGHT.unlink(missing_ok=True)
+        with contextlib.suppress(OSError):  # (most of the time it is not there)
+            if time.time() - BRINGING.stat().st_mtime > 1 and time.monotonic() - self.said_bringing > 4:
+                self.said_bringing = time.monotonic()
+                self.engine.reader.bringing.emit(BRINGING.read_text(encoding="utf-8").strip())
 
     def check_inbox(self):
         if not INBOX.exists():
@@ -1681,9 +1753,13 @@ def main(argv):
         still_here(Qt.ApplicationState.ApplicationActive)  # the first time nothing changes
     step("Qt")
     # What was set aside with "No guardar" is kept some days, not for ever.
-    Journal(JOURNAL).forget_old()
+    with contextlib.suppress(Exception):  # never a reason not to open
+        Journal(JOURNAL).forget_old()
     idioma.use(settings().value(i18n.SETTING, i18n.SYSTEM))
     opener = Opener()
+    opener.faults = faults = fallos.Faults(DATA)
+    faults.watch()
+    faults.happened.connect(lambda: opener.engine and opener.engine.reader.fault.emit())
     step("ajustes")
     if not (opener.open(Path(argv[1])) if len(argv) > 1 else opener.first()):
         return 1

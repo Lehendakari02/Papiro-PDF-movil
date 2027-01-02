@@ -116,3 +116,8 @@ Una línea por PR.
 - PR 28: también, lo que faltaba del programa de ordenador: «Imágenes y líneas», cambiar el índice, sustituir páginas, intercalar caras y dorsos, buscar en
   todos los documentos, ocultar las anotaciones y una copia sin ellas, propiedades, sellos propios, «Recibido» con número y capturar una zona. Con el móvil tumbado, la tarjeta de lo elegido ya no tapa sus esquinas.
   Del Android 10 salieron tres fallos, arreglados: la firma con certificado no cargaba, «Atrás» no hacía nada la primera vez tras quitar el teclado y el reloj no se veía.
+- PR 29 (2-ene-2027): auditoría final antes de publicar. Clave de firma puesta. Nada falla ya en silencio: lo que no estaba previsto se avisa, con «Copiar informe de error»
+  (solo al portapapeles), y ningún trabajo se queda «en marcha» para siempre. Un PDF se abre aunque un cambio sin guardar no se pueda recuperar, y ese cambio queda
+  apartado. Se avisa si otra app no llega a pasar el PDF o si no queda sitio. Los escaneados ya no llenan la memoria (de 286 a 64 MB tras 30 páginas) y las páginas
+  larguísimas tampoco. Los botones de la barra de abajo, las listas y los colores tienen nombre para los lectores de pantalla. Avisos largos que se cortaban,
+  «Apoyar» encima del texto, botones pequeños y campos que no se veían al escribir, arreglados.

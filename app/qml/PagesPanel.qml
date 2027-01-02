@@ -504,10 +504,19 @@ Popup {
             delegate: ItemDelegate {
                 required property var modelData
                 objectName: "paginas-" + modelData[0]
+                id: sheetRow
                 width: ListView.view.width
-                height: 52
+                height: Math.max(52, rowText.implicitHeight + 20)
                 text: modelData[1]
                 font.pixelSize: 16
+                contentItem: Label {
+                    id: rowText
+                    text: sheetRow.text
+                    font: sheetRow.font
+                    wrapMode: Text.WordWrap
+                    verticalAlignment: Text.AlignVCenter
+                    color: panel.app.inkColor
+                }
                 onClicked: { sheet.close(); modelData[2]() }
             }
         }

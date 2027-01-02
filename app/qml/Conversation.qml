@@ -77,6 +77,14 @@ Dialog {
     contentItem: ScrollView {
         id: scroll
         contentWidth: availableWidth
+        // What is being written, in sight.
+        function reveal(field) {
+            if (!field.activeFocus) return
+            var line = field.cursorRectangle, top = field.y + line.y - 20, low = field.y + line.y + line.height + 20
+            if (top < contentItem.contentY) contentItem.contentY = Math.max(0, top)
+            else if (low > contentItem.contentY + height) contentItem.contentY = Math.max(0, Math.min(low, all.height) - height)
+        }
+        onHeightChanged: { reveal(said); reveal(who) }
         // Clear of the keyboard, however low the phone is.
         implicitHeight: Math.min(all.implicitHeight, panel.app.height * (panel.app.width > panel.app.height ? 0.42 : 0.5))
         Column {
@@ -92,6 +100,7 @@ Dialog {
                     required property var modelData
                     required property int index
                     objectName: "mensaje-" + index
+                    Accessible.name: panel.app.spoken(contentItem)
                     // The answers, a step in from what they answer.
                     x: modelData.index > 0 ? 16 : 0
                     width: all.width - x
@@ -133,6 +142,8 @@ Dialog {
                 wrapMode: TextEdit.Wrap
                 font.pixelSize: 17
                 onTextChanged: if (panel.opened) draftTimer.restart()
+                onActiveFocusChanged: scroll.reveal(said)
+                onCursorRectangleChanged: scroll.reveal(said)
             }
             TextField {
                 id: who
@@ -143,6 +154,7 @@ Dialog {
                 placeholderText: qsTr("Tu nombre (si quieres que se vea)")
                 maximumLength: 80
                 font.pixelSize: 15
+                onActiveFocusChanged: scroll.reveal(who)
             }
         }
     }

@@ -34,11 +34,12 @@ Popup {
         focusPolicy: Qt.NoFocus
         font.capitalization: Font.MixedCase
         font.pixelSize: 14
-        height: 44
+        height: 48; width: Math.max(48, implicitWidth)
         leftPadding: 14; rightPadding: 14
         contentItem: Label {
             text: choice.text
             font: choice.font
+            horizontalAlignment: Text.AlignHCenter
             color: panel.app.inkColor
             verticalAlignment: Text.AlignVCenter
         }

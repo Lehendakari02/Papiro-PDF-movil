@@ -90,6 +90,7 @@ Popup {
                 id: chip
                 required property var modelData
                 readonly property bool chosen: panel.now[chips.key] === modelData[0]
+                width: Math.max(48, implicitWidth)
                 objectName: chips.key + "-" + modelData[0]
                 height: 48
                 leftPadding: 14; rightPadding: 14

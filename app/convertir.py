@@ -12,12 +12,12 @@ import json
 import shutil
 import time
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core import export
 from app.core.combine import Source
 from app.core.printing import PageRangeError, parse_pages
@@ -48,7 +48,7 @@ class Converting(QObject):
         self._done = self._total = 0
         self._asked = 0
         self._result = ""
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="convertir")
+        self._apart = Apart("convertir")
         self._in_screen.connect(lambda work: work())
 
     @Property(int, notify=workChanged)

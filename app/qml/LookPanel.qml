@@ -35,6 +35,7 @@ Popup {
     component Swatch: ToolButton {
         id: swatch
         property string shown
+        Accessible.name: panel.app.colourName(shown)
         property bool now: false
         width: Math.min(panel.app.touch + 8, panel.availableWidth / 6); height: panel.app.touch + 8
         contentItem: Item {
@@ -166,6 +167,7 @@ Popup {
             Switch {
                 id: turn
                 objectName: line.name
+                height: parent.height
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 checked: panel.look[line.name] === true
                 Accessible.name: line.words

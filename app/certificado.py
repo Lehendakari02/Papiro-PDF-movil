@@ -19,7 +19,6 @@ import logging
 import sys
 import time
 import types
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -27,6 +26,7 @@ import pymupdf
 from PySide6.QtCore import Property, QFileInfo, QObject, QUrl, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core import my_signature
 from app.core.combine import safe_name
 from app.core.forms import sign_places
@@ -198,7 +198,7 @@ class Certified(QObject):
         self._signer = None      # ready to sign, with its password already given
         self._waiting = None     # the file just chosen, till its password is right
         self._places, self._report, self._checking = [], [], False
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="certificado")
+        self._apart = Apart("certificado")
         self._in_screen.connect(lambda work: work())
 
     # ---- What there is to sign with. ----

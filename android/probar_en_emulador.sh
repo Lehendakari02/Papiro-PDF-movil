@@ -1156,6 +1156,7 @@ sleep 2
 shot buscar-en-todos
 
 echo "=== tiempos ==="
+log; grep -A12 "Abierto: escaneado.pdf" /tmp/registro.txt | grep "Dibujada" | tail -n +2 | sed 's/.*Dibujada/Escaneada, dibujada/' | head -4
 log; grep -E "Traducido:|Texto reconocido:|Páginas escaneadas|Hoja vista|Escaneado:|Párrafos de la|Cambio de texto|Pasos del arranque|Arranque:|Primera página en|Abierto: largo|Memoria" /tmp/registro.txt
 echo "$memory"
 for what in "Dibujada la página" "Trozo de la página"; do  # how long the reader waits

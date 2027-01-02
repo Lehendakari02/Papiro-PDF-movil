@@ -8,16 +8,23 @@ screen goes on; and from places on the screen to places on the page.
 
 import contextlib
 import time
-from concurrent.futures import ThreadPoolExecutor
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core import personal_data
 from app.core.redaction import cover_areas
-from app.core.search import read_page_text
+from app.core.search import PageText, read_page_text
 
 ORDER = (personal_data.TEXT, *personal_data.KINDS)
+
+
+def _read(document, number):
+    try:
+        return read_page_text(document[number])
+    except Exception:  # a damaged page: the others go on
+        return PageText()
 
 
 class Covering(QObject):
@@ -32,7 +39,7 @@ class Covering(QObject):
         self._looking = False
         self._images = 0     # pages without text: nothing can be found in them
         self._asked = 0      # number of the search: an old one stops by itself
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="tapar")
+        self._apart = Apart("tapar")
         self._seen.connect(self._all_seen)
 
     @Property("QVariantList", notify=foundChanged)
@@ -73,8 +80,8 @@ class Covering(QObject):
                 if number >= count:
                     break
                 if text is None:
-                    text = read_page_text(document[number])
-                following = read_page_text(document[number + 1]) if number + 1 < count else None
+                    text = _read(document, number)
+                following = _read(document, number + 1) if number + 1 < count else None
                 hits = []
                 with contextlib.suppress(Exception):  # a damaged page: the others go on
                     hits = personal_data.page_data(query, text, number, following, before, document[number])

@@ -23,6 +23,7 @@ from app.core.saving import put_in_place, write_copy
 from app.core.versions import Versions
 
 ARRIVING = ".llegando"  # the copy being received, inside the documents folder
+LONGEST = 180  # bytes of a name
 ORIGINS = "origenes.json"  # fingerprint of each received file -> name of its copy
 
 
@@ -91,8 +92,19 @@ def forget_document(path, folder, versions_folder, journal_folder):
     return True
 
 
+def fitting(name):
+    """A name Android can keep, with its ending: 255 bytes at most, and the
+    app puts things after it («(2)», «-firmado»)."""
+    name = "".join("_" if ord(c) < 32 else c for c in name).lstrip(". ") or "documento.pdf"
+    path = Path(name)
+    stem, suffix = (path.stem, path.suffix) if len(path.suffix) < 12 else (name, "")
+    while len((stem + suffix).encode("utf-8", "replace")) > LONGEST:
+        stem = stem[:-1]
+    return stem + suffix
+
+
 def _free_name(folder, name):
-    target = folder / name
+    target = folder / fitting(name)
     stem, suffix = target.stem, target.suffix
     number = 2
     while target.exists():

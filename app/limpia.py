@@ -3,12 +3,12 @@ on. What goes and what stays is decided by the desktop program
 (``app.core.clean_copy``); the open PDF never changes."""
 
 import contextlib
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core import clean_copy
 from app.core.combine import CombineError, Source
 from app.core.saving import SaveError, write_copy
@@ -28,7 +28,7 @@ class Cleaning(QObject):
         self._found = {}
         self._busy = False
         self._asked = 0
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="limpia")
+        self._apart = Apart("limpia")
         self._seen.connect(self._looked)
         self._over.connect(self._finished)
 
@@ -64,8 +64,8 @@ class Cleaning(QObject):
             seen = clean_copy.look(self._copy())
             found = {name: getattr(seen, name) for name in
                      ("own", "pictures", "theirs", "bookmarks", "margins", "sheets", "signed", "anything")}
-        except (CombineError, SaveError, OSError) as error:
-            print(f"No se pudo mirar: {error}", flush=True)
+        except Exception as error:  # a damaged page, say: said, never waiting for ever
+            print(f"No se pudo mirar: {error!r}", flush=True)
             found = {"trouble": True}
         self._seen.emit(asked, found)
 
@@ -90,8 +90,8 @@ class Cleaning(QObject):
             left = report.margins_left
             done = self.reader._write_out(url, target.read_bytes())
             print(f"Copia sin anotaciones: {report.annotations} fuera, {report.sheets} hojas, {report.margins} márgenes", flush=True)
-        except (CombineError, SaveError, OSError) as error:
-            print(f"No se pudo hacer la copia: {error}", flush=True)
+        except Exception as error:
+            print(f"No se pudo hacer la copia: {error!r}", flush=True)
         finally:
             for rest in (target, self.folder / "limpia-base.pdf"):
                 with contextlib.suppress(OSError):

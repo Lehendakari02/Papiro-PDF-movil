@@ -107,7 +107,7 @@ Popup {
         // As in the corner of the desktop program: small, and it never asks by itself.
         footer: Item {
             width: list.width; height: 64
-            visible: !documents.greeting
+            visible: !documents.greeting && list.count > 0
             Button {
                 objectName: "apoyar"
                 anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
@@ -126,6 +126,7 @@ Popup {
             required property int index
             property alias bin: binButton
             objectName: "documento-" + index
+            Accessible.name: documents.app.spoken(contentItem)
             width: list.width
             height: 72
             leftPadding: 20; rightPadding: modelData.now ? 20 : 68

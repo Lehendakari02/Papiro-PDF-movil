@@ -166,6 +166,7 @@ Drawer {
                 required property var modelData
                 required property int index
                 objectName: "apartado-" + index
+                Accessible.name: panel.app.spoken(contentItem)
                 property int page: modelData.page
                 id: sectionRow
                 readonly property bool picked: panel.changing && panel.chosen === modelData.place.join(".")
@@ -301,6 +302,7 @@ Drawer {
                 required property var modelData
                 required property int index
                 objectName: "marcador-" + index
+                Accessible.name: panel.app.spoken(contentItem)
                 width: markList.width
                 height: Math.max(60, implicitHeight)
                 leftPadding: 20; rightPadding: 104
@@ -430,6 +432,7 @@ Drawer {
                 required property var modelData
                 required property int index
                 objectName: "anotacion-" + index
+                Accessible.name: panel.app.spoken(contentItem)
                 width: writtenList.width
                 height: Math.max(60, implicitHeight)
                 leftPadding: 32; rightPadding: 16

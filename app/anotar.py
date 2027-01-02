@@ -13,6 +13,7 @@ Every change is an order kept in a list, so it can be undone and done again
 (Deshacer, Rehacer). Nothing is written to the file yet: that is M.4.
 """
 
+import sys
 import threading
 from dataclasses import replace
 
@@ -72,6 +73,7 @@ class Annotations(QObject):
     # The pages are others, elsewhere or of another size: where each one is now.
     pagesChanged = Signal("QVariantList")
     bookmarksChanged = Signal()
+    notKept = Signal()  # a change could not be written down: no room left, most likely
 
     def __init__(self, document, lock=None, journal=None):
         super().__init__()
@@ -87,6 +89,7 @@ class Annotations(QObject):
         self._done = []    # orders carried out, the last one last
         self._undone = []  # orders undone, ready to be done again
         self._unsaved = []  # (order, undone) since the file was last saved
+        self.lost = 0      # changes that could not be put back
         self.recovered = self._recover()
         self._count = document.page_count
 
@@ -99,18 +102,23 @@ class Annotations(QObject):
         draft = self.journal.draft()
         entries = net(self.journal.entries() + ([(draft, False)] if draft is not None else []))
         applied = []
+        failed = 0
         for order, undone in entries:
             try:
                 with self.lock:
                     if order is draft and hasattr(order, "prepared"):
                         order = order.prepared(self.document)  # being written still: not worked out
                     (order.undo if undone else order.apply)(self.document)
-            except CommandError as error:  # the file changed meanwhile: that one cannot go back
+            except Exception as error:  # the file changed meanwhile: that one cannot go back, and the PDF opens all the same
                 print(f"No se pudo recuperar un cambio: {error}", flush=True)
+                failed += 1
                 continue
             applied.append((order, undone))
             if not undone:
                 self._done.append(order)
+        if failed:  # never thrown away: all of them stay aside, as with "No guardar"
+            self.lost = failed
+            self.journal.discard()
         self.journal.restart(applied)
         self._unsaved = list(applied)
         if applied:
@@ -121,6 +129,7 @@ class Annotations(QObject):
         self._unsaved.append((order, undone))
         if self.journal is not None and not self.journal.record(order, undone):
             print("No se pudo apuntar el cambio en el diario", flush=True)
+            self.notKept.emit()
 
     def saved(self, count):
         """The first ``count`` changes not saved are in the file now."""
@@ -137,7 +146,7 @@ class Annotations(QObject):
             try:
                 with self.lock:
                     pages.update((order.undo if undone else order.apply)(self.document))
-            except CommandError as error:  # the file changed since: that one cannot go back
+            except Exception as error:  # the file changed since: that one cannot go back
                 print(f"No se pudo recuperar un cambio: {error}", flush=True)
                 continue
             if not undone:
@@ -470,6 +479,9 @@ class Annotations(QObject):
             order, pages = self.carry_out(order)
         except CommandError as error:
             print(f"No se pudo: {error}", flush=True)
+            return False
+        except Exception as error:  # a page made in a way nobody thought of: written down, and the screen goes on
+            sys.excepthook(type(error), error, error.__traceback__)
             return False
         self.carried_out(order, pages)
         return True

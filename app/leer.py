@@ -9,13 +9,13 @@ import contextlib
 import json
 import os
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PySide6.QtCore import Property, QLocale, QObject, Signal, Slot
 from PySide6.QtGui import QColor, QGuiApplication
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core import layers, read_aloud, voices, word_count
 from app.core.drawing import MARKUP_KINDS, page_drawings
 from app.core.reading import reading_text
@@ -58,7 +58,7 @@ class Reading(QObject):
         self.settings = reader.settings
         self.folder = Path(folder)
         self._state = OFF
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="leer")
+        self._apart = Apart("leer")
         self._script = None      # only used in the thread apart
         self._speaker = Speaker(self._told.emit, engine or (lambda: make_engine(self.folder)))
         self._voices = None      # None: not listed yet

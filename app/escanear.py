@@ -18,12 +18,12 @@ import json
 import os
 import shutil
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, QTimer, QUrl, Signal, Slot
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core import combine, photo_scan
 from app.core.photo_scan import Photo, PhotoError
 
@@ -59,7 +59,7 @@ class Scan(QObject):
         self._done = 0
         self._next = 1
         self._stopped = False
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="escanear")
+        self._apart = Apart("escanear")
         self._come.connect(self._arrived)
         self._drawn.connect(self._shown)
         self._step.connect(self._stepped)
@@ -355,8 +355,8 @@ class Scan(QObject):
             photo_scan.write_pdf(photos, target, look, progress)
             path = str(target)
             print(f"Escaneado: {len(photos)} páginas en {time.perf_counter() - started:.2f} s", flush=True)
-        except (PhotoError, OSError, RuntimeError) as failure:
-            print(f"No se pudo crear: {failure}", flush=True)
+        except Exception as failure:  # a damaged page, say: said, never waiting for ever
+            print(f"No se pudo crear: {failure!r}", flush=True)
             error = "stopped" if str(failure) == "stopped" else "other"
         self._written.emit(path, len(photos), error)
 

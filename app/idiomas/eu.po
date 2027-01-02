@@ -211,6 +211,10 @@ msgstr "Orain %1 hartzen du. Kopia bat egiten da: zure PDFa ez da aldatzen."
 msgid "Alemán"
 msgstr "Alemana"
 
+#: app/qml/Main.qml
+msgid "Algo ha fallado. Lo que has marcado no se pierde."
+msgstr "Zerbaitek huts egin du. Markatu duzuna ez da galtzen."
+
 #: papiro/app/core/replace_text.py
 msgid "Alguna letra no está en ninguna fuente del ordenador."
 msgstr "Letraren bat ez dago ordenagailuko letra-tipo batean ere."
@@ -228,6 +232,10 @@ msgstr "Batzuk"
 msgid "Alguno de esos caracteres no está en ninguna letra del móvil."
 msgstr "Karaktere horietakoren bat ez dago mugikorreko letra-tipo batean ere."
 
+#: app/qml/Main.qml
+msgid "Algún cambio sin guardar no se ha podido recuperar. Sigue en el menú del documento, en «Cambios que no guardaste»."
+msgstr "Gorde gabeko aldaketaren bat ezin izan da berreskuratu. Dokumentuaren menuan dago oraindik, «Gorde ez zenituen aldaketak» atalean."
+
 #: app/qml/FieldPanel.qml
 msgid "Alineación"
 msgstr "Lerrokatzea"
@@ -235,6 +243,10 @@ msgstr "Lerrokatzea"
 #: app/qml/TextEditor.qml
 msgid "Alinear y separar líneas"
 msgstr "Lerroak lerrokatu eta bereizi"
+
+#: app/qml/Main.qml
+msgid "Amarillo"
+msgstr "Horia"
 
 #: app/qml/SignaturesPanel.qml
 msgid "Android no conoce a la autoridad que dio el certificado. Puedes comprobarla en VALIDe, la web del Gobierno."
@@ -400,6 +412,7 @@ msgstr "Egilea"
 msgid "Avisar cuando haya una versión nueva"
 msgstr "Abisatu bertsio berria dagoenean"
 
+#: app/qml/Main.qml
 #: app/qml/StampMenu.qml
 msgid "Azul"
 msgstr "Urdina"
@@ -430,6 +443,10 @@ msgstr "Oraindik ez da estali"
 msgid "Bajar"
 msgstr "Jaitsi"
 
+#: app/qml/Main.qml
+msgid "Blanco"
+msgstr "Zuria"
+
 #: app/qml/ScanScreen.qml
 msgid "Blanco y negro"
 msgstr "Zuri-beltza"
@@ -456,6 +473,7 @@ msgid "Borrar"
 msgstr "Ezabatu"
 
 #: app/qml/Everywhere.qml
+#: app/qml/Main.qml
 msgid "Borrar lo escrito"
 msgstr "Ezabatu idatzitakoa"
 
@@ -641,6 +659,10 @@ msgstr "Erdian"
 #: app/qml/TranslatePanel.qml
 msgid "Cerrar"
 msgstr "Itxi"
+
+#: app/qml/Main.qml
+msgid "Cerrar la búsqueda"
+msgstr "Itxi bilaketa"
 
 #: app/qml/SignaturesPanel.qml
 msgid "Certificado de %1."
@@ -855,6 +877,14 @@ msgstr "Kopiatu"
 #: app/qml/FactsPanel.qml
 msgid "copiar"
 msgstr "kopiatu"
+
+#: app/qml/Main.qml
+msgid "Copiar informe"
+msgstr "Kopiatu txostena"
+
+#: app/qml/NewsPanel.qml
+msgid "Copiar informe de error"
+msgstr "Kopiatu errore-txostena"
 
 #: app/qml/MeasuresPanel.qml
 msgid "Copiar la lista"
@@ -1380,6 +1410,10 @@ msgstr "Letren artean"
 msgid "Entre líneas"
 msgstr "Lerro artean"
 
+#: papiro/app/core/error_log.py
+msgid "Errores registrados: {0}. Últimos {1}:"
+msgstr "Erregistratutako erroreak: {0}. Azken {1}:"
+
 #: app/qml/FilesPanel.qml
 msgid "Es demasiado grande: como mucho, 100 MB."
 msgstr "Handiegia da: gehienez, 100 MB."
@@ -1714,6 +1748,10 @@ msgstr "Gaurko data: %1"
 msgid "Fecha de nacimiento"
 msgstr "Jaiotze-data"
 
+#: papiro/app/core/error_log.py
+msgid "Fecha del informe: {0}"
+msgstr "Txostenaren data: {0}"
+
 #: app/qml/SendPanel.qml
 msgid "Fijar lo rellenado: ya no se podrá cambiar"
 msgstr "Finkatu betetakoa: ezin izango da aldatu"
@@ -1839,6 +1877,7 @@ msgstr "Biratu ezkerrera"
 msgid "Globo"
 msgstr "Bunbuiloa"
 
+#: app/qml/Main.qml
 #: app/qml/ScanScreen.qml
 msgid "Gris"
 msgstr "Grisa"
@@ -2084,6 +2123,14 @@ msgstr "Irudiak, bana orrialdeko"
 #: app/qml/DressDialog.qml
 msgid "Inclinada"
 msgstr "Okertuta"
+
+#: app/qml/Main.qml
+msgid "Informe copiado. No se envía solo: pégalo donde quieras avisar. Puede nombrar tu documento."
+msgstr "Txostena kopiatu da. Ez da bere kabuz bidaltzen: itsatsi jakinarazi nahi duzun lekuan. Zure dokumentuaren izena ager daiteke."
+
+#: papiro/app/core/error_log.py
+msgid "Informe de error de {0}"
+msgstr "{0}(r)en errore-txostena"
 
 #: papiro/app/core/translation.py
 msgid "Inglés"
@@ -2385,6 +2432,10 @@ msgid "Margen debajo, para apuntes"
 msgstr "Marjina azpian, oharretarako"
 
 #: app/qml/Main.qml
+msgid "Marrón"
+msgstr "Marroia"
+
+#: app/qml/Main.qml
 #: app/qml/MeasuresPanel.qml
 msgid "Medida"
 msgstr "Neurria"
@@ -2452,12 +2503,20 @@ msgid "Mis iniciales"
 msgstr "Nire inizialak"
 
 #: app/qml/Main.qml
+msgid "Morado"
+msgstr "Morea"
+
+#: app/qml/Main.qml
 msgid "Mostrar"
 msgstr "Erakutsi"
 
 #: app/qml/Main.qml
 msgid "Mostrar anotaciones"
 msgstr "Erakutsi oharrak"
+
+#: papiro/app/core/error_log.py
+msgid "Motor PDF: PyMuPDF {0}"
+msgstr "PDF motorra: PyMuPDF {0}"
 
 #: app/qml/PagesPanel.qml
 #: app/qml/TextEditor.qml
@@ -2521,10 +2580,15 @@ msgstr "Gehienezko letrak"
 msgid "N.º de entrada: {0}"
 msgstr "Sarrera-zk.: {0}"
 
+#: app/qml/Main.qml
+msgid "Naranja"
+msgstr "Laranja"
+
 #: app/qml/TextEditor.qml
 msgid "Negrita"
 msgstr "Lodia"
 
+#: app/qml/Main.qml
 #: app/qml/StampMenu.qml
 msgid "Negro"
 msgstr "Beltza"
@@ -2536,6 +2600,10 @@ msgstr "Bat ere ez"
 #: app/qml/ConvertPanel.qml
 msgid "Nitidez"
 msgstr "Zorroztasuna"
+
+#: papiro/app/core/error_log.py
+msgid "no"
+msgstr "ez"
 
 #: app/qml/Main.qml
 msgid "No cabe en esta página: no se ha cambiado nada. Acórtalo o quita algo de debajo."
@@ -2569,6 +2637,10 @@ msgstr "Ez dago zure dokumentuetan"
 msgid "No guardar"
 msgstr "Ez gorde"
 
+#: app/qml/Main.qml
+msgid "No ha llegado «%1». Prueba a descargarlo antes en el móvil."
+msgstr "«%1» ez da iritsi. Saiatu aurretik mugikorrean deskargatzen."
+
 #: app/qml/ManyPanel.qml
 msgid "No ha salido nada"
 msgstr "Ez da ezer atera"
@@ -2580,6 +2652,10 @@ msgstr "Ez zegoen zer aldaturik."
 #: app/qml/Main.qml
 msgid "No hay campos vacíos que pidan estos datos."
 msgstr "Ez dago datu hauek eskatzen dituen eremu hutsik."
+
+#: papiro/app/core/error_log.py
+msgid "No hay errores registrados."
+msgstr "Ez dago erregistratutako errorerik."
 
 #: app/qml/PagesPanel.qml
 msgid "No hay nada que cambiar"
@@ -2624,6 +2700,10 @@ msgstr "Ez da lekurik geratzen mugikorrean «%1» gordetzeko"
 #: app/qml/ManyPanel.qml
 msgid "No queda sitio en el móvil."
 msgstr "Ez da lekurik geratzen mugikorrean."
+
+#: app/qml/Main.qml
+msgid "No queda sitio en el móvil. Libera espacio y guarda el PDF: lo último que has hecho solo está en la pantalla."
+msgstr "Ez da lekurik geratzen mugikorrean. Egin lekua eta gorde PDFa: egin duzun azkena pantailan bakarrik dago."
 
 #: app/qml/SendPanel.qml
 msgid "No rellenar"
@@ -3224,6 +3304,10 @@ msgstr "Prestatu bidaltzeko…"
 msgid "presentación de PowerPoint"
 msgstr "PowerPoint aurkezpena"
 
+#: papiro/app/core/error_log.py
+msgid "Programa: {0}"
+msgstr "Programa: {0}"
+
 #: app/qml/FactsPanel.qml
 #: app/qml/Main.qml
 msgid "Propiedades"
@@ -3612,6 +3696,14 @@ msgstr "Erantzuna jarrita"
 msgid "Respuestas: %1"
 msgstr "Erantzunak: %1"
 
+#: app/qml/Main.qml
+msgid "Resultado anterior"
+msgstr "Aurreko emaitza"
+
+#: app/qml/Main.qml
+msgid "Resultado siguiente"
+msgstr "Hurrengo emaitza"
+
 #: app/qml/OutlinePanel.qml
 msgid "Resumen de {0}"
 msgstr "{0}(r)en laburpena"
@@ -3628,6 +3720,7 @@ msgstr "Berrikusi zenbakia: letra edo kontrol-digitua ez dator bat."
 msgid "REVISADO"
 msgstr "BERRIKUSIA"
 
+#: app/qml/Main.qml
 #: app/qml/StampMenu.qml
 msgid "Rojo"
 msgstr "Gorria"
@@ -3635,6 +3728,10 @@ msgstr "Gorria"
 #: app/qml/Main.qml
 msgid "Rombo"
 msgstr "Erronboa"
+
+#: app/qml/Main.qml
+msgid "Rosa"
+msgstr "Arrosa"
 
 #: app/qml/FormPanel.qml
 msgid "Sacar los datos a un archivo"
@@ -3788,6 +3885,10 @@ msgstr "Aldatu gabe: %1 (%2. orria). %3"
 msgid "Sin cambios, pero no se sabe de quién es"
 msgstr "Aldaketarik gabe, baina ez dakigu norena den"
 
+#: app/qml/Main.qml
+msgid "Sin color"
+msgstr "Kolorerik gabe"
+
 #: app/qml/SeriesPanel.qml
 msgid "Sin columna"
 msgstr "Zutaberik gabe"
@@ -3831,6 +3932,10 @@ msgstr "Mozketarik gabe"
 #: app/qml/FormPanel.qml
 msgid "Sin sitio en este formulario: %1"
 msgstr "Lekurik gabe inprimaki honetan: %1"
+
+#: papiro/app/core/error_log.py
+msgid "Sistema: {0}"
+msgstr "Sistema: {0}"
 
 #: app/qml/RecognizePanel.qml
 msgid "Solo la página %1"
@@ -3890,6 +3995,10 @@ msgstr "Goi-indizea"
 #: app/qml/PagesPanel.qml
 msgid "Sustituirlas por las de otro PDF"
 msgstr "Ordeztu beste PDF batekoekin"
+
+#: papiro/app/core/error_log.py
+msgid "sí"
+msgstr "bai"
 
 #: app/qml/Main.qml
 #: app/qml/OutlinePanel.qml
@@ -4124,6 +4233,10 @@ msgid "Traer datos de un archivo"
 msgstr "Ekarri datuak fitxategi batetik"
 
 #: app/qml/Main.qml
+msgid "Trayendo «%1»…"
+msgstr "«%1» ekartzen…"
+
+#: app/qml/Main.qml
 msgid "Trazo"
 msgstr "Trazua"
 
@@ -4269,6 +4382,7 @@ msgstr "Ikusi kolore hau bakarrik"
 msgid "Ver un documento de ejemplo"
 msgstr "Ikusi adibidezko dokumentu bat"
 
+#: app/qml/Main.qml
 #: app/qml/StampMenu.qml
 msgid "Verde"
 msgstr "Berdea"
@@ -4284,6 +4398,14 @@ msgstr "Papiroren bertsioa"
 #: app/qml/FactsPanel.qml
 msgid "Versión de PDF"
 msgstr "PDF bertsioa"
+
+#: papiro/app/core/error_log.py
+msgid "Versión portátil: {0}"
+msgstr "Bertsio eramangarria: {0}"
+
+#: papiro/app/core/error_log.py
+msgid "versión {0}"
+msgstr "{0} bertsioa"
 
 #: app/qml/FilesPanel.qml
 msgid "Vienen dentro de este PDF. Abre solo los de quien te fíes."

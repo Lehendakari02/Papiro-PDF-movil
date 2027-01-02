@@ -15,7 +15,6 @@ import sys
 import threading
 import time
 from collections import OrderedDict
-from concurrent.futures import ThreadPoolExecutor
 from ctypes import POINTER, byref, c_char_p, c_int, c_void_p, string_at
 from pathlib import Path
 
@@ -23,6 +22,7 @@ from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 from PySide6.QtGui import QGuiApplication
 
 import papiro_core  # noqa: F401  (makes ``app.core`` of the desktop program importable)
+from fallos import Apart
 from app.core import i18n, translation
 from app.core.reading import reading_text
 
@@ -119,7 +119,7 @@ class Translating(QObject):
         self._done = OrderedDict()
         self._job = 0
         self._cancel = threading.Event()
-        self._apart = ThreadPoolExecutor(1, thread_name_prefix="traducir")
+        self._apart = Apart("traducir")
         self._over.connect(self._finished)
         self._step.connect(self._stepped)
         self._rest = QTimer(self, singleShot=True, interval=FORGET_AFTER)
