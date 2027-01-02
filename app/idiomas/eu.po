@@ -102,6 +102,10 @@ msgstr "%1: «%3» ez da zenbakia ez data; «%2» idatzita dagoen bezala uzten d
 msgid "%1: «%3» no es una opción de «%2»; queda vacío."
 msgstr "%1: «%3» ez da «%2» eremuko aukera bat; hutsik geratzen da."
 
+#: papiro/app/core/batch_signing.py
+msgid "-firmado"
+msgstr "-sinatua"
+
 #: app/qml/ManyPanel.qml
 msgid "1 archivo"
 msgstr "Fitxategi 1"
@@ -202,6 +206,14 @@ msgstr "Orain ez"
 #: app/qml/SendPanel.qml
 msgid "Ahora ocupa %1. Se hace una copia: tu PDF no cambia."
 msgstr "Orain %1 hartzen du. Kopia bat egiten da: zure PDFa ez da aldatzen."
+
+#: papiro/app/core/translation.py
+msgid "Alemán"
+msgstr "Alemana"
+
+#: papiro/app/core/replace_text.py
+msgid "Alguna letra no está en ninguna fuente del ordenador."
+msgstr "Letraren bat ez dago ordenagailuko letra-tipo batean ere."
 
 #: app/qml/ManyPanel.qml
 msgid "Alguna página escaneada se ha quedado sin texto."
@@ -315,6 +327,10 @@ msgstr "Hemen agertzen da irekitzen duzuna. Aukeratu PDF bat, Word bat, argazki 
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
 msgstr "Hemen agertzen da markatzen, marrazten edo idazten duzun guztia. Hasteko, utzi hatza hitz baten gainean."
+
+#: papiro/app/core/other_formats.py
+msgid "archivo de texto"
+msgstr "testu-fitxategia"
 
 #: app/qml/FactsPanel.qml
 #: app/qml/FilesPanel.qml
@@ -609,6 +625,10 @@ msgstr "Gutuna"
 msgid "Casilla"
 msgstr "Laukitxoa"
 
+#: papiro/app/core/translation.py
+msgid "Catalán"
+msgstr "Katalana"
+
 #: app/qml/TextEditor.qml
 msgid "Centrado"
 msgstr "Erdian"
@@ -896,9 +916,17 @@ msgstr "Etzana"
 msgid "Cuánto puede ocupar"
 msgstr "Zenbat har dezakeen"
 
+#: papiro/app/core/replace_text.py
+msgid "Cámbialo a mano con «Editar texto»."
+msgstr "Aldatu eskuz, «Editatu testua» erabiliz."
+
 #: app/qml/MyData.qml
 msgid "Código postal"
 msgstr "Posta-kodea"
+
+#: papiro/app/core/other_formats.py
+msgid "cómic"
+msgstr "komikia"
 
 #: app/qml/Main.qml
 msgid "Cómo es"
@@ -1094,6 +1122,28 @@ msgstr "Gezi bikoitza"
 msgid "Documento"
 msgstr "Dokumentua"
 
+#: papiro/app/core/export.py
+#: papiro/app/core/extract_images.py
+#: papiro/app/core/many_files.py
+msgid "documento"
+msgstr "dokumentua"
+
+#: papiro/app/core/other_formats.py
+msgid "documento de LibreOffice"
+msgstr "LibreOffice dokumentua"
+
+#: papiro/app/core/other_formats.py
+msgid "documento de Word"
+msgstr "Word dokumentua"
+
+#: papiro/app/core/other_formats.py
+msgid "documento RTF"
+msgstr "RTF dokumentua"
+
+#: papiro/app/core/other_formats.py
+msgid "documento XPS"
+msgstr "XPS dokumentua"
+
 #: app/qml/Main.qml
 msgid "Documento: %1"
 msgstr "Dokumentua: %1"
@@ -1178,6 +1228,10 @@ msgstr "PDFa une honetan zegoen bezala geratuko da: %1."
 msgid "El siguiente número"
 msgstr "Hurrengo zenbakia"
 
+#: papiro/app/core/replace_text.py
+msgid "El texto nuevo no cabe ahí."
+msgstr "Testu berria ez da hor sartzen."
+
 #: app/qml/Main.qml
 msgid "El texto nuevo no cabe ahí: no se ha cambiado nada."
 msgstr "Testu berria ez da hor sartzen: ez da ezer aldatu."
@@ -1260,6 +1314,10 @@ msgstr "Urtero 1etik hasi"
 #: app/qml/FormPanel.qml
 msgid "Empezar de nuevo"
 msgstr "Hasi berriro"
+
+#: papiro/app/core/replace_text.py
+msgid "Empieza en una página y acaba en la siguiente."
+msgstr "Orri batean hasi eta hurrengoan amaitzen da."
 
 #: app/qml/Main.qml
 msgid "Empieza en una página y acaba en la siguiente: cámbialo a mano con «Editar texto»."
@@ -1345,6 +1403,10 @@ msgstr "PDF/A bat da."
 #: app/qml/FilesPanel.qml
 msgid "Es un programa. No lo abras si no sabes quién lo ha metido ahí."
 msgstr "Programa bat da. Ez ireki nork sartu duen ez badakizu."
+
+#: papiro/app/core/replace_text.py
+msgid "Es una foto y ahí no se lee bien: cámbialo a mano con «Editar texto»."
+msgstr "Argazki bat da eta hor ez da ondo irakurtzen: aldatu eskuz «Editatu testua» erabiliz."
 
 #: app/qml/TranslatePanel.qml
 msgid "Es una traducción automática: para algo importante, revísala."
@@ -1506,6 +1568,10 @@ msgstr "Testu hori jada ez dago hor. Ukitu paragrafoa berriro."
 msgid "Eso no es un certificado. El archivo acaba en .p12 o .pfx."
 msgstr "Hori ez da ziurtagiri bat. Fitxategia .p12 edo .pfx amaieraz doa."
 
+#: papiro/app/core/translation.py
+msgid "Español"
+msgstr "Gaztelania"
+
 #: app/qml/Main.qml
 msgid "Espejo"
 msgstr "Ispilua"
@@ -1628,6 +1694,10 @@ msgstr "Honek %1 ditu. Dagoen bezala geratzen da."
 msgid "Está en «Tus documentos»"
 msgstr "«Zure dokumentuak» atalean dago"
 
+#: papiro/app/core/translation.py
+msgid "Euskera"
+msgstr "Euskara"
+
 #: app/qml/ConvertPanel.qml
 msgid "Excel, solo las tablas"
 msgstr "Excel, taulak bakarrik"
@@ -1739,9 +1809,17 @@ msgstr "Ukitu gabeko argazkia"
 msgid "Fotos"
 msgstr "Argazkiak"
 
+#: papiro/app/core/translation.py
+msgid "Francés"
+msgstr "Frantsesa"
+
 #: app/qml/DressDialog.qml
 msgid "Fuerte"
 msgstr "Indartsua"
+
+#: papiro/app/core/translation.py
+msgid "Gallego"
+msgstr "Galiziera"
 
 #: app/qml/PagesPanel.qml
 msgid "Giradas"
@@ -1944,6 +2022,10 @@ msgstr "Deskargatutako hizkuntzak"
 msgid "Imagen"
 msgstr "Irudia"
 
+#: papiro/app/core/other_formats.py
+msgid "imagen"
+msgstr "irudia"
+
 #: app/qml/CropDialog.qml
 msgid "Imagen (*.png)"
 msgstr "Irudia (*.png)"
@@ -2003,6 +2085,10 @@ msgstr "Irudiak, bana orrialdeko"
 msgid "Inclinada"
 msgstr "Okertuta"
 
+#: papiro/app/core/translation.py
+msgid "Inglés"
+msgstr "Ingelesa"
+
 #: app/qml/Main.qml
 msgid "Iniciales"
 msgstr "Inizialak"
@@ -2027,6 +2113,10 @@ msgstr "Joan"
 #: app/qml/PagesPanel.qml
 msgid "Ir a…"
 msgstr "Joan hona…"
+
+#: papiro/app/core/translation.py
+msgid "Italiano"
+msgstr "Italiera"
 
 #: app/qml/FieldPanel.qml
 msgid "Izquierda"
@@ -2131,6 +2221,14 @@ msgstr "Letra txikiagoa"
 #: app/qml/TranslatePanel.qml
 msgid "Leyendo el texto…"
 msgstr "Testua irakurtzen…"
+
+#: papiro/app/core/other_formats.py
+msgid "libro de Excel"
+msgstr "Excel liburua"
+
+#: papiro/app/core/other_formats.py
+msgid "libro electrónico"
+msgstr "liburu elektronikoa"
 
 #: app/qml/ConvertPanel.qml
 msgid "Ligera"
@@ -2418,6 +2516,10 @@ msgstr "Koska handiagoa"
 #: app/qml/FieldPanel.qml
 msgid "Máximo de letras"
 msgstr "Gehienezko letrak"
+
+#: papiro/app/core/stamps.py
+msgid "N.º de entrada: {0}"
+msgstr "Sarrera-zk.: {0}"
 
 #: app/qml/TextEditor.qml
 msgid "Negrita"
@@ -3086,6 +3188,10 @@ msgstr "Adibidez: 1-3, 7"
 msgid "Por tramos"
 msgstr "Zatika"
 
+#: papiro/app/core/translation.py
+msgid "Portugués"
+msgstr "Portugesa"
+
 #: app/qml/Main.qml
 msgid "Pregunta"
 msgstr "Galdera"
@@ -3113,6 +3219,10 @@ msgstr "Prestatu bidaltzeko"
 #: app/qml/Main.qml
 msgid "Preparar para enviar…"
 msgstr "Prestatu bidaltzeko…"
+
+#: papiro/app/core/other_formats.py
+msgid "presentación de PowerPoint"
+msgstr "PowerPoint aurkezpena"
 
 #: app/qml/FactsPanel.qml
 #: app/qml/Main.qml
@@ -3156,6 +3266,10 @@ msgstr "Puntua"
 msgid "Página"
 msgstr "Orrialdea"
 
+#: papiro/app/core/export.py
+msgid "página"
+msgstr "orrialdea"
+
 #: app/qml/ComparePanel.qml
 #: app/qml/CountPanel.qml
 #: app/qml/Everywhere.qml
@@ -3192,8 +3306,17 @@ msgid "Página siguiente"
 msgstr "Hurrengo orrialdea"
 
 #: app/qml/OutlinePanel.qml
+#: papiro/app/core/excel_export.py
 msgid "Página {0}"
 msgstr "{0}. orrialdea"
+
+#: papiro/app/core/page_marks.py
+msgid "Página {página}"
+msgstr "{página}. orrialdea"
+
+#: papiro/app/core/page_marks.py
+msgid "Página {página} de {total}"
+msgstr "{página}/{total}. orrialdea"
 
 #: app/qml/ConvertPanel.qml
 #: app/qml/FactsPanel.qml
@@ -3233,6 +3356,10 @@ msgstr "Testurik gabeko orrialdeak, zenbatzen ez direnak: %1"
 #: app/qml/PagesPanel.qml
 msgid "Páginas sustituidas"
 msgstr "Orrialdeak ordeztuta"
+
+#: papiro/app/core/excel_export.py
+msgid "Páginas {0}-{1}"
+msgstr "{0}-{1} orrialdeak"
 
 #: app/qml/PrintPanel.qml
 msgid "Póster"
@@ -4210,6 +4337,58 @@ msgstr "Badago izen hori duen beste eremu bat. Aukeratu beste izen bat."
 msgid "Yo"
 msgstr "Ni"
 
+#: papiro/app/core/many_files.py
+msgid "{0} (comprimido)"
+msgstr "{0} (konprimatua)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (con contraseña)"
+msgstr "{0} (pasahitzarekin)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (con marca)"
+msgstr "{0} (markarekin)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (con texto)"
+msgstr "{0} (testuarekin)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (fijado)"
+msgstr "{0} (finkatua)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (listo)"
+msgstr "{0} (prest)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (numerado)"
+msgstr "{0} (zenbakitua)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (PDF-A)"
+msgstr "{0} (PDF-A)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (sin datos ocultos)"
+msgstr "{0} (datu ezkuturik gabe)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (sin hojas en blanco)"
+msgstr "{0} (orri zuririk gabe)"
+
+#: papiro/app/core/combine.py
+msgid "{0} - parte {1}.pdf"
+msgstr "{0} - {1}. zatia.pdf"
+
+#: papiro/app/core/extract_images.py
+msgid "{0} - página {1} - imagen {2}"
+msgstr "{0} - {1}. orria - {2}. irudia"
+
+#: papiro/app/core/page_marks.py
+msgid "{página} de {total}"
+msgstr "{página} / {total}"
+
 #: app/qml/Main.qml
 msgid "«%1» está dañado y no se puede abrir"
 msgstr "«%1» hondatuta dago eta ezin da ireki"
@@ -4283,3 +4462,7 @@ msgstr "Aurkibidea"
 #: app/qml/Main.qml
 msgid "Óvalo"
 msgstr "Obaloa"
+
+#: papiro/app/core/export.py
+msgid "— Página {0} —"
+msgstr "— {0}. orrialdea —"

@@ -3,12 +3,15 @@
     python herramientas/idiomas.py            # adds the new texts to each catalog
     python herramientas/idiomas.py --check    # only says what is missing (the tests use it)
 
-It finds the Spanish of every ``qsTr("…")`` in ``app/qml``. A new text takes the
+It finds the Spanish of every ``qsTr("…")`` in ``app/qml``, and of every
+``tr("…")`` in the modules of the desktop program the app uses: they are what
+gets written in the PDF and in the names of the files. A new text takes the
 translation the desktop program has for it, if any; the rest are left empty, to
 be written in ``app/idiomas/<code>.po`` (Poedit opens them). Texts no longer in
 the app are taken out.
 """
 
+import ast
 import json
 import re
 import sys
@@ -25,6 +28,36 @@ _STRING = r'"(?:[^"\\]|\\.)*"'
 _CALL = re.compile(rf"qsTr\(\s*({_STRING}(?:\s*\+\s*{_STRING})*)\s*\)")
 
 
+def modules_used(path):
+    """Which modules of ``app/core`` a file of Python asks for."""
+    core, found = ROOT / "papiro" / "app" / "core", set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.ImportFrom) and node.module == "app.core":
+            found |= {alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and (node.module or "").startswith("app.core."):
+            found.add(node.module.split(".")[2])
+        elif isinstance(node, ast.Import):
+            found |= {alias.name.split(".")[2] for alias in node.names if alias.name.startswith("app.core.")}
+    return {core / f"{name}.py" for name in found if (core / f"{name}.py").exists()}
+
+
+def core_texts():
+    """{text: modules of the desktop program where it is}."""
+    found, seen = {}, set()
+    waiting = [module for path in (ROOT / "app").glob("*.py") for module in modules_used(path)]
+    while waiting:
+        path = waiting.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        waiting += modules_used(path)
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if (isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant)
+                    and getattr(node.func, "id", getattr(node.func, "attr", "")) in ("tr", "N_")):
+                found.setdefault(node.args[0].value, set()).add(path.name)
+    return found
+
+
 def texts():
     """{text: files where it is}."""
     found = {}
@@ -34,7 +67,9 @@ def texts():
         if len(calls) != code.count("qsTr("):
             raise SystemExit(f"{path.name}: hay un qsTr() que no lleva un texto fijo")
         for call in calls:
-            found.setdefault("".join(json.loads(s) for s in re.findall(_STRING, call)), set()).add(path.name)
+            found.setdefault("".join(json.loads(s) for s in re.findall(_STRING, call)), set()).add(f"app/qml/{path.name}")
+    for text, where in core_texts().items():
+        found.setdefault(text, set()).update(f"papiro/app/core/{name}" for name in where)
     return found
 
 
@@ -45,7 +80,7 @@ def problems(code, wanted):
     wrong = [f"falta «{text}»" for text in wanted if text not in catalog]
     wrong += [f"sobra «{text}»" for text in catalog if text not in wanted]
     wrong += [f"no lleva los mismos huecos «{text}»" for text in wanted
-              if text in catalog and set(re.findall(r"%\d", text)) != set(re.findall(r"%\d", catalog[text]))]
+              if text in catalog and set(re.findall(r"%\d|\{\d\}", text)) != set(re.findall(r"%\d|\{\d\}", catalog[text]))]
     return wrong
 
 
@@ -56,7 +91,7 @@ def write(code, wanted):
     entries = [{"comments": [f"# Papiro PDF para el móvil: {NAMES[code]}"], "fuzzy": False, "msgid": "",
                 "msgstr": f"Content-Type: text/plain; charset=UTF-8\nLanguage: {code}\nX-Source-Language: es\n"}]
     for text in sorted(wanted, key=lambda t: (t.casefold(), t)):
-        entries.append({"comments": [f"#: app/qml/{name}" for name in sorted(wanted[text])], "fuzzy": False,
+        entries.append({"comments": [f"#: {name}" for name in sorted(wanted[text])], "fuzzy": False,
                         "msgid": text, "msgstr": known.get(text) or desktop.get(text, "")})
     FOLDER.mkdir(exist_ok=True)
     path.write_text(i18n.write_po(entries), encoding="utf-8", newline="\n")

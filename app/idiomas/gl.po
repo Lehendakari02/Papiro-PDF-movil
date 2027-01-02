@@ -102,6 +102,10 @@ msgstr "%1: «%3» non é un número nin unha data; «%2» déixase como está e
 msgid "%1: «%3» no es una opción de «%2»; queda vacío."
 msgstr "%1: «%3» non é unha opción de «%2»; queda baleiro."
 
+#: papiro/app/core/batch_signing.py
+msgid "-firmado"
+msgstr "-asinado"
+
 #: app/qml/ManyPanel.qml
 msgid "1 archivo"
 msgstr "1 ficheiro"
@@ -202,6 +206,14 @@ msgstr "Agora non"
 #: app/qml/SendPanel.qml
 msgid "Ahora ocupa %1. Se hace una copia: tu PDF no cambia."
 msgstr "Agora ocupa %1. Faise unha copia: o teu PDF non cambia."
+
+#: papiro/app/core/translation.py
+msgid "Alemán"
+msgstr "Alemán"
+
+#: papiro/app/core/replace_text.py
+msgid "Alguna letra no está en ninguna fuente del ordenador."
+msgstr "Algunha letra non está en ningunha fonte do ordenador."
 
 #: app/qml/ManyPanel.qml
 msgid "Alguna página escaneada se ha quedado sin texto."
@@ -315,6 +327,10 @@ msgstr "Aquí sae o que abras. Escolle un PDF, un Word, unha foto… con «Abrir
 #: app/qml/OutlinePanel.qml
 msgid "Aquí sale todo lo que marques, dibujes o escribas. Para empezar, deja el dedo sobre una palabra."
 msgstr "Aquí sae todo o que marques, debuxes ou escribas. Para empezar, deixa o dedo sobre unha palabra."
+
+#: papiro/app/core/other_formats.py
+msgid "archivo de texto"
+msgstr "ficheiro de texto"
 
 #: app/qml/FactsPanel.qml
 #: app/qml/FilesPanel.qml
@@ -609,6 +625,10 @@ msgstr "Carta"
 msgid "Casilla"
 msgstr "Caixa"
 
+#: papiro/app/core/translation.py
+msgid "Catalán"
+msgstr "Catalán"
+
 #: app/qml/TextEditor.qml
 msgid "Centrado"
 msgstr "Centrado"
@@ -896,9 +916,17 @@ msgstr "Cursiva"
 msgid "Cuánto puede ocupar"
 msgstr "Canto pode ocupar"
 
+#: papiro/app/core/replace_text.py
+msgid "Cámbialo a mano con «Editar texto»."
+msgstr "Cámbiao á man con «Editar texto»."
+
 #: app/qml/MyData.qml
 msgid "Código postal"
 msgstr "Código postal"
+
+#: papiro/app/core/other_formats.py
+msgid "cómic"
+msgstr "cómic"
 
 #: app/qml/Main.qml
 msgid "Cómo es"
@@ -1094,6 +1122,28 @@ msgstr "Frecha dobre"
 msgid "Documento"
 msgstr "Documento"
 
+#: papiro/app/core/export.py
+#: papiro/app/core/extract_images.py
+#: papiro/app/core/many_files.py
+msgid "documento"
+msgstr "documento"
+
+#: papiro/app/core/other_formats.py
+msgid "documento de LibreOffice"
+msgstr "documento de LibreOffice"
+
+#: papiro/app/core/other_formats.py
+msgid "documento de Word"
+msgstr "documento de Word"
+
+#: papiro/app/core/other_formats.py
+msgid "documento RTF"
+msgstr "documento RTF"
+
+#: papiro/app/core/other_formats.py
+msgid "documento XPS"
+msgstr "documento XPS"
+
 #: app/qml/Main.qml
 msgid "Documento: %1"
 msgstr "Documento: %1"
@@ -1178,6 +1228,10 @@ msgstr "O PDF volverá a como estaba o %1."
 msgid "El siguiente número"
 msgstr "O seguinte número"
 
+#: papiro/app/core/replace_text.py
+msgid "El texto nuevo no cabe ahí."
+msgstr "O texto novo non cabe aí."
+
 #: app/qml/Main.qml
 msgid "El texto nuevo no cabe ahí: no se ha cambiado nada."
 msgstr "O texto novo non cabe aí: non se cambiou nada."
@@ -1260,6 +1314,10 @@ msgstr "Empezar de 1 cada ano"
 #: app/qml/FormPanel.qml
 msgid "Empezar de nuevo"
 msgstr "Comezar de novo"
+
+#: papiro/app/core/replace_text.py
+msgid "Empieza en una página y acaba en la siguiente."
+msgstr "Comeza nunha páxina e acaba na seguinte."
 
 #: app/qml/Main.qml
 msgid "Empieza en una página y acaba en la siguiente: cámbialo a mano con «Editar texto»."
@@ -1345,6 +1403,10 @@ msgstr "É un PDF/A."
 #: app/qml/FilesPanel.qml
 msgid "Es un programa. No lo abras si no sabes quién lo ha metido ahí."
 msgstr "É un programa. Non o abras se non sabes quen o meteu aí."
+
+#: papiro/app/core/replace_text.py
+msgid "Es una foto y ahí no se lee bien: cámbialo a mano con «Editar texto»."
+msgstr "É unha foto e aí non se le ben: cámbiao á man con «Editar texto»."
 
 #: app/qml/TranslatePanel.qml
 msgid "Es una traducción automática: para algo importante, revísala."
@@ -1506,6 +1568,10 @@ msgstr "Ese texto xa non está aí. Toca o parágrafo outra vez."
 msgid "Eso no es un certificado. El archivo acaba en .p12 o .pfx."
 msgstr "Iso non é un certificado. O ficheiro remata en .p12 ou .pfx."
 
+#: papiro/app/core/translation.py
+msgid "Español"
+msgstr "Castelán"
+
 #: app/qml/Main.qml
 msgid "Espejo"
 msgstr "Espello"
@@ -1628,6 +1694,10 @@ msgstr "Este ten %1. Queda como está."
 msgid "Está en «Tus documentos»"
 msgstr "Está en «Os teus documentos»"
 
+#: papiro/app/core/translation.py
+msgid "Euskera"
+msgstr "Éuscaro"
+
 #: app/qml/ConvertPanel.qml
 msgid "Excel, solo las tablas"
 msgstr "Excel, só as táboas"
@@ -1739,9 +1809,17 @@ msgstr "Foto sen retocar"
 msgid "Fotos"
 msgstr "Fotos"
 
+#: papiro/app/core/translation.py
+msgid "Francés"
+msgstr "Francés"
+
 #: app/qml/DressDialog.qml
 msgid "Fuerte"
 msgstr "Forte"
+
+#: papiro/app/core/translation.py
+msgid "Gallego"
+msgstr "Galego"
 
 #: app/qml/PagesPanel.qml
 msgid "Giradas"
@@ -1944,6 +2022,10 @@ msgstr "Idiomas descargados"
 msgid "Imagen"
 msgstr "Imaxe"
 
+#: papiro/app/core/other_formats.py
+msgid "imagen"
+msgstr "imaxe"
+
 #: app/qml/CropDialog.qml
 msgid "Imagen (*.png)"
 msgstr "Imaxe (*.png)"
@@ -2003,6 +2085,10 @@ msgstr "Imaxes, unha por páxina"
 msgid "Inclinada"
 msgstr "Inclinada"
 
+#: papiro/app/core/translation.py
+msgid "Inglés"
+msgstr "Inglés"
+
 #: app/qml/Main.qml
 msgid "Iniciales"
 msgstr "Iniciais"
@@ -2027,6 +2113,10 @@ msgstr "Ir"
 #: app/qml/PagesPanel.qml
 msgid "Ir a…"
 msgstr "Ir a…"
+
+#: papiro/app/core/translation.py
+msgid "Italiano"
+msgstr "Italiano"
 
 #: app/qml/FieldPanel.qml
 msgid "Izquierda"
@@ -2131,6 +2221,14 @@ msgstr "Letra máis pequena"
 #: app/qml/TranslatePanel.qml
 msgid "Leyendo el texto…"
 msgstr "Lendo o texto…"
+
+#: papiro/app/core/other_formats.py
+msgid "libro de Excel"
+msgstr "libro de Excel"
+
+#: papiro/app/core/other_formats.py
+msgid "libro electrónico"
+msgstr "libro electrónico"
 
 #: app/qml/ConvertPanel.qml
 msgid "Ligera"
@@ -2418,6 +2516,10 @@ msgstr "Máis sangría"
 #: app/qml/FieldPanel.qml
 msgid "Máximo de letras"
 msgstr "Máximo de letras"
+
+#: papiro/app/core/stamps.py
+msgid "N.º de entrada: {0}"
+msgstr "N.º de entrada: {0}"
 
 #: app/qml/TextEditor.qml
 msgid "Negrita"
@@ -3086,6 +3188,10 @@ msgstr "Por exemplo: 1-3, 7"
 msgid "Por tramos"
 msgstr "Por treitos"
 
+#: papiro/app/core/translation.py
+msgid "Portugués"
+msgstr "Portugués"
+
 #: app/qml/Main.qml
 msgid "Pregunta"
 msgstr "Pregunta"
@@ -3113,6 +3219,10 @@ msgstr "Preparar para enviar"
 #: app/qml/Main.qml
 msgid "Preparar para enviar…"
 msgstr "Preparar para enviar…"
+
+#: papiro/app/core/other_formats.py
+msgid "presentación de PowerPoint"
+msgstr "presentación de PowerPoint"
 
 #: app/qml/FactsPanel.qml
 #: app/qml/Main.qml
@@ -3156,6 +3266,10 @@ msgstr "Punto"
 msgid "Página"
 msgstr "Páxina"
 
+#: papiro/app/core/export.py
+msgid "página"
+msgstr "páxina"
+
 #: app/qml/ComparePanel.qml
 #: app/qml/CountPanel.qml
 #: app/qml/Everywhere.qml
@@ -3192,8 +3306,17 @@ msgid "Página siguiente"
 msgstr "Páxina seguinte"
 
 #: app/qml/OutlinePanel.qml
+#: papiro/app/core/excel_export.py
 msgid "Página {0}"
 msgstr "Páxina {0}"
+
+#: papiro/app/core/page_marks.py
+msgid "Página {página}"
+msgstr "Páxina {página}"
+
+#: papiro/app/core/page_marks.py
+msgid "Página {página} de {total}"
+msgstr "Páxina {página} de {total}"
 
 #: app/qml/ConvertPanel.qml
 #: app/qml/FactsPanel.qml
@@ -3233,6 +3356,10 @@ msgstr "Páxinas sen texto, que non se contan: %1"
 #: app/qml/PagesPanel.qml
 msgid "Páginas sustituidas"
 msgstr "Páxinas substituídas"
+
+#: papiro/app/core/excel_export.py
+msgid "Páginas {0}-{1}"
+msgstr "Páxinas {0}-{1}"
 
 #: app/qml/PrintPanel.qml
 msgid "Póster"
@@ -4210,6 +4337,58 @@ msgstr "Xa hai outro campo que se chama así. Escolle outro nome."
 msgid "Yo"
 msgstr "Eu"
 
+#: papiro/app/core/many_files.py
+msgid "{0} (comprimido)"
+msgstr "{0} (comprimido)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (con contraseña)"
+msgstr "{0} (con contrasinal)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (con marca)"
+msgstr "{0} (con marca)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (con texto)"
+msgstr "{0} (con texto)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (fijado)"
+msgstr "{0} (fixado)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (listo)"
+msgstr "{0} (listo)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (numerado)"
+msgstr "{0} (numerado)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (PDF-A)"
+msgstr "{0} (PDF-A)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (sin datos ocultos)"
+msgstr "{0} (sen datos ocultos)"
+
+#: papiro/app/core/many_files.py
+msgid "{0} (sin hojas en blanco)"
+msgstr "{0} (sen follas en branco)"
+
+#: papiro/app/core/combine.py
+msgid "{0} - parte {1}.pdf"
+msgstr "{0} - parte {1}.pdf"
+
+#: papiro/app/core/extract_images.py
+msgid "{0} - página {1} - imagen {2}"
+msgstr "{0} - páxina {1} - imaxe {2}"
+
+#: papiro/app/core/page_marks.py
+msgid "{página} de {total}"
+msgstr "{página} de {total}"
+
 #: app/qml/Main.qml
 msgid "«%1» está dañado y no se puede abrir"
 msgstr "«%1» está danado e non se pode abrir"
@@ -4283,3 +4462,7 @@ msgstr "Índice"
 #: app/qml/Main.qml
 msgid "Óvalo"
 msgstr "Óvalo"
+
+#: papiro/app/core/export.py
+msgid "— Página {0} —"
+msgstr "— Páxina {0} —"
