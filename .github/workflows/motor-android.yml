@@ -363,6 +363,8 @@ jobs:
       - name: Qué pesa dentro del .apk
         if: always()
         run: bash android/peso_apk.sh salida app
+      - name: Todas las piezas pueden cargar
+        run: bash android/piezas_sueltas.sh salida
       - uses: actions/upload-artifact@v4
         with:
           name: papiro-movil-${{ matrix.arch }}-apk
