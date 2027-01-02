@@ -8,7 +8,7 @@
 #     bash android/piezas_sueltas.sh FOLDER
 set -euo pipefail
 apk=$(ls "$1"/*.apk | head -1)
-tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+tmp=$(mktemp -d); trap 'chmod -R u+w "$tmp"; rm -rf "$tmp"' EXIT
 unzip -q "$apk" 'lib/*' -d "$tmp/apk"
 mkdir "$tmp/python"
 tar xzf "$(ls "$tmp"/apk/lib/*/libpybundle.so)" -C "$tmp/python"
