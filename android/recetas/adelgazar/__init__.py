@@ -11,7 +11,10 @@ after the PySide6 and PyMuPDF recipes and, before the app is packed:
   and use those ("prefer" in each qmldir). Hundreds of small files fewer to
   unpack the first time the app starts;
 - in the app's libraries, keeps only the Qt libraries that something kept
-  needs (followed through each library's NEEDED list).
+  needs (followed through each library's NEEDED list);
+- also there, names «libQtCore.abi3.so» what the tool names «QtCore.abi3.so»:
+  of an app that is not a test one, Android only puts in the phone the
+  libraries that begin with «lib», and the app closed on opening.
 Keeping a QML module or Qt piece = adding it to the lists below.
 """
 
@@ -59,7 +62,7 @@ def needed(library):
 
 
 class ThinRecipe(PythonRecipe):
-    version = "3"
+    version = "4"
     depends = ["PySide6", "pymupdf"]
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
@@ -147,6 +150,14 @@ class ThinRecipe(PythonRecipe):
             if library.name in qt_lib_names and library.name not in keep \
                     and not library.name.startswith("libplugins_"):
                 drop(library)
+        for library in libs.glob("Qt*.abi3.so"):
+            library.rename(libs / f"lib{library.name}")
+        names = Path(self.ctx.bootstrap.build_dir, "templates", "libs.tmpl.xml")
+        text, old = names.read_text(encoding="utf-8"), "{{ arch }};Qt{{ qt_lib }}.abi3.so"
+        if text.count(old) != 1:
+            raise RuntimeError(f"python-for-android changed: {old} not found once in {names}")
+        names.unlink()  # it may be a link to python-for-android's own copy
+        names.write_text(text.replace(old, "{{ arch }};libQt{{ qt_lib }}.abi3.so"), encoding="utf-8")
         info(f"Adelgazar: paquete de Python {before_bundle / 1e6:.0f} -> {size(site) / 1e6:.0f} MB; "
              f"librerías {before_libs / 1e6:.0f} -> {size(libs) / 1e6:.0f} MB")
         info("Adelgazar: librerías de Qt que quedan: " + ", ".join(sorted(keep)))

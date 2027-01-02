@@ -4,6 +4,9 @@ itself or in the libraries it names. With Android 10 as the least, Python's
 library stopped having it and cffi did not load. The phone's .apk is not tried
 in the emulator, so this has to be seen here.
 
+And that each one begins with «lib»: of the others, Android puts none in the
+phone unless it is a test .apk.
+
     python3 android/piezas_sueltas.py FOLDER
 """
 
@@ -62,6 +65,10 @@ def found(name):
 
 
 print(len(pieces), "piezas miradas")
+with zipfile.ZipFile(next(Path(sys.argv[1]).glob("*.apk"))) as package:
+    left = [name for name in package.namelist() if name.startswith("lib/") and not Path(name).name.startswith("lib")]
+if left:
+    sys.exit("Android no pondría en el móvil (no empiezan por «lib»): " + ", ".join(left))
 asking = [name for name, piece in pieces.items() if piece[1]]
 for name in asking:
     print(f"{name}: lo encuentra en {found(name)}" if found(name) else f"No cargaría: {name}")

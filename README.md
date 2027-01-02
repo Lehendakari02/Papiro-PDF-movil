@@ -199,6 +199,9 @@ Hecho lo del programa de ordenador que tiene sentido en un móvil (lo que no est
 
 ## Fallos conocidos (síntoma → causa → arreglo)
 
+- La 0.9.0 firmada se cerraba al abrirla y la de prueba no → de una app que no es de prueba, Android solo instala las librerías que empiezan
+  por «lib», y la herramienta de Qt llama a las suyas `QtCore.abi3.so` → `adelgazar` las llama `libQtCore.abi3.so`, y en cada PR se abre
+  en el emulador un `.apk` hecho y firmado como los que se publican (`android/probar_publicada.sh`).
 - En un PDF ya firmado, guardar dos veces (o compartir y luego guardar) perdía las notas del primer guardado → el motor da
   por guardado lo que ya escribió, y el móvil seguía con el mismo documento abierto → tras escribirlo se abre otra vez
   (`Reader._go_on`), como hace el ordenador.

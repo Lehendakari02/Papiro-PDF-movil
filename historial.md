@@ -121,4 +121,6 @@ Una línea por PR.
   apartado. Se avisa si otra app no llega a pasar el PDF o si no queda sitio. Los escaneados ya no llenan la memoria (de 286 a 64 MB tras 30 páginas) y las páginas
   larguísimas tampoco. Los botones de la barra de abajo, las listas y los colores tienen nombre para los lectores de pantalla. Avisos largos que se cortaban,
   «Apoyar» encima del texto, botones pequeños y campos que no se veían al escribir, arreglados.
-- PR 30 (2-ene-2027): el `.apk` firmado, el mismo que se descarga la gente, se instala y se abre en el emulador (Android 15 y 10) antes de añadirlo a la versión. Un permiso menos (el de almacenamiento, que no se usaba) y las cifras de rapidez al día.
+- PR 30 (2-ene-2027): el ensayo 0.9.0 no arrancaba: Android no instala, en una app que no es de prueba, las librerías que no empiezan por «lib». Arreglado,
+  y desde ahora en cada PR, y antes de publicar, se abre en Android 15 y 10 un `.apk` hecho y firmado como el de verdad. Un permiso menos (el de almacenamiento, que no se
+  usaba) y las cifras de rapidez al día. Versión 0.9.1.
